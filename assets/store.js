@@ -1372,13 +1372,15 @@
     var cardHref = productPath(p);
     var isHat = ((Array.isArray(p.categories) ? p.categories : [p.category]).indexOf('hats') !== -1);
     var priority = priorityInfo(p);
+    // A catalog-defined sale must remain visible even on a featured card.
+    var isSale = !outOfStock && !isHat && /^(?:מבצע|sale)$/i.test(String(typeof p.badge === 'string' ? p.badge : (p.badge && (p.badge.he || p.badge.en)) || '').trim());
     var badge = outOfStock ? (state.lang === 'he' ? 'אזל מהמלאי' : 'Out of stock') : isHat
       ? (state.lang === 'he' ? '2 ב־239.90 ₪ | 3 ב־299.90 ₪' : '2 for ₪239.90 | 3 for ₪299.90')
-      : (priority ? priority.badge : L(p.badge));
+      : (isSale ? (state.lang === 'he' ? 'מבצע' : 'Sale') : (priority ? priority.badge : L(p.badge)));
     var isGlasses = isGlassesProduct(p);
     return '' +
     '<article class="prod' + (outOfStock ? ' prod--sold-out' : '') + '">' +
-      (badge ? '<span class="prod__badge"' +
+      (badge ? '<span class="prod__badge' + (isSale ? ' prod__badge--sale' : '') + '"' +
         (isHat
           ? ' style="inset-inline-start:auto!important;inset-inline-end:auto!important;right:auto!important;left:10px!important;font-size:clamp(10px,2.6vw,13px)!important;line-height:1.2!important;padding:6px 8px!important;white-space:nowrap!important;"'
           : '') +

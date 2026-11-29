@@ -116,6 +116,12 @@
     else { img.alt = ''; imageWrap.textContent = 'VerSans'; imageWrap.style.display = 'grid'; imageWrap.style.placeItems = 'center'; }
     if (options.length) imageWrap.appendChild(img);
     a.appendChild(imageWrap);
+    if (product.inStock !== false && /^(?:מבצע|sale)$/i.test(text(product.badge).trim())) {
+      var badge = document.createElement('span');
+      badge.className = 'hot-card__sale';
+      badge.textContent = 'מבצע';
+      a.appendChild(badge);
+    }
     var details = document.createElement('div');
     details.className = 'hot-card__details';
     var h = document.createElement('h3');
