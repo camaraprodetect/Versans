@@ -997,8 +997,8 @@
     wrap.classList.toggle('product-carat-size-wrap', useCaratTable);
     if (useCaratTable) {
       var headings = lang === 'he'
-        ? ['בחירה', 'אבן 1', 'אבן 2', 'אבן 3', 'מחיר']
-        : ['Select', 'Stone 1', 'Stone 2', 'Stone 3', 'Price'];
+        ? ['בחירה', 'אבן 1', 'אבן 2', 'אבן 3']
+        : ['Select', 'Stone 1', 'Stone 2', 'Stone 3'];
       var tableHead = '<thead><tr>' + headings.map(function (heading, index) {
         return '<th scope="col"' + (index === 0 ? ' class="product-carat-table__pick-head"' : '') + '>' + esc(heading) + '</th>';
       }).join('') + '</tr></thead>';
@@ -1009,18 +1009,16 @@
           var matches = (L(option.label) || '').match(/\d+(?:\.\d+)?/g) || [];
           weights = matches.slice(-3);
         }
-        var sizePrice = money(Number(product.price) + Number(option.addPrice || 0));
-        var optionLabel = (L(option.label) || option.id) + ' - ' + sizePrice;
+        var optionLabel = L(option.label) || option.id;
         return '<tr class="product-carat-table__row' + (selected ? ' is-selected' : '') + '"' +
           ' data-size="' + esc(option.id) + '" tabindex="0"' +
           ' aria-selected="' + String(selected) + '" aria-label="' + esc(optionLabel) + '">' +
           '<td class="product-carat-table__pick"><span class="product-carat-table__radio" aria-hidden="true"></span></td>' +
           weights.map(function (weight) { return '<td class="product-carat-table__weight" dir="ltr">' + esc(weight || '–') + '</td>'; }).join('') +
-          '<td class="product-carat-table__price" dir="ltr">' + esc(sizePrice) + '</td>' +
         '</tr>';
       }).join('');
       wrap.innerHTML = '<table class="product-carat-table"><caption class="product-carat-table__caption">' +
-        esc(lang === 'he' ? 'בחרו שורה לפי משקל האבנים והמחיר' : 'Select a row by stone weights and price') +
+        esc(lang === 'he' ? 'בחרו שורה לפי משקל האבנים' : 'Select a row by stone weights') +
         '</caption>' + tableHead + '<tbody>' + tableRows + '</tbody></table>';
       if (status) {
         status.textContent = selectedSize() ? (lang === 'he' ? 'נבחר' : 'Selected') : (lang === 'he' ? 'בחרו שורה' : 'Select a row');
@@ -1051,10 +1049,8 @@
           '<span class="product-size-choice__check" aria-hidden="true">✓</span>' +
         '</button>';
       }
-      var sizePrice = L(option.priceLabel) || money(Number(product.price) + Number(option.addPrice || 0));
-      var priceHtml = product.hideSizePrice ? '' : '<small>' + esc(sizePrice) + '</small>';
       return '<button type="button" class="product-size-choice' + (selected ? ' is-selected' : '') + '" data-size="' + esc(option.id) + '" aria-pressed="' + selected + '">' +
-        '<span class="product-size-choice__label">' + esc(label) + priceHtml + '</span>' +
+        '<span class="product-size-choice__label">' + esc(label) + '</span>' +
         '<span class="product-size-choice__check" aria-hidden="true">✓</span>' +
       '</button>';
     }).join('');
@@ -1112,10 +1108,8 @@
       var swatchClass = 'product-color-swatch' + (option.swatchPattern ? ' product-color-swatch--' + esc(option.swatchPattern) : '');
       var swatchStyle = option.swatch ? ' style="background:' + esc(option.swatch) + '"' : '';
       var swatch = option.swatch ? '<span class="' + swatchClass + '"' + swatchStyle + '></span>' : '';
-      var colorPriceText = L(option.priceLabel) || (Number(option.addPrice || 0) ? '+' + money(Number(option.addPrice || 0)) : '');
-      var colorPriceHtml = colorPriceText ? '<small>' + esc(colorPriceText) + '</small>' : '';
       return '<button type="button" class="product-size-choice product-color-choice' + (colorRows ? ' product-color-row-choice' : '') + (selected ? ' is-selected' : '') + '" data-color="' + esc(option.id) + '" aria-pressed="' + selected + '">' +
-        '<span class="product-size-choice__label product-color-choice__label">' + swatch + '<strong>' + esc(label) + '</strong>' + colorPriceHtml + '</span>' +
+        '<span class="product-size-choice__label product-color-choice__label">' + swatch + '<strong>' + esc(label) + '</strong></span>' +
         '<span class="product-size-choice__check" aria-hidden="true">✓</span>' +
       '</button>';
     }).join('');
