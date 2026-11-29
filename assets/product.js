@@ -46,6 +46,26 @@
   } else if (product.defaultColorId && findOption(product.colors, product.defaultColorId)) {
     selectedColorId = product.defaultColorId;
   }
+  // Each clover color has a distinct SKU and URL. Keep a chosen length when
+  // switching pages, and let reviews / recommendations initialize normally.
+  if (product.cloverFamily === 'clover-tennis-necklaces-v1') {
+    var initialLength = findOption(product.sizes, params.get('size'));
+    if (initialLength && initialLength.inStock !== false) selectedSizeId = initialLength.id;
+    var initialVariant = findOption(product.colors, selectedColorId);
+    if (initialVariant && initialVariant.targetProductSlug && initialVariant.targetProductSlug !== product.slug) {
+      var target = findProduct(initialVariant.targetProductSlug);
+      if (target && target.inStock !== false && initialVariant.inStock !== false) {
+        window.location.replace(cloverVariantUrl(target));
+        return;
+      }
+      selectedColorId = product.defaultColorId;
+    }
+  }
+  function cloverVariantUrl(target) {
+    var url = new URL(productPath(target), window.location.origin);
+    if (selectedSizeId && findOption(target.sizes, selectedSizeId)) url.searchParams.set('size', selectedSizeId);
+    return url.pathname + url.search;
+  }
 
   function $(s) { return document.querySelector(s); }
   function $$(s) { return Array.prototype.slice.call(document.querySelectorAll(s)); }
@@ -1087,12 +1107,13 @@
     wrap.innerHTML = list.map(function (option) {
       var selected = option.id === selectedColorId;
       var label = L(option.label) || option.id;
+      var saleTag = product.cloverFamily === 'clover-tennis-necklaces-v1' && option.cloverSale ? '<span class="clover-color-sale">' + (lang === 'he' ? 'מבצע' : 'Sale') + '</span>' : '';
       if (colorImageChoices) {
         var optionImage = option.image || ((product.images && product.images[0]) || '');
         return '<button type="button" class="product-choice product-choice--color' + (selected ? ' is-selected' : '') + '" data-color="' + esc(option.id) + '" aria-pressed="' + selected + '">' +
           '<span class="product-choice__image product-choice__image--color"><img src="' + PRODUCT_LAZY_PIXEL + '" data-product-src="' + esc(optionImage) + '" alt="' + esc(label) + '" loading="lazy" decoding="async"></span>' +
           '<span class="product-choice__footer">' +
-            '<span><strong>' + esc(label) + '</strong></span>' +
+            '<span><strong>' + esc(label) + '</strong>' + saleTag + '</span>' +
             '<span class="product-choice__check" aria-hidden="true">✓</span>' +
           '</span>' +
         '</button>';
@@ -1101,7 +1122,7 @@
         var bigSwatchClass = 'product-big-swatch' + (option.swatchPattern ? ' product-big-swatch--' + esc(option.swatchPattern) : '');
         var bigSwatchStyle = option.swatch ? ' style="background:' + esc(option.swatch) + '"' : '';
         return '<button type="button" class="product-size-choice product-color-choice product-swatch-choice' + (selected ? ' is-selected' : '') + '" data-color="' + esc(option.id) + '" aria-label="' + esc(label) + '" title="' + esc(label) + '" aria-pressed="' + selected + '">' +
-          '<span class="' + bigSwatchClass + '"' + bigSwatchStyle + '></span>' +
+          '<span class="' + bigSwatchClass + '"' + bigSwatchStyle + '></span>' + saleTag +
           '<span class="product-size-choice__check" aria-hidden="true">✓</span>' +
         '</button>';
       }
@@ -1109,7 +1130,7 @@
       var swatchStyle = option.swatch ? ' style="background:' + esc(option.swatch) + '"' : '';
       var swatch = option.swatch ? '<span class="' + swatchClass + '"' + swatchStyle + '></span>' : '';
       return '<button type="button" class="product-size-choice product-color-choice' + (colorRows ? ' product-color-row-choice' : '') + (selected ? ' is-selected' : '') + '" data-color="' + esc(option.id) + '" aria-pressed="' + selected + '">' +
-        '<span class="product-size-choice__label product-color-choice__label">' + swatch + '<strong>' + esc(label) + '</strong></span>' +
+        '<span class="product-size-choice__label product-color-choice__label">' + swatch + '<strong>' + esc(label) + '</strong>' + saleTag + '</span>' +
         '<span class="product-size-choice__check" aria-hidden="true">✓</span>' +
       '</button>';
     }).join('');
@@ -1998,6 +2019,13 @@ async function uploadProductPhoto(blob, meta) {
     if (!option) return;
     var unavailable = unavailableCombination(selectedSizeId, option.id);
     if (unavailable) { showUnavailableCombination(unavailable); return; }
+
+    if (product.cloverFamily === 'clover-tennis-necklaces-v1' && option.targetProductSlug !== product.slug) {
+      var nextClover = findProduct(option.targetProductSlug);
+      if (!nextClover || nextClover.inStock === false) { toast('האפשרות הזאת אזלה מהמלאי'); return; }
+      window.location.assign(cloverVariantUrl(nextClover));
+      return;
+    }
 
     // The three Moissanite drop necklaces are three real SKUs. Switch the
     // active product in memory without a page reload, keeping the selected
