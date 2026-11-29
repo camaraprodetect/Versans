@@ -527,6 +527,10 @@
   }
   function galleryImages() {
     var images = Array.isArray(product.images) ? product.images.slice() : [];
+    if (product.cloverFamily === 'clover-tennis-necklaces-v1') {
+      var isDetail = function(src) { return /\/clover-gallery-v3\/black-detail-\d+\.png$/.test(src); };
+      images = images.filter(isDetail).concat(images.filter(function(src) { return !isDetail(src); }));
+    }
     if (isGlassesProduct(product) && product.hoverImage && images.indexOf(product.hoverImage) === -1) {
       images.push(product.hoverImage);
     }
@@ -2442,6 +2446,10 @@ async function uploadProductPhoto(blob, meta) {
     renderFooterContact();
 
     var initialImage = (product.images && product.images[0]) || (product.boxes && product.boxes[0] && product.boxes[0].image) || (product.necklaces && product.necklaces[0] && product.necklaces[0].image);
+    if (product.cloverFamily === 'clover-tennis-necklaces-v1') {
+      var primaryIndex = galleryImages().indexOf(product.cardImage || initialImage);
+      showGalleryImage(primaryIndex >= 0 ? primaryIndex : 0);
+    } else {
     if (initialImage && !selectedNecklaceId && !selectedBoxId) setMainImage(initialImage, L(product.title));
     if (selectedNecklaceId && selectedNecklace() && selectedNecklace().image) {
       var restoredNecklaceIndex = galleryImages().indexOf(selectedNecklace().image);
@@ -2451,6 +2459,7 @@ async function uploadProductPhoto(blob, meta) {
       var restoredColorIndex = galleryImages().indexOf(selectedColor().image);
       if (restoredColorIndex >= 0) showGalleryImage(restoredColorIndex);
       else setMainImage(selectedColor().image, L(selectedColor().label));
+    }
     }
 
     renderOptions();
