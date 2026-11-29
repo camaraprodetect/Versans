@@ -31,13 +31,14 @@
   var requestedId = params.get('id');
   var pathSlug = '';
   try { pathSlug = decodeURIComponent(window.location.pathname.replace(/^\/+|\/+$/g, '')); } catch (_) {}
-  var product = findProduct(pathSlug) || findProduct(requestedId);
+  var product = findProduct(document.body.dataset.productSlug) || findProduct(pathSlug) || findProduct(requestedId);
   if (!product) {
     root.hidden = true;
     return;
   }
 
   var reviews = [];
+  var reviewLoadGeneration = 0;
   var activeModalReview = null;
   var activeMediaIndex = 0;
   var lastFocused = null;
@@ -308,8 +309,8 @@
     });
   }
 
-  function fetchPage(offset) {
-    var url = '/api/reviews?productId=' + encodeURIComponent(product.id) + '&limit=24&offset=' + offset;
+  function fetchPage(offset, productId) {
+    var url = '/api/reviews?productId=' + encodeURIComponent(productId) + '&limit=24&offset=' + offset;
     return fetch(url, { credentials: 'same-origin', headers: { Accept: 'application/json' } })
       .then(function (response) {
         if (!response.ok) throw new Error('reviews_load_failed');
@@ -319,8 +320,11 @@
 
   function loadAllReviews() {
     var collected = [];
+    var generation = ++reviewLoadGeneration;
+    var productId = product.id;
     function next(offset) {
-      return fetchPage(offset).then(function (payload) {
+      return fetchPage(offset, productId).then(function (payload) {
+        if (generation !== reviewLoadGeneration) return [];
         var pageReviews = payload && Array.isArray(payload.reviews) ? payload.reviews : [];
         collected = collected.concat(pageReviews);
         var pagination = payload && payload.pagination ? payload.pagination : null;
@@ -329,10 +333,13 @@
       });
     }
     return next(0).then(function (items) {
+      if (generation !== reviewLoadGeneration) return;
       reviews = items;
       renderCarousel();
     }).catch(function () {
-      root.hidden = true;
+      if (generation !== reviewLoadGeneration) return;
+      reviews = [];
+      renderCarousel();
     });
   }
 
@@ -473,5 +480,14 @@
     });
   }
 
+  window.addEventListener('versans:clover-product-changed', function (event) {
+    var nextProduct = event.detail && event.detail.product;
+    if (!nextProduct || nextProduct.id === product.id) return;
+    closeReview();
+    product = nextProduct;
+    reviews = [];
+    renderCarousel();
+    loadAllReviews();
+  });
   loadAllReviews();
 }());

@@ -296,6 +296,7 @@
     if (event.key === FAVORITES_KEY) updateFavoriteUi();
   });
 
+  window.addEventListener('versans:clover-product-changed', updateFavoriteUi);
   ensureOverlays();
   updateFavoriteUi();
 })();

@@ -36,7 +36,6 @@
     fetch('/api/catalog/activity',{method:'POST',credentials:'same-origin',keepalive:true,
       headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:kind,slug:p.slug})}).catch(function(){});
   }
-  if(product)recordProductActivity('view',product);
   if (product.defaultNecklaceId && findOption(product.necklaces, product.defaultNecklaceId)) {
     selectedNecklaceId = product.defaultNecklaceId;
   }
@@ -46,25 +45,41 @@
   } else if (product.defaultColorId && findOption(product.colors, product.defaultColorId)) {
     selectedColorId = product.defaultColorId;
   }
-  // Each clover color has a distinct SKU and URL. Keep a chosen length when
-  // switching pages, and let reviews / recommendations initialize normally.
+  // Each clover color keeps its own SKU and URL, without reloading the page.
   if (product.cloverFamily === 'clover-tennis-necklaces-v1') {
     var initialLength = findOption(product.sizes, params.get('size'));
     if (initialLength && initialLength.inStock !== false) selectedSizeId = initialLength.id;
     var initialVariant = findOption(product.colors, selectedColorId);
     if (initialVariant && initialVariant.targetProductSlug && initialVariant.targetProductSlug !== product.slug) {
       var target = findProduct(initialVariant.targetProductSlug);
-      if (target && target.inStock !== false && initialVariant.inStock !== false) {
-        window.location.replace(cloverVariantUrl(target));
-        return;
+      if (params.get('edit') !== '1' && initialVariant.inStock !== false && canSwitchClover(target, initialVariant.id)) {
+        product = target;
+        selectedColorId = initialVariant.id;
+        normalizeCloverSize();
+        replaceCloverUrl();
+      } else {
+        selectedColorId = product.defaultColorId;
       }
-      selectedColorId = product.defaultColorId;
     }
   }
+  if (product) recordProductActivity('view', product);
+
   function cloverVariantUrl(target) {
     var url = new URL(productPath(target), window.location.origin);
     if (selectedSizeId && findOption(target.sizes, selectedSizeId)) url.searchParams.set('size', selectedSizeId);
     return url.pathname + url.search;
+  }
+  function canSwitchClover(target, colorId) {
+    var color = target && findOption(target.colors, colorId);
+    return !!(target && target.cloverFamily === 'clover-tennis-necklaces-v1' && target.inStock !== false && color && color.inStock !== false && color.targetProductSlug === target.slug);
+  }
+  function normalizeCloverSize() {
+    var size = findOption(product.sizes, selectedSizeId);
+    if (!size || size.inStock === false || unavailableCombination(selectedSizeId, selectedColorId)) selectedSizeId = null;
+  }
+  function replaceCloverUrl() {
+    var route = cloverVariantUrl(product);
+    try { window.history.replaceState(window.history.state, '', route); } catch (e) {}
   }
 
   function $(s) { return document.querySelector(s); }
@@ -2022,8 +2037,19 @@ async function uploadProductPhoto(blob, meta) {
 
     if (product.cloverFamily === 'clover-tennis-necklaces-v1' && option.targetProductSlug !== product.slug) {
       var nextClover = findProduct(option.targetProductSlug);
-      if (!nextClover || nextClover.inStock === false) { toast('האפשרות הזאת אזלה מהמלאי'); return; }
-      window.location.assign(cloverVariantUrl(nextClover));
+      if (!canSwitchClover(nextClover, option.id)) { toast('האפשרות הזאת אזלה מהמלאי'); return; }
+      // The editor is bound to one SKU; never switch its draft to another SKU.
+      if (params.get('edit') === '1') { toast('כדי לערוך צבע אחר, פתחו את המוצר המתאים באדמין'); return; }
+      product = nextClover;
+      selectedColorId = option.id;
+      normalizeCloverSize();
+      var packaging = selectedPackaging();
+      if (!packaging || packaging.inStock === false) selectedPackagingId = null;
+      activeImageIndex = 0;
+      replaceCloverUrl();
+      renderProduct();
+      recordProductActivity('view', product);
+      window.dispatchEvent(new CustomEvent('versans:clover-product-changed', {detail: {product: product}}));
       return;
     }
 
@@ -2723,5 +2749,6 @@ async function uploadProductPhoto(blob, meta) {
   updateCartCount();
   restoreGreetingSelectionState();
   renderProduct();
+  if (product.cloverFamily === 'clover-tennis-necklaces-v1') window.dispatchEvent(new CustomEvent('versans:clover-product-changed', {detail: {product: product}}));
   scheduleGalleryThumbRailSync();
 })();
