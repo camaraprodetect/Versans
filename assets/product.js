@@ -1983,10 +1983,15 @@ async function uploadProductPhoto(blob, meta) {
     }
 
     if (optionsSection) optionsSection.style.display = '';
-    if (summary) summary.style.display = '';
+    // Clover bracelets already display their metal and material selections in the options.
+    // Hide only their duplicate gallery summary; retain the original behavior for other products.
+    if (summary) {
+      var hideCloverSummary = product.cloverBraceletFamily === 'clover-bracelets-v1';
+      summary.hidden = hideCloverSummary;
+      summary.style.display = hideCloverSummary ? 'none' : '';
+    }
 
     if (optionsSection) optionsSection.hidden = false;
-    if (summary) summary.hidden = false;
     renderNecklaceOptions();
     renderBoxOptions();
     renderSelectionSummary();
