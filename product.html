@@ -431,6 +431,7 @@ html[data-versans-theme="dark"]:not(.vs-a11y-high-contrast) body.product-page-bo
 html body.product-page-body #colorOptions .product-color-choice__label:has(.clover-color-sale) {flex-wrap:wrap!important; gap:4px!important;}
 html[data-versans-theme="dark"] #colorOptions .clover-color-sale {color:#f1f1f1; background:#303236; border-color:#55585f;}
 </style>
+<link rel="stylesheet" href="/assets/product-editorial-v10.css?v=20261130-unified-color-v9">
 </head>
 <body class="product-page-body">
 <!-- VERSANS-PRODUCT-MOBILE-NAV-FIX-V4 -->
@@ -623,52 +624,6 @@ html[data-versans-theme="dark"] #colorOptions .clover-color-sale {color:#f1f1f1;
           <span class="product-info__save" id="productSaveAmount" hidden></span>
         </div>
         <div id="productPromoLine" class="product-hat-promo" role="note" aria-label="מבצע כובעים" hidden></div>
-        <div class="versans-free-shipping" role="note" aria-label="אפשרויות משלוח והטבת משלוח עד הבית">
-          <span class="versans-free-shipping__icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v11H3z"/><path d="M14 10h4l3 3v4h-7z"/><circle cx="7.5" cy="18" r="2"/><circle cx="17.5" cy="18" r="2"/></svg>
-          </span>
-          <div class="versans-free-shipping__text">
-            <strong>משלוח חינם עד הבית</strong>
-            <span>בקניית 2 תכשיטים ומעלה • נקודת איסוף חינם בכל הזמנה</span>
-          </div>
-          <a href="/policies#shipping" class="versans-free-shipping__details" aria-label="לפרטי מדיניות המשלוחים">לפרטים <span aria-hidden="true">←</span></a>
-        </div>
-        <nav class="product-help-links" aria-label="מידע שימושי על המוצר">
-          <a class="product-help-link" id="braceletSizeGuideLink" href="/bracelet-size-guide" hidden>
-            <span class="product-help-link__icon" aria-hidden="true">↔</span>
-            <span class="product-help-link__copy"><strong>איזה מידה אני?</strong><small>מדריך קצר למדידת הצמיד</small></span>
-            <span class="product-help-link__arrow" aria-hidden="true">←</span>
-          </a>
-          <a class="product-help-link" id="ringSizeGuideLink" href="/ring-size-guide.html" hidden>
-            <span class="product-help-link__icon" aria-hidden="true">◯</span>
-            <span class="product-help-link__copy"><strong>מה המידה שלי?</strong><small>מדריך קצר למדידת טבעת</small></span>
-            <span class="product-help-link__arrow" aria-hidden="true">←</span>
-          </a>
-          <a class="product-help-link" id="necklaceSizeGuideLink" href="/necklace-size-guide.html" hidden>
-            <span class="product-help-link__icon" aria-hidden="true">⌁</span>
-            <span class="product-help-link__copy"><strong>מה המידה שלי?</strong><small>מדריך קצר לבחירת אורך שרשרת</small></span>
-            <span class="product-help-link__arrow" aria-hidden="true">←</span>
-          </a>
-          <a class="product-help-link" id="productWarrantyLink" href="/warranty">
-            <span class="product-help-link__icon" aria-hidden="true">✓</span>
-            <span class="product-help-link__copy"><strong>אחריות לחצי שנה</strong><small>לפרטי האחריות</small></span>
-            <span class="product-help-link__arrow" aria-hidden="true">←</span>
-          </a>
-        </nav>
-        <section class="product-review-carousel" id="productReviewCarousel" hidden aria-label="ביקורות על המוצר">
-          <div class="product-review-carousel__head">
-            <div class="product-review-carousel__title">
-              <strong>ביקורות על המוצר</strong>
-              <span class="product-review-carousel__average" id="productReviewCarouselAverage"></span>
-              <span class="product-review-carousel__count" id="productReviewCount"></span>
-            </div>
-            <a class="product-review-carousel__more" href="/#reviews">עוד ביקורות</a>
-          </div>
-          <div class="product-review-carousel__viewport" id="productReviewViewport">
-            <div class="product-review-carousel__track" id="productReviewTrack"></div>
-          </div>
-        </section>
-
         <div class="product-info__divider"></div>
 
         <section class="product-options" aria-label="אפשרויות מוצר">
@@ -801,6 +756,56 @@ html[data-versans-theme="dark"] #colorOptions .clover-color-sale {color:#f1f1f1;
           <button class="btn btn--primary product-add" id="addToCart" type="button" disabled>נא לבחור שרשרת</button>
         </div>
 
+        <div class="vs-pdp-secure" aria-label="תשלום מאובטח"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span>תשלום מאובטח באמצעות HYP</span></div>
+        <div class="vs-pdp-promotion" id="vsPdpPromotion" hidden><strong>מבצע 2+1 | השלישי במתנה</strong><p>מוסיפים 3 תכשיטים משתתפים במבצע לסל, והזול מביניהם במתנה. ההנחה מתעדכנת אוטומטית בסל.</p></div>
+        <div class="versans-free-shipping" role="note" aria-label="אפשרויות משלוח והטבת משלוח עד הבית">
+          <span class="versans-free-shipping__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v11H3z"/><path d="M14 10h4l3 3v4h-7z"/><circle cx="7.5" cy="18" r="2"/><circle cx="17.5" cy="18" r="2"/></svg>
+          </span>
+          <div class="versans-free-shipping__text">
+            <strong>משלוח חינם עד הבית</strong>
+            <span>בקניית 2 תכשיטים ומעלה • נקודת איסוף חינם בכל הזמנה</span>
+          </div>
+          <a href="/policies#shipping" class="versans-free-shipping__details" aria-label="לפרטי מדיניות המשלוחים">לפרטים <span aria-hidden="true">←</span></a>
+        </div>
+        <nav class="product-help-links" aria-label="מידע שימושי על המוצר">
+          <a class="product-help-link" id="braceletSizeGuideLink" href="/bracelet-size-guide" hidden>
+            <span class="product-help-link__icon" aria-hidden="true">↔</span>
+            <span class="product-help-link__copy"><strong>איזה מידה אני?</strong><small>מדריך קצר למדידת הצמיד</small></span>
+            <span class="product-help-link__arrow" aria-hidden="true">←</span>
+          </a>
+          <a class="product-help-link" id="ringSizeGuideLink" href="/ring-size-guide.html" hidden>
+            <span class="product-help-link__icon" aria-hidden="true">◯</span>
+            <span class="product-help-link__copy"><strong>מה המידה שלי?</strong><small>מדריך קצר למדידת טבעת</small></span>
+            <span class="product-help-link__arrow" aria-hidden="true">←</span>
+          </a>
+          <a class="product-help-link" id="necklaceSizeGuideLink" href="/necklace-size-guide.html" hidden>
+            <span class="product-help-link__icon" aria-hidden="true">⌁</span>
+            <span class="product-help-link__copy"><strong>מה המידה שלי?</strong><small>מדריך קצר לבחירת אורך שרשרת</small></span>
+            <span class="product-help-link__arrow" aria-hidden="true">←</span>
+          </a>
+          <a class="product-help-link" id="productWarrantyLink" href="/warranty">
+            <span class="product-help-link__icon" aria-hidden="true">✓</span>
+            <span class="product-help-link__copy"><strong>אחריות לחצי שנה</strong><small>לפרטי האחריות</small></span>
+            <span class="product-help-link__arrow" aria-hidden="true">←</span>
+          </a>
+        </nav>
+        <section class="product-review-carousel" id="productReviewCarousel" hidden aria-label="ביקורות על המוצר">
+          <div class="product-review-carousel__head">
+            <div class="product-review-carousel__title">
+              <strong>ביקורות על המוצר</strong>
+              <span class="product-review-carousel__average" id="productReviewCarouselAverage"></span>
+              <span class="product-review-carousel__count" id="productReviewCount"></span>
+            </div>
+            <a class="product-review-carousel__more" href="/#reviews">עוד ביקורות</a>
+          </div>
+          <div class="product-review-carousel__viewport" id="productReviewViewport">
+            <div class="product-review-carousel__track" id="productReviewTrack"></div>
+          </div>
+        </section>
+
+        <div class="vs-pdp-delivery-note"><a href="/policies#shipping">זמני אספקה ומדיניות משלוחים</a><a href="/policies#cancel">החזרות והחלפות</a></div>
+
         <section class="greeting-preview" id="greetingPreviewBlock" hidden aria-labelledby="greetingPreviewTitle">
           <div class="greeting-preview__head">
             <div>
@@ -823,7 +828,7 @@ html[data-versans-theme="dark"] #colorOptions .clover-color-sale {color:#f1f1f1;
 
 
         <details class="product-details-accordion">
-          <summary class="product-details-summary"><span>פרטים</span><span class="product-details-chevron" aria-hidden="true">⌄</span></summary>
+          <summary class="product-details-summary"><span>תיאור ופרטים</span><span class="product-details-chevron" aria-hidden="true">+</span></summary>
           <div class="product-details-list product-details-panel" id="productDetails"></div>
         </details>
 
@@ -885,6 +890,7 @@ html[data-versans-theme="dark"] #colorOptions .clover-color-sale {color:#f1f1f1;
 <script src="/assets/cart-drawer.js?v=20261126-shipping-selection-v1"></script>
 <script src="assets/i18n.js?v=20260905-versans-v1"></script>
 <script src="/assets/complete-look.js?v=20261128-v3"></script>
+<script src="/assets/product-editorial-v10.js?v=20261130-unified-color-v9"></script>
 <script src="assets/product.js?v=20261129-clover-gallery-v3"></script>
 <script src="assets/product-gallery-progress.js?v=20261123-v3-autofit"></script>
 <link rel="stylesheet" href="/assets/product-editor.css?v=20261020-product-edit-v2">
