@@ -1037,6 +1037,9 @@
     block.hidden = false;
     block.style.display = '';
     var list = product.sizes || [];
+    if (/^product-9[4-9]$/.test(String(product.slug || ''))) {
+      list = list.filter(function(option){return option.id !== '6in' || (selectedColorId && !unavailableCombination(option.id, selectedColorId));});
+    }
     // Display the three-drop Moissanite carat choices as a compact selectable
     // table. Keep the existing option IDs, addPrice values and cart logic.
     var useCaratTable = product.sizeDisplay === 'carat-table' ||
@@ -2048,7 +2051,10 @@ async function uploadProductPhoto(blob, meta) {
     if (option && option.inStock === false) { toast('האפשרות הזאת אזלה מהמלאי'); return; }
     if (!option) return;
     var unavailable = unavailableCombination(selectedSizeId, option.id);
-    if (unavailable) { showUnavailableCombination(unavailable); return; }
+    if (unavailable) {
+      if (/^product-9[4-9]$/.test(String(product.slug || '')) && selectedSizeId === '6in') selectedSizeId = null;
+      else { showUnavailableCombination(unavailable); return; }
+    }
 
     if(product.cloverBraceletFamily === 'clover-bracelets-v1' && option.targetProductSlug !== product.slug){
       var target=findProduct(option.targetProductSlug);
@@ -2113,6 +2119,7 @@ async function uploadProductPhoto(blob, meta) {
       }
     }
     selectedColorId = option.id;
+    if (/^product-9[4-9]$/.test(String(product.slug || ''))) { renderSizeOptions(); renderSelectionSummary(); }
     if (requiresCompanion()) {
       var pending = readPendingBundle();
       if (pending && pending.returnTo === product.id && pending.item && product.requiresCompanion.productIds.indexOf(pending.item.id) !== -1) {

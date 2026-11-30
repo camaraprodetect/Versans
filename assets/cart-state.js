@@ -143,6 +143,8 @@
 
     if ((needsNecklace && !necklace) || (needsBox && !box) || (needsSize && !size) || (needsColor && !color) || invalidPackaging || (!companionReady && !allowsPendingCompanion) || (needsCustomName && !customName && !allowsPendingName) || (needsCustomPhoto && (!customPhoto || !customPhoto.assetId) && !allowsPendingPhoto)) return null;
 
+    if (/^product-9[4-9]$/.test(String(product.slug || '')) && item.size === '6in' && (!size || !color || (product.unavailableCombinations || []).some(function(c){return c.size === item.size && c.color === item.color;}))) return null;
+
     var qty = parseInt(item.qty, 10);
     if (!Number.isFinite(qty) || qty <= 0) return null;
 
