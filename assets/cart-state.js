@@ -83,6 +83,7 @@
   }
 
   function displayImageFor(product, color, item) {
+    if(product && product.cloverBraceletFamily==='clover-bracelets-v1'){var tone=optionById(product.necklaces,item&&item.necklace);if(tone&&tone.image)return String(tone.image);}
     if (color && isRealColorSelection(product, color) && color.image) return String(color.image);
     if (product && product.variantImages && typeof product.variantImages === 'object') {
       var keys = [

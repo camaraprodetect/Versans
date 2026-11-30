@@ -62,6 +62,12 @@
       }
     }
   }
+  if (product.cloverBraceletFamily === 'clover-bracelets-v1') {
+    selectedColorId=product.defaultColorId;
+    var metal=findOption(product.necklaces,params.get('metal')); if(metal&&metal.inStock!==false)selectedNecklaceId=metal.id;
+    var material=findOption(product.boxes,params.get('material')); if(material&&material.inStock!==false)selectedBoxId=material.id;
+    var length=findOption(product.sizes,params.get('size')); if(length&&length.inStock!==false)selectedSizeId=length.id;
+  }
   if (product) recordProductActivity('view', product);
 
   function cloverVariantUrl(target) {
@@ -328,6 +334,7 @@
     return '';
   }
   function selectedDisplayImage() {
+    if(product.cloverBraceletFamily === "clover-bracelets-v1" && selectedNecklace() && selectedNecklace().image) return selectedNecklace().image;
     var color = selectedColor();
     if (color && isRealColorSelection(product, color) && color.image) return color.image;
     var variantImage = selectedVariantImageFromSelections();
@@ -986,6 +993,7 @@
       var selected = option.id === selectedBoxId;
       var add = Number(option.addPrice || 0);
       var priceText = L(option.priceLabel) || (add ? '+' + money(add) : (lang === 'he' ? 'כלולה במחיר' : 'Included'));
+      if(product.cloverBraceletFamily === 'clover-bracelets-v1') return '<button type="button" class="product-size-choice vs-clover-material-choice'+(selected?' is-selected':'')+'" data-box="'+esc(option.id)+'" aria-pressed="'+selected+'"><span class="product-size-choice__label">'+esc(L(option.label))+'</span></button>';
       return '' +
         '<button type="button" class="product-choice product-choice--box' + (selected ? ' is-selected' : '') + '" ' +
           'data-box="' + esc(option.id) + '" aria-pressed="' + selected + '">' +
@@ -2006,7 +2014,10 @@ async function uploadProductPhoto(blob, meta) {
 
     selectedNecklaceId = option.id;
     updateVariantImageFromSelections();
-    if (!product.variantImages && option.image) setMainImage(option.image, L(option.label));
+    if (!product.variantImages && option.image) {
+      if(product.cloverBraceletFamily === 'clover-bracelets-v1'){var metalIndex=galleryImages().indexOf(option.image);if(metalIndex>=0)showGalleryImage(metalIndex);else setMainImage(option.image,L(option.label));}
+      else setMainImage(option.image,L(option.label));
+    }
     renderOptions();
   }
 
@@ -2015,7 +2026,7 @@ async function uploadProductPhoto(blob, meta) {
     if (option && option.inStock === false) { toast('האפשרות הזאת אזלה מהמלאי'); return; }
     if (!option) return;
     selectedBoxId = option.id;
-    setMainImage(option.image, L(option.label));
+    if(product.cloverBraceletFamily !== "clover-bracelets-v1") setMainImage(option.image, L(option.label));
     renderOptions();
   }
 
@@ -2039,6 +2050,18 @@ async function uploadProductPhoto(blob, meta) {
     var unavailable = unavailableCombination(selectedSizeId, option.id);
     if (unavailable) { showUnavailableCombination(unavailable); return; }
 
+    if(product.cloverBraceletFamily === 'clover-bracelets-v1' && option.targetProductSlug !== product.slug){
+      var target=findProduct(option.targetProductSlug);
+      if(!target || target.cloverBraceletFamily !== product.cloverBraceletFamily || target.inStock===false || target.defaultColorId!==option.id){toast('האפשרות הזאת אזלה מהמלאי');return;}
+      if(params.get('edit')==='1'){toast('כדי לערוך צבע אחר, פתחו את המוצר המתאים באדמין');return;}
+      product=target;selectedColorId=option.id;
+      var metal=findOption(product.necklaces,selectedNecklaceId);if(!metal||metal.inStock===false)selectedNecklaceId=product.defaultNecklaceId;
+      var material=findOption(product.boxes,selectedBoxId);if(!material||material.inStock===false)selectedBoxId=null;
+      var length=findOption(product.sizes,selectedSizeId);if(!length||length.inStock===false)selectedSizeId=null;
+      activeImageIndex=0;
+      try{var route=new URL(productPath(product),window.location.origin);if(selectedSizeId)route.searchParams.set('size',selectedSizeId);if(selectedNecklaceId)route.searchParams.set('metal',selectedNecklaceId);if(selectedBoxId)route.searchParams.set('material',selectedBoxId);window.history.replaceState(window.history.state,'',route.pathname+route.search);}catch(e){}
+      renderProduct();recordProductActivity('view',product);window.dispatchEvent(new CustomEvent('versans:clover-product-changed',{detail:{product:product}}));return;
+    }
     if (product.cloverFamily === 'clover-tennis-necklaces-v1' && option.targetProductSlug !== product.slug) {
       var nextClover = findProduct(option.targetProductSlug);
       if (!canSwitchClover(nextClover, option.id)) { toast('האפשרות הזאת אזלה מהמלאי'); return; }
@@ -2758,6 +2781,6 @@ async function uploadProductPhoto(blob, meta) {
   updateCartCount();
   restoreGreetingSelectionState();
   renderProduct();
-  if (product.cloverFamily === 'clover-tennis-necklaces-v1') window.dispatchEvent(new CustomEvent('versans:clover-product-changed', {detail: {product: product}}));
+  if (product.cloverFamily === 'clover-tennis-necklaces-v1' || product.cloverBraceletFamily === 'clover-bracelets-v1') window.dispatchEvent(new CustomEvent('versans:clover-product-changed', {detail: {product: product}}));
   scheduleGalleryThumbRailSync();
 })();

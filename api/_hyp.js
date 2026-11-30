@@ -145,6 +145,7 @@ function priceOrder(items, lang, coupon = null, bundleRules = null, shippingMeth
         throw err;
       }
       if (color.inStock === false) { const err = new Error('option_out_of_stock'); err.status=409; throw err; }
+      if(product.cloverBraceletFamily==='clover-bracelets-v1' && color.targetProductSlug!==product.slug){const err=new Error('product_variant_mismatch');err.status=409;throw err;}
       unitPrice += Number(color.addPrice || 0);
       if (isRealColorSelector(product, color)) {
         nameParts[0] = selectedColorProductName(product, item, lang);
