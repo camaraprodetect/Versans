@@ -45,7 +45,7 @@
   } else if (product.defaultColorId && findOption(product.colors, product.defaultColorId)) {
     selectedColorId = product.defaultColorId;
   }
-  if (/^product-(251|313)$/.test(String(product.slug || ''))) selectedColorId = product.defaultColorId;
+  if (/^product-(251|313|314|315|316|317)$/.test(String(product.slug || ''))) selectedColorId = product.defaultColorId;
   // Each clover color keeps its own SKU and URL, without reloading the page.
   if (product.cloverFamily === 'clover-tennis-necklaces-v1') {
     var initialLength = findOption(product.sizes, params.get('size'));
@@ -2092,8 +2092,11 @@ async function uploadProductPhoto(blob, meta) {
       return;
     }
 
-    if (/^product-(251|313)$/.test(String(product.slug || ''))) {
-      var emeraldTarget = findProduct(option.id === 'silver' ? 'product-251' : 'product-313');
+    if (/^product-(251|313|314|315|316|317)$/.test(String(product.slug || ''))) {
+      var isLeandro = /^product-(314|315)$/.test(String(product.slug || ''));
+      var isLeandro4mm = /^product-(316|317)$/.test(String(product.slug || ''));
+      var targetSlug = option.id === 'silver' ? (isLeandro4mm ? 'product-316' : isLeandro ? 'product-314' : 'product-251') : option.id === 'gold' ? (isLeandro4mm ? 'product-317' : isLeandro ? 'product-315' : 'product-313') : '';
+      var emeraldTarget = targetSlug && findProduct(targetSlug);
       if (!emeraldTarget || emeraldTarget.inStock === false) { toast('האפשרות הזאת אזלה מהמלאי'); return; }
       if (emeraldTarget.id !== product.id) {
         if (params.get('edit') === '1') { toast('כדי לערוך צבע אחר, פתחו את המוצר המתאים באדמין'); return; }
