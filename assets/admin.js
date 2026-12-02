@@ -3381,6 +3381,7 @@
 
     var progress = make('div', 'admin-order-work-progress');
     var progressText = make('strong', '', '');
+    progressText.dir = 'ltr';
     var progressSub = make('span', '', '');
     progress.append(progressText, progressSub);
 
@@ -3462,18 +3463,20 @@
     detailsBody.appendChild(customerSection);
 
     /* Product rows mirror the useful columns from Google Sheet. */
-    var listSection = make('section', 'admin-order-work-section admin-order-work-section--items admin-order-work-section--items-full');
+    var listSection = make('section', 'admin-order-work-section admin-order-work-section--items admin-order-work-section--items-full vs-order-items-compact');
     var sectionHead = make('div', 'admin-order-work-section__head');
     sectionHead.appendChild(make('h3', 'admin-order-work-section__title', 'מוצרים בהזמנה'));
-    sectionHead.appendChild(make('span', 'admin-order-work-section__count', items.length + ' מוצרים'));
+    var itemCount = make('span', 'vs-order-items-count', '');
+    itemCount.setAttribute('aria-live', 'polite');
+    sectionHead.appendChild(itemCount);
     listSection.appendChild(sectionHead);
 
     var list = make('div', 'admin-order-work-items admin-order-work-items--organized admin-order-work-items--full');
     var itemChecks = [];
 
-    items.forEach(function (item) {
+    items.forEach(function (item, position) {
       var sheetItem = item.sheet || {};
-      var row = make('article', 'admin-order-work-item admin-order-work-item--organized admin-order-work-item--sheetlike');
+      var row = make('article', 'admin-order-work-item admin-order-work-item--organized admin-order-work-item--sheetlike vs-order-item-compact');
 
       var top = make('div', 'admin-order-work-item__top admin-order-work-item__top--organized admin-order-work-item__top--sheetlike');
 
@@ -3481,8 +3484,11 @@
       var input = document.createElement('input');
       input.type = 'checkbox';
       input.checked = !!item.completed;
+      input.disabled = !hasCapability('orders.edit');
+      input.setAttribute('aria-label', 'סימון מוצר ' + (position + 1) + ' כבוצע');
       checkWrap.appendChild(input);
-      checkWrap.appendChild(make('span', '', 'בוצע'));
+      var checkText = make('span', 'vs-order-check-text', item.completed ? 'בוצע' : 'ממתין');
+      checkWrap.appendChild(checkText);
 
       var productImageUrl = sheetItem.productImageUrl || item.imageUrl || '';
       var thumb = orderWorkImage(productImageUrl, item.productName || 'מוצר', 'admin-order-work-item__main-image');
@@ -3491,26 +3497,34 @@
       itemTitle.appendChild(make('strong', '', sheetItem.productName || item.productName || item.productId || 'מוצר'));
 
       var selection = sheetItem.selectionsText || item.selectionsText || '';
-      if (selection) itemTitle.appendChild(make('small', '', selection));
+      if (selection) itemTitle.appendChild(make('small', 'vs-order-selection', selection));
 
       var itemOrderRef = sheetItem.itemOrderRef || item.itemOrderRef || '';
       if (itemOrderRef) itemTitle.appendChild(make('small', 'admin-order-work-item__ref', itemOrderRef));
 
       var productLinkTop = orderWorkLink(item.productLinkLive ? item.productLink : (sheetItem.productLink || item.productLink || ''), 'קישור מוצר ↗');
-      top.append(checkWrap, thumb, itemTitle, productLinkTop);
-      row.appendChild(top);
-
-      /* Core sheet columns always shown. */
-      var details = make('div', 'admin-order-work-item__details admin-order-work-item__details--sheetlike');
-      details.appendChild(orderWorkField('שם מוצר', sheetItem.productName || item.productName || item.productId || '-'));
-      details.appendChild(orderWorkField('בחירה / דגם', sheetItem.selectionsText || item.selectionsText || '-'));
-      details.appendChild(orderWorkField('כמות', sheetItem.quantity || item.quantity || 1));
+      if (productLinkTop.tagName !== 'A') productLinkTop.textContent = 'אין קישור';
+      var serial = make('span', 'vs-order-item-number', String(position + 1));
+      serial.setAttribute('aria-label', 'מוצר ' + (position + 1) + ' מתוך ' + items.length);
+      var quantity = sheetItem.quantity || item.quantity || 1;
+      var qty = make('div', 'vs-order-item-qty');
+      qty.append(make('span', '', 'כמות'), make('strong', '', '×' + quantity));
+      if (Number(quantity) > 1) qty.classList.add('is-multiple');
+      var more = make('button', 'vs-order-item-more-toggle', 'פרטים');
+      more.type = 'button';
+      more.setAttribute('aria-expanded', 'false');
+      var details = make('div', 'vs-order-item-detail-fields');
+      details.hidden = true;
       details.appendChild(orderWorkField('מחיר מוצר', moneyValue(sheetItem.unitPrice != null ? sheetItem.unitPrice : item.unitPrice, order.currency)));
       details.appendChild(orderWorkField('סה״כ שורה', moneyValue(sheetItem.lineTotal != null ? sheetItem.lineTotal : item.lineTotal, order.currency)));
       details.appendChild(orderWorkField('תאריך הזמנה', sheetItem.orderDate || (order.paidAt ? dateTime(order.paidAt) : dateTime(order.createdAt))));
-      details.appendChild(orderWorkField('מספר הזמנה למוצר', sheetItem.itemOrderRef || item.itemOrderRef || '-'));
-      details.appendChild(orderWorkField('קישור מוצר', orderWorkLink(item.productLinkLive ? item.productLink : (sheetItem.productLink || item.productLink || ''), 'פתיחת מוצר ↗')));
-      row.appendChild(details);
+      more.addEventListener('click', function () {
+        details.hidden = !details.hidden;
+        more.setAttribute('aria-expanded', details.hidden ? 'false' : 'true');
+        more.textContent = details.hidden ? 'פרטים' : 'סגור';
+      });
+      top.append(checkWrap, serial, thumb, itemTitle, qty, productLinkTop, more);
+      row.append(top, details);
 
       /* Only product-specific fields that actually belong to this product. */
       var selectionImageUrl = sheetItem.selectionImageUrl || item.selectionImageUrl || '';
@@ -3569,7 +3583,7 @@
         row.appendChild(relevant);
       }
 
-      itemChecks.push({ input: input, item: item, row: row });
+      itemChecks.push({ input: input, item: item, row: row, checkText: checkText });
       list.appendChild(row);
 
       input.addEventListener('change', async function () {
@@ -3609,7 +3623,7 @@
     });
 
     listSection.appendChild(list);
-    detailsBody.appendChild(listSection);
+    detailsBody.insertBefore(listSection, customerSection);
 
     /* Exact raw Sheet lines stay connected/visible when Sheet data has loaded. */
     if (snapshot) {
@@ -3637,6 +3651,8 @@
       orderCheck.checked = allDone;
       orderCheck.indeterminate = partial;
       progressText.textContent = done + ' / ' + total;
+      itemCount.textContent = 'בוצעו ' + done + ' מתוך ' + total + ' מוצרים · ' + (total - done) + ' נותרו';
+      itemCount.dataset.complete = allDone ? 'true' : 'false';
       progressSub.textContent = allDone ? 'הושלמה' : (partial ? 'חלקית' : 'ממתינה');
       cardEl.dataset.workState = workState;
       cardEl.classList.toggle('is-completed', allDone);
@@ -3646,11 +3662,18 @@
 
       itemChecks.forEach(function (entry) {
         entry.row.classList.toggle('is-completed', entry.input.checked);
+        entry.checkText.textContent = entry.input.checked ? 'בוצע' : 'ממתין';
       });
     }
 
     orderCheck.addEventListener('change', async function () {
       var next = orderCheck.checked;
+      var previous = itemChecks.map(function(entry){ return entry.input.checked; });
+      var remaining = previous.filter(function(checked){return !checked;}).length;
+      if (next && remaining > 0 && !window.confirm('לסמן את כל ' + remaining + ' המוצרים שנותרו בהזמנה כבוצעו?')) {
+        updateProgress();
+        return;
+      }
       orderCheck.disabled = true;
 
       itemChecks.forEach(function (entry) {
@@ -3679,9 +3702,9 @@
           showToast('כל ההזמנה עודכנה גם ב-Google Sheet');
         }
       } catch (error) {
-        itemChecks.forEach(function (entry) {
-          entry.input.checked = !next;
-          entry.item.completed = !next;
+        itemChecks.forEach(function (entry, index) {
+          entry.input.checked = previous[index];
+          entry.item.completed = previous[index];
         });
         showToast('לא הצלחנו לשמור את העדכון');
       } finally {
