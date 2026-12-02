@@ -128,14 +128,14 @@
     h.className = 'hot-card__title';
     h.textContent = item.label;
     details.appendChild(h);
-    var current = Number(product.catalogPrice != null ? product.catalogPrice : product.price);
-    var before = Number(product.compareAt);
+    var current = Number(product.cardMinimumPrice ?? product.catalogPrice ?? product.price);
+    var before = Number(product.cardCompareAt !== undefined ? product.cardCompareAt : product.compareAt);
     if (Number.isFinite(current) && current >= 0) {
       var prices = document.createElement('div');
       prices.className = 'hot-card__prices';
       var active = document.createElement('span');
       active.className = 'hot-card__price';
-      active.textContent = price(current);
+      active.textContent = ((product.cardStartingPrice ?? product.startingPrice) ? 'החל מ־' : '') + price(current);
       prices.appendChild(active);
       if (Number.isFinite(before) && before > current) {
         var compare = document.createElement('span');

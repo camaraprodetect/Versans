@@ -1363,11 +1363,12 @@
   function renderProductCardHTML(p) {
     var outOfStock = p.inStock === false;
     var isGreetingEditorEntry = !!p.greetingEditorEntry;
-    var cardPrice = catalogPrice(p);
-    var comparePrice = Number(p.compareAt);
+    var cardPrice = p.cardMinimumPrice != null ? Number(p.cardMinimumPrice) : catalogPrice(p);
+    var cardCompare = p.cardCompareAt !== undefined ? p.cardCompareAt : p.compareAt;
+    var comparePrice = Number(cardCompare);
     // Display an old price only for a real discount. Never use this display
     // value for the cart or checkout calculation, which remains server-side.
-    var hasComparePrice = p.compareAt != null && p.compareAt !== '' &&
+    var hasComparePrice = cardCompare != null && cardCompare !== '' &&
       Number.isFinite(comparePrice) && Math.round(comparePrice * 100) > Math.round(cardPrice * 100);
     var cardHref = productPath(p);
     var isHat = ((Array.isArray(p.categories) ? p.categories : [p.category]).indexOf('hats') !== -1);
@@ -1391,7 +1392,7 @@
         (isGlasses ? '' : '<p class="prod__sub">' + esc(L(p.subtitle)) + '</p>') +
         productColorMetaHTML(p) +
         '<p class="prod__price">' +
-          '<span class="prod__now">' + (p.startingPrice ? (state.lang === 'he' ? 'החל מ־' : 'From ') : '') + money(cardPrice) + '</span>' +
+          '<span class="prod__now">' + ((p.cardStartingPrice ?? p.startingPrice) ? (state.lang === 'he' ? 'החל מ־' : 'From ') : '') + money(cardPrice) + '</span>' +
           (hasComparePrice ? '<del class="prod__was" aria-label="מחיר לפני הנחה">' + money(comparePrice) + '</del>' : '') +
         '</p>' +
         '<div class="prod__actions">' +
