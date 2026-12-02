@@ -45,6 +45,7 @@
   } else if (product.defaultColorId && findOption(product.colors, product.defaultColorId)) {
     selectedColorId = product.defaultColorId;
   }
+  if (/^product-(251|313)$/.test(String(product.slug || ''))) selectedColorId = product.defaultColorId;
   // Each clover color keeps its own SKU and URL, without reloading the page.
   if (product.cloverFamily === 'clover-tennis-necklaces-v1') {
     var initialLength = findOption(product.sizes, params.get('size'));
@@ -2089,6 +2090,20 @@ async function uploadProductPhoto(blob, meta) {
       recordProductActivity('view', product);
       window.dispatchEvent(new CustomEvent('versans:clover-product-changed', {detail: {product: product}}));
       return;
+    }
+
+    if (/^product-(251|313)$/.test(String(product.slug || ''))) {
+      var emeraldTarget = findProduct(option.id === 'silver' ? 'product-251' : 'product-313');
+      if (!emeraldTarget || emeraldTarget.inStock === false) { toast('האפשרות הזאת אזלה מהמלאי'); return; }
+      if (emeraldTarget.id !== product.id) {
+        if (params.get('edit') === '1') { toast('כדי לערוך צבע אחר, פתחו את המוצר המתאים באדמין'); return; }
+        product = emeraldTarget; selectedColorId = option.id;
+        var emeraldSize = findOption(product.sizes, selectedSizeId);
+        if (!emeraldSize || emeraldSize.inStock === false) selectedSizeId = null;
+        activeImageIndex = 0;
+        try { window.history.replaceState(window.history.state, '', productPath(product)); } catch(e) {}
+        renderProduct(); updateSelectedProductIdentity(); recordProductActivity('view', product); return;
+      }
     }
 
     // The three Moissanite drop necklaces are three real SKUs. Switch the
