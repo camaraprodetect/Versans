@@ -71,6 +71,15 @@
     var material=findOption(product.boxes,params.get('material')); if(material&&material.inStock!==false)selectedBoxId=material.id;
     var length=findOption(product.sizes,params.get('size')); if(length&&length.inStock!==false)selectedSizeId=length.id;
   }
+  function linkedFamily(p) { return window.VERSANS_LINKED_PRODUCT_COLORS ? window.VERSANS_LINKED_PRODUCT_COLORS.family(p, PRODUCTS) : null; }
+  function linkedOptions(kind) { return window.VERSANS_LINKED_PRODUCT_COLORS ? window.VERSANS_LINKED_PRODUCT_COLORS.options(product, PRODUCTS, kind) : (product[kind] || []); }
+  function syncLinkedColor() {
+    var family=linkedFamily(product);
+    if (!family || !family.current || !family.kind) return;
+    if (family.kind==='colors') selectedColorId=family.current.ownOptionId;
+    if (family.kind==='necklaces') selectedNecklaceId=family.current.ownOptionId;
+  }
+  syncLinkedColor();
   if (product) recordProductActivity('view', product);
 
   function cloverVariantUrl(target) {
@@ -306,6 +315,7 @@
   function selectedDisplayTitle() {
     var color = selectedColor();
     var original = L(product.title);
+    var linked=linkedFamily(product);if(linked&&linked.kind==='colors'&&linked.current&&linked.current.ownOptionId===selectedColorId)return original;
     if (!color || !isRealColorSelection(product, color)) return original;
 
     var label = L(color.label) || color.id || '';
@@ -340,7 +350,8 @@
     return !!p && /^(product-292|product-293)$/.test(String(p.slug || ''));
   }
   function selectedDisplayImage() {
-    if (isClassicCubanBracelet(product)) {
+    var linked=linkedFamily(product);
+    if (isClassicCubanBracelet(product) || (linked && (!linked.kind || (linked.kind==='colors'?selectedColorId:selectedNecklaceId)===linked.current.ownOptionId))) {
       var currentGalleryImage = galleryImages()[0];
       if (currentGalleryImage) return currentGalleryImage;
     }
@@ -967,7 +978,7 @@
     var block = $('#necklaceBlock');
     var wrap = $('#necklaceOptions');
     if (!wrap) return;
-    var list = product.necklaces || [];
+    var list = linkedOptions('necklaces');
     if (list.some(function(option){return !!option.targetProductSlug;})) list = categoryOrderedColors(list);
     if (!list.length) {
       if (block) { block.hidden = true; block.style.display = 'none'; }
@@ -1154,7 +1165,7 @@
 
     block.hidden = false;
     block.style.display = '';
-    var list = categoryOrderedColors(product.colors || []);
+    var list = categoryOrderedColors(linkedOptions('colors'));
     var colorSwatches = product.colorDisplay === 'swatch';
     var colorRows = product.colorDisplay === 'color-row';
     var colorImageChoices = product.colorDisplay === 'image-choice';
@@ -1981,61 +1992,60 @@ async function uploadProductPhoto(blob, meta) {
     var block = $('#classicTennisMetalBlock');
     var wrap = $('#classicTennisMetalOptions');
     if (!block || !wrap) return;
-    block.hidden = !isClassicTennis(product);
+    var family=linkedFamily(product);
+    block.hidden = !family || !!family.kind;
     if (block.hidden) { wrap.innerHTML = ''; return; }
     var status = $('#classicTennisMetalStatus');
-    if (status) status.textContent = product.slug === 'product-18' ? 'זהב' : 'כסף';
+    if (status) status.textContent = family.current ? family.current.label : '';
     var edit = params.get('edit') === '1';
-    wrap.innerHTML = categoryOrderedColors([
-      {slug:'product-10', targetProductSlug:'product-10', label:'כסף', tone:'silver'},
-      {slug:'product-18', targetProductSlug:'product-18', label:'זהב', tone:'gold'}
-    ]).map(function (entry) {
-      var target = findProduct(entry.slug);
-      if (!target || target.hidden === true) return '';
+    wrap.innerHTML = categoryOrderedColors(family.entries).map(function (entry) {
       var selected = product.slug === entry.slug;
-      var unavailable = target.inStock === false;
+      var unavailable = !entry.inStock;
       var disabled = unavailable || (edit && !selected);
-      return '<button type="button" class="classic-tennis-metal-choice vs-ed-color-button' + (selected ? ' is-selected' : '') + '" data-classic-tennis-metal="' + entry.slug + '" aria-label="' + esc(entry.label + (unavailable ? ' (אזל מהמלאי)' : '')) + '" title="' + esc(entry.label) + '" aria-pressed="' + selected + '"' + (disabled ? ' disabled' : '') + '>' +
-        '<span class="vs-ed-color-disc classic-tennis-metal-swatch classic-tennis-metal-swatch--' + entry.tone + '" aria-hidden="true"></span>' +
-        '<span>' + entry.label + (unavailable ? ' (אזל מהמלאי)' : '') + '</span></button>';
+      return '<button type="button" class="classic-tennis-metal-choice vs-ed-color-button' + (selected ? ' is-selected' : '') + '" data-classic-tennis-metal="' + esc(entry.slug) + '" aria-label="' + esc(entry.label + (unavailable ? ' (אזל מהמלאי)' : '')) + '" title="' + esc(entry.label) + '" aria-pressed="' + selected + '"' + (disabled ? ' disabled' : '') + '>' +
+        '<span class="vs-ed-color-disc classic-tennis-metal-swatch" style="background:' + esc(entry.swatch) + '" aria-hidden="true"></span><span>' + esc(entry.label) + '</span></button>';
     }).join('');
   }
   function switchClassicTennisMetal(slug) {
-    if (!isClassicTennis(product) || !/^(product-10|product-18)$/.test(slug) || product.slug === slug) return;
+    var family=linkedFamily(product);
+    var entry=family && family.entries.find(function(e){return e.slug===slug;});
+    if (!entry || product.slug===slug) return;
     if (params.get('edit') === '1') { toast('כדי לערוך צבע אחר, פתחו את המוצר המתאים באדמין'); return; }
-    var target = findProduct(slug);
-    if (!target || target.hidden === true || target.inStock === false) { toast('האפשרות הזאת אזלה מהמלאי'); return; }
-    // Use the destination product's actual current catalog data, including
-    // admin-uploaded media, price, availability, title and order identity.
-    product = target;
-    var size = findOption(product.sizes, selectedSizeId);
-    var width = findOption(product.colors, selectedColorId);
-    if (!size || size.inStock === false) selectedSizeId = null;
-    if (!width || width.inStock === false) selectedColorId = null;
-    if (unavailableCombination(selectedSizeId, selectedColorId)) selectedColorId = null;
-    var packaging = selectedPackaging();
-    if (!packaging || packaging.inStock === false) selectedPackagingId = null;
-    if (unavailableNoticeTimer) {
-      clearTimeout(unavailableNoticeTimer); unavailableNoticeTimer = null;
-      [$('#sizeStatus'), $('#colorStatus')].forEach(function (el) { if (el) { el.style.color = ''; el.style.fontWeight = ''; } });
-    }
-    activeImageIndex = 0;
-    // Keep any unrelated query parameters (e.g. attribution or bundle flow).
+    var target=findProduct(slug);
+    if (!target || !entry.inStock || target.hidden===true || target.inStock===false) { toast('האפשרות הזאת אזלה מהמלאי'); return; }
+    // Keep compatible dimensions and packaging, but use the destination SKU's own color option.
+    product=target;
+    function valid(list,id){var o=findOption(list,id);return o && o.inStock!==false ? o.id : null;}
+    selectedSizeId=valid(product.sizes,selectedSizeId);
+    selectedColorId=valid(product.colors,selectedColorId);
+    selectedNecklaceId=valid(product.necklaces,selectedNecklaceId);
+    selectedBoxId=valid(product.boxes,selectedBoxId);
+    syncLinkedColor();
+    if (unavailableCombination(selectedSizeId,selectedColorId)) selectedSizeId=null;
+    var packaging=selectedPackaging();if(!packaging||packaging.inStock===false)selectedPackagingId=null;
+    if(unavailableNoticeTimer){clearTimeout(unavailableNoticeTimer);unavailableNoticeTimer=null;}
+    activeImageIndex=0;
     try {
-      var nextUrl = new URL(productPath(product), window.location.origin);
-      var oldParams = new URLSearchParams(window.location.search);
-      oldParams.delete('id'); oldParams.delete('color'); oldParams.delete('size');
-      oldParams.forEach(function (value, key) { if (!nextUrl.searchParams.has(key)) nextUrl.searchParams.append(key, value); });
-      window.history.replaceState(window.history.state, '', nextUrl.pathname + nextUrl.search + window.location.hash);
-    } catch (e) {}
+      var nextUrl=new URL(productPath(product),window.location.origin);
+      var oldParams=new URLSearchParams(window.location.search);
+      ['id','color','size','metal','material'].forEach(function(k){oldParams.delete(k);});
+      oldParams.forEach(function(value,key){if(!nextUrl.searchParams.has(key))nextUrl.searchParams.append(key,value);});
+      window.history.replaceState(window.history.state,'',nextUrl.pathname+nextUrl.search+window.location.hash);
+    } catch(e) {}
     renderProduct();
-    showGalleryImage(0);
-    recordProductActivity('view', product);
-    // Reuse the existing in-page variant notification for dependent widgets.
-    window.dispatchEvent(new CustomEvent('versans:clover-product-changed', {detail:{product:product}}));
-    window.dispatchEvent(new CustomEvent('versans:product-changed', {detail:{product:product}}));
-    var active = document.querySelector('[data-classic-tennis-metal="' + slug + '"]');
-    if (active) { try { active.focus({preventScroll:true}); } catch(e) {} }
+    if(galleryImages().length)showGalleryImage(0);
+    recordProductActivity('view',product);
+    window.dispatchEvent(new CustomEvent('versans:clover-product-changed',{detail:{product:product}}));
+    window.dispatchEvent(new CustomEvent('versans:product-changed',{detail:{product:product}}));
+  }
+  function handleLinkedOption(kind,id){
+    var f=linkedFamily(product);
+    if(!f || f.kind!==kind)return false;
+    var e=f.entries.find(function(x){return x.optionId===id;});
+    if(!e)return false;
+    if(!e.inStock){toast('האפשרות הזאת אזלה מהמלאי');return true;}
+    if(e.slug!==product.slug)switchClassicTennisMetal(e.slug);
+    return true;
   }
 
   function renderOptions() {
@@ -2089,12 +2099,15 @@ async function uploadProductPhoto(blob, meta) {
     if (optionsSection) optionsSection.hidden = false;
     renderNecklaceOptions();
     renderBoxOptions();
+    var linked=linkedFamily(product);
+    if(linked&&linked.kind){var attr=linked.kind==='colors'?'data-color':'data-necklace';linked.entries.forEach(function(e){if(e.inStock)return;$$('['+attr+']').forEach(function(b){if(b.getAttribute(attr)===e.optionId){b.disabled=true;b.classList.add('versans-option-sold-out');b.setAttribute('aria-disabled','true');b.title='אזל מהמלאי';}});});}
     renderSelectionSummary();
     updateOptionSteps();
     updatePriceAndPurchase();
   }
 
   function selectNecklace(optionId) {
+    if(handleLinkedOption('necklaces',optionId))return;
     var option = findOption(product.necklaces, optionId);
     if (option && option.inStock === false) { toast('האפשרות הזאת אזלה מהמלאי'); return; }
     if (!option) return;
@@ -2147,6 +2160,7 @@ async function uploadProductPhoto(blob, meta) {
   }
 
   function selectColor(optionId) {
+    if(handleLinkedOption('colors',optionId))return;
     var option = findOption(product.colors, optionId);
     if (option && option.inStock === false) { toast('האפשרות הזאת אזלה מהמלאי'); return; }
     if (!option) return;
@@ -2597,7 +2611,7 @@ async function uploadProductPhoto(blob, meta) {
     var initialImage = (product.images && product.images[0]) || (product.boxes && product.boxes[0] && product.boxes[0].image) || (product.necklaces && product.necklaces[0] && product.necklaces[0].image);
     // Each classic Cuban bracelet color has its own current gallery. The
     // legacy color-option image may still point at a replaced admin photo.
-    if (isClassicCubanBracelet(product) && galleryImages().length) {
+    if ((isClassicCubanBracelet(product) || linkedFamily(product)) && galleryImages().length) {
       showGalleryImage(0);
     } else if (isTennisBracelet(product)) {
       showGalleryImage(0);
@@ -2620,7 +2634,7 @@ async function uploadProductPhoto(blob, meta) {
     renderOptions();
     // The same stock badges and disabled controls apply to every category's
     // option renderer (including the 3-stone table and swatch layouts).
-    [['data-size',product.sizes],['data-color',product.colors],['data-necklace',product.necklaces],['data-box',product.boxes]].forEach(function(group) {
+    [['data-size',product.sizes],['data-color',linkedOptions('colors')],['data-necklace',linkedOptions('necklaces')],['data-box',product.boxes]].forEach(function(group) {
       (group[1] || []).forEach(function(option) {
         if (option.inStock !== false) return;
         $$('['+group[0]+']').forEach(function(node) {
