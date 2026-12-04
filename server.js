@@ -9688,6 +9688,8 @@ async function catalogActivityApi(req,res,pathname){
   if(productActivityThrottle.size>25000){for(const [k,at] of productActivityThrottle)if(now-at>ACTIVITY_TTL)productActivityThrottle.delete(k);}
   json(res,200,{ok:true});return true;
 }
+// VERSANS_PRIVATE_CONTRACTS_V1
+const privateContracts = require('./lib/contracts').createContracts({ database, getAdminUser });
 const server = http.createServer(async (req, res) => {
   req._sessionResponse = res;
   securityHeaders(res);
@@ -9704,6 +9706,7 @@ const server = http.createServer(async (req, res) => {
   catch (_) { json(res, 400, { error: 'Bad request' }); return; }
 
   try {
+    if (await privateContracts(req,res,pathname)) return;
     if (await creatorRoutes(req,res,pathname,parsed.searchParams)) return;
     // A deployment may have multiple Node workers behind the same Render
     // service. Check PostgreSQL before serving any public catalog document
