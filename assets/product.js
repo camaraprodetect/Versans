@@ -46,8 +46,10 @@
     selectedColorId = product.defaultColorId;
   }
   if (/^product-(251|313|314|315|316|317)$/.test(String(product.slug || ''))) selectedColorId = product.defaultColorId;
+  function isTennisBracelet(p){return !!p && p.tennisCloverBraceletFamily === 'tennis-clover-bracelets-v2';}
+  function isSwitchableTennisClover(p){return !!p && (p.cloverFamily === 'clover-tennis-necklaces-v1' || isTennisBracelet(p));}
   // Each clover color keeps its own SKU and URL, without reloading the page.
-  if (product.cloverFamily === 'clover-tennis-necklaces-v1') {
+  if (isSwitchableTennisClover(product)) {
     var initialLength = findOption(product.sizes, params.get('size'));
     if (initialLength && initialLength.inStock !== false) selectedSizeId = initialLength.id;
     var initialVariant = findOption(product.colors, selectedColorId);
@@ -78,7 +80,7 @@
   }
   function canSwitchClover(target, colorId) {
     var color = target && findOption(target.colors, colorId);
-    return !!(target && target.cloverFamily === 'clover-tennis-necklaces-v1' && target.inStock !== false && color && color.inStock !== false && color.targetProductSlug === target.slug);
+    return !!(target && isSwitchableTennisClover(target) && isTennisBracelet(target) === isTennisBracelet(product) && target.inStock !== false && color && color.inStock !== false && color.targetProductSlug === target.slug);
   }
   function normalizeCloverSize() {
     var size = findOption(product.sizes, selectedSizeId);
@@ -1045,7 +1047,7 @@
     block.hidden = false;
     block.style.display = '';
     var list = product.sizes || [];
-    if (/^product-9[4-9]$/.test(String(product.slug || ''))) {
+    if (/^product-(?:9[4-9]|31[89]|32[0-3])$/.test(String(product.slug || ''))) {
       list = list.filter(function(option){return option.id !== '6in' || (selectedColorId && !unavailableCombination(option.id, selectedColorId));});
     }
     // Display the three-drop Moissanite carat choices as a compact selectable
@@ -1271,7 +1273,7 @@ function arrangeProduct18CompactOptions() {
     }
   }
   function arrangeCloverBraceletCompactColors() {
-    if (!product || !/^product-(?:9[4-9])$/.test(String(product.slug || ''))) return;
+    if (!product || !/^product-(?:9[4-9]|31[89]|32[0-3])$/.test(String(product.slug || ''))) return;
 
     var colorBlock = $('#colorBlock');
     var colorOptions = $('#colorOptions');
@@ -1284,20 +1286,20 @@ function arrangeProduct18CompactOptions() {
       var style = document.createElement('style');
       style.id = 'cloverCompactColorStyle';
       style.textContent = [
-        'body[data-product-slug^="product-9"] #colorBlock.clover-compact-color-block{padding:.7rem!important;gap:.5rem!important;margin-bottom:.8rem!important;border-radius:16px!important}',
-        'body[data-product-slug^="product-9"] #colorBlock.clover-compact-color-block>.product-option-head{margin:0 0 .15rem!important}',
-        'body[data-product-slug^="product-9"] #colorBlock.clover-compact-color-block .product-option-step{width:24px!important;height:24px!important;border-radius:7px!important;font-size:.7rem!important}',
-        'body[data-product-slug^="product-9"] #colorBlock.clover-compact-color-block .product-option-head h2{font-size:.95rem!important;margin:0!important}',
-        'body[data-product-slug^="product-9"] #colorBlock.clover-compact-color-block .product-option-status{font-size:.72rem!important}',
-        'body[data-product-slug^="product-9"] #colorOptions.clover-compact-color-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:.45rem!important}',
-        'body[data-product-slug^="product-9"] #colorOptions.clover-compact-color-grid .product-size-choice{min-height:48px!important;padding:.42rem .55rem!important;border-radius:10px!important;gap:.35rem!important}',
-        'body[data-product-slug^="product-9"] #colorOptions.clover-compact-color-grid .product-size-choice__label{flex-direction:row!important;align-items:center!important;gap:.35rem!important;font-size:.8rem!important;line-height:1.15!important}',
-        'body[data-product-slug^="product-9"] #colorOptions.clover-compact-color-grid .product-size-choice__label strong{font-size:.8rem!important;font-weight:600!important}',
-        'body[data-product-slug^="product-9"] #colorOptions.clover-compact-color-grid .product-size-choice__label small{font-size:.66rem!important;margin-inline-start:auto!important}',
-        'body[data-product-slug^="product-9"] #colorOptions.clover-compact-color-grid .product-size-choice__check{width:17px!important;height:17px!important;font-size:.6rem!important;flex:0 0 17px!important}',
-        'body[data-product-slug^="product-9"] #colorOptions.clover-compact-color-grid .product-color-swatch{width:24px!important;height:24px!important;min-width:24px!important}',
-        '@media(max-width:760px){body[data-product-slug^="product-9"] #colorOptions.clover-compact-color-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:.35rem!important}body[data-product-slug^="product-9"] #colorOptions.clover-compact-color-grid .product-size-choice{min-height:44px!important;padding:.34rem .42rem!important}body[data-product-slug^="product-9"] #colorOptions.clover-compact-color-grid .product-size-choice__label{font-size:.74rem!important}body[data-product-slug^="product-9"] #colorOptions.clover-compact-color-grid .product-color-swatch{width:21px!important;height:21px!important;min-width:21px!important}}',
-        '@media(max-width:430px){body[data-product-slug^="product-9"] #colorBlock.clover-compact-color-block{padding:.6rem!important}body[data-product-slug^="product-9"] #colorOptions.clover-compact-color-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}body[data-product-slug^="product-9"] #colorOptions.clover-compact-color-grid .product-size-choice{min-height:42px!important;padding:.32rem .4rem!important}}'
+        'body #colorBlock.clover-compact-color-block{padding:.7rem!important;gap:.5rem!important;margin-bottom:.8rem!important;border-radius:16px!important}',
+        'body #colorBlock.clover-compact-color-block>.product-option-head{margin:0 0 .15rem!important}',
+        'body #colorBlock.clover-compact-color-block .product-option-step{width:24px!important;height:24px!important;border-radius:7px!important;font-size:.7rem!important}',
+        'body #colorBlock.clover-compact-color-block .product-option-head h2{font-size:.95rem!important;margin:0!important}',
+        'body #colorBlock.clover-compact-color-block .product-option-status{font-size:.72rem!important}',
+        'body #colorOptions.clover-compact-color-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:.45rem!important}',
+        'body #colorOptions.clover-compact-color-grid .product-size-choice{min-height:48px!important;padding:.42rem .55rem!important;border-radius:10px!important;gap:.35rem!important}',
+        'body #colorOptions.clover-compact-color-grid .product-size-choice__label{flex-direction:row!important;align-items:center!important;gap:.35rem!important;font-size:.8rem!important;line-height:1.15!important}',
+        'body #colorOptions.clover-compact-color-grid .product-size-choice__label strong{font-size:.8rem!important;font-weight:600!important}',
+        'body #colorOptions.clover-compact-color-grid .product-size-choice__label small{font-size:.66rem!important;margin-inline-start:auto!important}',
+        'body #colorOptions.clover-compact-color-grid .product-size-choice__check{width:17px!important;height:17px!important;font-size:.6rem!important;flex:0 0 17px!important}',
+        'body #colorOptions.clover-compact-color-grid .product-color-swatch{width:24px!important;height:24px!important;min-width:24px!important}',
+        '@media(max-width:760px){body #colorOptions.clover-compact-color-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:.35rem!important}body #colorOptions.clover-compact-color-grid .product-size-choice{min-height:44px!important;padding:.34rem .42rem!important}body #colorOptions.clover-compact-color-grid .product-size-choice__label{font-size:.74rem!important}body #colorOptions.clover-compact-color-grid .product-color-swatch{width:21px!important;height:21px!important;min-width:21px!important}}',
+        '@media(max-width:430px){body #colorBlock.clover-compact-color-block{padding:.6rem!important}body #colorOptions.clover-compact-color-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}body #colorOptions.clover-compact-color-grid .product-size-choice{min-height:42px!important;padding:.32rem .4rem!important}}'
       ].join('');
       document.head.appendChild(style);
     }
@@ -2132,7 +2134,7 @@ async function uploadProductPhoto(blob, meta) {
     if (!option) return;
     var unavailable = unavailableCombination(selectedSizeId, option.id);
     if (unavailable) {
-      if (/^product-9[4-9]$/.test(String(product.slug || '')) && selectedSizeId === '6in') selectedSizeId = null;
+      if (/^product-(?:9[4-9]|31[89]|32[0-3])$/.test(String(product.slug || '')) && selectedSizeId === '6in') selectedSizeId = null;
       else { showUnavailableCombination(unavailable); return; }
     }
 
@@ -2148,7 +2150,7 @@ async function uploadProductPhoto(blob, meta) {
       try{var route=new URL(productPath(product),window.location.origin);if(selectedSizeId)route.searchParams.set('size',selectedSizeId);if(selectedNecklaceId)route.searchParams.set('metal',selectedNecklaceId);if(selectedBoxId)route.searchParams.set('material',selectedBoxId);window.history.replaceState(window.history.state,'',route.pathname+route.search);}catch(e){}
       renderProduct();recordProductActivity('view',product);window.dispatchEvent(new CustomEvent('versans:clover-product-changed',{detail:{product:product}}));return;
     }
-    if (product.cloverFamily === 'clover-tennis-necklaces-v1' && option.targetProductSlug !== product.slug) {
+    if (isSwitchableTennisClover(product) && option.targetProductSlug && option.targetProductSlug !== product.slug) {
       var nextClover = findProduct(option.targetProductSlug);
       if (!canSwitchClover(nextClover, option.id)) { toast('האפשרות הזאת אזלה מהמלאי'); return; }
       // The editor is bound to one SKU; never switch its draft to another SKU.
@@ -2216,7 +2218,7 @@ async function uploadProductPhoto(blob, meta) {
       }
     }
     selectedColorId = option.id;
-    if (/^product-9[4-9]$/.test(String(product.slug || ''))) { renderSizeOptions(); renderSelectionSummary(); }
+    if (/^product-(?:9[4-9]|31[89]|32[0-3])$/.test(String(product.slug || ''))) { renderSizeOptions(); renderSelectionSummary(); }
     if (requiresCompanion()) {
       var pending = readPendingBundle();
       if (pending && pending.returnTo === product.id && pending.item && product.requiresCompanion.productIds.indexOf(pending.item.id) !== -1) {
@@ -2579,6 +2581,8 @@ async function uploadProductPhoto(blob, meta) {
     // legacy color-option image may still point at a replaced admin photo.
     if (isClassicCubanBracelet(product) && galleryImages().length) {
       showGalleryImage(0);
+    } else if (isTennisBracelet(product)) {
+      showGalleryImage(0);
     } else if (product.cloverFamily === 'clover-tennis-necklaces-v1') {
       var primaryIndex = galleryImages().indexOf(product.cardImage || initialImage);
       showGalleryImage(primaryIndex >= 0 ? primaryIndex : 0);
@@ -2893,6 +2897,6 @@ async function uploadProductPhoto(blob, meta) {
   updateCartCount();
   restoreGreetingSelectionState();
   renderProduct();
-  if (product.cloverFamily === 'clover-tennis-necklaces-v1' || product.cloverBraceletFamily === 'clover-bracelets-v1') window.dispatchEvent(new CustomEvent('versans:clover-product-changed', {detail: {product: product}}));
+  if (isSwitchableTennisClover(product) || product.cloverBraceletFamily === 'clover-bracelets-v1') window.dispatchEvent(new CustomEvent('versans:clover-product-changed', {detail: {product: product}}));
   scheduleGalleryThumbRailSync();
 })();
