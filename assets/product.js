@@ -334,7 +334,14 @@
     }
     return '';
   }
+  function isClassicCubanBracelet(p) {
+    return !!p && /^(product-292|product-293)$/.test(String(p.slug || ''));
+  }
   function selectedDisplayImage() {
+    if (isClassicCubanBracelet(product)) {
+      var currentGalleryImage = galleryImages()[0];
+      if (currentGalleryImage) return currentGalleryImage;
+    }
     if(product.cloverBraceletFamily === "clover-bracelets-v1" && selectedNecklace() && selectedNecklace().image) return selectedNecklace().image;
     var color = selectedColor();
     if (color && isRealColorSelection(product, color) && color.image) return color.image;
@@ -1658,7 +1665,7 @@ async function uploadProductPhoto(blob, meta) {
   }
 
   function updateOptionSteps() {
-    var ids = ['necklaceBlock', 'boxBlock', 'sizeBlock', 'colorBlock', 'customNameBlock', 'customPhotoBlock', 'giftPackagingBlock', 'requiredCompanionBlock'];
+    var ids = ['necklaceBlock', 'boxBlock', 'classicTennisMetalBlock', 'sizeBlock', 'colorBlock', 'customNameBlock', 'customPhotoBlock', 'giftPackagingBlock', 'requiredCompanionBlock'];
     var step = 1;
     ids.forEach(function (id) {
       var block = $('#' + id);
@@ -1945,6 +1952,72 @@ async function uploadProductPhoto(blob, meta) {
     } }));
   }
 
+  // The classic tennis necklace has two real SKUs. Its legacy `colors`
+  // field is WIDTH (3/4/5 mm), not metal. Keep it untouched for checkout.
+  function isClassicTennis(p) {
+    return !!p && /^(product-10|product-18)$/.test(String(p.slug || ''));
+  }
+  function renderClassicTennisMetal() {
+    var block = $('#classicTennisMetalBlock');
+    var wrap = $('#classicTennisMetalOptions');
+    if (!block || !wrap) return;
+    block.hidden = !isClassicTennis(product);
+    if (block.hidden) { wrap.innerHTML = ''; return; }
+    var status = $('#classicTennisMetalStatus');
+    if (status) status.textContent = product.slug === 'product-18' ? 'זהב' : 'כסף';
+    var edit = params.get('edit') === '1';
+    wrap.innerHTML = [
+      {slug:'product-10', label:'כסף', tone:'silver'},
+      {slug:'product-18', label:'זהב', tone:'gold'}
+    ].map(function (entry) {
+      var target = findProduct(entry.slug);
+      if (!target || target.hidden === true) return '';
+      var selected = product.slug === entry.slug;
+      var unavailable = target.inStock === false;
+      var disabled = unavailable || (edit && !selected);
+      return '<button type="button" class="classic-tennis-metal-choice vs-ed-color-button' + (selected ? ' is-selected' : '') + '" data-classic-tennis-metal="' + entry.slug + '" aria-label="' + esc(entry.label + (unavailable ? ' (אזל מהמלאי)' : '')) + '" title="' + esc(entry.label) + '" aria-pressed="' + selected + '"' + (disabled ? ' disabled' : '') + '>' +
+        '<span class="vs-ed-color-disc classic-tennis-metal-swatch classic-tennis-metal-swatch--' + entry.tone + '" aria-hidden="true"></span>' +
+        '<span>' + entry.label + (unavailable ? ' (אזל מהמלאי)' : '') + '</span></button>';
+    }).join('');
+  }
+  function switchClassicTennisMetal(slug) {
+    if (!isClassicTennis(product) || !/^(product-10|product-18)$/.test(slug) || product.slug === slug) return;
+    if (params.get('edit') === '1') { toast('כדי לערוך צבע אחר, פתחו את המוצר המתאים באדמין'); return; }
+    var target = findProduct(slug);
+    if (!target || target.hidden === true || target.inStock === false) { toast('האפשרות הזאת אזלה מהמלאי'); return; }
+    // Use the destination product's actual current catalog data, including
+    // admin-uploaded media, price, availability, title and order identity.
+    product = target;
+    var size = findOption(product.sizes, selectedSizeId);
+    var width = findOption(product.colors, selectedColorId);
+    if (!size || size.inStock === false) selectedSizeId = null;
+    if (!width || width.inStock === false) selectedColorId = null;
+    if (unavailableCombination(selectedSizeId, selectedColorId)) selectedColorId = null;
+    var packaging = selectedPackaging();
+    if (!packaging || packaging.inStock === false) selectedPackagingId = null;
+    if (unavailableNoticeTimer) {
+      clearTimeout(unavailableNoticeTimer); unavailableNoticeTimer = null;
+      [$('#sizeStatus'), $('#colorStatus')].forEach(function (el) { if (el) { el.style.color = ''; el.style.fontWeight = ''; } });
+    }
+    activeImageIndex = 0;
+    // Keep any unrelated query parameters (e.g. attribution or bundle flow).
+    try {
+      var nextUrl = new URL(productPath(product), window.location.origin);
+      var oldParams = new URLSearchParams(window.location.search);
+      oldParams.delete('id'); oldParams.delete('color'); oldParams.delete('size');
+      oldParams.forEach(function (value, key) { if (!nextUrl.searchParams.has(key)) nextUrl.searchParams.append(key, value); });
+      window.history.replaceState(window.history.state, '', nextUrl.pathname + nextUrl.search + window.location.hash);
+    } catch (e) {}
+    renderProduct();
+    showGalleryImage(0);
+    recordProductActivity('view', product);
+    // Reuse the existing in-page variant notification for dependent widgets.
+    window.dispatchEvent(new CustomEvent('versans:clover-product-changed', {detail:{product:product}}));
+    window.dispatchEvent(new CustomEvent('versans:product-changed', {detail:{product:product}}));
+    var active = document.querySelector('[data-classic-tennis-metal="' + slug + '"]');
+    if (active) { try { active.focus({preventScroll:true}); } catch(e) {} }
+  }
+
   function renderOptions() {
     var optionsSection = $('.product-options');
     var summary = $('#selectionSummary');
@@ -1956,6 +2029,7 @@ async function uploadProductPhoto(blob, meta) {
     arrangeProduct14CompactOptions();
     arrangeProduct20CompactOptions();
     arrangeProduct15CompactOptions();
+    renderClassicTennisMetal();
     renderCustomName();
     renderCustomPhoto();
     renderGiftPackaging();
@@ -2128,7 +2202,7 @@ async function uploadProductPhoto(blob, meta) {
     // Silver and gold are separate Cuban bracelet products. Switch the
     // active SKU, full gallery and details without navigating or resetting
     // the selected length (which remains valid for both colors).
-    if (/^product-(292|293)$/.test(String(product.slug || ''))) {
+    if (isClassicCubanBracelet(product)) {
       var cubanSlug = option.id === 'silver' ? 'product-292' : (option.id === 'gold' ? 'product-293' : '');
       var nextCuban = cubanSlug && findProduct(cubanSlug);
       if (nextCuban && nextCuban.id !== product.id) {
@@ -2153,7 +2227,9 @@ async function uploadProductPhoto(blob, meta) {
       }
     }
     updateVariantImageFromSelections();
-    if (!product.variantImages && option.image) {
+    if (isClassicCubanBracelet(product) && galleryImages().length) {
+      showGalleryImage(0);
+    } else if (!product.variantImages && option.image) {
       var colorImageIndex = galleryImages().indexOf(option.image);
       if (colorImageIndex >= 0) showGalleryImage(colorImageIndex);
       else setMainImage(option.image, L(option.label));
@@ -2499,7 +2575,11 @@ async function uploadProductPhoto(blob, meta) {
     renderFooterContact();
 
     var initialImage = (product.images && product.images[0]) || (product.boxes && product.boxes[0] && product.boxes[0].image) || (product.necklaces && product.necklaces[0] && product.necklaces[0].image);
-    if (product.cloverFamily === 'clover-tennis-necklaces-v1') {
+    // Each classic Cuban bracelet color has its own current gallery. The
+    // legacy color-option image may still point at a replaced admin photo.
+    if (isClassicCubanBracelet(product) && galleryImages().length) {
+      showGalleryImage(0);
+    } else if (product.cloverFamily === 'clover-tennis-necklaces-v1') {
       var primaryIndex = galleryImages().indexOf(product.cardImage || initialImage);
       showGalleryImage(primaryIndex >= 0 ? primaryIndex : 0);
     } else {
@@ -2589,6 +2669,8 @@ async function uploadProductPhoto(blob, meta) {
 
 
   document.addEventListener('click', function (e) {
+    var classicMetalButton = e.target.closest('[data-classic-tennis-metal]');
+    if (classicMetalButton) { switchClassicTennisMetal(classicMetalButton.getAttribute('data-classic-tennis-metal')); return; }
     var necklaceButton = e.target.closest('[data-necklace]');
     if (necklaceButton) { selectNecklace(necklaceButton.getAttribute('data-necklace')); return; }
 

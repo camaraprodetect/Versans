@@ -33,10 +33,10 @@ html:not(.vs-a11y-high-contrast) body.product-page-body #productMain .product-in
 #productMain .product-info__compare{color:var(--ed-muted)!important;background:none!important;}
 #productMain .product-review-summary{justify-content:center;}
 #productMain .product-info__divider{display:none!important;}
-html:not(.vs-a11y-high-contrast) body.product-page-body #productMain :is(#sizeBlock,#colorBlock,#necklaceBlock,#boxBlock){padding:8px 0 14px!important;margin:0 0 8px!important;border:0!important;background:transparent!important;}
-html:not(.vs-a11y-high-contrast) body.product-page-body #productMain :is(#sizeBlock,#colorBlock,#necklaceBlock,#boxBlock) .product-option-head{justify-content:center!important;margin:0 0 8px!important;gap:4px!important;}
-#productMain :is(#sizeBlock,#colorBlock,#necklaceBlock,#boxBlock) .product-option-head>div{justify-content:center;}
-#productMain :is(#sizeBlock,#colorBlock,#necklaceBlock,#boxBlock) .product-option-step{display:none!important;}
+html:not(.vs-a11y-high-contrast) body.product-page-body #productMain :is(#sizeBlock,#colorBlock,#necklaceBlock,#boxBlock,#classicTennisMetalBlock){padding:8px 0 14px!important;margin:0 0 8px!important;border:0!important;background:transparent!important;}
+html:not(.vs-a11y-high-contrast) body.product-page-body #productMain :is(#sizeBlock,#colorBlock,#necklaceBlock,#boxBlock,#classicTennisMetalBlock) .product-option-head{justify-content:center!important;margin:0 0 8px!important;gap:4px!important;}
+#productMain :is(#sizeBlock,#colorBlock,#necklaceBlock,#boxBlock,#classicTennisMetalBlock) .product-option-head>div{justify-content:center;}
+#productMain :is(#sizeBlock,#colorBlock,#necklaceBlock,#boxBlock,#classicTennisMetalBlock) .product-option-step{display:none!important;}
 html:not(.vs-a11y-high-contrast) body.product-page-body #productMain .product-option-head h2{font-weight:500!important;font-size:13px!important;color:var(--ed-ink)!important;}
 #productMain .product-option-status{font-size:11px!important;}
 html:not(.vs-a11y-high-contrast) body.product-page-body #productMain :is(#sizeOptions,#colorOptions) .product-size-choice:not(.product-swatch-choice){min-height:38px!important;height:auto!important;padding:7px 8px!important;border-radius:4px!important;gap:5px!important;}
@@ -116,7 +116,7 @@ html:not(.vs-a11y-high-contrast) body.product-page-body #productMain :is(#sizeOp
 html:not(.vs-a11y-high-contrast) body.product-page-body #productMain #giftPackagingBlock :is(.product-packaging-none,.product-packaging-choice):is(.is-selected,:hover) {
  border-color:var(--ed-outline-active)!important;box-shadow:none!important;transform:none!important;
 }
-html:not(.vs-a11y-high-contrast) body.product-page-body #productMain :is(#sizeBlock,#colorBlock).vs-ed-option-group {
+html:not(.vs-a11y-high-contrast) body.product-page-body #productMain :is(#sizeBlock,#colorBlock,#classicTennisMetalBlock).vs-ed-option-group {
  border:0!important;background:transparent!important;box-shadow:none!important;padding:8px 0 13px!important;margin:0 0 7px!important;
 }
 html:not(.vs-a11y-high-contrast) body.product-page-body #productMain .vs-ed-option-group>.product-option-head {
@@ -178,21 +178,21 @@ html:not(.vs-a11y-high-contrast) body.product-page-body #productMain :is(#sizeOp
 
 
 /* V5: all actual color options, including large families and image-backed options. */
-html:not(.vs-a11y-high-contrast) body.product-page-body #productMain :is(#sizeOptions,#colorOptions,#necklaceOptions,#boxOptions).vs-ed-color-v5 {
+html:not(.vs-a11y-high-contrast) body.product-page-body #productMain :is(#sizeOptions,#colorOptions,#necklaceOptions,#boxOptions,#classicTennisMetalOptions).vs-ed-color-v5 {
  display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;justify-content:center!important;align-items:flex-start!important;gap:4px 5px!important;width:100%!important;overflow:visible!important;
 }
-html:not(.vs-a11y-high-contrast) body.product-page-body #productMain :is(#sizeOptions,#colorOptions,#necklaceOptions,#boxOptions).vs-ed-color-v5 > button.vs-ed-color-button {
+html:not(.vs-a11y-high-contrast) body.product-page-body #productMain :is(#sizeOptions,#colorOptions,#necklaceOptions,#boxOptions,#classicTennisMetalOptions).vs-ed-color-v5 > button.vs-ed-color-button {
  position:relative!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:2px!important;
  flex:0 0 44px!important;width:44px!important;min-width:44px!important;max-width:44px!important;height:auto!important;min-height:44px!important;max-height:none!important;
  box-sizing:border-box!important;padding:4px!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important;transform:none!important;
 }
-html:not(.vs-a11y-high-contrast) body.product-page-body #productMain :is(#sizeOptions,#colorOptions,#necklaceOptions,#boxOptions).vs-ed-color-v5 > button.vs-ed-color-button > :not(.vs-ed-color-disc):not(.vs-ed-color-sale) {display:none!important;}
-html:not(.vs-a11y-high-contrast) body.product-page-body #productMain :is(#sizeOptions,#colorOptions,#necklaceOptions,#boxOptions).vs-ed-color-v5 > button.vs-ed-color-button > .vs-ed-color-disc {
+html:not(.vs-a11y-high-contrast) body.product-page-body #productMain :is(#sizeOptions,#colorOptions,#necklaceOptions,#boxOptions,#classicTennisMetalOptions).vs-ed-color-v5 > button.vs-ed-color-button > :not(.vs-ed-color-disc):not(.vs-ed-color-sale) {display:none!important;}
+html:not(.vs-a11y-high-contrast) body.product-page-body #productMain :is(#sizeOptions,#colorOptions,#necklaceOptions,#boxOptions,#classicTennisMetalOptions).vs-ed-color-v5 > button.vs-ed-color-button > .vs-ed-color-disc {
  display:block!important;position:relative!important;width:30px!important;height:30px!important;min-width:30px!important;flex:0 0 30px!important;border-radius:50%!important;border:0!important;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)!important;box-sizing:border-box!important;
 }
 html:not(.vs-a11y-high-contrast) body.product-page-body #productMain .vs-ed-color-disc::after {content:'';position:absolute;inset:-3px;border:1px solid transparent;border-radius:50%;pointer-events:none;}
 html:not(.vs-a11y-high-contrast) body.product-page-body #productMain .vs-ed-color-button:is(.is-selected,[aria-pressed="true"],:hover) > .vs-ed-color-disc::after {border-color:var(--ed-outline-active)!important;}
-html[data-versans-theme="dark"]:not(.vs-a11y-high-contrast) body.product-page-body #productMain :is(#sizeOptions,#colorOptions,#necklaceOptions,#boxOptions).vs-ed-color-v5 > button.vs-ed-color-button > .vs-ed-color-disc {box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)!important;}
+html[data-versans-theme="dark"]:not(.vs-a11y-high-contrast) body.product-page-body #productMain :is(#sizeOptions,#colorOptions,#necklaceOptions,#boxOptions,#classicTennisMetalOptions).vs-ed-color-v5 > button.vs-ed-color-button > .vs-ed-color-disc {box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)!important;}
 html:not(.vs-a11y-high-contrast) body.product-page-body #productMain .vs-ed-color-v5.vs-ed-has-sale > button.vs-ed-color-button {min-height:61px!important;}
 html:not(.vs-a11y-high-contrast) body.product-page-body #productMain .vs-ed-color-sale {display:block!important;font-size:10px!important;line-height:14px!important;white-space:nowrap;color:var(--ed-ink)!important;background:transparent!important;border:0!important;margin-top:3px!important;}
 html:not(.vs-a11y-high-contrast) body.product-page-body #productMain .vs-ed-color-button:focus-visible {outline:2px solid var(--ed-outline-active)!important;outline-offset:1px!important;}
@@ -202,10 +202,10 @@ html:not(.vs-a11y-high-contrast) body.product-page-body #productMain .vs-ed-colo
 #productMain .vs-ed-color-group.vs-ed-single-color {display:none!important;}
 
 /* V7: image-choice controls use the same round swatches as all other color selectors. */
-html:not(.vs-a11y-high-contrast) body.product-page-body #productMain :is(#sizeOptions,#colorOptions,#necklaceOptions,#boxOptions).vs-ed-color-v5 > button.vs-ed-color-button.product-choice--color {
+html:not(.vs-a11y-high-contrast) body.product-page-body #productMain :is(#sizeOptions,#colorOptions,#necklaceOptions,#boxOptions,#classicTennisMetalOptions).vs-ed-color-v5 > button.vs-ed-color-button.product-choice--color {
   display:flex!important; flex:0 0 44px!important; width:44px!important; min-width:44px!important; max-width:44px!important; min-height:44px!important; height:auto!important; padding:4px!important; margin:0!important; border:0!important; background:transparent!important; box-shadow:none!important; overflow:visible!important;
 }
-html:not(.vs-a11y-high-contrast) body.product-page-body #productMain :is(#sizeOptions,#colorOptions,#necklaceOptions,#boxOptions).vs-ed-color-v5 > button.vs-ed-color-button.product-choice--color > :is(.product-choice__image,.product-choice__footer) {display:none!important;}
+html:not(.vs-a11y-high-contrast) body.product-page-body #productMain :is(#sizeOptions,#colorOptions,#necklaceOptions,#boxOptions,#classicTennisMetalOptions).vs-ed-color-v5 > button.vs-ed-color-button.product-choice--color > :is(.product-choice__image,.product-choice__footer) {display:none!important;}
 
 /* V8: legacy metal selectors live inside the necklace/box option wrapper. */
 html:not(.vs-a11y-high-contrast) body.product-page-body #productMain :is(#necklaceBlock,#boxBlock).vs-ed-color-group {
@@ -221,11 +221,11 @@ html:not(.vs-a11y-high-contrast) body.product-page-body #productMain .vs-ed-colo
 html:not(.vs-a11y-high-contrast) body.product-page-body #productMain .vs-ed-color-group.vs-ed-single-color {display:none!important;}
 
 /* V9: a single polished finish for both legacy metal choices and catalog swatches. */
-html:not(.vs-a11y-high-contrast) body.product-page-body #productMain :is(#sizeOptions,#colorOptions,#necklaceOptions,#boxOptions).vs-ed-color-v5 > button.vs-ed-color-button > .vs-ed-color-disc {
+html:not(.vs-a11y-high-contrast) body.product-page-body #productMain :is(#sizeOptions,#colorOptions,#necklaceOptions,#boxOptions,#classicTennisMetalOptions).vs-ed-color-v5 > button.vs-ed-color-button > .vs-ed-color-disc {
  border:1px solid rgba(0,0,0,.10)!important;
  box-shadow:inset 0 1px 2px rgba(255,255,255,.15),inset 0 -1px 2px rgba(0,0,0,.06)!important;
 }
-html[data-versans-theme="dark"]:not(.vs-a11y-high-contrast) body.product-page-body #productMain :is(#sizeOptions,#colorOptions,#necklaceOptions,#boxOptions).vs-ed-color-v5 > button.vs-ed-color-button > .vs-ed-color-disc {
+html[data-versans-theme="dark"]:not(.vs-a11y-high-contrast) body.product-page-body #productMain :is(#sizeOptions,#colorOptions,#necklaceOptions,#boxOptions,#classicTennisMetalOptions).vs-ed-color-v5 > button.vs-ed-color-button > .vs-ed-color-disc {
  border-color:rgba(255,255,255,.19)!important;
  box-shadow:inset 0 1px 2px rgba(255,255,255,.12),inset 0 -1px 2px rgba(0,0,0,.08)!important;
 }
@@ -234,11 +234,11 @@ html:not(.vs-a11y-high-contrast) body.product-page-body #productMain .vs-ed-colo
  background:linear-gradient(155deg,rgba(255,255,255,.13),rgba(255,255,255,.03) 43%,transparent 52%,rgba(0,0,0,.035));
 }
 /* Identical heading and spacing for all four underlying selector types. */
-html:not(.vs-a11y-high-contrast) body.product-page-body #productMain :is(#sizeBlock,#colorBlock,#necklaceBlock,#boxBlock).vs-ed-color-group:not([hidden]):not(.vs-ed-single-color) {
+html:not(.vs-a11y-high-contrast) body.product-page-body #productMain :is(#sizeBlock,#colorBlock,#necklaceBlock,#boxBlock,#classicTennisMetalBlock).vs-ed-color-group:not([hidden]):not(.vs-ed-single-color) {
  display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;min-width:0!important;width:100%!important;
  padding:8px 0 13px!important;margin:0 0 7px!important;border:0!important;background:transparent!important;box-shadow:none!important;
 }
-html:not(.vs-a11y-high-contrast) body.product-page-body #productMain :is(#sizeBlock,#colorBlock,#necklaceBlock,#boxBlock).vs-ed-color-group>.product-option-head {
+html:not(.vs-a11y-high-contrast) body.product-page-body #productMain :is(#sizeBlock,#colorBlock,#necklaceBlock,#boxBlock,#classicTennisMetalBlock).vs-ed-color-group>.product-option-head {
  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important;margin:0 0 9px!important;
 }
 

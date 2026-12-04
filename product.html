@@ -431,7 +431,7 @@ html[data-versans-theme="dark"]:not(.vs-a11y-high-contrast) body.product-page-bo
 html body.product-page-body #colorOptions .product-color-choice__label:has(.clover-color-sale) {flex-wrap:wrap!important; gap:4px!important;}
 html[data-versans-theme="dark"] #colorOptions .clover-color-sale {color:#f1f1f1; background:#303236; border-color:#55585f;}
 </style>
-<link rel="stylesheet" href="/assets/product-editorial-v13-clover.css?v=20261130-clover-bracelets-v1">
+<link rel="stylesheet" href="/assets/product-editorial-v13-clover.css?v=20261204-classic-tennis-swatches-v2">
 <style id="versans-centered-desktop-gallery-v9">
 /* VerSans — centered desktop product layout, 560px gallery cap. */
 @media (min-width: 1001px) {
@@ -529,6 +529,19 @@ html[data-versans-theme="dark"] #colorOptions .clover-color-sale {color:#f1f1f1;
     flex: 0 0 var(--vs-thumb-side) !important;
   }
 }
+</style>
+<style id="classic-tennis-metal-style">
+#classicTennisMetalBlock[hidden]{display:none!important}
+html.vs-a11y-high-contrast #classicTennisMetalBlock{background:var(--vs-option-surface,transparent)!important;border-color:var(--vs-option-line,#e1e3e5)!important;padding:.85rem!important;margin-bottom:.85rem!important;min-width:0}
+html.vs-a11y-high-contrast #classicTennisMetalBlock .product-option-step{background:var(--vs-option-step-bg,transparent)!important;color:var(--vs-option-ink,inherit)!important}
+#classicTennisMetalOptions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#classicTennisMetalOptions .classic-tennis-metal-choice{font:inherit;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;min-width:100px;padding:8px 13px;border:1px solid var(--vs-option-line,#e1e3e5);background:var(--vs-option-card,transparent);color:var(--vs-option-ink,inherit);border-radius:8px;cursor:pointer}
+#classicTennisMetalOptions .classic-tennis-metal-choice.is-selected{border-color:var(--vs-option-selected,#374151);box-shadow:inset 0 0 0 1px var(--vs-option-selected,#374151)}
+#classicTennisMetalOptions .classic-tennis-metal-choice:focus-visible{outline:2px solid var(--vs-option-selected,#374151);outline-offset:3px}
+#classicTennisMetalOptions .classic-tennis-metal-choice:disabled{opacity:.45;cursor:not-allowed}
+.classic-tennis-metal-swatch{width:24px;height:24px;flex:0 0 24px;border-radius:50%;border:1px solid rgba(100,100,100,.28)}
+.classic-tennis-metal-swatch--silver{background:linear-gradient(135deg,#fff,#a9adb4 48%,#e7e8eb 70%,#a2a6ae)}
+.classic-tennis-metal-swatch--gold{background:linear-gradient(135deg,#fff3bf,#c89b45 48%,#f5d78d 70%,#b78a39)}
 </style>
 </head>
 <body class="product-page-body">
@@ -746,6 +759,14 @@ html[data-versans-theme="dark"] #colorOptions .clover-color-sale {color:#f1f1f1;
             </div>
             <div class="product-option-grid product-option-grid--boxes" id="boxOptions"></div>
           </div>
+        </section>
+
+        <section class="product-size-block product-color-block vs-ed-option-group vs-ed-color-group" id="classicTennisMetalBlock" hidden aria-labelledby="classicTennisMetalHeading">
+          <div class="product-option-head">
+            <div><span class="product-option-step">1</span><h2 id="classicTennisMetalHeading">COLOR</h2></div>
+            <span class="product-option-status is-done" id="classicTennisMetalStatus" aria-live="polite"></span>
+          </div>
+          <div class="product-size-grid product-color-grid vs-ed-color-v5" id="classicTennisMetalOptions" role="group" aria-labelledby="classicTennisMetalHeading"></div>
         </section>
 
         <section class="product-size-block" id="sizeBlock" hidden aria-labelledby="sizeHeading">
@@ -989,7 +1010,7 @@ html[data-versans-theme="dark"] #colorOptions .clover-color-sale {color:#f1f1f1;
 <script src="assets/i18n.js?v=20260905-versans-v1"></script>
 <script src="/assets/complete-look.js?v=20261128-v3"></script>
 <script src="/assets/product-editorial-v13-clover.js?v=20261130-clover-bracelets-v1"></script>
-<script src="assets/product.js?v=20261202-leandro-4mm-317"></script>
+<script src="assets/product.js?v=20261204-classic-cuban-gallery-v1"></script>
 <script src="assets/product-gallery-progress.js?v=20261123-v3-autofit"></script>
 <link rel="stylesheet" href="/assets/product-editor.css?v=20261020-product-edit-v2">
 <script src="/assets/product-price-reauth.js?v=20261123-price-save-fix-v1"></script>
