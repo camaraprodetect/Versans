@@ -1,3 +1,5 @@
+// VS_ORDER_DIRECT_V2
+// VS_SITE_ONLY_V1
 'use strict';
 
 const http = require('node:http');
@@ -34,14 +36,8 @@ const INDEXNOW = require('./lib/indexnow.js');
 const { normalizeAdminRange, normalizeStoredOrderItems, aggregatePaidOrders } = require('./lib/admin-analytics.js');
 const { classifyTrafficSource, visitorSource, buildAudienceSummary } = require('./lib/visitor-analytics.js');
 const { absoluteUrl, isEmailConfigured, orderConfirmationEmail, passwordResetEmail, productAnnouncementEmail, sendEmail, termsUpdateEmail, welcomeEmail } = require('./lib/email.js');
-const {
-  buildPaidOrderPayload,
-  sendPaidOrderToGoogleSheet,
-  sendGoogleOrderItemStatusToSheet,
-  sendGoogleOrderStatusToSheet,
-  fetchGoogleOrderSnapshots,
-  pingGoogleOrdersSheet
-} = require('./lib/google-orders.js');
+const { buildPaidOrderPayload } = require('./lib/google-orders.js');
+const siteOrderDetails=require('./lib/site-order-details.js');
 const { orderItemRef, parseOrderItemRef } = require('./lib/order-item-refs.js');
 const {
   normalizeTrackingNumber,
@@ -115,22 +111,8 @@ const database = createDatabase({ root: ROOT, sqlitePath: DB_PATH });
 const financeLedger = createFinanceLedger(database);
 const adminSalesAdvanced = createSalesAdvanced(database);
 const adminSecurity=createAdminSecurity(database,{sqlitePath:DB_PATH,root:ROOT});
-async function reportSheetFailure(scope,detail){
-  try{
-    const key='sheet_alert_last_'+scope;
-    const now=Date.now(),last=Number(await database.getSchemaMeta(key)||0);
-    if(now-last<6*60*60*1000)return;
-    await database.setSchemaMeta(key,String(now));
-    const message=`Google Sheets · ${scope}: ${String(detail||'').slice(0,170)}`;
-    await adminSecurity.event('sheet_failure',null,message);
-    if(isEmailConfigured())setImmediate(()=>sendEmail({to:ADMIN_EMAIL,subject:'VerSans: בעיית סנכרון ל-Google Sheets',text:message+'\nבדוק את אזור אבטחה ותחזוקה באדמין.'}).catch(e=>console.error('Sheet failure alert failed:',e.message)));
-  }catch(e){console.error('Sheet failure logging failed:',e.message);}
-}
-async function syncProductWithAlert(slug){
-  const result=await catalogManager.syncOne(slug);
-  if(result&&result.ok===false)reportSheetFailure('products',slug+': '+String(result.error||'sync_failed')).catch(()=>{});
-  return result;
-}
+async function reportSheetFailure(){return {ok:true,disabled:true,reason:'site_only'};}
+async function syncProductWithAlert(){return {ok:true,disabled:true,reason:'site_only'};}
 
 const marketingManager=createMarketingManager(database);
 const marketingMedia=createMarketingMedia(database);
@@ -3008,88 +2990,9 @@ async function adminOrderDetailPayload(row) {
   };
 }
 
-const ADMIN_ORDER_SHEET_SNAPSHOT_TTL_MS = 2 * 60 * 1000;
-const adminOrderSheetSnapshotCache = new Map();
-
-function invalidateAdminOrderSheetSnapshot(orderRef) {
-  const key = String(orderRef || '').trim();
-  if (key) adminOrderSheetSnapshotCache.delete(key);
-}
-
-function cachedAdminOrderSheetSnapshot(orderRef, now = Date.now()) {
-  const key = String(orderRef || '').trim();
-  if (!key) return null;
-  const entry = adminOrderSheetSnapshotCache.get(key);
-  if (!entry || Number(entry.expiresAt || 0) <= now) {
-    if (entry) adminOrderSheetSnapshotCache.delete(key);
-    return null;
-  }
-  return entry.snapshot || null;
-}
-
-function storeAdminOrderSheetSnapshot(orderRef, snapshot, now = Date.now()) {
-  const key = String(orderRef || '').trim();
-  if (!key || !snapshot) return;
-  adminOrderSheetSnapshotCache.set(key, {
-    snapshot,
-    expiresAt: now + ADMIN_ORDER_SHEET_SNAPSHOT_TTL_MS
-  });
-
-  if (adminOrderSheetSnapshotCache.size > 250) {
-    for (const [cacheKey, entry] of adminOrderSheetSnapshotCache) {
-      if (Number(entry && entry.expiresAt || 0) <= now) adminOrderSheetSnapshotCache.delete(cacheKey);
-      if (adminOrderSheetSnapshotCache.size <= 200) break;
-    }
-  }
-}
-
-function googleSheetSyncError(error) {
-  const details = error && error.details && typeof error.details === 'object' ? error.details : {};
-  const raw = String(details.error || (error && error.message) || 'sheet_sync_failed');
-  const version = String(details.version || '').trim() || null;
-  let code = raw;
-
-  if (raw === 'invalid_payload' && !version) code = 'apps_script_outdated';
-  if (raw === 'unauthorized') code = 'google_sheet_secret_mismatch';
-
-  return { code, version, message: raw };
-}
-
-async function syncGoogleSheetItemStatus(order, itemIndex, completed) {
-  try {
-    return await sendGoogleOrderItemStatusToSheet(order.order_ref, itemIndex, completed);
-  } catch (error) {
-    const info = googleSheetSyncError(error);
-
-    /*
-     * V5 can tell us explicitly that the row is missing. In that case,
-     * recreate/ensure the paid-order block using the same payload, then retry.
-     * Never do this against an old Apps Script deployment because V3's
-     * duplicate finder was not reliable enough for a safe repair write.
-     */
-    if (/^V(?:[5-9]|[1-9][0-9]+)$/.test(String(info.version || '')) && info.code === 'order_not_found') {
-      await sendPaidOrderToGoogleSheet(order);
-      return sendGoogleOrderItemStatusToSheet(order.order_ref, itemIndex, completed);
-    }
-    throw error;
-  }
-}
-
-async function syncGoogleSheetOrderStatus(order, completed) {
-  try {
-    return await sendGoogleOrderStatusToSheet(order.order_ref, completed);
-  } catch (error) {
-    const info = googleSheetSyncError(error);
-    if (/^V(?:[5-9]|[1-9][0-9]+)$/.test(String(info.version || '')) && info.code === 'order_not_found') {
-      await sendPaidOrderToGoogleSheet(order);
-      return sendGoogleOrderStatusToSheet(order.order_ref, completed);
-    }
-    throw error;
-  }
-}
-
+// Order work reads the persisted checkout and completion records directly.
 async function adminOrderWorkPayload(row, prefetchedStates = null) {
-  const sheetPayload = buildPaidOrderPayload(row);
+  const sheetPayload = siteOrderDetails.localPayload(row,buildPaidOrderPayload);
   await liveProductLinks.applyLiveProductLinks(sheetPayload.items);
   const states = Array.isArray(prefetchedStates)
     ? prefetchedStates
@@ -3130,7 +3033,7 @@ async function adminOrderWorkPayload(row, prefetchedStates = null) {
     completedCount,
     itemCount: items.length,
     completed: items.length > 0 && completedCount === items.length,
-    sheetSnapshot: null
+    orderSummary: siteOrderDetails.summary(sheetPayload)
   };
 }
 
@@ -4846,47 +4749,8 @@ async function postManualPickupWebhook({ shipment, order, message, forceResend =
   return { ok: true, status: Number(response.status), shortUrl };
 }
 
-/* V47: persistent Google Sheet de-duplication.
-   Payment verification can legitimately hit the server more than once (return URL,
-   thank-you verification, refresh/retry, Demo verification). Previously each path
-   called the Sheets webhook again, which created two order blocks. The database
-   claim below is atomic, so signed-in and Guest orders are both exported once. */
-async function sendPaidOrderToGoogleSheetOnce(order) {
-  if (!order || String(order.status || '') !== 'paid') {
-    return { ok: false, skipped: true, reason: 'order_not_paid' };
-  }
-
-  const orderRef = String(order.order_ref || '').trim();
-  if (!orderRef) return { ok: false, skipped: true, reason: 'missing_order_ref' };
-
-  /* If the order was not persisted for some exceptional reason, preserve the
-     old best-effort behaviour instead of silently losing the Sheet export. */
-  const stored = await database.getOrderByRef(orderRef).catch(() => null);
-  if (!stored) return sendPaidOrderToGoogleSheet(order);
-
-  const now = Date.now();
-  const staleBefore = now - (5 * 60 * 1000);
-  const claimed = await database.claimOrderGoogleSheetSync(orderRef, now, staleBefore);
-  if (!claimed) {
-    return { ok: true, skipped: true, duplicate: true, orderRef };
-  }
-
-  try {
-    const result = await sendPaidOrderToGoogleSheet(order);
-    await database.markOrderGoogleSheetSynced(orderRef, Date.now());
-    return result;
-  } catch (error) {
-    /* A definite failure is retryable later. The atomic claim still prevents
-       simultaneous duplicate submissions during the current payment flow. */
-    reportSheetFailure('orders',`הזמנה ${orderRef}: ${String(error.message||error).slice(0,150)}`).catch(()=>{});
-    try { await database.releaseOrderGoogleSheetSync(orderRef); } catch (releaseErr) {
-      console.error(`Google Sheet sync claim release failed for ${orderRef}:`, releaseErr && releaseErr.message ? releaseErr.message : releaseErr);
-    }
-    throw error;
-  }
-}
-
-async function queueNewOrderNotificationAfterSheet(order) {
+// Paid orders are already persisted before notification.
+async function queueNewOrderNotification(order) {
   if (!order || String(order.status || '') !== 'paid') return { ok: false, skipped: true, reason: 'order_not_paid' };
   const orderRef = String(order.order_ref || '').trim();
   if (!orderRef) return { ok: false, skipped: true, reason: 'missing_order_ref' };
@@ -5222,50 +5086,7 @@ async function trackingWebhookApi(req, res, pathname) {
   return true;
 }
 
-async function googleOrderStatusWebhookApi(req, res, pathname) {
-  if (pathname !== '/api/google-orders/status') return false;
-  if (req.method !== 'POST') { json(res, 405, { ok: false, error: 'method_not_allowed' }); return true; }
-
-  const body = await readJsonBody(req, 128 * 1024);
-  const expected = String(process.env.GOOGLE_ORDERS_WEBHOOK_SECRET || '').trim();
-  const supplied = String(body && body.secret || '').trim();
-  if (!expected || !supplied || !secureTextEqual(supplied, expected)) {
-    json(res, 401, { ok: false, error: 'unauthorized' });
-    return true;
-  }
-
-  const orderRef = cleanCheckoutText(body && body.orderRef, 120);
-  const event = String(body && body.event || '').trim();
-  if (!orderRef || !['item_status_update', 'order_status_update'].includes(event)) {
-    json(res, 400, { ok: false, error: 'invalid_payload' });
-    return true;
-  }
-
-  const order = await database.getOrderByRef(orderRef);
-  if (!order) { json(res, 404, { ok: false, error: 'order_not_found' }); return true; }
-  const paidPayload = buildPaidOrderPayload(order);
-  const itemCount = Array.isArray(paidPayload.items) ? paidPayload.items.length : 0;
-  const completed = body.completed === true;
-  const now = Date.now();
-
-  if (event === 'item_status_update') {
-    const itemIndex = Number(body.itemIndex);
-    if (!Number.isInteger(itemIndex) || itemIndex < 0 || itemIndex >= itemCount) {
-      json(res, 400, { ok: false, error: 'invalid_item_index' });
-      return true;
-    }
-    await database.setOrderWorkItemStatus(Number(order.id), itemIndex, completed, 'google_sheet', now);
-    invalidateAdminOrderSheetSnapshot(orderRef);
-    json(res, 200, { ok: true, orderRef, itemIndex, completed });
-    return true;
-  }
-
-  await database.setOrderWorkItemsStatus(Number(order.id), itemCount, completed, 'google_sheet', now);
-  invalidateAdminOrderSheetSnapshot(orderRef);
-  json(res, 200, { ok: true, orderRef, completed, itemCount });
-  return true;
-}
-
+async function googleOrderStatusWebhookApi(req,res,pathname){if(pathname!=='/api/google-orders/status')return false;json(res,410,{ok:false,error:'site_only'});return true;}
 
 // Packing arrivals are separate from delivery tracking and the legacy order-work checkboxes.
 // Never infer that the order arrived solely because the carrier says 'delivered'.
@@ -5403,17 +5224,17 @@ async function adminApi(req, res, pathname, parsed) {
     json(res, 403, { ok: false, error: 'permission_denied' });
     return true;
   }
-  if (pathname === '/api/admin/product-links' && req.method === 'GET') {
+  if (pathname === '/api/admin/product-links') {
     if (!admin || !hasAdminPermission(admin,'products.edit')) { json(res,403,{ok:false,error:'permission_denied'}); return true; }
-    try {
-      const data=await liveProductLinks.loadProductLinks();
-      json(res,200,{ok:true,...data},{'Cache-Control':'no-store'});
-    } catch (error) {
-      const code=String(error.message||'');
-      json(res,503,{ok:false,error:code==='product_sheet_not_configured'?code:'product_sheet_unavailable'},{'Cache-Control':'no-store'});
-    }
+    if(req.method==='GET'){const data=await liveProductLinks.loadProductLinks();json(res,200,{ok:true,...data},{'Cache-Control':'no-store'});return true;}
+    if(req.method!=='PUT'){json(res,405,{ok:false,error:'method_not_allowed'});return true;}
+    if(!sameOriginAllowed(req)){json(res,403,{ok:false,error:'origin_not_allowed'});return true;}
+    const body=await readJsonBody(req,16384);
+    try{const result=await liveProductLinks.saveLink(body.id,body.link);await recordDashboardActivity(admin,'products','עדכון קישור ספק',result.id);json(res,200,{ok:true,...result});}
+    catch(error){json(res,error.status||500,{ok:false,error:error.status?error.message:'supplier_link_save_failed'});}
     return true;
   }
+
   // Password step-up is bound to the currently authenticated HttpOnly session,
   // not to the browser/client. A fresh password confirmation lasts five minutes.
   if(admin && pathname==='/api/admin/employees/reauth' && req.method==='POST'){
@@ -5559,7 +5380,7 @@ async function adminApi(req, res, pathname, parsed) {
     await adminSecurity.seenSession(admin,getSessionToken(req),parseCookies(req.headers.cookie)[ADMIN_DEVICE_COOKIE],req.headers['user-agent']);
     const owner=normalizeEmail(admin.email)===ADMIN_EMAIL;
     const [sessions,trash,versions,sheets,backups,events,maintenance]=await Promise.all([
-      owner?adminSecurity.allAdminSessions(hash):adminSecurity.sessions(Number(admin.id),hash),adminSecurity.recycleList(),adminSecurity.versions(),adminSecurity.sheetHealth(catalogManager.pendingSlugs()),adminSecurity.backupStatus(),adminSecurity.events(),adminSecurity.maintenance()
+      owner?adminSecurity.allAdminSessions(hash):adminSecurity.sessions(Number(admin.id),hash),adminSecurity.recycleList(),adminSecurity.versions(),Promise.resolve({disabled:true,configured:false,pendingProducts:[],pendingOrders:[],failedEvents:[]}),adminSecurity.backupStatus(),adminSecurity.events(),adminSecurity.maintenance()
     ]);
     json(res,200,{ok:true,owner,devices:sessions,trash:owner?trash:[],versions:owner?versions:[],sheets:owner?sheets:{pendingProducts:[],pendingOrders:[],failedEvents:[]},backups:owner?backups:{configured:false,latest:null},events:owner?events:[],maintenance});return true;
   }
@@ -7509,6 +7330,16 @@ async function adminApi(req, res, pathname, parsed) {
     return true;
   }
 
+  const localAssetMatch=/^\/api\/admin\/order-work\/([^/]+)\/assets\/(\d+)\/(greeting|customPhoto)$/.exec(pathname);
+  if(localAssetMatch){
+    if(req.method!=='GET'){json(res,405,{ok:false,error:'method_not_allowed'});return true;}
+    if(!admin||!hasAdminPermission(admin,'orders.view')){json(res,403,{ok:false,error:'permission_denied'});return true;}
+    let ref;try{ref=decodeURIComponent(localAssetMatch[1]);}catch{json(res,400,{ok:false,error:'invalid_order_ref'});return true;}
+    const order=await database.getOrderByRef(ref);
+    const asset=order&&siteOrderDetails.assetData(siteOrderDetails.rawItems(order)[Number(localAssetMatch[2])],localAssetMatch[3]);
+    if(!asset){json(res,404,{ok:false,error:'asset_not_found'});return true;}
+    res.writeHead(200,{'Content-Type':asset.mime,'Content-Length':asset.body.length,'Cache-Control':'private, no-store','Content-Disposition':'inline','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; sandbox",'Referrer-Policy':'no-referrer'});res.end(asset.body);return true;
+  }
   const orderWorkItemMatch = /^\/api\/admin\/order-work\/([^/]+)\/items\/(\d+)$/.exec(pathname);
   if (orderWorkItemMatch && req.method === 'POST') {
     if (!sameOriginAllowed(req)) { json(res, 403, { ok: false, error: 'origin_not_allowed' }); return true; }
@@ -7539,27 +7370,7 @@ async function adminApi(req, res, pathname, parsed) {
     const orderCompleted = itemCount > 0 && Array.from({ length: itemCount }, (_, index) => index)
       .every((index) => completedIndexes.has(index));
 
-    let sheetSynced = false;
-    let sheetError = null;
-    try {
-      const result = await syncGoogleSheetItemStatus(order, itemIndex, body.completed);
-      sheetSynced = Boolean(result && result.ok);
-      if (result && result.skipped) sheetError = result.reason || 'google_orders_not_configured';
-    } catch (error) {
-      const info = googleSheetSyncError(error);
-      sheetError = info.code;
-      console.error(`Google Sheet item status sync failed for ${order.order_ref} item ${itemIndex}:`, error && error.message ? error.message : error);
-    }
-    invalidateAdminOrderSheetSnapshot(order.order_ref);
-    json(res, 200, {
-      ok: true,
-      orderRef: order.order_ref,
-      itemIndex,
-      completed: body.completed,
-      orderCompleted,
-      sheetSynced,
-      sheetError
-    });
+    json(res,200,{ok:true,orderRef:order.order_ref,itemIndex,completed:body.completed,orderCompleted,source:"site"});
     return true;
   }
 
@@ -7580,19 +7391,7 @@ async function adminApi(req, res, pathname, parsed) {
     await database.setOrderWorkItemsStatus(Number(order.id), itemCount, body.completed, 'admin', now);
     await recordDashboardActivity(admin,'orders',body.completed?'סיום טיפול בהזמנה':'פתיחת טיפול בהזמנה',order.order_ref);
     await orderOps.activity(order,admin,body.completed?'work_completed':'work_reopened','עדכון מצב הטיפול בהזמנה');
-    let sheetSynced = false;
-    let sheetError = null;
-    try {
-      const result = await syncGoogleSheetOrderStatus(order, body.completed);
-      sheetSynced = Boolean(result && result.ok);
-      if (result && result.skipped) sheetError = result.reason || 'google_orders_not_configured';
-    } catch (error) {
-      const info = googleSheetSyncError(error);
-      sheetError = info.code;
-      console.error(`Google Sheet order status sync failed for ${order.order_ref}:`, error && error.message ? error.message : error);
-    }
-    invalidateAdminOrderSheetSnapshot(order.order_ref);
-    json(res, 200, { ok: true, orderRef: order.order_ref, completed: body.completed, itemCount, sheetSynced, sheetError });
+    json(res,200,{ok:true,orderRef:order.order_ref,completed:body.completed,itemCount,source:"site"});
     return true;
   }
 
@@ -7792,7 +7591,7 @@ async function adminApi(req, res, pathname, parsed) {
     json(res,200,{ok:true,...result,sheetSync});return true;
   }
   if (pathname === '/api/admin/catalog' && req.method === 'GET') {
-    json(res, 200, { ok: true, products: catalogManager.list(), categoryOrders:catalogManager.categoryOrders(), categoryHidden:catalogManager.hiddenCategories(), categoryHiddenFlags:catalogManager.categoryHiddenFlags(), pendingSheetIds: catalogManager.pendingSlugs(), sheetConfigured: Boolean(process.env.GOOGLE_PRODUCTS_WEBHOOK_URL && process.env.GOOGLE_PRODUCTS_WEBHOOK_SECRET) });
+    json(res, 200, { ok: true, products: catalogManager.list(), categoryOrders:catalogManager.categoryOrders(), categoryHidden:catalogManager.hiddenCategories(), categoryHiddenFlags:catalogManager.categoryHiddenFlags(), pendingSheetIds: catalogManager.pendingSlugs(), sheetConfigured: false });
     return true;
   }
   if(pathname==='/api/admin/catalog/insights' && req.method==='GET'){
@@ -8001,7 +7800,7 @@ async function adminApi(req, res, pathname, parsed) {
         todayPaidOrders,
         todayAllOrders,
         lifetimeOrders,
-        googleOrdersConfigured: Boolean(String(process.env.GOOGLE_ORDERS_WEBHOOK_URL || '').trim()),
+        googleOrdersConfigured: false,
         trackingConfigured: is17TrackConfigured(),
         customerWhatsAppConfigured: isWhatsAppConfigured('customer'),
         adminWhatsAppConfigured: isWhatsAppConfigured('admin')
@@ -8175,65 +7974,8 @@ async function adminApi(req, res, pathname, parsed) {
     return true;
   }
 
-  if (pathname === '/api/admin/order-work-sheet-status' && req.method === 'GET') {
-    try {
-      const result = await pingGoogleOrdersSheet();
-      if (result && result.skipped) {
-        json(res, 200, { ok: true, sheet: { ok: false, error: result.reason || 'google_orders_not_configured', version: null } });
-        return true;
-      }
-      const data = result && result.data || {};
-      json(res, 200, { ok: true, sheet: { ok: true, version: data.version || null, error: null } });
-    } catch (error) {
-      const info = googleSheetSyncError(error);
-      json(res, 200, { ok: true, sheet: { ok: false, version: info.version, error: info.code } });
-    }
-    return true;
-  }
-
-  if (pathname === '/api/admin/order-work-sheet-snapshots' && req.method === 'POST') {
-    if (!sameOriginAllowed(req)) { json(res, 403, { ok: false, error: 'origin_not_allowed' }); return true; }
-
-    const body = await readJsonBody(req, 512 * 1024);
-    const descriptors = Array.isArray(body && body.orders) ? body.orders.slice(0, 30) : [];
-    const now = Date.now();
-    const snapshots = {};
-    const stale = [];
-
-    for (const descriptor of descriptors) {
-      const orderRef = String(descriptor && descriptor.orderRef || '').trim();
-      if (!orderRef) continue;
-      const cached = cachedAdminOrderSheetSnapshot(orderRef, now);
-      if (cached) snapshots[orderRef] = cached;
-      else stale.push(descriptor);
-    }
-
-    let sheetSync = { ok: true, pending: false, version: null, error: null, cached: stale.length === 0 };
-
-    if (stale.length) {
-      try {
-        const result = await fetchGoogleOrderSnapshots(stale);
-        if (result && result.skipped) {
-          sheetSync = { ok: false, pending: false, version: null, error: result.reason || 'google_orders_not_configured', cached: false };
-        } else {
-          const data = result && result.data || {};
-          const fresh = data.snapshots && typeof data.snapshots === 'object' ? data.snapshots : {};
-          for (const [orderRef, snapshot] of Object.entries(fresh)) {
-            if (!snapshot) continue;
-            snapshots[orderRef] = snapshot;
-            storeAdminOrderSheetSnapshot(orderRef, snapshot, now);
-          }
-          sheetSync = { ok: true, pending: false, version: data.version || null, error: null, cached: false };
-        }
-      } catch (error) {
-        const info = googleSheetSyncError(error);
-        sheetSync = { ok: false, pending: false, version: info.version, error: info.code, cached: false };
-      }
-    }
-
-    json(res, 200, { ok: true, snapshots, sheetSync });
-    return true;
-  }
+  if(pathname==='/api/admin/order-work-sheet-status'){json(res,200,{ok:true,sheet:{ok:true,disabled:true}});return true;}
+  if(pathname==='/api/admin/order-work-sheet-snapshots'){json(res,200,{ok:true,snapshots:{},sheetSync:{ok:true,disabled:true,pending:false}});return true;}
 
   if (pathname === '/api/admin/order-work') {
     const { limit, offset } = adminPagination(parsed, 20);
@@ -8371,7 +8113,7 @@ async function adminApi(req, res, pathname, parsed) {
       completedOrders: statusCounts.green,
       partialOrders: statusCounts.partial,
       openOrders: statusCounts.red,
-      sheetSync: { ok: true, pending: true, version: null, error: null }
+      source: "site"
     });
     return true;
   }
@@ -10011,7 +9753,7 @@ const server = http.createServer(async (req, res) => {
           customer_json: JSON.stringify(customer),
           amount_agorot: amountAgorot,
           currency: String(result.currency || 'ILS'),
-          items_json: JSON.stringify(Array.isArray(body.items) ? body.items : []),
+          items_json: siteOrderDetails.serializeCheckoutItems(body.items,String(result.order||''),buildPaidOrderPayload),
           status: 'paid',
           created_at: now,
           paid_at: now,
@@ -10066,7 +9808,7 @@ const server = http.createServer(async (req, res) => {
 
         if (persistedDemoOrder) {
           postPaymentTasks.push(
-            queueNewOrderNotificationAfterSheet(persistedDemoOrder)
+            queueNewOrderNotification(persistedDemoOrder)
               .catch((notifyErr) => {
                 console.error(`Demo new-order notification queue failed for ${demoOrder.order_ref}:`, notifyErr && notifyErr.message ? notifyErr.message : notifyErr);
                 return null;
@@ -10076,13 +9818,6 @@ const server = http.createServer(async (req, res) => {
           console.error(`Demo new-order notification skipped because order ${demoOrder.order_ref} was not persisted`);
         }
 
-        postPaymentTasks.push(
-          sendPaidOrderToGoogleSheetOnce(paidDemoOrder)
-            .catch((sheetErr) => {
-              console.error(`Google demo order sync failed for ${demoOrder.order_ref}:`, sheetErr);
-              return null;
-            })
-        );
 
         postPaymentTasks.push(
           sendOrderConfirmationForOrder(paidDemoOrder)
@@ -10141,7 +9876,7 @@ const server = http.createServer(async (req, res) => {
         guestUsername: guestIdentity ? guestIdentity.username : null,
         amountAgorot,
         currency: String(result.currency || 'ILS'),
-        itemsJson: JSON.stringify(Array.isArray(body.items) ? body.items : []),
+        itemsJson: siteOrderDetails.serializeCheckoutItems(body.items,String(result.order||''),buildPaidOrderPayload),
         couponId: coupon ? Number(coupon.id) : null,
         couponCode: creatorCoupon ? String(creatorCoupon.code) : (managedCoupon ? String(managedCoupon.code) : (prizeCoupon?String(prizeCoupon.code):(coupon ? String(coupon.code) : null))),
         couponDiscountAgorot: amountToAgorot(result.couponDiscount || 0) || 0,
@@ -10195,18 +9930,7 @@ const server = http.createServer(async (req, res) => {
           try {
             const storedDemoOrder = await database.getOrderByRef(orderRef);
             if (storedDemoOrder && String(storedDemoOrder.status || '') === 'paid') {
-              await Promise.all([
-                queueNewOrderNotificationAfterSheet(storedDemoOrder)
-                  .catch((notifyErr) => {
-                    console.error(`Demo verify notification retry failed for ${orderRef}:`, notifyErr && notifyErr.message ? notifyErr.message : notifyErr);
-                    return null;
-                  }),
-                sendPaidOrderToGoogleSheetOnce(storedDemoOrder)
-                  .catch((sheetErr) => {
-                    console.error(`Demo verify Google Sheet retry failed for ${orderRef}:`, sheetErr);
-                    return null;
-                  })
-              ]);
+              await queueNewOrderNotification(storedDemoOrder).catch(notifyErr=>console.error('Demo verify notification retry failed:',notifyErr.message));
             }
           } catch (retryErr) {
             console.error(`Demo verify post-payment retry failed for ${orderRef}:`, retryErr && retryErr.message ? retryErr.message : retryErr);
@@ -10282,13 +10006,8 @@ const server = http.createServer(async (req, res) => {
             };
             // Trigger Grok immediately after the order is marked paid. Google Sheets
             // remains best-effort and cannot delay or suppress the notification.
-            try { await queueNewOrderNotificationAfterSheet(paidOrder); }
+            try { await queueNewOrderNotification(paidOrder); }
             catch (notifyErr) { console.error(`New-order notification queue failed for ${order.order_ref}:`, notifyErr && notifyErr.message ? notifyErr.message : notifyErr); }
-            try {
-              await sendPaidOrderToGoogleSheetOnce(paidOrder);
-            } catch (sheetErr) {
-              console.error(`Google order sync failed for ${order.order_ref}:`, sheetErr);
-            }
             try {
               await sendOrderConfirmationForOrder(paidOrder);
             } catch (emailErr) {
@@ -10443,7 +10162,7 @@ setInterval(async () => {
 }, 30 * 60 * 1000).unref();
 
 // Retry any queued product-sheet updates when Sheets is temporarily unavailable.
-setInterval(() => { catalogManager.syncPending().then(results=>{for(const [slug,r] of Object.entries(results||{}))if(r&&r.ok===false)reportSheetFailure('products',slug+': '+String(r.error||'sync_failed')).catch(()=>{});}).catch(err => console.error('Product-sheet sync retry:',err)); }, 5 * 60 * 1000).unref();
+// External catalog sync retired.
 
 // New-order WhatsApp is event-driven: the paid-order flow posts the webhook
 // immediately after the paid order is persisted. Google Sheets is independent.
@@ -10483,6 +10202,7 @@ async function start() {
   await adminDashboard.init();
   await adminCreatorCrm.init();
   await catalogManager.init();
+  await liveProductLinks.configure(database,catalogManager);
   await adminTools.ensure();
   await taskWorkflow.ensure();
   await adminReporting.init();

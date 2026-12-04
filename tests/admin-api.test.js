@@ -1,3 +1,4 @@
+// VS_SITE_ONLY_V1
 'use strict';
 
 const test = require('node:test');
@@ -91,11 +92,9 @@ test('protected admin shell is served for approved admin routes', async () => {
     }
     const privateLinks = await fetch(running.baseUrl + '/api/admin/product-links');
     assert.equal(privateLinks.status,403);
-    if(!process.env.GOOGLE_PRODUCT_LINKS_SERVICE_ACCOUNT_JSON){
-      const missing = await fetch(running.baseUrl + '/api/admin/product-links',{headers:adminHeaders(fixture.token)});
-      assert.equal(missing.status,503);
-      assert.equal((await missing.json()).error,'product_sheet_not_configured');
-    }
+    const localLinks = await fetch(running.baseUrl + '/api/admin/product-links',{headers:adminHeaders(fixture.token)});
+    assert.equal(localLinks.status,200);
+    const localData=await localLinks.json();assert.equal(localData.source,'site');assert(Array.isArray(localData.rows));
     const removedTraffic = await fetch(running.baseUrl + '/admin/traffic', { headers: adminHeaders(fixture.token), redirect: 'manual' });
     assert.equal(removedTraffic.status, 404);
     const unknown = await fetch(running.baseUrl + '/admin/not-a-page', { headers: adminHeaders(fixture.token), redirect: 'manual' });

@@ -1,3 +1,5 @@
+// VS_ORDER_DIRECT_V2
+// VS_SITE_ONLY_V1
 (function () {
   'use strict';
 
@@ -151,12 +153,12 @@
     sales: ['מכירות', 'נתוני הכנסות ומוצרים על בסיס הזמנות ששולמו בלבד'],
     income: ['מערכת הכנסות', 'הכנסות ששולמו, החזרים מתועדים והכנסה נטו'],
     expenses: ['מערכת הוצאות', 'עריכה וביטול מתועד, הוצאות חודשיות, קטגוריות וייצוא לרואה חשבון'],
-    orders: ['טיפול בהזמנות', 'טיפול, Tracking, Google Sheets ופרטי הזמנה במקום אחד'],
-    'order-work': ['טיפול בהזמנות', 'טיפול, Tracking, Google Sheets ופרטי הזמנה במקום אחד'],
+    orders: ['טיפול בהזמנות', 'טיפול, מעקב ופרטי הזמנה במקום אחד'],
+    'order-work': ['טיפול בהזמנות', 'טיפול, מעקב ופרטי הזמנה במקום אחד'],
     arrivals: ['הגעת הזמנות', 'מה הגיע, מה חסר וקליטה לפי הסריקות הקיימות'],
     anomalies: ['הזמנות חריגות', 'זיהוי הזמנות כפולות, סכומים לא סבירים וניסיונות תשלום חוזרים'],
-    products: ['ניהול מוצרים', 'הוספה, עריכה, מחיקה וסנכרון קטלוג עם Google Sheets'],
-    'product-links': ['קישורי מוצרים', 'תצוגה חיה של גיליון קישורי המוצרים'],
+    products: ['ניהול מוצרים', 'הוספה, עריכה ומחיקה של מוצרים באתר'],
+    'product-links': ['קישורי מוצרים', 'ניהול קישורי ספקים באתר'],
     marketing: ['שיווק ומבצעים','קופונים, מבצעי כמות, פופ־אפים, באנרים וקמפיינים'],
     creators: ['יוצרי תוכן', 'ניהול הרשאות, קודי יוצרים ומכירות'],
     customers: ['לקוחות', 'משתמשים רשומים, רכישות והוצאות מצטברות'],
@@ -447,7 +449,7 @@
     var approved=await adminConfirm({title:'לבטל את הפעולה האחרונה?',message:undoButton.title+' — השינוי ישוחזר רק אם לא נערך שוב מאז.',confirmText:'כן, בטל פעולה',cancelText:'השאר כפי שהוא',icon:'↶'});
     if(!approved)return;
     undoButton.disabled=true;
-    try{var result=await apiAction('/api/admin/catalog/undo','POST',{});showToast('הפעולה בוטלה: '+result.label);await renderCurrentPage();if(result.sheetSync&&result.sheetSync.ok===false)showToast('הפעולה שוחזרה בחנות; הסנכרון לגיליון ממתין.');}
+    try{var result=await apiAction('/api/admin/catalog/undo','POST',{});showToast('הפעולה בוטלה: '+result.label);await renderCurrentPage();}
     catch(e){showToast(e.code==='undo_conflict'?'המוצר השתנה מאז. לא ניתן לבטל בלי לדרוס שינויים חדשים.':e.code==='undo_unavailable'?'אין כרגע פעולה זמינה לביטול.':'הביטול נכשל: '+e.message);}
     finally{await refreshCatalogUndo();}
   });
@@ -1960,7 +1962,7 @@
     [
       ['/admin/visitors', 'מבקרים', 'Online + Lifetime'],
       ['/admin/sales', 'מכירות', 'Paid בלבד'],
-      ['/admin/order-work', 'טיפול בהזמנות', 'Tracking + Google Sheets'],
+      ['/admin/order-work', 'טיפול בהזמנות', 'מעקב וטיפול באתר'],
       ['/admin/products', 'מוצרים', 'דירוג מכירות'],
       ['/admin/creators', 'יוצרי תוכן', 'קודים ומכירות'],
       ['/admin/customers', 'לקוחות', 'הוצאות והזמנות'],
@@ -3055,22 +3057,12 @@
 
     var links = make('div', 'admin-order-work-full-asset__links');
     if (preview) links.appendChild(orderWorkLink(preview, 'פתיחת תמונה'));
-    if (linkUrl && linkUrl !== preview) links.appendChild(orderWorkLink(linkUrl, 'קישור Drive'));
+    if (linkUrl && linkUrl !== preview) links.appendChild(orderWorkLink(linkUrl, 'פתיחת קובץ'));
     if (!preview && !linkUrl) links.appendChild(make('span', 'admin-order-work-value--empty', '-'));
     wrap.appendChild(links);
     return wrap;
   }
 
-  function sheetSyncLabel(sync) {
-    if (sync && sync.pending) return 'Google Sheets נטען ברקע';
-    if (sync && sync.ok && sync.version) return 'Google Sheets ' + String(sync.version) + ' מחובר';
-    if (sync && sync.ok) return 'Google Sheets מחובר';
-    var error = sync && sync.error || '';
-    if (error === 'apps_script_outdated' || error === 'invalid_payload') return 'צריך לפרוס את Apps Script V9';
-    if (error === 'google_orders_not_configured') return 'Google Sheets לא מוגדר בשרת';
-    if (error === 'google_sheet_secret_mismatch' || error === 'unauthorized') return 'Secret של Google Sheets לא תואם';
-    return 'Google Sheets לא מסונכרן';
-  }
 
   function orderWorkActionButton(label, className, onClick) {
     var button = make('button', 'admin-order-work-action' + (className ? ' ' + className : ''), label);
@@ -3349,7 +3341,7 @@
     cardEl.setAttribute('data-fulfillment-state', orderWorkFulfillmentState(order));
 
     var items = Array.isArray(order.items) ? order.items : [];
-    var snapshot = order.sheetSnapshot || null;
+    var snapshot = order.orderSummary || null;
 
     /* Header: treatment + Track state together, but clearly separate. */
     var head = make('div', 'admin-order-work-card__head admin-order-work-card__head--organized admin-order-work-card__head--full');
@@ -3475,7 +3467,7 @@
     var itemChecks = [];
 
     items.forEach(function (item, position) {
-      var sheetItem = item.sheet || {};
+
       var row = make('article', 'admin-order-work-item admin-order-work-item--organized admin-order-work-item--sheetlike vs-order-item-compact');
 
       var top = make('div', 'admin-order-work-item__top admin-order-work-item__top--organized admin-order-work-item__top--sheetlike');
@@ -3490,23 +3482,23 @@
       var checkText = make('span', 'vs-order-check-text', item.completed ? 'בוצע' : 'ממתין');
       checkWrap.appendChild(checkText);
 
-      var productImageUrl = sheetItem.productImageUrl || item.imageUrl || '';
+      var productImageUrl = item.imageUrl || '';
       var thumb = orderWorkImage(productImageUrl, item.productName || 'מוצר', 'admin-order-work-item__main-image');
 
       var itemTitle = make('div', 'admin-order-work-item__title');
-      itemTitle.appendChild(make('strong', '', sheetItem.productName || item.productName || item.productId || 'מוצר'));
+      itemTitle.appendChild(make('strong', '', item.productName || item.productId || 'מוצר'));
 
-      var selection = sheetItem.selectionsText || item.selectionsText || '';
+      var selection = item.selectionsText || '';
       if (selection) itemTitle.appendChild(make('small', 'vs-order-selection', selection));
 
-      var itemOrderRef = sheetItem.itemOrderRef || item.itemOrderRef || '';
+      var itemOrderRef = item.itemOrderRef || '';
       if (itemOrderRef) itemTitle.appendChild(make('small', 'admin-order-work-item__ref', itemOrderRef));
 
-      var productLinkTop = orderWorkLink(item.productLinkLive ? item.productLink : (sheetItem.productLink || item.productLink || ''), 'קישור מוצר ↗');
+      var productLinkTop = orderWorkLink(item.productLink || '', 'קישור מוצר ↗');
       if (productLinkTop.tagName !== 'A') productLinkTop.textContent = 'אין קישור';
       var serial = make('span', 'vs-order-item-number', String(position + 1));
       serial.setAttribute('aria-label', 'מוצר ' + (position + 1) + ' מתוך ' + items.length);
-      var quantity = sheetItem.quantity || item.quantity || 1;
+      var quantity = item.quantity || 1;
       var qty = make('div', 'vs-order-item-qty');
       qty.append(make('span', '', 'כמות'), make('strong', '', '×' + quantity));
       if (Number(quantity) > 1) qty.classList.add('is-multiple');
@@ -3515,9 +3507,9 @@
       more.setAttribute('aria-expanded', 'false');
       var details = make('div', 'vs-order-item-detail-fields');
       details.hidden = true;
-      details.appendChild(orderWorkField('מחיר מוצר', moneyValue(sheetItem.unitPrice != null ? sheetItem.unitPrice : item.unitPrice, order.currency)));
-      details.appendChild(orderWorkField('סה״כ שורה', moneyValue(sheetItem.lineTotal != null ? sheetItem.lineTotal : item.lineTotal, order.currency)));
-      details.appendChild(orderWorkField('תאריך הזמנה', sheetItem.orderDate || (order.paidAt ? dateTime(order.paidAt) : dateTime(order.createdAt))));
+      details.appendChild(orderWorkField('מחיר מוצר', moneyValue(item.unitPrice, order.currency)));
+      details.appendChild(orderWorkField('סה״כ שורה', moneyValue(item.lineTotal, order.currency)));
+      details.appendChild(orderWorkField('תאריך הזמנה', (order.paidAt ? dateTime(order.paidAt) : dateTime(order.createdAt))));
       more.addEventListener('click', function () {
         details.hidden = !details.hidden;
         more.setAttribute('aria-expanded', details.hidden ? 'false' : 'true');
@@ -3527,8 +3519,8 @@
       row.append(top, details);
 
       /* Only product-specific fields that actually belong to this product. */
-      var selectionImageUrl = sheetItem.selectionImageUrl || item.selectionImageUrl || '';
-      var personalization = sheetItem.personalizationText || orderWorkPersonalization(item) || '';
+      var selectionImageUrl = item.selectionImageUrl || '';
+      var personalization = orderWorkPersonalization(item) || '';
 
       if (selectionImageUrl || personalization || item.needsGreeting || item.needsCustomPhoto) {
         var relevant = make('div', 'admin-order-work-relevant admin-order-work-relevant--sheetlike');
@@ -3550,15 +3542,15 @@
           var greetingFallback = item.greeting && item.greeting.dataUrl || '';
           relevant.appendChild(orderWorkAssetFull(
             'תמונת ברכה',
-            sheetItem.greetingImageUrl || '',
-            sheetItem.greetingDriveUrl || '',
+            item.greetingImageUrl || '',
+            item.greetingImageUrl || '',
             greetingFallback
           ));
           relevant.appendChild(orderWorkField(
             'קישור ברכה',
             orderWorkLink(
-              sheetItem.greetingDriveUrl || greetingFallback,
-              sheetItem.greetingDriveUrl ? 'פתיחת קובץ Drive ↗' : (greetingFallback ? 'פתיחת תמונה ↗' : '-')
+              item.greetingImageUrl || greetingFallback,
+              item.greetingImageUrl ? 'פתיחת תמונה ↗' : (greetingFallback ? 'פתיחת תמונה ↗' : '-')
             )
           ));
         }
@@ -3567,15 +3559,15 @@
           var photoFallback = item.customPhoto && item.customPhoto.dataUrl || '';
           relevant.appendChild(orderWorkAssetFull(
             'תמונת לקוח',
-            sheetItem.customPhotoImageUrl || '',
-            sheetItem.customPhotoDriveUrl || '',
+            item.customPhotoImageUrl || '',
+            item.customPhotoImageUrl || '',
             photoFallback
           ));
           relevant.appendChild(orderWorkField(
             'קישור תמונת לקוח',
             orderWorkLink(
-              sheetItem.customPhotoDriveUrl || photoFallback,
-              sheetItem.customPhotoDriveUrl ? 'פתיחת קובץ Drive ↗' : (photoFallback ? 'פתיחת תמונה ↗' : '-')
+              item.customPhotoImageUrl || photoFallback,
+              item.customPhotoImageUrl ? 'פתיחת תמונה ↗' : (photoFallback ? 'פתיחת תמונה ↗' : '-')
             )
           ));
         }
@@ -3601,15 +3593,7 @@
           item.completed = next;
           if (typeof result.orderCompleted === 'boolean') orderCheck.checked = result.orderCompleted;
 
-          if (result.sheetSynced === false) {
-            showToast(
-              result.sheetError === 'apps_script_outdated'
-                ? 'נשמר באדמין. צריך לפרוס את Apps Script V9 כדי שהווי יעבור ל-Google Sheet'
-                : 'נשמר באדמין, אבל הסנכרון ל-Google Sheet נכשל'
-            );
-          } else {
-            showToast('עודכן באדמין וב-Google Sheet');
-          }
+          showToast('העדכון נשמר באתר');
         } catch (error) {
           input.checked = !next;
           item.completed = !next;
@@ -3628,7 +3612,7 @@
     /* Exact raw Sheet lines stay connected/visible when Sheet data has loaded. */
     if (snapshot) {
       var raw = make('section', 'admin-order-work-sheet-raw admin-order-work-sheet-raw--organized admin-order-work-sheet-raw--visible');
-      raw.appendChild(make('h3', 'admin-order-work-section__title', 'נתוני Google Sheet'));
+      raw.appendChild(make('h3', 'admin-order-work-section__title', 'נתוני הזמנה'));
 
       var rawGrid = make('div', 'admin-order-work-sheet-raw__grid admin-order-work-sheet-raw__grid--visible');
       rawGrid.appendChild(orderWorkField('כותרת הזמנה', snapshot.titleText || '-'));
@@ -3692,15 +3676,7 @@
 
         items.forEach(function (item) { item.completed = next; });
 
-        if (result.sheetSynced === false) {
-          showToast(
-            result.sheetError === 'apps_script_outdated'
-              ? 'נשמר באדמין. צריך לפרוס את Apps Script V9 כדי שהווי יעבור ל-Google Sheet'
-              : 'נשמר באדמין, אבל הסנכרון ל-Google Sheet נכשל'
-          );
-        } else {
-          showToast('כל ההזמנה עודכנה גם ב-Google Sheet');
-        }
+        showToast('העדכון נשמר באתר');
       } catch (error) {
         itemChecks.forEach(function (entry, index) {
           entry.input.checked = previous[index];
@@ -3718,93 +3694,7 @@
     return cardEl;
   }
 
-  function mergeOrderWorkSheetSnapshot(order, snapshot) {
-    if (!order || !snapshot) return order;
-    order.sheetSnapshot = snapshot;
-
-    if (Array.isArray(snapshot.items)) {
-      var byIndex = {};
-      snapshot.items.forEach(function (item) {
-        byIndex[Number(item.itemIndex)] = item;
-      });
-
-      order.items = (order.items || []).map(function (item) {
-        var copy = Object.assign({}, item);
-        copy.sheet = byIndex[Number(item.itemIndex)] || null;
-        return copy;
-      });
-    }
-
-    return order;
-  }
-
-  function loadOrderWorkSheetSnapshotsInBackground(orders, viewKey, syncNode) {
-    if (!Array.isArray(orders) || !orders.length) {
-      if (syncNode) {
-        syncNode.className = 'admin-order-work-sync-state is-ok';
-        syncNode.textContent = 'אין הזמנות לטעינה';
-      }
-      return;
-    }
-
-    var descriptors = orders.map(function (order) {
-      return {
-        orderRef: order.orderRef,
-        items: (order.items || []).map(function (item) {
-          return {
-            itemIndex: item.itemIndex,
-            productId: item.productId,
-            productSlug: item.productSlug,
-            productName: item.productName,
-            productLink: item.productLink || '',
-            needsGreeting: item.needsGreeting === true,
-            needsCustomPhoto: item.needsCustomPhoto === true,
-            needsPersonalization: item.needsPersonalization === true
-          };
-        })
-      };
-    });
-
-    apiAction('/api/admin/order-work-sheet-snapshots', 'POST', { orders: descriptors })
-      .then(function (result) {
-        var currentKey = [
-          state.ranges.orderWork || '30d',
-          state.orderWorkStatus || 'all',
-          state.offsets.orderWork || 0
-        ].join('|');
-        if (currentKey !== viewKey) return;
-
-        var snapshots = result && result.snapshots || {};
-
-        orders.forEach(function (order) {
-          var snapshot = snapshots[order.orderRef];
-          if (!snapshot) return;
-
-          mergeOrderWorkSheetSnapshot(order, snapshot);
-
-          var cards = document.querySelectorAll('[data-order-work-ref]');
-          for (var i = 0; i < cards.length; i += 1) {
-            if (cards[i].getAttribute('data-order-work-ref') === String(order.orderRef || '')) {
-              cards[i].replaceWith(renderOrderWorkCard(order));
-              break;
-            }
-          }
-        });
-
-        if (syncNode) {
-          var sync = result && result.sheetSync || {};
-          syncNode.className = 'admin-order-work-sync-state' + (sync.ok ? ' is-ok' : ' is-error');
-          syncNode.textContent = sheetSyncLabel(sync);
-        }
-      })
-      .catch(function () {
-        if (syncNode) {
-          syncNode.className = 'admin-order-work-sync-state is-error';
-          syncNode.textContent = 'Google Sheets לא נטען';
-        }
-      });
-  }
-
+  // Orders arrive fully populated from the local admin API.
   function advancedOrderFiltersPanel() {
     var filters=state.advancedOrderFilters;
     var section=make('section','admin-advanced-orders');
@@ -3882,8 +3772,7 @@
     var topTools = make('div', 'admin-order-work-top-tools');
 
     var toolbar = make('div', 'admin-toolbar admin-order-work-syncbar admin-order-work-syncbar--compact');
-    var sync = data.sheetSync || {};
-    var syncNode = make('span', 'admin-order-work-sync-state' + (sync.pending ? '' : (sync.ok ? ' is-ok' : ' is-error')), sheetSyncLabel(sync));
+    var syncNode = make('span', 'admin-order-work-sync-state is-ok', 'מעודכן באתר');
     toolbar.appendChild(syncNode);
     toolbar.appendChild(make(
       'span',
@@ -3905,8 +3794,7 @@
     frag.appendChild(renderPagination({ count: data.count, limit: data.limit, offset: data.offset, onChange: function (next) { state.offsets.orderWork = next; renderCurrentPage(); } }));
     content.replaceChildren(frag);
 
-    var viewKey = [range, workStatus, offset, JSON.stringify(state.advancedOrderFilters)].join('|');
-    loadOrderWorkSheetSnapshotsInBackground(data.orders || [], viewKey, syncNode);
+
     await maybeOpenRequestedOrder();
   }
 
@@ -4119,9 +4007,7 @@
         var out=await apiAction(endpoint,editing?'PUT':'POST',{product:record,saveAsDraft:saveAsDraft?saveAsDraft.checked:false});
         backdrop.remove();
         await renderProductsPage();
-        if(out.sheetSync && !out.sheetSync.ok) {
-          alert('המוצר נשמר בחנות, אבל הסנכרון ל-Google Sheets ממתין: '+out.sheetSync.error+'\nאפשר ללחוץ על "סנכרן לגיליון" לנסות שוב.');
-        }
+        
       }catch(err){message.textContent='לא ניתן לשמור: '+(err.message||'שגיאה');}
       finally{submit.disabled=false}
     });
@@ -4280,7 +4166,7 @@
       }));
       tools.appendChild(catalogButton('מחיקה','admin-catalog-danger',async function(){
         if(!window.confirm('למחוק את '+catalogTitle(p)+' מהחנות?\nהזמנות קיימות לא יימחקו.'))return;
-        try{var result=await apiAction('/api/admin/catalog/'+encodeURIComponent(p.slug),'DELETE');await renderProductsPage();if(result.sheetSync&&!result.sheetSync.ok)alert('המוצר הוסר מהחנות, אבל מחיקתו מהגיליון ממתינה לסנכרון.');}
+        try{var result=await apiAction('/api/admin/catalog/'+encodeURIComponent(p.slug),'DELETE');await renderProductsPage();}
         catch(e){alert('לא ניתן למחוק: '+e.message)}
       }));
       card.append(picture,meta,tools);card.appendChild(checkWrap);
@@ -4398,9 +4284,9 @@
     var head=make('div','admin-catalog-heading');
     var title=make('div');title.appendChild(make('h2','','ניהול קטלוג'));title.appendChild(make('p','',catalogItemsCache.length+' מוצרים בחנות · עריכה, הוספה ומחיקה עם עדכון מיידי באתר'));
     var buttons=make('div','admin-catalog-heading-actions');buttons.appendChild(catalogButton('+ הוסף מוצר','admin-catalog-primary',function(){openCatalogEditor(null)}));
-    var sync=catalogButton('סנכרן לגיליון','',async function(){sync.disabled=true;try{var res=await apiAction('/api/admin/catalog/sync','POST',{});await renderProductsPage();if((res.pendingSheetIds||[]).length)alert('יש עדיין '+res.pendingSheetIds.length+' מוצרים הממתינים לסנכרון. יש לבדוק את הגדרת Webhook.');}catch(err){alert(err.message)}finally{sync.disabled=false}});
-    buttons.appendChild(sync);buttons.appendChild(catalogButton('קישורי מוצרים','',function(){window.location.href='/admin/product-links';}));head.append(title,buttons);wrap.appendChild(head);
-    var info=make('p','admin-catalog-hint', result.sheetConfigured?'שינויים נשמרים במסד הנתונים ונשלחים לגיליון "קישורי מוצרים".':'שינויים בחנות נשמרים. כדי לעדכן גם את Google Sheets, יש להגדיר GOOGLE_PRODUCTS_WEBHOOK_URL ו-GOOGLE_PRODUCTS_WEBHOOK_SECRET ב-Render.');wrap.appendChild(info);
+
+    buttons.appendChild(catalogButton('קישורי מוצרים','',function(){window.location.href='/admin/product-links';}));head.append(title,buttons);wrap.appendChild(head);
+    var info=make('p','admin-catalog-hint','כל השינויים נשמרים באתר בלבד.');wrap.appendChild(info);
     wrap.appendChild(renderCategoryVisibilityManager(result));
     var search=make('input','admin-catalog-search');search.type='search';search.placeholder='חיפוש לפי שם מוצר, מזהה, מק"ט או קטגוריה';search.value=catalogSearchText;search.setAttribute('aria-label','חיפוש מוצרים');
     var gridHolder=make('div');
@@ -4615,27 +4501,24 @@
   }
 
   async function renderProductLinksPage() {
-    if (!hasCapability('products.edit')) throw new Error('permission_denied');
-    var sheetUrl='https://docs.google.com/spreadsheets/d/1R027x8Di2X7Rbf-3NnZz_tbESlgx9o0pzl1kgvCpKoQ/edit?gid=1810220923#gid=1810220923';
+    if(!hasCapability('products.edit'))throw new Error('permission_denied');
     var panel=make('section','admin-catalog-section product-links-panel');
-    var head=make('div','admin-catalog-heading');
-    var title=make('div');title.append(make('h2','','קישורי מוצרים'),make('p','','הנתונים מוצגים מהגיליון המקורי לפי סדר השורות. לעריכה מלאה, פתחו את Google Sheets.'));
-    var actions=make('div','admin-catalog-heading-actions');
-    var back=make('a','admin-catalog-btn','חזרה למוצרים');back.href='/admin/products';
-    var open=make('a','admin-catalog-btn admin-catalog-primary','פתיחה ועריכה ב-Google Sheets ↗');open.href=sheetUrl;open.target='_blank';open.rel='noopener noreferrer';
-    var refresh=catalogButton('רענון נתונים','',function(){load();});actions.append(back,open,refresh);head.append(title,actions);
-    var status=make('p','admin-catalog-hint','טוען את הגיליון…');status.setAttribute('role','status');
-    var filter=make('input','admin-catalog-search');filter.type='search';filter.placeholder='חיפוש לפי מספר או שם מוצר';filter.setAttribute('aria-label','חיפוש בקישורי מוצרים');
-    var scroller=make('div','product-links-scroll');var table=make('table','product-links-grid');table.setAttribute('dir','rtl');
-    var thead=make('thead'),header=make('tr');['#','מספר מוצר','שם מוצר','קישור מוצר','תמונת מוצר'].forEach(function(label){var th=make('th','',label);th.scope='col';header.appendChild(th);});thead.appendChild(header);var tbody=make('tbody');table.append(thead,tbody);scroller.appendChild(table);
-    panel.append(head,status,filter,scroller);content.replaceChildren(panel);
-    var rows=[], fingerprint=null, busy=false;
-    function safeUrl(value){try{var u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password?u.href:'';}catch(e){return '';}}
-    function draw(){var q=filter.value.trim().toLowerCase();var fragment=document.createDocumentFragment();rows.forEach(function(row){if(q&&!(row.id+' '+row.name+' '+row.row).toLowerCase().includes(q))return;var tr=make('tr');tr.append(make('td','product-links-row-number',String(row.row)),make('td','',row.id),make('td','',row.name));var linkCell=make('td'),url=safeUrl(row.link);if(url){var a=make('a','',row.linkLabel||'קישור מוצר');a.href=url;a.target='_blank';a.rel='noopener noreferrer';linkCell.appendChild(a);}else{linkCell.textContent=row.linkLabel||'—';}var imageCell=make('td'),image=safeUrl(row.image);if(image){var img=make('img');img.src=image;img.alt=row.name||'תמונת מוצר';img.loading='lazy';img.referrerPolicy='no-referrer';imageCell.appendChild(img);}tr.append(linkCell,imageCell);fragment.appendChild(tr);});tbody.replaceChildren(fragment);}
-    async function load(){if(busy||!panel.isConnected)return;busy=true;refresh.disabled=true;try{var data=await api('/api/admin/product-links');if(!panel.isConnected)return;var next=JSON.stringify(data.rows||[]);if(next!==fingerprint){rows=data.rows||[];fingerprint=next;draw();}status.textContent=rows.length+' שורות · עדכון אחרון '+new Date(data.fetchedAt).toLocaleTimeString('he-IL')+' · רענון אוטומטי';}catch(err){if(!panel.isConnected)return;status.textContent=(err.code==='product_sheet_not_configured'||err.message==='product_sheet_not_configured')?'נדרש חיבור קריאה מאומת של Google Sheets בשרת. אפשר לפתוח את הגיליון המקורי באמצעות הכפתור למעלה.':'לא ניתן לרענן כרגע את הגיליון. '+(fingerprint?'מוצגים הנתונים מהעדכון המוצלח האחרון.':'אפשר לפתוח את הגיליון המקורי.');}finally{busy=false;refresh.disabled=false;}}
-    filter.addEventListener('input',draw);
-    var timer=setInterval(function(){if(!panel.isConnected){clearInterval(timer);return;}if(!document.hidden)load();},20000);
-    await load();
+    var head=make('div','admin-catalog-heading'),title=make('div');
+    title.append(make('h2','','קישורי ספקים'),make('p','','הקישורים נשמרים במסד הנתונים של האתר ומשמשים בטיפול בהזמנות.'));
+    var actions=make('div','admin-catalog-heading-actions'),back=make('a','admin-catalog-btn','חזרה למוצרים');back.href='/admin/products';actions.appendChild(back);head.append(title,actions);
+    var status=make('p','admin-catalog-hint','טוען מוצרים…');status.setAttribute('role','status');
+    var filter=make('input','admin-catalog-search');filter.type='search';filter.placeholder='חיפוש לפי מספר או שם מוצר';filter.setAttribute('aria-label','חיפוש מוצרים');
+    var missing=make('label','catalog-draft-check'),check=make('input');check.type='checkbox';missing.append(check,make('span','','הצג רק מוצרים ללא קישור ספק תקין'));
+    var scroller=make('div','product-links-scroll'),table=make('table','product-links-grid'),thead=make('thead'),header=make('tr'),tbody=make('tbody');
+    ['מספר מוצר','שם מוצר','קישור ספק','תמונת מוצר'].forEach(function(x){var th=make('th','',x);th.scope='col';header.appendChild(th)});thead.appendChild(header);table.append(thead,tbody);scroller.appendChild(table);panel.append(head,status,filter,missing,scroller);content.replaceChildren(panel);
+    var rows=[];
+    function draw(){var q=filter.value.trim().toLowerCase(),frag=document.createDocumentFragment();rows.forEach(function(row){if((check.checked&&!row.missing)||(q&&!(row.id+' '+row.name+' '+row.category).toLowerCase().includes(q)))return;
+      var tr=make('tr'),c=make('td'),imgCell=make('td');tr.append(make('td','',row.id),make('td','',row.name));
+      if(row.missing)c.appendChild(make('span','admin-catalog-hint','חסר קישור ספק'));else{var a=make('a','','פתיחת קישור ↗');a.href=row.link;a.target='_blank';a.rel='noopener noreferrer';c.appendChild(a);}
+      var edit=catalogButton('עריכה','',function(){var input=make('input','admin-catalog-search');input.type='url';input.dir='ltr';input.value=row.link||'';input.setAttribute('aria-label','קישור ספק '+row.name);var save=catalogButton('שמירה','admin-catalog-primary',async function(){save.disabled=true;try{var out=await apiAction('/api/admin/product-links','PUT',{id:row.id,link:input.value.trim()});row.link=out.link;row.missing=!out.link;draw();showToast('קישור הספק נשמר באתר');}catch(e){showToast('לא ניתן לשמור את הקישור: '+e.message);save.disabled=false;}});c.replaceChildren(input,save,catalogButton('ביטול','',draw));input.focus();});c.appendChild(edit);
+      if(row.image){var img=make('img');img.src=row.image;img.alt=row.name;img.loading='lazy';imgCell.appendChild(img);}tr.append(c,imgCell);frag.appendChild(tr);});tbody.replaceChildren(frag);status.textContent=rows.length+' מוצרים · '+rows.filter(function(x){return x.missing}).length+' ללא קישור ספק תקין';}
+    filter.addEventListener('input',draw);check.addEventListener('change',draw);
+    var data=await api('/api/admin/product-links');if(!panel.isConnected)return;rows=data.rows||[];draw();
   }
 
   async function renderProductsPage() {
