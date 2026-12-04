@@ -2691,7 +2691,7 @@ function orderTotal() {
       '<div class="sum cart-summary-subtotal"><span>' + esc(t('cart.subtotal')) + '</span><span>' + money(summary.subtotal) + '</span></div>' +
       savingsResizableHtml(summary) +
       '<div class="sum cart-summary-shipping"><span>' + esc(t('cart.shipping')) + '</span><span>' + (shippingSelection() ? (summary.shipping ? money(summary.shipping) : esc(t('cart.free'))) : esc(state.lang === 'he' ? 'בחירה בקופה' : 'Choose at checkout')) + '</span></div>' +
-      '<div class="sum sum--payable"><span>' + esc(state.lang === 'he' ? (shippingSelection() ? 'לתשלום' : 'סכום לפני בחירת משלוח') : (shippingSelection() ? 'To pay' : 'Before shipping selection')) + '</span><strong>' + money(summary.total) + '</strong></div>' +
+      '<div class="sum sum--payable"><span>' + esc(state.lang === 'he' ? 'סה״כ לתשלום' : 'Total to pay') + '</span><strong>' + money(summary.total) + '</strong></div>' +
     '</div>';
   }
 

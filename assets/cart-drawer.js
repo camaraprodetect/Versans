@@ -117,7 +117,7 @@
       '<div class="sum cart-summary-subtotal"><span>' + (lang === 'he' ? 'סכום ביניים' : 'Subtotal') + '</span><span>' + money(summary.subtotal) + '</span></div>' +
       savingsResizableHtml(summary) +
       '<div class="sum cart-summary-shipping"><span>' + (lang === 'he' ? 'משלוח' : 'Shipping') + '</span><span>' + (lang === 'he' ? 'לבחירה בקופה' : 'Choose at checkout') + '</span></div>' +
-      '<div class="sum sum--payable"><span>' + (lang === 'he' ? 'לפני בחירת משלוח' : 'Before shipping') + '</span><strong>' + money(summary.total) + '</strong></div>' +
+      '<div class="sum sum--payable"><span>' + (lang === 'he' ? 'סה״כ לתשלום' : 'Total to pay') + '</span><strong>' + money(summary.total) + '</strong></div>' +
     '</div>';
   }
 
