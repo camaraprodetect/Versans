@@ -432,22 +432,38 @@ html body.product-page-body #colorOptions .product-color-choice__label:has(.clov
 html[data-versans-theme="dark"] #colorOptions .clover-color-sale {color:#f1f1f1; background:#303236; border-color:#55585f;}
 </style>
 <link rel="stylesheet" href="/assets/product-editorial-v13-clover.css?v=20261130-clover-bracelets-v1">
-<style id="versans-compact-desktop-gallery-v4">
-/* VerSans — desktop product gallery: medium square, responsive desktop sizing. */
+<style id="versans-centered-desktop-gallery-v9">
+/* VerSans — centered desktop product layout, 560px gallery cap. */
 @media (min-width: 1001px) {
   html body.product-page-body #productMain > .container > section.product-detail {
     --vs-stage-side: clamp(360px, 39vw, 560px);
     --vs-thumb-side: 70px;
     --vs-gallery-gap: 12px;
     --vs-gallery-side: calc(var(--vs-stage-side) + var(--vs-thumb-side) + var(--vs-gallery-gap));
+    --vs-panel-gap: clamp(36px, 4vw, 60px);
+    --vs-info-side: 500px;
     display: grid !important;
-    grid-template-columns: var(--vs-gallery-side) minmax(0, 460px) !important;
-    gap: clamp(32px, 4vw, 68px) !important;
-    width: 100% !important;
-    max-width: 1230px !important;
+    grid-template-columns: var(--vs-gallery-side) minmax(0, 1fr) !important;
+    gap: var(--vs-panel-gap) !important;
+    width: min(100%, calc(var(--vs-gallery-side) + var(--vs-panel-gap) + var(--vs-info-side))) !important;
+    max-width: 100% !important;
     margin-inline: auto !important;
-    justify-content: center !important;
+    padding-inline: 0 !important;
+    box-sizing: border-box !important;
     align-items: start !important;
+    justify-content: center !important;
+  }
+  html body.product-page-body #productMain > .container > section.product-detail:has(#productThumbs[hidden]) {
+    --vs-gallery-side: var(--vs-stage-side);
+  }
+  html body.product-page-body #productMain > .container > section.product-detail > .product-info {
+    width: 100% !important;
+    max-width: var(--vs-info-side) !important;
+    min-width: 0 !important;
+    margin-inline: 0 !important;
+    justify-self: stretch !important;
+    position: relative !important;
+    left: calc(-1 * clamp(0px, calc((100vw - 1100px) * 0.225), 54px)) !important;
   }
   html body.product-page-body #productMain #productGallery.product-gallery {
     display: grid !important;
