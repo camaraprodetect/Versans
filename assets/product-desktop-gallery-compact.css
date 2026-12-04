@@ -1,0 +1,36 @@
+/* VerSans: desktop-only product gallery sizing. Mobile keeps its existing layout. */
+@media (min-width: 1001px) {
+  html body.product-page-body #productMain .product-detail {
+    max-width: 1240px !important;
+    margin-inline: auto !important;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr) !important;
+    gap: clamp(32px, 4.5vw, 64px) !important;
+    align-items: start !important;
+  }
+  html body.product-page-body #productMain .product-gallery#productGallery {
+    max-width: 748px !important;
+    justify-self: center !important;
+  }
+  html body.product-page-body #productMain .product-gallery .product-gallery__stage {
+    width: 100% !important;
+    max-width: 660px !important;
+    min-width: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    aspect-ratio: 1 / 1 !important;
+    justify-self: center !important;
+  }
+  html body.product-page-body #productMain .product-gallery__stage > :is(img, video) {
+    object-fit: contain !important;
+  }
+  html body.product-page-body #productMain .product-gallery #productThumbs:not([hidden]) {
+    /* Thumbnail content must not increase the square gallery row's height. */
+    contain: size;
+    align-self: stretch !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    overflow-y: auto !important;
+  }
+}

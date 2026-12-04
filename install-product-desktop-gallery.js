@@ -1,0 +1,14 @@
+'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
+const root = __dirname;
+const file = path.join(root, 'product.html');
+const css = path.join(root, 'assets', 'product-desktop-gallery-compact.css');
+if (!fs.existsSync(file) || !fs.existsSync(css)) throw new Error('Extract the ZIP into the VerSans website root first.');
+const original = fs.readFileSync(file, 'utf8');
+if (!/<\/head\s*>/i.test(original) || !original.includes('id="productGallery"')) throw new Error('Unexpected product.html structure. No files changed.');
+const tag = '<link rel="stylesheet" href="/assets/product-desktop-gallery-compact.css?v=20261204-v1">';
+const oldTag = /<link\b[^>]*href\s*=\s*["'][^"']*product-desktop-gallery-compact\.css(?:\?[^"']*)?["'][^>]*>\s*/gi;
+const updated = original.replace(oldTag, '').replace(/<\/head\s*>/i, `${tag}\n</head>`);
+if (updated !== original) fs.writeFileSync(file, updated, 'utf8');
+console.log('Desktop product gallery size updated. Mobile and existing product code unchanged.');
