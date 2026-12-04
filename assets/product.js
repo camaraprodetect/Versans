@@ -2003,7 +2003,7 @@ async function uploadProductPhoto(blob, meta) {
       var unavailable = !entry.inStock;
       var disabled = unavailable || (edit && !selected);
       return '<button type="button" class="classic-tennis-metal-choice vs-ed-color-button' + (selected ? ' is-selected' : '') + '" data-classic-tennis-metal="' + esc(entry.slug) + '" aria-label="' + esc(entry.label + (unavailable ? ' (אזל מהמלאי)' : '')) + '" title="' + esc(entry.label) + '" aria-pressed="' + selected + '"' + (disabled ? ' disabled' : '') + '>' +
-        '<span class="vs-ed-color-disc classic-tennis-metal-swatch" style="background:' + esc(entry.swatch) + '" aria-hidden="true"></span><span>' + esc(entry.label) + '</span></button>';
+        '<span class="vs-ed-color-disc classic-tennis-metal-swatch" style="background:' + esc(typeof window.VERSANS_POLISHED_SWATCH === 'function' ? window.VERSANS_POLISHED_SWATCH(entry.swatch) : entry.swatch) + '" aria-hidden="true"></span><span>' + esc(entry.label) + '</span></button>';
     }).join('');
   }
   function switchClassicTennisMetal(slug) {

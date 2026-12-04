@@ -31,11 +31,13 @@
    if(/^#(?:d6af37|d4af37)$/i.test(hex))return ['#c3a03a','#f0d17d','#d6af37'];
    return [tint(hex,-.10),tint(hex,.13),hex];
   }
-  var split=value.match(/^linear-gradient\(\s*([\d.]+deg)\s*,\s*(#[0-9a-f]{3,6})\s+0(?:%)?\s+50%\s*,\s*(#[0-9a-f]{3,6})\s+50%\s+100%\s*\)$/i);
+  var split=value.match(/^linear-gradient\(\s*([\d.]+deg)\s*,\s*(#[0-9a-f]{3,6})\s+(?:0(?:%)?\s+)?50%\s*,\s*(#[0-9a-f]{3,6})\s+50%(?:\s+100%)?\s*\)$/i);
   if(split){var a=tones(split[2]),b=tones(split[3]);return 'linear-gradient('+split[1]+','+a[0]+' 0%,'+a[1]+' 26%,'+a[2]+' 50%,'+b[0]+' 50%,'+b[1]+' 72%,'+b[2]+' 100%)';}
   if(/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(value)){var t=tones(value);return 'linear-gradient(135deg,'+t[0]+' 0%,'+t[1]+' 36%,'+t[2]+' 60%,'+t[0]+' 100%)';}
   return value;
  }
+ // The separate-SKU color selector uses exactly the same finish as catalog colors.
+ window.VERSANS_POLISHED_SWATCH=polishedSwatch;
  // Only decorate the existing controls; do not change IDs, selection handlers or prices.
  function refineOptions(){
   if(!product)return;
