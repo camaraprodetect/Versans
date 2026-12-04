@@ -968,6 +968,7 @@
     var wrap = $('#necklaceOptions');
     if (!wrap) return;
     var list = product.necklaces || [];
+    if (list.some(function(option){return !!option.targetProductSlug;})) list = categoryOrderedColors(list);
     if (!list.length) {
       if (block) { block.hidden = true; block.style.display = 'none'; }
       wrap.innerHTML = '';
@@ -993,6 +994,7 @@
     var wrap = $('#boxOptions');
     if (!wrap) return;
     var list = product.boxes || [];
+    if (list.some(function(option){return !!option.targetProductSlug;})) list = categoryOrderedColors(list);
     if (!list.length) {
       if (block) { block.hidden = true; block.style.display = 'none'; }
       wrap.innerHTML = '';
@@ -1047,6 +1049,7 @@
     block.hidden = false;
     block.style.display = '';
     var list = product.sizes || [];
+    if (list.some(function(option){return !!option.targetProductSlug;})) list = categoryOrderedColors(list);
     if (/^product-(?:9[4-9]|31[89]|32[0-3])$/.test(String(product.slug || ''))) {
       list = list.filter(function(option){return option.id !== '6in' || (selectedColorId && !unavailableCombination(option.id, selectedColorId));});
     }
@@ -1121,6 +1124,21 @@
     }
   }
 
+  // Use the same category ranks as the storefront. Keep the selected ID and
+  // all variant data unchanged; this only controls the displayed order.
+  function categoryOrderedColors(list) {
+    if (!window.VERSANS_CATALOG_ORDER) return list;
+    var category = null;
+    try {
+      var previous = new URL(document.referrer);
+      if (previous.origin === window.location.origin && ROUTES) {
+        category = ROUTES.categoryFromPath(previous.pathname);
+        if (!category || category === 'all') category = previous.searchParams.get('cat');
+      }
+    } catch (e) {}
+    return window.VERSANS_CATALOG_ORDER.orderColorOptions(list, product, PRODUCTS, window.__VERSANS_CATEGORY_ORDERS__, category);
+  }
+
   function renderColorOptions() {
     var block = $('#colorBlock');
     var wrap = $('#colorOptions');
@@ -1136,7 +1154,7 @@
 
     block.hidden = false;
     block.style.display = '';
-    var list = product.colors || [];
+    var list = categoryOrderedColors(product.colors || []);
     var colorSwatches = product.colorDisplay === 'swatch';
     var colorRows = product.colorDisplay === 'color-row';
     var colorImageChoices = product.colorDisplay === 'image-choice';
@@ -1968,10 +1986,10 @@ async function uploadProductPhoto(blob, meta) {
     var status = $('#classicTennisMetalStatus');
     if (status) status.textContent = product.slug === 'product-18' ? 'זהב' : 'כסף';
     var edit = params.get('edit') === '1';
-    wrap.innerHTML = [
-      {slug:'product-10', label:'כסף', tone:'silver'},
-      {slug:'product-18', label:'זהב', tone:'gold'}
-    ].map(function (entry) {
+    wrap.innerHTML = categoryOrderedColors([
+      {slug:'product-10', targetProductSlug:'product-10', label:'כסף', tone:'silver'},
+      {slug:'product-18', targetProductSlug:'product-18', label:'זהב', tone:'gold'}
+    ]).map(function (entry) {
       var target = findProduct(entry.slug);
       if (!target || target.hidden === true) return '';
       var selected = product.slug === entry.slug;

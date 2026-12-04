@@ -391,33 +391,6 @@
 
   /* Keep the sunglasses visually mixed in every catalog view without making
      the order jump around on each render. Non-glasses keep their exact slots. */
-  var GLASSES_SHUFFLE_SEED = 20260912;
-  function glassesShuffleKey(p) {
-    var text = String(GLASSES_SHUFFLE_SEED) + ':' + String((p && (p.id || p.slug)) || '');
-    var h = 2166136261;
-    for (var i = 0; i < text.length; i++) {
-      h ^= text.charCodeAt(i);
-      h = Math.imul(h, 16777619);
-    }
-    return h >>> 0;
-  }
-  function shuffleGlassesWithinList(list) {
-    var glasses = list.filter(function (p) { return isGlassesProduct(p); });
-    if (glasses.length < 2) return list.slice();
-
-    glasses.sort(function (a, b) {
-      var d = glassesShuffleKey(a) - glassesShuffleKey(b);
-      if (d) return d;
-      return String(a.id || a.slug || '').localeCompare(String(b.id || b.slug || ''));
-    });
-
-    var nextGlass = 0;
-    return list.map(function (p) {
-      if (!isGlassesProduct(p)) return p;
-      return glasses[nextGlass++];
-    });
-  }
-
   /* Stable shuffle for the "all" collection. It deliberately uses a fixed
      seed so loading more products, resizing, or re-rendering filters does not
      make cards jump to new positions while the shopper is browsing. */
@@ -441,126 +414,8 @@
 
   /* Highlighted catalog products. Each rule controls both the social-proof
      label shown on the index card and the product's priority in its category. */
-  var PRIORITY_PRODUCT_RULES = [
-    { slug: 'product-10',  badge: 'הכי נמכר', family: 'classic-tennis-chain' },
-    { slug: 'product-18',  badge: 'פופולרי', family: 'classic-tennis-chain' },
-    { slug: 'product-239', badge: 'פופולרי', family: 'titan-chain' },
-    { slug: 'product-254', badge: 'הכי נמכר', family: 'cuban-tennis-6mm-chain' },
-    { slug: 'product-255', badge: 'פופולרי', family: 'cuban-tennis-6mm-chain' },
-    { slug: 'product-237', badge: 'הכי נמכר', family: 'classic-tennis-bracelet' },
-    { slug: 'product-96',  badge: 'פופולרי', family: 'clover-black' },
-    { slug: 'product-248', badge: 'הכי נמכר', family: 'soline-vvs-womens' },
-    { slug: 'product-98',  badge: 'מומלץ', family: 'clover-black' },
-    { slug: 'product-241', badge: 'הכי נמכר', family: 'titan-bracelet' },
-    { slug: 'product-242', badge: 'פופולרי', family: 'titan-bracelet' },
-    { slug: 'product-243', badge: 'הכי נמכר', family: 'vvs1-moissanite-cuban' },
-    { slug: 'product-257', badge: 'הכי נמכר', family: 'iced-cuban-24mm' },
-    { slug: 'product-11',  badge: 'מבוקש', family: 'royal-tennis-bracelet' },
-    { slug: 'product-13',  badge: 'מומלץ', family: 'emerald-tennis-bracelet' },
-    { slug: 'product-250', badge: 'מומלץ', family: 'emerald-royal-bracelet' },
-    { slug: 'product-251', badge: 'פופולרי', family: 'emerald-royal-necklace' }
-  ];
-
-  var PRIORITY_PRODUCT_MAP = {};
-  var PRIORITY_FAMILY_MAP = {};
-  var PRIORITY_RANK_MAP = {};
-  PRIORITY_PRODUCT_RULES.forEach(function (rule, index) {
-    PRIORITY_PRODUCT_MAP[rule.slug] = { badge: rule.badge };
-    PRIORITY_RANK_MAP[rule.slug] = index;
-    if (rule.family) PRIORITY_FAMILY_MAP[rule.slug] = rule.family;
-  });
-
-  function priorityInfo(p) {
-    return PRIORITY_PRODUCT_MAP[p && p.slug] || null;
-  }
-
-  /* Keep variants from the same product family beside each other in category
-     pages. Most VerSans variants share the same title before the first " - "
-     (for example silver/gold). Highlighted products can also declare an
-     explicit family above, which lets an unlabelled sibling travel with them
-     to the top of the category instead of being left several cards below. */
-  function catalogFamilyKey(product) {
-    if (!product) return '';
-    var slug = String(product.slug || product.id || '');
-
-    /* Family grouping must be based on the shared visible product name first.
-       A highlighted variant may have an explicit priority-family id, but using
-       that id before the title would split it from an unlabelled sibling.
-       Example: product-239 (Titan Heavy Chain - Silver) is highlighted while
-       product-240 (Gold) is not; both still need the exact same family key. */
-    var title = product.title && (product.title.he || product.title.en);
-    title = String(title || '').trim();
-    if (title) {
-      var base = title.split(/\s+[-–-]\s+/)[0]
-        .replace(/\s+/g, ' ')
-        .trim()
-        .toLowerCase();
-      if (base) return 'title:' + base;
-    }
-
-    /* Keep the explicit family only as a fallback for products without a
-       usable title. This preserves the old escape hatch without allowing a
-       priority badge to separate colour/finish variants. */
-    if (PRIORITY_FAMILY_MAP[slug]) return 'explicit:' + PRIORITY_FAMILY_MAP[slug];
-    return 'single:' + slug;
-  }
-
-  function orderPriorityCatalogProducts(list) {
-    var source = list.slice();
-    var groups = [];
-    var groupsByKey = {};
-
-    source.forEach(function (product, sourceIndex) {
-      var key = catalogFamilyKey(product);
-      var group = groupsByKey[key];
-      if (!group) {
-        group = {
-          key: key,
-          firstIndex: sourceIndex,
-          priorityRank: Number.POSITIVE_INFINITY,
-          products: []
-        };
-        groupsByKey[key] = group;
-        groups.push(group);
-      }
-
-      var slug = product && product.slug;
-      var rank = Object.prototype.hasOwnProperty.call(PRIORITY_RANK_MAP, slug)
-        ? PRIORITY_RANK_MAP[slug]
-        : Number.POSITIVE_INFINITY;
-      if (rank < group.priorityRank) group.priorityRank = rank;
-      group.products.push({ product: product, sourceIndex: sourceIndex, priorityRank: rank });
-    });
-
-    /* A family containing a highlighted product rises as one block. Families
-       without a highlighted item keep the position of their first appearance,
-       so grouping variants does not otherwise reshuffle the whole catalogue. */
-    groups.sort(function (a, b) {
-      var aPriority = Number.isFinite(a.priorityRank);
-      var bPriority = Number.isFinite(b.priorityRank);
-      if (aPriority && bPriority && a.priorityRank !== b.priorityRank) return a.priorityRank - b.priorityRank;
-      if (aPriority !== bPriority) return aPriority ? -1 : 1;
-      return a.firstIndex - b.firstIndex;
-    });
-
-    var ordered = [];
-    groups.forEach(function (group) {
-      /* Inside a family, labelled variants keep their requested priority order;
-         the remaining colour/finish variants follow immediately afterwards in
-         their original catalogue order. */
-      group.products.sort(function (a, b) {
-        var aPriority = Number.isFinite(a.priorityRank);
-        var bPriority = Number.isFinite(b.priorityRank);
-        if (aPriority && bPriority && a.priorityRank !== b.priorityRank) return a.priorityRank - b.priorityRank;
-        if (aPriority !== bPriority) return aPriority ? -1 : 1;
-        return a.sourceIndex - b.sourceIndex;
-      });
-      group.products.forEach(function (entry) { ordered.push(entry.product); });
-    });
-
-    return ordered;
-  }
-
+  var catalogOrder = window.VERSANS_CATALOG_ORDER;
+  function priorityInfo(p) { return catalogOrder.priorityInfo(p); }
 
   /* Homepage groups show a single row. Highlighted products are preferred;
      when more highlighted products exist than fit, choose a random subset for
@@ -589,12 +444,7 @@
   }
 
   function applyAdminCategoryOrder(list, category) {
-    var rules = window.__VERSANS_CATEGORY_ORDERS__ || {};
-    var keys = Array.isArray(rules[category]) ? rules[category] : null;
-    if (!keys || !keys.length) return list;
-    var original = list.slice();
-    var selected = keys.map(function(slug){return original.find(function(p){return p.slug===slug})}).filter(Boolean);
-    return selected.concat(original.filter(function(p){return !keys.includes(p.slug)}));
+    return catalogOrder.applyAdminCategoryOrder(list, category, window.__VERSANS_CATEGORY_ORDERS__);
   }
 
   function orderHomeCollectionProducts(list) {
@@ -2197,21 +2047,7 @@
     grid.classList.remove('grid--collection-groups');
     grid.classList.remove('grid--hat-groups');
     grid.classList.remove('grid--hats-all');
-    list = orderPriorityCatalogProducts(list);
-    list = shuffleGlassesWithinList(list);
-    if (state.filter === 'necklaces') {
-      list = moveProductToEnd(list, 'product-287');
-      list = moveProductToEnd(list, 'product-288');
-      list = moveProductToEnd(list, 'product-289');
-      list = moveProductToEnd(list, 'product-290');
-      list = moveProductToEnd(list, 'product-291');
-    }
-    if (state.filter === 'bracelets' || state.filter === 'bracelets-men') {
-      list = moveProductToEnd(list, 'product-292');
-      list = moveProductToEnd(list, 'product-293');
-    }
-
-    list = applyAdminCategoryOrder(list, state.filter);
+    list = catalogOrder.orderCategory(list, state.filter, window.__VERSANS_CATEGORY_ORDERS__);
     var pagingKey = catalogPagingContextKey(grid);
     if (pagingKey !== catalogPagingKey) {
       catalogPagingKey = pagingKey;
