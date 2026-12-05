@@ -14,8 +14,9 @@
     hatsThree: {headline:'3 כובעים ב־299.90 ₪',detail:'על קולקציית הכובעים',video:'hats-three-29990.mp4',url:'/hats#shop',action:'לגלות את הכובעים'},
     glasses: {headline:'2 דגמי משקפיים ב־249.90 ₪',detail:'על קולקציית המשקפיים',video:'glasses-two-24990.mp4',url:'/glasses#shop',action:'לבחירת משקפיים'}
   };
+  function allowed(){return !!window.VERSANS_COOKIE_CONSENT && window.VERSANS_COOKIE_CONSENT.allows('promotions');}
   var saved = {};
-  try { saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || '{}') || {}; } catch (_) {}
+  try { if(allowed()) saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || '{}') || {}; } catch (_) {}
   var firstAt = Number(saved.firstAt) || Date.now();
   var lastAt = Number(saved.lastAt) || 0;
   var lastCartAt = Number(saved.lastCartAt) || 0;
@@ -23,6 +24,7 @@
   var auth = 'unknown', modal = null, player = null, timer = null, restoreFocus = null;
   var reduceMotion = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   function save() {
+    if(!allowed())return;
     try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify({firstAt:firstAt,lastAt:lastAt,lastCartAt:lastCartAt,history:history.slice(-10)})); } catch (_) {}
   }
   save();
@@ -128,7 +130,7 @@
   }
   function present(key,source) {
     var p=offers[key];
-    if (!p || !offerAllowed(key) || modal || (window.__versansManagedPopupActive || window.__versansLegacyPromosDisabled) || document.visibilityState==='hidden') return false;
+    if (!allowed() || !p || !offerAllowed(key) || modal || (window.__versansManagedPopupActive || window.__versansLegacyPromosDisabled) || document.visibilityState==='hidden') return false;
     restoreFocus=document.activeElement;
     var backdrop=el('div','vs-video-promo-backdrop');
     backdrop.id='versans-video-promo';
@@ -166,16 +168,19 @@
   }
   function schedule() {
     if (timer) clearTimeout(timer);
+    if(!allowed())return;
     var due=lastAt ? lastAt+INTERVAL_MS : firstAt+FIRST_MS;
     timer=setTimeout(autoTick,Math.max(250,due-Date.now()));
   }
   function autoTick() {
+    if(!allowed())return;
     if (modal || document.visibilityState==='hidden' || isBlocked()) {
       timer=setTimeout(autoTick,7000);return;
     }
     present(chooseAutomatic(),'automatic');schedule();
   }
   function cartOpened() {
+    if(!allowed())return;
     if (modal || document.visibilityState==='hidden' || isBlocked(true)) return;
     if (Date.now()-lastAt<CART_GAP_MS || Date.now()-lastCartAt<INTERVAL_MS) return;
     refreshAuth().then(function(){
@@ -190,6 +195,7 @@
       if(cart) setTimeout(cartOpened,250);
     },true);
     refreshAuth();schedule();
+    window.addEventListener('versans:cookie-consent',function(){if(allowed()){firstAt=Date.now();schedule();}else{clearTimeout(timer);hide();history=[];lastAt=0;lastCartAt=0;}});
     document.addEventListener('visibilitychange',function(){
       if (document.visibilityState==='hidden' && player) player.pause();
       else if (document.visibilityState==='visible' && player && !reduceMotion){

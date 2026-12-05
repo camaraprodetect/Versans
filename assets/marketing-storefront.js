@@ -1,6 +1,8 @@
 (function(){
  'use strict';
  if (/^\/admin(?:\/|$)/.test(location.pathname))return;
+ function allowed(){return !!window.VERSANS_COOKIE_CONSENT && window.VERSANS_COOKIE_CONSENT.allows('promotions');}
+ var dismissPopup=null;
  var activeModal=null, lastFocus=null, lastBannerSignature='', lastRulesSignature='', lastPopupSignature='', popupKey='';
  function el(tag,cls,text){var node=document.createElement(tag);if(cls)node.className=cls;if(text!=null)node.textContent=text;return node;}
  function deviceOk(item){return item.display==='all'||!item.display||(item.display==='mobile'?innerWidth<=700:innerWidth>700);}
@@ -40,21 +42,21 @@
    });
  }
  function popup(item){
-   if(blockPopup()||!popupEligible(item)||document.visibilityState==='hidden')return;
+   if(!allowed()||blockPopup()||!popupEligible(item)||document.visibilityState==='hidden')return;
    var key='vs-managed-popup-seen-'+item.id;
    try{if(item.showOnce && sessionStorage.getItem(key))return;}catch(_){}
    var backdrop=el('div','vs-managed-backdrop'),dialog=el('section','vs-managed-popup');
    dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-label',item.title||'מבצע');dialog.setAttribute('dir','rtl');
    lastFocus=document.activeElement;
    var close=el('button','vs-managed-close','×');close.type='button';close.setAttribute('aria-label','סגור');
-   function hide(){backdrop.remove();activeModal=null;document.removeEventListener('keydown',keys);if(lastFocus&&lastFocus.focus)lastFocus.focus();}
+   function hide(){backdrop.remove();activeModal=null;dismissPopup=null;document.removeEventListener('keydown',keys);if(lastFocus&&lastFocus.focus)lastFocus.focus();}
    function keys(e){if(e.key==='Escape')hide();if(e.key==='Tab'){var nodes=[close].concat(Array.from(dialog.querySelectorAll('a')));if(!nodes.length)return;if(e.shiftKey&&document.activeElement===nodes[0]){e.preventDefault();nodes[nodes.length-1].focus();}else if(!e.shiftKey&&document.activeElement===nodes[nodes.length-1]){e.preventDefault();nodes[0].focus();}}}
-   close.onclick=hide;backdrop.onclick=function(e){if(e.target===backdrop)hide();};
+   dismissPopup=hide;close.onclick=hide;backdrop.onclick=function(e){if(e.target===backdrop)hide();};
    dialog.append(close,media(item),body(item));backdrop.appendChild(dialog);document.body.appendChild(backdrop);activeModal=backdrop;
    document.addEventListener('keydown',keys);close.focus({preventScroll:true});
    try{sessionStorage.setItem(key,'1');}catch(_){}
  }
- function renderPopups(popups){var items=popups.filter(popupEligible).sort((a,b)=>b.updatedAt-a.updatedAt);
+ function renderPopups(popups){if(!allowed()){popupKey='';window.__versansManagedPopupActive=false;return;}var items=popups.filter(popupEligible).sort((a,b)=>b.updatedAt-a.updatedAt);
    window.__versansManagedPopupActive=items.length>0;
    if(!items.length){popupKey='';return;}
    var item=items[0],trigger=item.trigger||'delay';popupKey=item.id;
@@ -74,6 +76,6 @@
    if(banners!==lastBannerSignature){lastBannerSignature=banners;renderBanners(data.banners||[]);}
    if(popups!==lastPopupSignature){lastPopupSignature=popups;renderPopups(data.popups||[]);}
  }).catch(function(e){console.warn('Marketing settings unavailable; keeping existing offers.',e.message);});}
- function boot(){refresh();setInterval(function(){if(!document.hidden)refresh();},30000);document.addEventListener('visibilitychange',function(){if(!document.hidden)refresh();});}
+ function boot(){window.addEventListener('versans:cookie-consent',function(){if(!allowed()&&dismissPopup)dismissPopup();lastPopupSignature='';popupKey='';refresh();});refresh();setInterval(function(){if(!document.hidden)refresh();},30000);document.addEventListener('visibilitychange',function(){if(!document.hidden)refresh();});}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 })();

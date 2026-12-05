@@ -2590,6 +2590,7 @@ function orderTotal() {
   }
 
   function recordCatalogCart(p){
+    if(!window.VERSANS_COOKIE_CONSENT||!window.VERSANS_COOKIE_CONSENT.allows('analytics'))return;
     if(!p||!p.slug)return;
     fetch('/api/catalog/activity',{method:'POST',keepalive:true,credentials:'same-origin',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({kind:'cart',slug:p.slug})}).catch(function(){});

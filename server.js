@@ -2280,6 +2280,10 @@ function getVisitorId(req) {
   return /^[0-9a-f]{8}-[0-9a-f-]{27,40}$/i.test(id) ? id : '';
 }
 
+function analyticsConsent(req) {
+  return /(?:^|;\s*)versans_cookie_consent_v1=v1-1[01](?:;|$)/.test(String(req.headers.cookie || ''));
+}
+
 function visitorCookie(visitorId, req) {
   const secure = process.env.NODE_ENV === 'production' || String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim() === 'https';
   return `${VISITOR_COOKIE}=${encodeURIComponent(visitorId)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${Math.floor(VISITOR_TTL_MS / 1000)}${secure ? '; Secure' : ''}`;
@@ -2843,6 +2847,7 @@ async function presenceApi(req, res, pathname) {
     json(res, 403, { ok: false, error: 'forbidden_origin' });
     return true;
   }
+  if (!analyticsConsent(req)) { json(res, 200, { ok: true, skipped: 'consent_required' }); return true; }
   const body = await readJsonBody(req);
   const existingVisitorId = getVisitorId(req);
   const visitorId = existingVisitorId || crypto.randomUUID();
@@ -8436,6 +8441,12 @@ async function authApi(req, res, pathname, parsed) {
      * before the visitor reaches checkout. The same visitor id is later used
      * by paid guest orders, so verified-customer status is preserved.
      */
+    // Do not create a visitor identifier just by opening the shop without consent.
+    // Existing guest orders and checkout keep their essential identity.
+    if (!getVisitorId(req) && !analyticsConsent(req)) {
+      json(res, 200, { ok: true, user: null, guest: null });
+      return true;
+    }
     const identity = guestIdentityForRequest(req);
     const row = typeof database.latestGuestIdentity === 'function'
       ? await database.latestGuestIdentity(identity.visitorId)
@@ -9322,6 +9333,11 @@ function serveStorefrontHtml(req, res, filePath, bootRoute, previewProduct) {
     try { body = SEO.renderSeoHtml(body, bootRoute || htmlBootRoute(req, '/'), PRODUCTS, ROUTES, previewProduct, hidden); }
     catch (error) { console.warn('SEO HTML enhancement skipped:', error.message); }
   }
+  if (path.basename(filePath) !== 'admin.html') {
+    const consentAssets = '<link rel="stylesheet" href="/assets/cookie-consent.css?v=1"><script src="/assets/cookie-consent.js?v=1"></script>';
+    body = body.replace(/<head(?:\s[^>]*)?>/i, '$&' + consentAssets);
+    body = body.replace(/(\/?assets\/(?:presence|product|store|promo-popups|marketing-storefront)\.js)(?:\?v=[^"\s'>]+)?/g, '$1?v=20261206-cookie-consent-v1');
+  }
   const query = new URL(bootRoute || htmlBootRoute(req, '/'), 'https://versans.com').searchParams;
   if (previewProduct || query.get('edit') === '1' || query.get('admin_preview') === '1') res.setHeader('X-Robots-Tag', 'noindex, nofollow');
   res.statusCode = 200;
@@ -9416,6 +9432,7 @@ async function catalogActivityApi(req,res,pathname){
   if(pathname!=='/api/catalog/activity')return false;
   if(req.method!=='POST'){json(res,405,{ok:false,error:'method_not_allowed'});return true;}
   if(!sameOriginAllowed(req)){json(res,403,{ok:false,error:'origin_not_allowed'});return true;}
+  if (!analyticsConsent(req)) { json(res, 200, { ok: true, skipped: 'consent_required' }); return true; }
   const body=await readJsonBody(req,1024);
   const slug=String(body?.slug||''),kind=String(body?.kind||'');
   if(!/^product-[a-z0-9-]{1,60}$/.test(slug)||!['view','cart'].includes(kind)){

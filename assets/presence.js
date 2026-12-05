@@ -94,7 +94,7 @@
   }
 
   function send(kind) {
-    if (sending || document.visibilityState === 'hidden') return;
+    if (!window.VERSANS_COOKIE_CONSENT || !window.VERSANS_COOKIE_CONSENT.allows('analytics') || sending || document.visibilityState === 'hidden') return;
     sending = true;
     fetch('/api/presence', {
       method: 'POST',
@@ -135,6 +135,7 @@
     if (document.visibilityState === 'visible') heartbeat();
   });
 
+  window.addEventListener('versans:cookie-consent', function(e){ if(e.detail.analytics)send('pageview'); });
   send('pageview');
   setInterval(heartbeat, HEARTBEAT_MS);
 })();

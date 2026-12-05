@@ -7,7 +7,7 @@ test('catalog APIs integrate view/cart counters, sale controls and cloning; deny
  const f=await fixture(),p=await port(),base=`http://127.0.0.1:${p}`;
  const child=spawn(process.execPath,['server.js'],{cwd:path.join(__dirname,'..'),env:{...process.env,PORT:String(p),HOST:'127.0.0.1',DATABASE_URL:'',VERSANS_DB_PATH:f.sqlitePath,NODE_ENV:'test'},stdio:['ignore','pipe','pipe']});
  let err='';child.stderr.on('data',b=>err+=b);
- const fetchJson=async(url,method='GET',body,auth=true)=>{const res=await fetch(base+url,{method,headers:{Origin:base,Accept:'application/json',...(auth?{Cookie:'versans_session='+encodeURIComponent(f.token)}:{}),...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});return {status:res.status,body:await res.json()};};
+ const fetchJson=async(url,method='GET',body,auth=true)=>{const res=await fetch(base+url,{method,headers:{Origin:base,Accept:'application/json',Cookie:'versans_cookie_consent_v1=v1-10'+(auth?'; versans_session='+encodeURIComponent(f.token):''),...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});return {status:res.status,body:await res.json()};};
  try{
   let alive=false;for(let i=0;i<80;i++){try{let h=await fetch(base+'/');if(h.status){alive=true;break}}catch{}await new Promise(r=>setTimeout(r,60));}assert(alive,'server startup: '+err);
   const catalog=await fetchJson('/api/admin/catalog');assert.equal(catalog.status,200,JSON.stringify(catalog.body));const slug=catalog.body.products[0].slug;

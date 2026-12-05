@@ -32,6 +32,7 @@
   try { pathSlug = decodeURIComponent(window.location.pathname.replace(/^\/+|\/+$/g, '')); } catch (e) {}
   var product = findProduct(pathSlug) || findProduct(id) || PRODUCTS[0];
   function recordProductActivity(kind,p){
+    if(!window.VERSANS_COOKIE_CONSENT||!window.VERSANS_COOKIE_CONSENT.allows('analytics'))return;
     if(!p||!p.slug||!/^product-[a-z0-9-]+$/.test(p.slug))return;
     fetch('/api/catalog/activity',{method:'POST',credentials:'same-origin',keepalive:true,
       headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:kind,slug:p.slug})}).catch(function(){});
@@ -81,6 +82,7 @@
   }
   syncLinkedColor();
   if (product) recordProductActivity('view', product);
+  window.addEventListener('versans:cookie-consent',function(e){if(e.detail.analytics&&product)recordProductActivity('view',product);});
 
   function cloverVariantUrl(target) {
     var url = new URL(productPath(target), window.location.origin);
