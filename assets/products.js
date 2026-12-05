@@ -34365,8 +34365,8 @@ var PRODUCTS = [
       "en": "Verona Necklace - Silver"
     },
     "subtitle": {
-      "he": "שרשרת חוליות ורונה בעיצוב נקי · לבחירה בעובי 1.5 או 2.5 מ״מ · לבחירה בצבע כסף או זהב",
-      "en": "Verona link necklace with a clean minimal look · available in 1.5 or 2.5 mm thickness · choose silver or gold"
+      "he": "שרשרת חוליות ורונה בעיצוב נקי · לבחירה בעובי 1.5 או 2.5 מ״מ · לבחירה בצבע כסף או זהב · Premium Stainless Steel",
+      "en": "Verona link necklace with a clean minimal look · available in 1.5 or 2.5 mm thickness · choose silver or gold · Premium Stainless Steel"
     },
     "sizeHeading": {
       "he": "בחרו אורך",
@@ -34499,8 +34499,8 @@ var PRODUCTS = [
       "en": ""
     },
     "description": {
-      "he": "שרשרת ורונה בגוון כסף עם מראה נקי ואלגנטי שמתאים ליום יום. בעמוד המוצר תוכלו לבחור בין צבע כסף או זהב, בין עובי 1.5 מ״מ או 2.5 מ״מ, ובין אורכים 40, 45, 50 או 55 ס״מ.",
-      "en": "A clean, elegant Verona necklace in silver for everyday wear. Choose between silver or gold, 1.5 mm or 2.5 mm thickness, and 40, 45, 50 or 55 cm lengths."
+      "he": "שרשרת ורונה בגוון כסף עם מראה נקי ואלגנטי שמתאים ליום יום. בעמוד המוצר תוכלו לבחור בין צבע כסף או זהב, בין עובי 1.5 מ״מ או 2.5 מ״מ, ובין אורכים 40, 45, 50 או 55 ס״מ. השרשרת עשויה מ־Premium Stainless Steel.",
+      "en": "A clean, elegant Verona necklace in silver for everyday wear. Choose between silver or gold, 1.5 mm or 2.5 mm thickness, and 40, 45, 50 or 55 cm lengths. Made from Premium Stainless Steel."
     },
     "details": {
       "he": [
@@ -34509,7 +34509,8 @@ var PRODUCTS = [
         "עוביים לבחירה: 1.5 מ״מ או 2.5 מ״מ",
         "אורכים לבחירה: 40, 45, 50, 55 ס״מ",
         "גימור: חלק ומלוטש",
-        "סגנון: מינימליסטי ויוניסקס"
+        "סגנון: מינימליסטי ויוניסקס",
+        "חומר: Premium Stainless Steel"
       ],
       "en": [
         "Style: Verona link necklace",
@@ -34517,7 +34518,8 @@ var PRODUCTS = [
         "Available thicknesses: 1.5 mm or 2.5 mm",
         "Available lengths: 40, 45, 50, 55 cm",
         "Finish: smooth polished links",
-        "Style: minimalist and unisex"
+        "Style: minimalist and unisex",
+        "Material: Premium Stainless Steel"
       ]
     },
     "afterText": {
@@ -34567,8 +34569,8 @@ var PRODUCTS = [
       "en": "Verona Necklace - Gold"
     },
     "subtitle": {
-      "he": "שרשרת חוליות ורונה בעיצוב נקי · לבחירה בעובי 1.5 או 2.5 מ״מ · לבחירה בצבע כסף או זהב",
-      "en": "Verona link necklace with a clean minimal look · available in 1.5 or 2.5 mm thickness · choose silver or gold"
+      "he": "שרשרת חוליות ורונה בעיצוב נקי · לבחירה בעובי 1.5 או 2.5 מ״מ · לבחירה בצבע כסף או זהב · Premium Stainless Steel",
+      "en": "Verona link necklace with a clean minimal look · available in 1.5 or 2.5 mm thickness · choose silver or gold · Premium Stainless Steel"
     },
     "sizeHeading": {
       "he": "בחרו אורך",
@@ -34701,8 +34703,8 @@ var PRODUCTS = [
       "en": ""
     },
     "description": {
-      "he": "שרשרת ורונה בגוון זהב עם מראה נקי ואלגנטי שמתאים ליום יום. בעמוד המוצר תוכלו לבחור בין צבע כסף או זהב, בין עובי 1.5 מ״מ או 2.5 מ״מ, ובין אורכים 40, 45, 50 או 55 ס״מ.",
-      "en": "A clean, elegant Verona necklace in gold for everyday wear. Choose between silver or gold, 1.5 mm or 2.5 mm thickness, and 40, 45, 50 or 55 cm lengths."
+      "he": "שרשרת ורונה בגוון זהב עם מראה נקי ואלגנטי שמתאים ליום יום. בעמוד המוצר תוכלו לבחור בין צבע כסף או זהב, בין עובי 1.5 מ״מ או 2.5 מ״מ, ובין אורכים 40, 45, 50 או 55 ס״מ. השרשרת עשויה מ־Premium Stainless Steel.",
+      "en": "A clean, elegant Verona necklace in gold for everyday wear. Choose between silver or gold, 1.5 mm or 2.5 mm thickness, and 40, 45, 50 or 55 cm lengths. Made from Premium Stainless Steel."
     },
     "details": {
       "he": [
@@ -34711,7 +34713,8 @@ var PRODUCTS = [
         "עוביים לבחירה: 1.5 מ״מ או 2.5 מ״מ",
         "אורכים לבחירה: 40, 45, 50, 55 ס״מ",
         "גימור: חלק ומלוטש",
-        "סגנון: מינימליסטי ויוניסקס"
+        "סגנון: מינימליסטי ויוניסקס",
+        "חומר: Premium Stainless Steel"
       ],
       "en": [
         "Style: Verona link necklace",
@@ -34719,7 +34722,8 @@ var PRODUCTS = [
         "Available thicknesses: 1.5 mm or 2.5 mm",
         "Available lengths: 40, 45, 50, 55 cm",
         "Finish: smooth polished links",
-        "Style: minimalist and unisex"
+        "Style: minimalist and unisex",
+        "Material: Premium Stainless Steel"
       ]
     },
     "afterText": {
@@ -34770,8 +34774,8 @@ var PRODUCTS = [
       "en": "Luxor Necklace - Silver"
     },
     "subtitle": {
-      "he": "שרשרת לוקסור שטוחה בעיצוב אלגנטי · לבחירה בעובי 3, 4 או 5 מ״מ · לבחירה בצבע כסף או זהב",
-      "en": "Luxor flat herringbone necklace · choose 3, 4 or 5 mm thickness · available in silver or gold"
+      "he": "שרשרת לוקסור שטוחה בעיצוב אלגנטי · לבחירה בעובי 3, 4 או 5 מ״מ · לבחירה בצבע כסף או זהב · Premium Stainless Steel",
+      "en": "Luxor flat herringbone necklace · choose 3, 4 or 5 mm thickness · available in silver or gold · Premium Stainless Steel"
     },
     "sizeHeading": {
       "he": "בחרו אורך",
@@ -34912,8 +34916,8 @@ var PRODUCTS = [
       "en": ""
     },
     "description": {
-      "he": "שרשרת לוקסור בגוון כסף עם מראה שטוח, נקי ואלגנטי. בעמוד המוצר תוכלו לבחור בין צבע כסף או זהב, בין עובי 3 מ״מ, 4 מ״מ או 5 מ״מ, ובין אורכים 40, 45, 50 או 55 ס״מ.",
-      "en": "Luxor necklace in silver with a flat, clean and elegant look. Choose between silver or gold, 3 mm, 4 mm or 5 mm thickness, and 40, 45, 50 or 55 cm lengths."
+      "he": "שרשרת לוקסור בגוון כסף עם מראה שטוח, נקי ואלגנטי. בעמוד המוצר תוכלו לבחור בין צבע כסף או זהב, בין עובי 3 מ״מ, 4 מ״מ או 5 מ״מ, ובין אורכים 40, 45, 50 או 55 ס״מ. השרשרת עשויה מ־Premium Stainless Steel.",
+      "en": "Luxor necklace in silver with a flat, clean and elegant look. Choose between silver or gold, 3 mm, 4 mm or 5 mm thickness, and 40, 45, 50 or 55 cm lengths. Made from Premium Stainless Steel."
     },
     "details": {
       "he": [
@@ -34922,7 +34926,8 @@ var PRODUCTS = [
         "עוביים לבחירה: 3 מ״מ, 4 מ״מ או 5 מ״מ",
         "אורכים לבחירה: 40, 45, 50, 55 ס״מ",
         "גימור: שטוח ומלוטש",
-        "סגנון: נקי ואלגנטי"
+        "סגנון: נקי ואלגנטי",
+        "חומר: Premium Stainless Steel"
       ],
       "en": [
         "Style: Luxor / flat herringbone necklace",
@@ -34930,7 +34935,8 @@ var PRODUCTS = [
         "Available thicknesses: 3 mm, 4 mm or 5 mm",
         "Available lengths: 40, 45, 50, 55 cm",
         "Finish: flat and polished",
-        "Style: clean and elegant"
+        "Style: clean and elegant",
+        "Material: Premium Stainless Steel"
       ]
     },
     "afterText": {
@@ -34981,8 +34987,8 @@ var PRODUCTS = [
       "en": "Luxor Necklace - Gold"
     },
     "subtitle": {
-      "he": "שרשרת לוקסור שטוחה בעיצוב אלגנטי · לבחירה בעובי 3, 4 או 5 מ״מ · לבחירה בצבע כסף או זהב",
-      "en": "Luxor flat herringbone necklace · choose 3, 4 or 5 mm thickness · available in silver or gold"
+      "he": "שרשרת לוקסור שטוחה בעיצוב אלגנטי · לבחירה בעובי 3, 4 או 5 מ״מ · לבחירה בצבע כסף או זהב · Premium Stainless Steel",
+      "en": "Luxor flat herringbone necklace · choose 3, 4 or 5 mm thickness · available in silver or gold · Premium Stainless Steel"
     },
     "sizeHeading": {
       "he": "בחרו אורך",
@@ -35123,8 +35129,8 @@ var PRODUCTS = [
       "en": ""
     },
     "description": {
-      "he": "שרשרת לוקסור בגוון זהב עם מראה שטוח, נקי ואלגנטי. בעמוד המוצר תוכלו לבחור בין צבע כסף או זהב, בין עובי 3 מ״מ, 4 מ״מ או 5 מ״מ, ובין אורכים 40, 45, 50 או 55 ס״מ.",
-      "en": "Luxor necklace in gold with a flat, clean and elegant look. Choose between silver or gold, 3 mm, 4 mm or 5 mm thickness, and 40, 45, 50 or 55 cm lengths."
+      "he": "שרשרת לוקסור בגוון זהב עם מראה שטוח, נקי ואלגנטי. בעמוד המוצר תוכלו לבחור בין צבע כסף או זהב, בין עובי 3 מ״מ, 4 מ״מ או 5 מ״מ, ובין אורכים 40, 45, 50 או 55 ס״מ. השרשרת עשויה מ־Premium Stainless Steel.",
+      "en": "Luxor necklace in gold with a flat, clean and elegant look. Choose between silver or gold, 3 mm, 4 mm or 5 mm thickness, and 40, 45, 50 or 55 cm lengths. Made from Premium Stainless Steel."
     },
     "details": {
       "he": [
@@ -35133,7 +35139,8 @@ var PRODUCTS = [
         "עוביים לבחירה: 3 מ״מ, 4 מ״מ או 5 מ״מ",
         "אורכים לבחירה: 40, 45, 50, 55 ס״מ",
         "גימור: שטוח ומלוטש",
-        "סגנון: נקי ואלגנטי"
+        "סגנון: נקי ואלגנטי",
+        "חומר: Premium Stainless Steel"
       ],
       "en": [
         "Style: Luxor / flat herringbone necklace",
@@ -35141,7 +35148,8 @@ var PRODUCTS = [
         "Available thicknesses: 3 mm, 4 mm or 5 mm",
         "Available lengths: 40, 45, 50, 55 cm",
         "Finish: flat and polished",
-        "Style: clean and elegant"
+        "Style: clean and elegant",
+        "Material: Premium Stainless Steel"
       ]
     },
     "afterText": {
@@ -35191,8 +35199,8 @@ var PRODUCTS = [
       "en": "Milano Necklace - Silver"
     },
     "subtitle": {
-      "he": "שרשרת חוליות מלבניות בעיצוב נקי ואלגנטי · עובי 4 מ״מ",
-      "en": "Polished rectangular link necklace · 4 mm width"
+      "he": "שרשרת חוליות מלבניות בעיצוב נקי ואלגנטי · עובי 4 מ״מ · Premium Stainless Steel",
+      "en": "Polished rectangular link necklace · 4 mm width · Premium Stainless Steel"
     },
     "sizeHeading": {
       "he": "בחרו אורך",
@@ -35301,8 +35309,8 @@ var PRODUCTS = [
       "en": ""
     },
     "description": {
-      "he": "שרשרת מילאנו בגוון כסף, בעיצוב חוליות מלבניות מוארכות ובגימור מלוטש. מתאימה לענידה יומיומית ולשילוב עם תכשיטים נוספים.",
-      "en": "Milano necklace in silver with elongated rectangular links and a polished finish. Ideal for everyday wear and layering."
+      "he": "שרשרת מילאנו בגוון כסף, בעיצוב חוליות מלבניות מוארכות ובגימור מלוטש. מתאימה לענידה יומיומית ולשילוב עם תכשיטים נוספים. השרשרת עשויה מ־Premium Stainless Steel.",
+      "en": "Milano necklace in silver with elongated rectangular links and a polished finish. Ideal for everyday wear and layering. Made from Premium Stainless Steel."
     },
     "details": {
       "he": [
@@ -35310,14 +35318,16 @@ var PRODUCTS = [
         "גוון: כסף",
         "עובי: 4 מ״מ",
         "אורכים לבחירה: 40, 45, 50, 55 ס״מ",
-        "סוגר לובסטר"
+        "סוגר לובסטר",
+        "חומר: Premium Stainless Steel"
       ],
       "en": [
         "Style: elongated rectangular links",
         "Color: Silver",
         "Width: 4 mm",
         "Available lengths: 40, 45, 50, 55 cm",
-        "Lobster clasp"
+        "Lobster clasp",
+        "Material: Premium Stainless Steel"
       ]
     },
     "afterText": {
@@ -35367,8 +35377,8 @@ var PRODUCTS = [
       "en": "Milano Necklace - Gold"
     },
     "subtitle": {
-      "he": "שרשרת חוליות מלבניות בעיצוב נקי ואלגנטי · עובי 4 מ״מ",
-      "en": "Polished rectangular link necklace · 4 mm width"
+      "he": "שרשרת חוליות מלבניות בעיצוב נקי ואלגנטי · עובי 4 מ״מ · Premium Stainless Steel",
+      "en": "Polished rectangular link necklace · 4 mm width · Premium Stainless Steel"
     },
     "sizeHeading": {
       "he": "בחרו אורך",
@@ -35477,8 +35487,8 @@ var PRODUCTS = [
       "en": ""
     },
     "description": {
-      "he": "שרשרת מילאנו בגוון זהב, בעיצוב חוליות מלבניות מוארכות ובגימור מלוטש. מתאימה לענידה יומיומית ולשילוב עם תכשיטים נוספים.",
-      "en": "Milano necklace in gold with elongated rectangular links and a polished finish. Ideal for everyday wear and layering."
+      "he": "שרשרת מילאנו בגוון זהב, בעיצוב חוליות מלבניות מוארכות ובגימור מלוטש. מתאימה לענידה יומיומית ולשילוב עם תכשיטים נוספים. השרשרת עשויה מ־Premium Stainless Steel.",
+      "en": "Milano necklace in gold with elongated rectangular links and a polished finish. Ideal for everyday wear and layering. Made from Premium Stainless Steel."
     },
     "details": {
       "he": [
@@ -35486,14 +35496,16 @@ var PRODUCTS = [
         "גוון: זהב",
         "עובי: 4 מ״מ",
         "אורכים לבחירה: 40, 45, 50, 55 ס״מ",
-        "סוגר לובסטר"
+        "סוגר לובסטר",
+        "חומר: Premium Stainless Steel"
       ],
       "en": [
         "Style: elongated rectangular links",
         "Color: Gold",
         "Width: 4 mm",
         "Available lengths: 40, 45, 50, 55 cm",
-        "Lobster clasp"
+        "Lobster clasp",
+        "Material: Premium Stainless Steel"
       ]
     },
     "afterText": {
@@ -35543,8 +35555,8 @@ var PRODUCTS = [
       "en": "Siena Necklace - Silver"
     },
     "subtitle": {
-      "he": "שרשרת חוליות אובליות בעיצוב נקי ואלגנטי · עובי 2.5 מ״מ",
-      "en": "Polished oval link necklace · 2.5 mm width"
+      "he": "שרשרת חוליות אובליות בעיצוב נקי ואלגנטי · עובי 2.5 מ״מ · Premium Stainless Steel",
+      "en": "Polished oval link necklace · 2.5 mm width · Premium Stainless Steel"
     },
     "sizeHeading": {
       "he": "בחרו אורך",
@@ -35653,8 +35665,8 @@ var PRODUCTS = [
       "en": ""
     },
     "description": {
-      "he": "שרשרת סיינה בגוון כסף, בעיצוב חוליות אובליות מוארכות ובגימור מלוטש. מתאימה לענידה יומיומית ולשילוב עם תכשיטים נוספים.",
-      "en": "Siena necklace in silver with elongated oval links and a polished finish. Ideal for everyday wear and layering."
+      "he": "שרשרת סיינה בגוון כסף, בעיצוב חוליות אובליות מוארכות ובגימור מלוטש. מתאימה לענידה יומיומית ולשילוב עם תכשיטים נוספים. השרשרת עשויה מ־Premium Stainless Steel.",
+      "en": "Siena necklace in silver with elongated oval links and a polished finish. Ideal for everyday wear and layering. Made from Premium Stainless Steel."
     },
     "details": {
       "he": [
@@ -35662,14 +35674,16 @@ var PRODUCTS = [
         "גוון: כסף",
         "עובי: 2.5 מ״מ",
         "אורכים לבחירה: 40, 45, 50, 55 ס״מ",
-        "סוגר לובסטר"
+        "סוגר לובסטר",
+        "חומר: Premium Stainless Steel"
       ],
       "en": [
         "Style: elongated oval links",
         "Color: Silver",
         "Width: 2.5 mm",
         "Available lengths: 40, 45, 50, 55 cm",
-        "Lobster clasp"
+        "Lobster clasp",
+        "Material: Premium Stainless Steel"
       ]
     },
     "afterText": {
@@ -35719,8 +35733,8 @@ var PRODUCTS = [
       "en": "Siena Necklace - Gold"
     },
     "subtitle": {
-      "he": "שרשרת חוליות אובליות בעיצוב נקי ואלגנטי · עובי 2.5 מ״מ",
-      "en": "Polished oval link necklace · 2.5 mm width"
+      "he": "שרשרת חוליות אובליות בעיצוב נקי ואלגנטי · עובי 2.5 מ״מ · Premium Stainless Steel",
+      "en": "Polished oval link necklace · 2.5 mm width · Premium Stainless Steel"
     },
     "sizeHeading": {
       "he": "בחרו אורך",
@@ -35829,8 +35843,8 @@ var PRODUCTS = [
       "en": ""
     },
     "description": {
-      "he": "שרשרת סיינה בגוון זהב, בעיצוב חוליות אובליות מוארכות ובגימור מלוטש. מתאימה לענידה יומיומית ולשילוב עם תכשיטים נוספים.",
-      "en": "Siena necklace in gold with elongated oval links and a polished finish. Ideal for everyday wear and layering."
+      "he": "שרשרת סיינה בגוון זהב, בעיצוב חוליות אובליות מוארכות ובגימור מלוטש. מתאימה לענידה יומיומית ולשילוב עם תכשיטים נוספים. השרשרת עשויה מ־Premium Stainless Steel.",
+      "en": "Siena necklace in gold with elongated oval links and a polished finish. Ideal for everyday wear and layering. Made from Premium Stainless Steel."
     },
     "details": {
       "he": [
@@ -35838,14 +35852,16 @@ var PRODUCTS = [
         "גוון: זהב",
         "עובי: 2.5 מ״מ",
         "אורכים לבחירה: 40, 45, 50, 55 ס״מ",
-        "סוגר לובסטר"
+        "סוגר לובסטר",
+        "חומר: Premium Stainless Steel"
       ],
       "en": [
         "Style: elongated oval links",
         "Color: Gold",
         "Width: 2.5 mm",
         "Available lengths: 40, 45, 50, 55 cm",
-        "Lobster clasp"
+        "Lobster clasp",
+        "Material: Premium Stainless Steel"
       ]
     },
     "afterText": {
@@ -35897,8 +35913,8 @@ var PRODUCTS = [
       "en": "ROPE Necklace - Silver"
     },
     "subtitle": {
-      "he": "שרשרת בעיצוב חבל שזור · לבחירה בעובי 3, 4 או 5 מ״מ",
-      "en": "Twisted rope necklace · available in 3, 4 or 5 mm widths"
+      "he": "שרשרת בעיצוב חבל שזור · לבחירה בעובי 3, 4 או 5 מ״מ · Premium Stainless Steel",
+      "en": "Twisted rope necklace · available in 3, 4 or 5 mm widths · Premium Stainless Steel"
     },
     "sizeHeading": {
       "he": "בחרו אורך",
@@ -36023,21 +36039,23 @@ var PRODUCTS = [
       "en": ""
     },
     "description": {
-      "he": "שרשרת ROPE בגוון כסף, בעיצוב חבל שזור ומלוטש. מתאימה לענידה יומיומית ולשילוב עם תכשיטים נוספים.",
-      "en": "ROPE necklace in silver with polished twisted links, ideal for everyday wear and layering."
+      "he": "שרשרת ROPE בגוון כסף, בעיצוב חבל שזור ומלוטש. מתאימה לענידה יומיומית ולשילוב עם תכשיטים נוספים. השרשרת עשויה מ־Premium Stainless Steel.",
+      "en": "ROPE necklace in silver with polished twisted links, ideal for everyday wear and layering. Made from Premium Stainless Steel."
     },
     "details": {
       "he": [
         "עיצוב: חוליות שזורות בסגנון חבל",
         "גוון: כסף",
         "עוביים לבחירה: 3, 4, 5 מ״מ",
-        "אורכים לבחירה: 40, 45, 50, 55 ס״מ"
+        "אורכים לבחירה: 40, 45, 50, 55 ס״מ",
+        "חומר: Premium Stainless Steel"
       ],
       "en": [
         "Style: twisted rope links",
         "Color: Silver",
         "Available widths: 3, 4, 5 mm",
-        "Available lengths: 40, 45, 50, 55 cm"
+        "Available lengths: 40, 45, 50, 55 cm",
+        "Material: Premium Stainless Steel"
       ]
     },
     "afterText": {
@@ -36089,8 +36107,8 @@ var PRODUCTS = [
       "en": "ROPE Necklace - Gold"
     },
     "subtitle": {
-      "he": "שרשרת בעיצוב חבל שזור · לבחירה בעובי 3, 4 או 5 מ״מ",
-      "en": "Twisted rope necklace · available in 3, 4 or 5 mm widths"
+      "he": "שרשרת בעיצוב חבל שזור · לבחירה בעובי 3, 4 או 5 מ״מ · Premium Stainless Steel",
+      "en": "Twisted rope necklace · available in 3, 4 or 5 mm widths · Premium Stainless Steel"
     },
     "sizeHeading": {
       "he": "בחרו אורך",
@@ -36215,21 +36233,23 @@ var PRODUCTS = [
       "en": ""
     },
     "description": {
-      "he": "שרשרת ROPE בגוון זהב, בעיצוב חבל שזור ומלוטש. מתאימה לענידה יומיומית ולשילוב עם תכשיטים נוספים.",
-      "en": "ROPE necklace in gold with polished twisted links, ideal for everyday wear and layering."
+      "he": "שרשרת ROPE בגוון זהב, בעיצוב חבל שזור ומלוטש. מתאימה לענידה יומיומית ולשילוב עם תכשיטים נוספים. השרשרת עשויה מ־Premium Stainless Steel.",
+      "en": "ROPE necklace in gold with polished twisted links, ideal for everyday wear and layering. Made from Premium Stainless Steel."
     },
     "details": {
       "he": [
         "עיצוב: חוליות שזורות בסגנון חבל",
         "גוון: זהב",
         "עוביים לבחירה: 3, 4, 5 מ״מ",
-        "אורכים לבחירה: 40, 45, 50, 55 ס״מ"
+        "אורכים לבחירה: 40, 45, 50, 55 ס״מ",
+        "חומר: Premium Stainless Steel"
       ],
       "en": [
         "Style: twisted rope links",
         "Color: Gold",
         "Available widths: 3, 4, 5 mm",
-        "Available lengths: 40, 45, 50, 55 cm"
+        "Available lengths: 40, 45, 50, 55 cm",
+        "Material: Premium Stainless Steel"
       ]
     },
     "afterText": {
