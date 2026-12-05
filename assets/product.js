@@ -983,9 +983,32 @@
     if (!list.length) {
       if (block) { block.hidden = true; block.style.display = 'none'; }
       wrap.innerHTML = '';
+      wrap.classList.remove('product-color-row-grid','product-swatch-grid','product-option-grid','product-option-grid--colors');
       return;
     }
     if (block) { block.hidden = false; block.style.display = ''; }
+
+    var textRows = product.necklaceDisplay === 'text-row' || list.every(function(option){ return !option.image; });
+    wrap.classList.toggle('product-color-row-grid', !!textRows);
+    wrap.classList.toggle('product-swatch-grid', false);
+    wrap.classList.toggle('product-option-grid', false);
+    wrap.classList.toggle('product-option-grid--colors', false);
+
+    if (textRows) {
+      wrap.innerHTML = list.map(function (option, index) {
+        var selected = option.id === selectedNecklaceId;
+        var label = L(option.label) || option.id || ((lang === 'he' ? 'אפשרות ' : 'Option ') + (index + 1));
+        var swatchClass = 'product-color-swatch' + (option.swatchPattern ? ' product-color-swatch--' + esc(option.swatchPattern) : '');
+        var swatchStyle = option.swatch ? ' style="background:' + esc(option.swatch) + '"' : '';
+        var swatch = option.swatch ? '<span class="' + swatchClass + '"' + swatchStyle + '></span>' : '';
+        return '<button type="button" class="product-size-choice product-color-row-choice' + (selected ? ' is-selected' : '') + '" data-necklace="' + esc(option.id) + '" aria-pressed="' + selected + '">' +
+          '<span class="product-size-choice__label product-color-choice__label">' + swatch + '<strong>' + esc(label) + '</strong></span>' +
+          '<span class="product-size-choice__check" aria-hidden="true">✓</span>' +
+        '</button>';
+      }).join('');
+      return;
+    }
+
     wrap.innerHTML = list.map(function (option, index) {
       var selected = option.id === selectedNecklaceId;
       return '' +
