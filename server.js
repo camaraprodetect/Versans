@@ -9334,8 +9334,12 @@ function serveStorefrontHtml(req, res, filePath, bootRoute, previewProduct) {
     catch (error) { console.warn('SEO HTML enhancement skipped:', error.message); }
   }
   if (path.basename(filePath) !== 'admin.html') {
-    const consentAssets = '<link rel="stylesheet" href="/assets/cookie-consent.css?v=1"><script src="/assets/cookie-consent.js?v=1"></script>';
-    body = body.replace(/<head(?:\s[^>]*)?>/i, '$&' + consentAssets);
+    const consentAssets = '<link rel="stylesheet" href="/assets/cookie-consent.css?v=1"><script src="/assets/cookie-consent.js?v=3"></script>';
+    const tagQuery = new URL(bootRoute || htmlBootRoute(req, '/'), 'https://versans.com').searchParams;
+    const tagPage = !isAuthDocument && !previewProduct && !tagQuery.has('edit') && !tagQuery.has('admin_preview') &&
+      ['index.html','product.html','necklaces.html','hats-index.html','hot.html','policies.html','warranty.html','bracelet-size-guide.html','necklace-size-guide.html','ring-size-guide.html'].includes(path.basename(filePath));
+    const tagAssets = tagPage ? '<script src="/assets/google-tag-manager.js?v=1"></script><script src="/assets/meta-pixel.js?v=1"></script>' : '';
+    body = body.replace(/<head(?:\s[^>]*)?>/i, '$&' + consentAssets + tagAssets);
     body = body.replace(/(\/?assets\/(?:presence|product|store|promo-popups|marketing-storefront)\.js)(?:\?v=[^"\s'>]+)?/g, '$1?v=20261206-cookie-consent-v1');
   }
   const query = new URL(bootRoute || htmlBootRoute(req, '/'), 'https://versans.com').searchParams;
