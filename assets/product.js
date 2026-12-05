@@ -315,6 +315,7 @@
   function selectedDisplayTitle() {
     var color = selectedColor();
     var original = L(product.title);
+    if (product.defaultColorId && selectedColorId === product.defaultColorId) return original;
     var linked=linkedFamily(product);if(linked&&linked.kind==='colors'&&linked.current&&linked.current.ownOptionId===selectedColorId)return original;
     if (!color || !isRealColorSelection(product, color)) return original;
 
@@ -368,8 +369,8 @@
     if (titleEl) titleEl.textContent = title;
     var crumb = $('#crumbCurrent');
     if (crumb) crumb.textContent = title;
-    // Keep the browser tab branded while the visible product title follows the selected color.
-    document.title = 'VerSans';
+    // Keep the canonical product's live admin title in the browser and SEO metadata.
+    updateProductSeo();
   }
   function hasSizeOptions() { return Array.isArray(product.sizes) && product.sizes.length; }
   function hasColorOptions() { return Array.isArray(product.colors) && product.colors.length; }

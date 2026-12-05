@@ -9271,9 +9271,9 @@ function injectStorefrontRouting(html, bootRoute, previewProduct) {
   out = out
     .replace(/(\/?assets\/config\.js)(?:\?v=[^"'\s>]+)?/g, '$1?v=20261001-product-help-v1')
     .replace(/(\/?assets\/styles\.css)(?:\?v=[^"'\s>]+)?/g, '$1?v=20261001-product-help-v1')
-    .replace(/(\/?assets\/store\.js)(?:\?v=[^"'\s>]+)?/g, '$1?v=20261121-hidden-category-promos-v1')
+    .replace(/(\/?assets\/store\.js)(?:\?v=[^"'\s>]+)?/g, '$1?v=20261205-seo-visibility-v1')
     .replace(/(\/?assets\/products\.js)(?:\?v=[^"'\s>]+)?/g, '$1?v=live-' + currentCatalogVersion())
-    .replace(/(\/?assets\/product\.js)(?:\?v=[^"'\s>]+)?/g, '$1?v=20261128-complete-look-v1')
+    .replace(/(\/?assets\/product\.js)(?:\?v=[^"'\s>]+)?/g, '$1?v=20261205-seo-product-v1')
     .replace(/(\/?assets\/cart-drawer\.js)(?:\?v=[^"'\s>]+)?/g, '$1?v=20261004-cart-checkout-fix-v64')
     .replace(/(\/?assets\/cart-state\.js)(?:\?v=[^"'\s>]+)?/g, '$1?v=20261003-all-color-identity-v48')
     .replace(/(\/?assets\/site-header\.js)(?:\?v=[^"'\s>]+)?/g, '$1?v=20261121-hidden-category-promos-v1')
@@ -9302,20 +9302,28 @@ function injectStorefrontRouting(html, bootRoute, previewProduct) {
   return out;
 }
 
+function seoNotFound(req,res) {
+  const body = '<!doctype html><html lang="he" dir="rtl"><meta charset="utf-8"><meta name="robots" content="noindex, follow"><title>העמוד לא נמצא | VerSans</title><body><main><h1>העמוד לא נמצא</h1><p>ייתכן שהמוצר או הקטגוריה אינם זמינים כרגע.</p><a href="/">חזרה לחנות VerSans</a></main></body></html>';
+  res.writeHead(404,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Robots-Tag':'noindex, follow','Content-Length':Buffer.byteLength(body)});
+  res.end(req.method === 'HEAD' ? undefined : body);
+}
+
 function serveStorefrontHtml(req, res, filePath, bootRoute, previewProduct) {
   let source;
   try { source = fs.readFileSync(filePath, 'utf8'); } catch (_) { return false; }
   const isAuthDocument = /<body[^>]+class=["'][^"']*auth-page/.test(source);
   // Auth pages keep their real pathname. Password-reset secrets are held only in an HttpOnly cookie, never in the page URL.
   // The storefront URL masker intentionally hides catalog/product routes, but must not run here.
-  const publicSource = path.basename(filePath) === 'policies.html'
-    ? filterPublicPolicyHtml(source, catalogManager.hiddenCategories()) : source;
+  const hidden = catalogManager.hiddenCategories();
+  const publicSource = SEO.filterPublicLinks(path.basename(filePath) === 'policies.html'
+    ? filterPublicPolicyHtml(source, hidden) : source, ROUTES, hidden, catalogManager.list());
   let body = isAuthDocument ? publicSource : injectStorefrontRouting(publicSource, bootRoute || htmlBootRoute(req, '/'), previewProduct);
   if (!isAuthDocument) {
-    try { body = SEO.renderSeoHtml(body, bootRoute || htmlBootRoute(req, '/'), PRODUCTS, ROUTES, previewProduct); }
+    try { body = SEO.renderSeoHtml(body, bootRoute || htmlBootRoute(req, '/'), PRODUCTS, ROUTES, previewProduct, hidden); }
     catch (error) { console.warn('SEO HTML enhancement skipped:', error.message); }
   }
-  if (previewProduct) res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  const query = new URL(bootRoute || htmlBootRoute(req, '/'), 'https://versans.com').searchParams;
+  if (previewProduct || query.get('edit') === '1' || query.get('admin_preview') === '1') res.setHeader('X-Robots-Tag', 'noindex, nofollow');
   res.statusCode = 200;
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
@@ -9485,31 +9493,13 @@ const server = http.createServer(async (req, res) => {
     }
     // Hidden collections are not available via direct URL or the old ?cat= route.
     if (req.method === 'GET' || req.method === 'HEAD') {
-      const routeCategory = ROUTES.categoryFromPath(pathname) ||
-        ((pathname === '/' || pathname === '/index.html') ? parsed.searchParams.get('cat') : null);
+      const routeCategory = (pathname === '/' || pathname === '/index.html' || pathname === '/shop' || pathname === '/shop/') ? parsed.searchParams.get('cat') : ROUTES.categoryFromPath(pathname);
       if (routeCategory && catalogManager.isCategoryHidden(routeCategory)) {
-        json(res,404,{ok:false,error:'category_not_found'}); return;
+        seoNotFound(req,res); return;
       }
       if ((catalogManager.isCategoryHidden('hats') && pathname === '/hats-index.html') ||
           (catalogManager.isCategoryHidden('rings') && (pathname === '/ring-size-guide' || pathname === '/ring-size-guide.html'))) {
-        json(res,404,{ok:false,error:'category_not_found'}); return;
-      }
-      // A hidden category also hides its individual product pages, including
-      // bookmarked /product.html?id=... and named /product-url-slug links.
-      const isProductQuery = pathname === '/product.html' && parsed.searchParams.has('id');
-      const productReference = isProductQuery ? String(parsed.searchParams.get('id') || '') : '';
-      const publicSlug = pathname.startsWith('/') ? pathname.slice(1) : '';
-      if (isProductQuery || (/^[a-z0-9][a-z0-9-]*$/.test(publicSlug) && !ROUTES.COLLECTION_PATHS[publicSlug])) {
-        const item = catalogManager.list().find(p => isProductQuery
-          ? String(p.slug) === productReference || String(p.id) === productReference
-          : String(p.urlSlug || '') === publicSlug);
-        if (item && isProductInHiddenCategory(item, catalogManager.hiddenCategories())) {
-          const admin = parsed.searchParams.get('admin_preview') === '1' && isProductQuery ? await getAdminUser(req) : null;
-          if (admin && adminCanAccess(admin, '/api/admin/catalog', 'GET')) {
-            serveStorefrontHtml(req,res,path.join(ROOT,'product.html'),htmlBootRoute(req,pathname),catalogManager.getAdminProduct(item.slug));
-          } else json(res,404,{ok:false,error:'product_not_found'});
-          return;
-        }
+        seoNotFound(req,res); return;
       }
     }
     // Backward-compatible cleanup for reset links issued before the hidden-token flow.
@@ -9527,37 +9517,37 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
-    if ((req.method === 'GET' || req.method === 'HEAD') && pathname === '/product.html' && parsed.searchParams.has('id')) {
-      const productSlug = String(parsed.searchParams.get('id') || '');
-      const hiddenProduct = catalogManager.getAdminProduct(productSlug) ||
-        catalogManager.list().find(p => p.id === productSlug);
-      if (hiddenProduct && catalogManager.isHidden(productSlug)) {
-        const admin = parsed.searchParams.get('admin_preview') === '1' ? await getAdminUser(req) : null;
-        if (!admin || !adminCanAccess(admin, '/api/admin/catalog', 'GET')) {
-          json(res, 404, {ok:false,error:'product_not_found'}); return;
-        }
-        serveStorefrontHtml(req,res,path.join(ROOT,'product.html'),htmlBootRoute(req,pathname),hiddenProduct);
+    // Canonical product URL resolution must also accept stable slug and old id.
+    // Invalid /product.html?id=... must never render PRODUCTS[0] with HTTP 200.
+    if ((req.method === 'GET' || req.method === 'HEAD') && (pathname === '/product.html' || /^\/[a-z0-9][a-z0-9-]*\/?$/i.test(pathname))) {
+      const isQuery = pathname === '/product.html';
+      const reference = isQuery ? parsed.searchParams.get('id') : pathname.replace(/^\/|\/$/g, '');
+      const knownCollection = ROUTES.categoryFromPath(pathname);
+      const item = reference && !knownCollection && catalogManager.list().find(p =>
+        isQuery ? [p.slug,p.id,p.urlSlug].some(v => String(v || '') === reference) : p.urlSlug === reference || p.slug === reference);
+      if (item && (item.hidden || isProductInHiddenCategory(item, catalogManager.hiddenCategories()))) {
+        const admin = isQuery && parsed.searchParams.get('admin_preview') === '1' ? await getAdminUser(req) : null;
+        if (admin && adminCanAccess(admin, '/api/admin/catalog', 'GET')) {
+          serveStorefrontHtml(req,res,path.join(ROOT,'product.html'),htmlBootRoute(req,pathname),catalogManager.getAdminProduct(item.slug));
+        } else seoNotFound(req,res);
         return;
       }
-      const product = productById(parsed.searchParams.get('id'));
-      if (product && product.urlSlug && parsed.searchParams.get('edit') !== '1') {
-        const publicPath = productPublicPath(product);
-        if (!publicPath.startsWith('/product.html?')) {
-          const targetParams = new URLSearchParams(parsed.searchParams);
-          targetParams.delete('id');
-          const query = targetParams.toString();
-          redirect(res, publicPath + (query ? '?' + query : ''), 301);
+      const product = item && PRODUCTS.find(p => p.slug === item.slug);
+      if (isQuery && !product) { seoNotFound(req,res); return; }
+      if (product && productPublicPath(product) !== '/' && parsed.searchParams.get('edit') !== '1' && parsed.searchParams.get('admin_preview') !== '1') {
+        const canonical = new URL(productPublicPath(product),'https://versans.com');
+        const canonicalId = canonical.searchParams.get('id');
+        if (pathname !== canonical.pathname || (isQuery && reference !== canonicalId)) {
+          const target = new URLSearchParams(parsed.searchParams);
+          target.delete('id');
+          if (canonicalId) target.set('id',canonicalId);
+          redirect(res,canonical.pathname + (target.toString() ? '?' + target.toString() : ''),301);
           return;
         }
       }
     }
-
-    if ((req.method === 'GET' || req.method === 'HEAD')) {
-      const hiddenRoute = String(pathname).slice(1);
-      const hiddenProduct = catalogManager.list().find(p=>p.hidden && p.urlSlug === hiddenRoute);
-      if (hiddenProduct) { json(res,404,{ok:false,error:'product_not_found'}); return; }
-    }
-    if ((req.method === 'GET' || req.method === 'HEAD') && (pathname === '/' || pathname === '/index.html') && parsed.searchParams.has('cat')) {
+    if ((req.method === 'GET' || req.method === 'HEAD') && pathname === '/hats-index.html') { redirect(res,'/hats',301); return; }
+    if ((req.method === 'GET' || req.method === 'HEAD') && (pathname === '/' || pathname === '/index.html' || pathname === '/shop' || pathname === '/shop/') && parsed.searchParams.has('cat')) {
       const category = parsed.searchParams.get('cat');
       const target = ROUTES.COLLECTION_PATHS[category];
       if (target) {
@@ -10123,19 +10113,9 @@ if (serveStatic(req, res, pathname)) return;
 // אם serveStatic כבר שלח headers/response, לא שולחים תשובה נוספת
 if (res.headersSent) return;
 
-    // Storefront navigation safety net: unknown extensionless browser routes
-    // fall back to the storefront instead of producing a user-facing 404.
-    if ((req.method === 'GET' || req.method === 'HEAD') &&
-        !pathname.startsWith('/api/') &&
-        !pathname.startsWith('/admin') &&
-        !path.extname(pathname) &&
-        wantsHtmlDocument(req)) {
-      const indexPath = path.resolve(ROOT, 'index.html');
-      if (serveStorefrontHtml(req, res, indexPath, htmlBootRoute(req, pathname))) return;
-    }
-
-res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
-res.end('404 - Not found');
+    // Removed/unknown URLs must be real 404s, not soft-404 homepages.
+    if ((req.method === 'GET' || req.method === 'HEAD') && !pathname.startsWith('/api/') && wantsHtmlDocument(req) && !pathname.startsWith('/assets/') && !pathname.startsWith('/images/')) seoNotFound(req,res);
+    else { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end(req.method === 'HEAD' ? undefined : '404 - Not found'); }
   } catch (err) {
     console.error(`${req.method} ${pathname} failed:`, err);
     if (!res.headersSent) json(res, err.status || 500, { ok: false, error: err.status ? err.message : 'internal_error' });

@@ -493,14 +493,22 @@
   }
 
   /* ---------- שפה -------------------------------------------------------- */
+  function updateCollectionSeo() {
+    var path = collectionPath(state.filter);
+    var data = (window.__VERSANS_COLLECTION_SEO__ || {})[path];
+    if (!data) return;
+    document.title = data.title;
+    var heading = $('#shopTitle'); if (heading) heading.textContent = data.heading;
+    var url = 'https://versans.com' + path;
+    [['meta[name="description"]',data.description],['meta[property="og:title"]',data.title],['meta[property="og:description"]',data.description],['meta[property="og:url"]',url]].forEach(function(pair){var el=$(pair[0]);if(el)el.setAttribute('content',pair[1]);});
+    var canonical = $('link[rel="canonical"]'); if (canonical) canonical.setAttribute('href',url);
+  }
   function applyLang() {
     var html = document.documentElement;
     html.lang = 'he';
     html.dir = 'rtl';
 
-    document.title = 'VerSans';
-    var ogTitle = $('meta[property="og:title"]'); if (ogTitle) ogTitle.setAttribute('content', t('meta.title'));
-    var md = $('meta[name="description"]'); if (md) md.setAttribute('content', t('meta.desc'));
+    updateCollectionSeo();
 
     $$('[data-i18n]').forEach(function (el) {
       var v = t(el.getAttribute('data-i18n'));
@@ -2007,6 +2015,7 @@
   }
 
   function renderGrid() {
+    updateCollectionSeo();
     var grid = $('#grid');
     if (!grid) return;
     clearHatCarouselTimers();
