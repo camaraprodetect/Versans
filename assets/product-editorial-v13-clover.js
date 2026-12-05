@@ -47,7 +47,7 @@
   ['size','color','necklace','box'].forEach(function(kind){
    var block=document.getElementById(kind+'Block'),grid=document.getElementById(kind+'Options'),heading=document.getElementById(kind+'Heading'),status=document.getElementById(kind+'Status');
    if(!block||!grid||!heading||!status)return;
-   block.classList.remove('vs-ed-option-group','vs-ed-color-group','vs-ed-single-color');grid.classList.remove('vs-ed-measure-grid','vs-ed-circle-grid','vs-ed-color-v5','vs-ed-has-sale');
+   block.classList.remove('vs-ed-option-group','vs-ed-color-group','vs-ed-single-color','vs-ed-width-group');grid.classList.remove('vs-ed-measure-grid','vs-ed-circle-grid','vs-ed-color-v5','vs-ed-has-sale');
    var oldGuide=block.querySelector(':scope > .product-option-head > .vs-ed-size-guide');if(oldGuide)oldGuide.remove();
    if(block.hidden||!grid.children.length)return;
    var buttons=Array.from(grid.querySelectorAll('button[data-'+kind+']'));
@@ -57,10 +57,12 @@
    // Require an explicit color heading: genuine greeting designs and boxes stay intact.
    var legacy=kind==='necklace'||kind==='box';
    if(kind==='box'&&product.cloverBraceletFamily==='clover-bracelets-v1'){block.classList.add('vs-ed-option-group');heading.textContent='MATERIAL';var selectedMaterial=buttons.find(function(b){return b.getAttribute('aria-pressed')==='true';});status.textContent=selectedMaterial?selectedMaterial.textContent.trim():'נא לבחור';return;}
-   if(legacy&&!/צבע|color|metal|גוון/i.test(name))return;
    var isWidth=/רוחב|עובי|קוטר|width|thickness|diameter/i.test(name);
+   // A width field can live in any of the historical option slots.
+   var textMeasure=buttons.every(function(b){return b.classList.contains('product-size-choice');});
+   if(legacy&&!isWidth&&!/צבע|color|metal|גוון/i.test(name))return;
    var isColor=!isWidth && (legacy||kind==='color'||grid.classList.contains('product-swatch-grid')||grid.classList.contains('product-color-row-grid')||/צבע|color|metal/i.test(name));
-   var isMeasure=!legacy&&!isColor&&(kind==='size'||isWidth)&&!grid.classList.contains('product-carat-size-wrap');
+   var isMeasure=!isColor&&((!legacy&&kind==='size')||(isWidth&&textMeasure))&&!grid.classList.contains('product-carat-size-wrap');
    var options=product[{size:'sizes',color:'colors',necklace:'necklaces',box:'boxes'}[kind]]||[];
    function optionFor(b){return options.find(function(o){return String(o.id)===b.getAttribute('data-'+kind);});}
    function optionLabel(o,b){var label=o&&o.label;return typeof label==='string'?label:label&&(label.he||label.en)||b.getAttribute('aria-label')||b.querySelector('strong')?.textContent||b.getAttribute('data-'+kind);}
@@ -73,10 +75,11 @@
     return names[key]||names[label]||'';
    }
    var circles=isColor&&buttons.every(function(b){var o=optionFor(b);return !!(swatchFor(o,b)||(o&&o.swatchPattern));});
-   if((legacy&&!circles)||(!isMeasure&&!circles&&!isColor))return;
+   if((legacy&&!circles&&!isMeasure)||(!isMeasure&&!circles&&!isColor))return;
    block.classList.add('vs-ed-option-group');
    if(isColor)block.classList.add('vs-ed-color-group');
-   if(isMeasure){grid.classList.add('vs-ed-measure-grid');grid.dataset.vsCount=String(buttons.length);}
+   if(isMeasure){grid.classList.add('vs-ed-measure-grid');grid.dataset.vsCount=String(buttons.length);block.classList.toggle('vs-ed-width-group',isWidth);}
+   else block.classList.remove('vs-ed-width-group');
    if(circles){
     block.classList.add('vs-ed-color-group');grid.classList.add('vs-ed-color-v5');
     var hasSale=false;
@@ -100,17 +103,45 @@
    if(selected){var option=optionFor(selected);var label=option&&option.label;status.textContent=typeof label==='string'?label:label&&(label.he||label.en)||selected.getAttribute('aria-label')||status.textContent;}
    if(isMeasure&&!isWidth){var guide=guides.find(function(g){return !g.hidden;});var head=block.querySelector(':scope > .product-option-head');if(guide&&head){var link=document.createElement('a');link.className='vs-ed-size-guide';link.href=guide.getAttribute('href');link.textContent='טבלת מידות';head.appendChild(link);guide.classList.add('vs-ed-guide-duplicated');}}
   });
-  // Keep the actual DOM and keyboard navigation order consistent: COLOR, SIZE, WIDTH.
-  // The older combined size/width groups deliberately remain nested.
-  var size=document.getElementById('sizeBlock'),color=document.getElementById('colorBlock');
-  if(size&&color&&size.parentNode===color.parentNode){
-   var parent=size.parentNode;
-   if(color.classList.contains('vs-ed-color-group')&&!color.hidden){if(color.nextElementSibling!==size)parent.insertBefore(color,size);}
-   else if(size.nextElementSibling!==color){parent.insertBefore(color,size.nextSibling);}
+  // A common presentation order, independent of which data slot stores each option.
+  // Preserve the actual controls, their IDs, event listeners and checkout values.
+  var size=document.getElementById('sizeBlock'),color=document.getElementById('colorBlock'),metal=document.getElementById('classicTennisMetalBlock');
+  var wrapper=document.querySelector('.product-options');
+  if(!size||!color||!wrapper)return;
+  var parent=size.parentNode;
+  if(!parent||!parent.classList.contains('product-info'))return;
+  if(document.documentElement.classList.contains('vs-a11y-high-contrast'))return;
+  // The former SKU-specific nested panels fight the shared editorial CSS.
+  // Flatten only the old combined size/color group, not custom design controls.
+  if(color.parentNode===size)parent.insertBefore(color,size.nextSibling);
+  [size,color,document.getElementById('sizeOptions'),document.getElementById('colorOptions')].filter(Boolean).forEach(function(el){
+   Array.from(el.classList).forEach(function(c){if(/^product(?:10|14|15|20)-(?:combined-options|compact-options|width-group|length-grid|width-grid)$/.test(c))el.classList.remove(c);});
+  });
+  function rank(block){
+   if(block.classList.contains('vs-ed-color-group'))return 0;
+   if(block.classList.contains('vs-ed-width-group'))return 2;
+   if(block.id==='sizeBlock'||block.querySelector('.vs-ed-measure-grid'))return 1;
+   return 3;
   }
-  if(product.cloverBraceletFamily==='clover-bracelets-v1'){var legacyOptions=document.querySelector('.product-options');if(color&&legacyOptions&&color.parentNode===legacyOptions.parentNode&&color.nextElementSibling!==legacyOptions)legacyOptions.parentNode.insertBefore(color,legacyOptions);}
-  // Some products store actual colors in the size field and dimensions in color.
-  // That already has the correct order, so no structural change is necessary.
+  // Leave genuine greeting, image, box and other custom controls in their
+  // existing wrapper; only reposition a wrapper consisting of standard choices.
+  var children=Array.from(wrapper.children).filter(function(b){return !b.hidden;});
+  var standard=children.length&&children.every(function(b){return b.classList.contains('vs-ed-option-group');});
+  var groups=[metal,size,color].filter(function(b){return b&&b.parentNode===parent;});
+  if(standard&&wrapper.parentNode===parent){
+   var ranked=children.slice().sort(function(a,b){return rank(a)-rank(b);});
+   if(!ranked.every(function(b,i){return b===children[i];}))ranked.forEach(function(b){wrapper.appendChild(b);});
+   groups.push(wrapper);
+  }
+  var anchor=groups.reduce(function(first,b){return !first||(b.compareDocumentPosition(first)&4)?b:first;},null);
+  if(anchor){
+   var marker=document.createComment('editorial option order');parent.insertBefore(marker,anchor);
+   groups.sort(function(a,b){return (a===wrapper?Math.min.apply(null,children.map(rank)):rank(a))-(b===wrapper?Math.min.apply(null,children.map(rank)):rank(b));});
+   var current=Array.from(parent.children).filter(function(b){return groups.includes(b);});
+   if(!groups.every(function(b,i){return b===current[i];}))groups.forEach(function(b){parent.insertBefore(b,marker);});marker.remove();
+  }
+  if(product.cloverBraceletFamily==='clover-bracelets-v1'&&color.parentNode===wrapper.parentNode&&color.nextElementSibling!==wrapper)wrapper.parentNode.insertBefore(color,wrapper);
+
  }
  window.addEventListener('versans:complete-look-product',function(e){product=e.detail&&e.detail.product;companion=!!(e.detail&&e.detail.companionPicker);buttonText();updatePromo();refineOptions();});
  window.addEventListener('versans:cart-changed',updatePromo);

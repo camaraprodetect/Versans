@@ -35152,6 +35152,1094 @@ var PRODUCTS = [
       "min": 9,
       "max": 14
     }
+  },
+  {
+    "id": "milano-necklace-silver-344",
+    "slug": "product-344",
+    "urlSlug": "milano-necklace-silver",
+    "sku": "VS-NK-344",
+    "category": "necklaces",
+    "categories": [
+      "necklaces"
+    ],
+    "badge": null,
+    "cardMode": "view",
+    "hideMessageCard": true,
+    "showAllGalleryThumbs": true,
+    "cardImage": "images/products/product-344/product-344-1.webp",
+    "hoverImage": "images/products/product-344/product-344-2.webp",
+    "collectionMedia": {
+      "men": {
+        "image": "images/products/product-344/product-344-1.webp",
+        "hoverImage": "images/products/product-344/product-344-2.webp"
+      },
+      "women": {
+        "image": "images/products/product-344/product-344-1.webp",
+        "hoverImage": "images/products/product-344/product-344-2.webp"
+      }
+    },
+    "images": [
+      "images/products/product-344/product-344-1.webp",
+      "images/products/product-344/product-344-2.webp",
+      "images/products/product-345/product-345-1.webp",
+      "images/products/product-345/product-345-2.webp"
+    ],
+    "price": 149.9,
+    "compareAt": 199.9,
+    "title": {
+      "he": "שרשרת מילאנו - צבע כסף",
+      "en": "Milano Necklace - Silver"
+    },
+    "subtitle": {
+      "he": "שרשרת חוליות מלבניות בעיצוב נקי ואלגנטי · עובי 4 מ״מ",
+      "en": "Polished rectangular link necklace · 4 mm width"
+    },
+    "sizeHeading": {
+      "he": "בחרו אורך",
+      "en": "Choose length"
+    },
+    "sizeRequiredText": {
+      "he": "בחרו אורך שרשרת",
+      "en": "Choose necklace length"
+    },
+    "sizes": [
+      {
+        "id": "40cm",
+        "label": {
+          "he": "40 ס״מ",
+          "en": "40 cm"
+        },
+        "addPrice": 0
+      },
+      {
+        "id": "45cm",
+        "label": {
+          "he": "45 ס״מ",
+          "en": "45 cm"
+        },
+        "addPrice": 0
+      },
+      {
+        "id": "50cm",
+        "label": {
+          "he": "50 ס״מ",
+          "en": "50 cm"
+        },
+        "addPrice": 0
+      },
+      {
+        "id": "55cm",
+        "label": {
+          "he": "55 ס״מ",
+          "en": "55 cm"
+        },
+        "addPrice": 0
+      }
+    ],
+    "necklaceHeading": {
+      "he": "עובי",
+      "en": "Width"
+    },
+    "necklaceSummaryLabel": {
+      "he": "עובי",
+      "en": "Width"
+    },
+    "necklaceDisplay": "text-row",
+    "necklaces": [
+      {
+        "id": "4mm",
+        "label": {
+          "he": "4 מ״מ",
+          "en": "4 mm"
+        },
+        "addPrice": 0
+      }
+    ],
+    "defaultNecklaceId": "4mm",
+    "colorHeading": {
+      "he": "בחרו צבע",
+      "en": "Choose color"
+    },
+    "colorRequiredText": {
+      "he": "בחרו צבע שרשרת",
+      "en": "Choose necklace color"
+    },
+    "colorDisplay": "color-row",
+    "colors": [
+      {
+        "id": "silver",
+        "label": {
+          "he": "כסף",
+          "en": "Silver"
+        },
+        "swatch": "linear-gradient(135deg,#fbfbfb 0%,#cfd3d9 45%,#f9f9f9 70%,#9ea5ad 100%)",
+        "image": "images/products/product-344/product-344-1.webp",
+        "addPrice": 0
+      },
+      {
+        "id": "gold",
+        "label": {
+          "he": "זהב",
+          "en": "Gold"
+        },
+        "swatch": "linear-gradient(135deg,#fff1a9 0%,#d7aa3a 45%,#ffe496 70%,#b77d18 100%)",
+        "image": "images/products/product-345/product-345-1.webp",
+        "addPrice": 0
+      }
+    ],
+    "defaultColorId": "silver",
+    "cardTitle": {
+      "he": "שרשרת מילאנו - צבע כסף",
+      "en": "Milano Necklace - Silver"
+    },
+    "cardMessage": {
+      "he": "שרשרת מילאנו בגוון כסף, עם חוליות מלבניות מלוטשות ועובי 4 מ״מ.",
+      "en": "Milano necklace in silver, with polished rectangular links and a 4 mm width."
+    },
+    "signature": {
+      "he": "",
+      "en": ""
+    },
+    "description": {
+      "he": "שרשרת מילאנו בגוון כסף, בעיצוב חוליות מלבניות מוארכות ובגימור מלוטש. מתאימה לענידה יומיומית ולשילוב עם תכשיטים נוספים.",
+      "en": "Milano necklace in silver with elongated rectangular links and a polished finish. Ideal for everyday wear and layering."
+    },
+    "details": {
+      "he": [
+        "עיצוב: חוליות מלבניות מוארכות",
+        "גוון: כסף",
+        "עובי: 4 מ״מ",
+        "אורכים לבחירה: 40, 45, 50, 55 ס״מ",
+        "סוגר לובסטר"
+      ],
+      "en": [
+        "Style: elongated rectangular links",
+        "Color: Silver",
+        "Width: 4 mm",
+        "Available lengths: 40, 45, 50, 55 cm",
+        "Lobster clasp"
+      ]
+    },
+    "afterText": {
+      "he": "בחרו את הצבע והאורך שמתאימים לכם.",
+      "en": "Choose your preferred color and length."
+    },
+    "deliveryBusinessDays": {
+      "min": 9,
+      "max": 14
+    }
+  },
+  {
+    "id": "milano-necklace-gold-345",
+    "slug": "product-345",
+    "urlSlug": "milano-necklace-gold",
+    "sku": "VS-NK-345",
+    "category": "necklaces",
+    "categories": [
+      "necklaces"
+    ],
+    "badge": null,
+    "cardMode": "view",
+    "hideMessageCard": true,
+    "showAllGalleryThumbs": true,
+    "cardImage": "images/products/product-345/product-345-1.webp",
+    "hoverImage": "images/products/product-345/product-345-2.webp",
+    "collectionMedia": {
+      "men": {
+        "image": "images/products/product-345/product-345-1.webp",
+        "hoverImage": "images/products/product-345/product-345-2.webp"
+      },
+      "women": {
+        "image": "images/products/product-345/product-345-1.webp",
+        "hoverImage": "images/products/product-345/product-345-2.webp"
+      }
+    },
+    "images": [
+      "images/products/product-345/product-345-1.webp",
+      "images/products/product-345/product-345-2.webp",
+      "images/products/product-344/product-344-1.webp",
+      "images/products/product-344/product-344-2.webp"
+    ],
+    "price": 149.9,
+    "compareAt": 199.9,
+    "title": {
+      "he": "שרשרת מילאנו - צבע זהב",
+      "en": "Milano Necklace - Gold"
+    },
+    "subtitle": {
+      "he": "שרשרת חוליות מלבניות בעיצוב נקי ואלגנטי · עובי 4 מ״מ",
+      "en": "Polished rectangular link necklace · 4 mm width"
+    },
+    "sizeHeading": {
+      "he": "בחרו אורך",
+      "en": "Choose length"
+    },
+    "sizeRequiredText": {
+      "he": "בחרו אורך שרשרת",
+      "en": "Choose necklace length"
+    },
+    "sizes": [
+      {
+        "id": "40cm",
+        "label": {
+          "he": "40 ס״מ",
+          "en": "40 cm"
+        },
+        "addPrice": 0
+      },
+      {
+        "id": "45cm",
+        "label": {
+          "he": "45 ס״מ",
+          "en": "45 cm"
+        },
+        "addPrice": 0
+      },
+      {
+        "id": "50cm",
+        "label": {
+          "he": "50 ס״מ",
+          "en": "50 cm"
+        },
+        "addPrice": 0
+      },
+      {
+        "id": "55cm",
+        "label": {
+          "he": "55 ס״מ",
+          "en": "55 cm"
+        },
+        "addPrice": 0
+      }
+    ],
+    "necklaceHeading": {
+      "he": "עובי",
+      "en": "Width"
+    },
+    "necklaceSummaryLabel": {
+      "he": "עובי",
+      "en": "Width"
+    },
+    "necklaceDisplay": "text-row",
+    "necklaces": [
+      {
+        "id": "4mm",
+        "label": {
+          "he": "4 מ״מ",
+          "en": "4 mm"
+        },
+        "addPrice": 0
+      }
+    ],
+    "defaultNecklaceId": "4mm",
+    "colorHeading": {
+      "he": "בחרו צבע",
+      "en": "Choose color"
+    },
+    "colorRequiredText": {
+      "he": "בחרו צבע שרשרת",
+      "en": "Choose necklace color"
+    },
+    "colorDisplay": "color-row",
+    "colors": [
+      {
+        "id": "silver",
+        "label": {
+          "he": "כסף",
+          "en": "Silver"
+        },
+        "swatch": "linear-gradient(135deg,#fbfbfb 0%,#cfd3d9 45%,#f9f9f9 70%,#9ea5ad 100%)",
+        "image": "images/products/product-344/product-344-1.webp",
+        "addPrice": 0
+      },
+      {
+        "id": "gold",
+        "label": {
+          "he": "זהב",
+          "en": "Gold"
+        },
+        "swatch": "linear-gradient(135deg,#fff1a9 0%,#d7aa3a 45%,#ffe496 70%,#b77d18 100%)",
+        "image": "images/products/product-345/product-345-1.webp",
+        "addPrice": 0
+      }
+    ],
+    "defaultColorId": "gold",
+    "cardTitle": {
+      "he": "שרשרת מילאנו - צבע זהב",
+      "en": "Milano Necklace - Gold"
+    },
+    "cardMessage": {
+      "he": "שרשרת מילאנו בגוון זהב, עם חוליות מלבניות מלוטשות ועובי 4 מ״מ.",
+      "en": "Milano necklace in gold, with polished rectangular links and a 4 mm width."
+    },
+    "signature": {
+      "he": "",
+      "en": ""
+    },
+    "description": {
+      "he": "שרשרת מילאנו בגוון זהב, בעיצוב חוליות מלבניות מוארכות ובגימור מלוטש. מתאימה לענידה יומיומית ולשילוב עם תכשיטים נוספים.",
+      "en": "Milano necklace in gold with elongated rectangular links and a polished finish. Ideal for everyday wear and layering."
+    },
+    "details": {
+      "he": [
+        "עיצוב: חוליות מלבניות מוארכות",
+        "גוון: זהב",
+        "עובי: 4 מ״מ",
+        "אורכים לבחירה: 40, 45, 50, 55 ס״מ",
+        "סוגר לובסטר"
+      ],
+      "en": [
+        "Style: elongated rectangular links",
+        "Color: Gold",
+        "Width: 4 mm",
+        "Available lengths: 40, 45, 50, 55 cm",
+        "Lobster clasp"
+      ]
+    },
+    "afterText": {
+      "he": "בחרו את הצבע והאורך שמתאימים לכם.",
+      "en": "Choose your preferred color and length."
+    },
+    "deliveryBusinessDays": {
+      "min": 9,
+      "max": 14
+    }
+  },
+  {
+    "id": "siena-necklace-silver-346",
+    "slug": "product-346",
+    "urlSlug": "siena-necklace-silver",
+    "sku": "VS-NK-346",
+    "category": "necklaces",
+    "categories": [
+      "necklaces"
+    ],
+    "badge": null,
+    "cardMode": "view",
+    "hideMessageCard": true,
+    "showAllGalleryThumbs": true,
+    "cardImage": "images/products/product-346/product-346-1.webp",
+    "hoverImage": "images/products/product-346/product-346-2.webp",
+    "collectionMedia": {
+      "men": {
+        "image": "images/products/product-346/product-346-1.webp",
+        "hoverImage": "images/products/product-346/product-346-2.webp"
+      },
+      "women": {
+        "image": "images/products/product-346/product-346-1.webp",
+        "hoverImage": "images/products/product-346/product-346-2.webp"
+      }
+    },
+    "images": [
+      "images/products/product-346/product-346-1.webp",
+      "images/products/product-346/product-346-2.webp",
+      "images/products/product-347/product-347-1.webp",
+      "images/products/product-347/product-347-2.webp"
+    ],
+    "price": 149.9,
+    "compareAt": 199.9,
+    "title": {
+      "he": "שרשרת סיינה - צבע כסף",
+      "en": "Siena Necklace - Silver"
+    },
+    "subtitle": {
+      "he": "שרשרת חוליות אובליות בעיצוב נקי ואלגנטי · עובי 2.5 מ״מ",
+      "en": "Polished oval link necklace · 2.5 mm width"
+    },
+    "sizeHeading": {
+      "he": "בחרו אורך",
+      "en": "Choose length"
+    },
+    "sizeRequiredText": {
+      "he": "בחרו אורך שרשרת",
+      "en": "Choose necklace length"
+    },
+    "sizes": [
+      {
+        "id": "40cm",
+        "label": {
+          "he": "40 ס״מ",
+          "en": "40 cm"
+        },
+        "addPrice": 0
+      },
+      {
+        "id": "45cm",
+        "label": {
+          "he": "45 ס״מ",
+          "en": "45 cm"
+        },
+        "addPrice": 0
+      },
+      {
+        "id": "50cm",
+        "label": {
+          "he": "50 ס״מ",
+          "en": "50 cm"
+        },
+        "addPrice": 0
+      },
+      {
+        "id": "55cm",
+        "label": {
+          "he": "55 ס״מ",
+          "en": "55 cm"
+        },
+        "addPrice": 0
+      }
+    ],
+    "necklaceHeading": {
+      "he": "עובי",
+      "en": "Width"
+    },
+    "necklaceSummaryLabel": {
+      "he": "עובי",
+      "en": "Width"
+    },
+    "necklaceDisplay": "text-row",
+    "necklaces": [
+      {
+        "id": "2.5mm",
+        "label": {
+          "he": "2.5 מ״מ",
+          "en": "2.5 mm"
+        },
+        "addPrice": 0
+      }
+    ],
+    "defaultNecklaceId": "2.5mm",
+    "colorHeading": {
+      "he": "בחרו צבע",
+      "en": "Choose color"
+    },
+    "colorRequiredText": {
+      "he": "בחרו צבע שרשרת",
+      "en": "Choose necklace color"
+    },
+    "colorDisplay": "color-row",
+    "colors": [
+      {
+        "id": "silver",
+        "label": {
+          "he": "כסף",
+          "en": "Silver"
+        },
+        "swatch": "linear-gradient(135deg,#fbfbfb 0%,#cfd3d9 45%,#f9f9f9 70%,#9ea5ad 100%)",
+        "image": "images/products/product-346/product-346-1.webp",
+        "addPrice": 0
+      },
+      {
+        "id": "gold",
+        "label": {
+          "he": "זהב",
+          "en": "Gold"
+        },
+        "swatch": "linear-gradient(135deg,#fff1a9 0%,#d7aa3a 45%,#ffe496 70%,#b77d18 100%)",
+        "image": "images/products/product-347/product-347-1.webp",
+        "addPrice": 0
+      }
+    ],
+    "defaultColorId": "silver",
+    "cardTitle": {
+      "he": "שרשרת סיינה - צבע כסף",
+      "en": "Siena Necklace - Silver"
+    },
+    "cardMessage": {
+      "he": "שרשרת סיינה בגוון כסף, עם חוליות אובליות מלוטשות ועובי 2.5 מ״מ.",
+      "en": "Siena necklace in silver, with polished oval links and a 2.5 mm width."
+    },
+    "signature": {
+      "he": "",
+      "en": ""
+    },
+    "description": {
+      "he": "שרשרת סיינה בגוון כסף, בעיצוב חוליות אובליות מוארכות ובגימור מלוטש. מתאימה לענידה יומיומית ולשילוב עם תכשיטים נוספים.",
+      "en": "Siena necklace in silver with elongated oval links and a polished finish. Ideal for everyday wear and layering."
+    },
+    "details": {
+      "he": [
+        "עיצוב: חוליות אובליות מוארכות",
+        "גוון: כסף",
+        "עובי: 2.5 מ״מ",
+        "אורכים לבחירה: 40, 45, 50, 55 ס״מ",
+        "סוגר לובסטר"
+      ],
+      "en": [
+        "Style: elongated oval links",
+        "Color: Silver",
+        "Width: 2.5 mm",
+        "Available lengths: 40, 45, 50, 55 cm",
+        "Lobster clasp"
+      ]
+    },
+    "afterText": {
+      "he": "בחרו את הצבע והאורך שמתאימים לכם.",
+      "en": "Choose your preferred color and length."
+    },
+    "deliveryBusinessDays": {
+      "min": 9,
+      "max": 14
+    }
+  },
+  {
+    "id": "siena-necklace-gold-347",
+    "slug": "product-347",
+    "urlSlug": "siena-necklace-gold",
+    "sku": "VS-NK-347",
+    "category": "necklaces",
+    "categories": [
+      "necklaces"
+    ],
+    "badge": null,
+    "cardMode": "view",
+    "hideMessageCard": true,
+    "showAllGalleryThumbs": true,
+    "cardImage": "images/products/product-347/product-347-1.webp",
+    "hoverImage": "images/products/product-347/product-347-2.webp",
+    "collectionMedia": {
+      "men": {
+        "image": "images/products/product-347/product-347-1.webp",
+        "hoverImage": "images/products/product-347/product-347-2.webp"
+      },
+      "women": {
+        "image": "images/products/product-347/product-347-1.webp",
+        "hoverImage": "images/products/product-347/product-347-2.webp"
+      }
+    },
+    "images": [
+      "images/products/product-347/product-347-1.webp",
+      "images/products/product-347/product-347-2.webp",
+      "images/products/product-346/product-346-1.webp",
+      "images/products/product-346/product-346-2.webp"
+    ],
+    "price": 149.9,
+    "compareAt": 199.9,
+    "title": {
+      "he": "שרשרת סיינה - צבע זהב",
+      "en": "Siena Necklace - Gold"
+    },
+    "subtitle": {
+      "he": "שרשרת חוליות אובליות בעיצוב נקי ואלגנטי · עובי 2.5 מ״מ",
+      "en": "Polished oval link necklace · 2.5 mm width"
+    },
+    "sizeHeading": {
+      "he": "בחרו אורך",
+      "en": "Choose length"
+    },
+    "sizeRequiredText": {
+      "he": "בחרו אורך שרשרת",
+      "en": "Choose necklace length"
+    },
+    "sizes": [
+      {
+        "id": "40cm",
+        "label": {
+          "he": "40 ס״מ",
+          "en": "40 cm"
+        },
+        "addPrice": 0
+      },
+      {
+        "id": "45cm",
+        "label": {
+          "he": "45 ס״מ",
+          "en": "45 cm"
+        },
+        "addPrice": 0
+      },
+      {
+        "id": "50cm",
+        "label": {
+          "he": "50 ס״מ",
+          "en": "50 cm"
+        },
+        "addPrice": 0
+      },
+      {
+        "id": "55cm",
+        "label": {
+          "he": "55 ס״מ",
+          "en": "55 cm"
+        },
+        "addPrice": 0
+      }
+    ],
+    "necklaceHeading": {
+      "he": "עובי",
+      "en": "Width"
+    },
+    "necklaceSummaryLabel": {
+      "he": "עובי",
+      "en": "Width"
+    },
+    "necklaceDisplay": "text-row",
+    "necklaces": [
+      {
+        "id": "2.5mm",
+        "label": {
+          "he": "2.5 מ״מ",
+          "en": "2.5 mm"
+        },
+        "addPrice": 0
+      }
+    ],
+    "defaultNecklaceId": "2.5mm",
+    "colorHeading": {
+      "he": "בחרו צבע",
+      "en": "Choose color"
+    },
+    "colorRequiredText": {
+      "he": "בחרו צבע שרשרת",
+      "en": "Choose necklace color"
+    },
+    "colorDisplay": "color-row",
+    "colors": [
+      {
+        "id": "silver",
+        "label": {
+          "he": "כסף",
+          "en": "Silver"
+        },
+        "swatch": "linear-gradient(135deg,#fbfbfb 0%,#cfd3d9 45%,#f9f9f9 70%,#9ea5ad 100%)",
+        "image": "images/products/product-346/product-346-1.webp",
+        "addPrice": 0
+      },
+      {
+        "id": "gold",
+        "label": {
+          "he": "זהב",
+          "en": "Gold"
+        },
+        "swatch": "linear-gradient(135deg,#fff1a9 0%,#d7aa3a 45%,#ffe496 70%,#b77d18 100%)",
+        "image": "images/products/product-347/product-347-1.webp",
+        "addPrice": 0
+      }
+    ],
+    "defaultColorId": "gold",
+    "cardTitle": {
+      "he": "שרשרת סיינה - צבע זהב",
+      "en": "Siena Necklace - Gold"
+    },
+    "cardMessage": {
+      "he": "שרשרת סיינה בגוון זהב, עם חוליות אובליות מלוטשות ועובי 2.5 מ״מ.",
+      "en": "Siena necklace in gold, with polished oval links and a 2.5 mm width."
+    },
+    "signature": {
+      "he": "",
+      "en": ""
+    },
+    "description": {
+      "he": "שרשרת סיינה בגוון זהב, בעיצוב חוליות אובליות מוארכות ובגימור מלוטש. מתאימה לענידה יומיומית ולשילוב עם תכשיטים נוספים.",
+      "en": "Siena necklace in gold with elongated oval links and a polished finish. Ideal for everyday wear and layering."
+    },
+    "details": {
+      "he": [
+        "עיצוב: חוליות אובליות מוארכות",
+        "גוון: זהב",
+        "עובי: 2.5 מ״מ",
+        "אורכים לבחירה: 40, 45, 50, 55 ס״מ",
+        "סוגר לובסטר"
+      ],
+      "en": [
+        "Style: elongated oval links",
+        "Color: Gold",
+        "Width: 2.5 mm",
+        "Available lengths: 40, 45, 50, 55 cm",
+        "Lobster clasp"
+      ]
+    },
+    "afterText": {
+      "he": "בחרו את הצבע והאורך שמתאימים לכם.",
+      "en": "Choose your preferred color and length."
+    },
+    "deliveryBusinessDays": {
+      "min": 9,
+      "max": 14
+    }
+  },
+  {
+    "id": "rope-necklace-silver-348",
+    "slug": "product-348",
+    "urlSlug": "rope-necklace-silver",
+    "sku": "VS-NK-348",
+    "category": "necklaces",
+    "categories": [
+      "necklaces"
+    ],
+    "badge": null,
+    "cardMode": "view",
+    "hideMessageCard": true,
+    "showAllGalleryThumbs": true,
+    "cardImage": "images/products/product-348/product-348-1.webp",
+    "hoverImage": "images/products/product-348/product-348-2.webp",
+    "collectionMedia": {
+      "men": {
+        "image": "images/products/product-348/product-348-1.webp",
+        "hoverImage": "images/products/product-348/product-348-2.webp"
+      },
+      "women": {
+        "image": "images/products/product-348/product-348-1.webp",
+        "hoverImage": "images/products/product-348/product-348-2.webp"
+      }
+    },
+    "images": [
+      "images/products/product-348/product-348-1.webp",
+      "images/products/product-348/product-348-2.webp",
+      "images/products/product-348/product-348-3.webp",
+      "images/products/product-349/product-349-1.webp",
+      "images/products/product-349/product-349-2.webp",
+      "images/products/product-349/product-349-3.webp"
+    ],
+    "price": 159.9,
+    "compareAt": 219.9,
+    "title": {
+      "he": "שרשרת ROPE - צבע כסף",
+      "en": "ROPE Necklace - Silver"
+    },
+    "subtitle": {
+      "he": "שרשרת בעיצוב חבל שזור · לבחירה בעובי 3, 4 או 5 מ״מ",
+      "en": "Twisted rope necklace · available in 3, 4 or 5 mm widths"
+    },
+    "sizeHeading": {
+      "he": "בחרו אורך",
+      "en": "Choose length"
+    },
+    "sizeRequiredText": {
+      "he": "בחרו אורך שרשרת",
+      "en": "Choose necklace length"
+    },
+    "sizes": [
+      {
+        "id": "40cm",
+        "label": {
+          "he": "40 ס״מ",
+          "en": "40 cm"
+        },
+        "addPrice": 0
+      },
+      {
+        "id": "45cm",
+        "label": {
+          "he": "45 ס״מ",
+          "en": "45 cm"
+        },
+        "addPrice": 0
+      },
+      {
+        "id": "50cm",
+        "label": {
+          "he": "50 ס״מ",
+          "en": "50 cm"
+        },
+        "addPrice": 0
+      },
+      {
+        "id": "55cm",
+        "label": {
+          "he": "55 ס״מ",
+          "en": "55 cm"
+        },
+        "addPrice": 0
+      }
+    ],
+    "necklaceHeading": {
+      "he": "עובי",
+      "en": "Width"
+    },
+    "necklaceSummaryLabel": {
+      "he": "עובי",
+      "en": "Width"
+    },
+    "necklaceDisplay": "text-row",
+    "necklaces": [
+      {
+        "id": "3mm",
+        "label": {
+          "he": "3 מ״מ",
+          "en": "3 mm"
+        },
+        "addPrice": 0
+      },
+      {
+        "id": "4mm",
+        "label": {
+          "he": "4 מ״מ",
+          "en": "4 mm"
+        },
+        "addPrice": 0
+      },
+      {
+        "id": "5mm",
+        "label": {
+          "he": "5 מ״מ",
+          "en": "5 mm"
+        },
+        "addPrice": 0
+      }
+    ],
+    "defaultNecklaceId": "3mm",
+    "colorHeading": {
+      "he": "בחרו צבע",
+      "en": "Choose color"
+    },
+    "colorRequiredText": {
+      "he": "בחרו צבע שרשרת",
+      "en": "Choose necklace color"
+    },
+    "colorDisplay": "color-row",
+    "colors": [
+      {
+        "id": "silver",
+        "label": {
+          "he": "כסף",
+          "en": "Silver"
+        },
+        "swatch": "linear-gradient(135deg,#fbfbfb 0%,#cfd3d9 45%,#f9f9f9 70%,#9ea5ad 100%)",
+        "image": "images/products/product-348/product-348-1.webp",
+        "addPrice": 0
+      },
+      {
+        "id": "gold",
+        "label": {
+          "he": "זהב",
+          "en": "Gold"
+        },
+        "swatch": "linear-gradient(135deg,#fff1a9 0%,#d7aa3a 45%,#ffe496 70%,#b77d18 100%)",
+        "image": "images/products/product-349/product-349-1.webp",
+        "addPrice": 0
+      }
+    ],
+    "defaultColorId": "silver",
+    "cardTitle": {
+      "he": "שרשרת ROPE - צבע כסף",
+      "en": "ROPE Necklace - Silver"
+    },
+    "cardMessage": {
+      "he": "שרשרת ROPE בגוון כסף, בעיצוב חוליות שזורות ובעובי לבחירה.",
+      "en": "ROPE necklace in silver with twisted links and a choice of widths."
+    },
+    "signature": {
+      "he": "",
+      "en": ""
+    },
+    "description": {
+      "he": "שרשרת ROPE בגוון כסף, בעיצוב חבל שזור ומלוטש. מתאימה לענידה יומיומית ולשילוב עם תכשיטים נוספים.",
+      "en": "ROPE necklace in silver with polished twisted links, ideal for everyday wear and layering."
+    },
+    "details": {
+      "he": [
+        "עיצוב: חוליות שזורות בסגנון חבל",
+        "גוון: כסף",
+        "עוביים לבחירה: 3, 4, 5 מ״מ",
+        "אורכים לבחירה: 40, 45, 50, 55 ס״מ"
+      ],
+      "en": [
+        "Style: twisted rope links",
+        "Color: Silver",
+        "Available widths: 3, 4, 5 mm",
+        "Available lengths: 40, 45, 50, 55 cm"
+      ]
+    },
+    "afterText": {
+      "he": "בחרו את הצבע, האורך והעובי שמתאימים לכם.",
+      "en": "Choose your preferred color, length and width."
+    },
+    "deliveryBusinessDays": {
+      "min": 9,
+      "max": 14
+    }
+  },
+  {
+    "id": "rope-necklace-gold-349",
+    "slug": "product-349",
+    "urlSlug": "rope-necklace-gold",
+    "sku": "VS-NK-349",
+    "category": "necklaces",
+    "categories": [
+      "necklaces"
+    ],
+    "badge": null,
+    "cardMode": "view",
+    "hideMessageCard": true,
+    "showAllGalleryThumbs": true,
+    "cardImage": "images/products/product-349/product-349-1.webp",
+    "hoverImage": "images/products/product-349/product-349-2.webp",
+    "collectionMedia": {
+      "men": {
+        "image": "images/products/product-349/product-349-1.webp",
+        "hoverImage": "images/products/product-349/product-349-2.webp"
+      },
+      "women": {
+        "image": "images/products/product-349/product-349-1.webp",
+        "hoverImage": "images/products/product-349/product-349-2.webp"
+      }
+    },
+    "images": [
+      "images/products/product-349/product-349-1.webp",
+      "images/products/product-349/product-349-2.webp",
+      "images/products/product-349/product-349-3.webp",
+      "images/products/product-348/product-348-1.webp",
+      "images/products/product-348/product-348-2.webp",
+      "images/products/product-348/product-348-3.webp"
+    ],
+    "price": 159.9,
+    "compareAt": 219.9,
+    "title": {
+      "he": "שרשרת ROPE - צבע זהב",
+      "en": "ROPE Necklace - Gold"
+    },
+    "subtitle": {
+      "he": "שרשרת בעיצוב חבל שזור · לבחירה בעובי 3, 4 או 5 מ״מ",
+      "en": "Twisted rope necklace · available in 3, 4 or 5 mm widths"
+    },
+    "sizeHeading": {
+      "he": "בחרו אורך",
+      "en": "Choose length"
+    },
+    "sizeRequiredText": {
+      "he": "בחרו אורך שרשרת",
+      "en": "Choose necklace length"
+    },
+    "sizes": [
+      {
+        "id": "40cm",
+        "label": {
+          "he": "40 ס״מ",
+          "en": "40 cm"
+        },
+        "addPrice": 0
+      },
+      {
+        "id": "45cm",
+        "label": {
+          "he": "45 ס״מ",
+          "en": "45 cm"
+        },
+        "addPrice": 0
+      },
+      {
+        "id": "50cm",
+        "label": {
+          "he": "50 ס״מ",
+          "en": "50 cm"
+        },
+        "addPrice": 0
+      },
+      {
+        "id": "55cm",
+        "label": {
+          "he": "55 ס״מ",
+          "en": "55 cm"
+        },
+        "addPrice": 0
+      }
+    ],
+    "necklaceHeading": {
+      "he": "עובי",
+      "en": "Width"
+    },
+    "necklaceSummaryLabel": {
+      "he": "עובי",
+      "en": "Width"
+    },
+    "necklaceDisplay": "text-row",
+    "necklaces": [
+      {
+        "id": "3mm",
+        "label": {
+          "he": "3 מ״מ",
+          "en": "3 mm"
+        },
+        "addPrice": 0
+      },
+      {
+        "id": "4mm",
+        "label": {
+          "he": "4 מ״מ",
+          "en": "4 mm"
+        },
+        "addPrice": 0
+      },
+      {
+        "id": "5mm",
+        "label": {
+          "he": "5 מ״מ",
+          "en": "5 mm"
+        },
+        "addPrice": 0
+      }
+    ],
+    "defaultNecklaceId": "3mm",
+    "colorHeading": {
+      "he": "בחרו צבע",
+      "en": "Choose color"
+    },
+    "colorRequiredText": {
+      "he": "בחרו צבע שרשרת",
+      "en": "Choose necklace color"
+    },
+    "colorDisplay": "color-row",
+    "colors": [
+      {
+        "id": "silver",
+        "label": {
+          "he": "כסף",
+          "en": "Silver"
+        },
+        "swatch": "linear-gradient(135deg,#fbfbfb 0%,#cfd3d9 45%,#f9f9f9 70%,#9ea5ad 100%)",
+        "image": "images/products/product-348/product-348-1.webp",
+        "addPrice": 0
+      },
+      {
+        "id": "gold",
+        "label": {
+          "he": "זהב",
+          "en": "Gold"
+        },
+        "swatch": "linear-gradient(135deg,#fff1a9 0%,#d7aa3a 45%,#ffe496 70%,#b77d18 100%)",
+        "image": "images/products/product-349/product-349-1.webp",
+        "addPrice": 0
+      }
+    ],
+    "defaultColorId": "gold",
+    "cardTitle": {
+      "he": "שרשרת ROPE - צבע זהב",
+      "en": "ROPE Necklace - Gold"
+    },
+    "cardMessage": {
+      "he": "שרשרת ROPE בגוון זהב, בעיצוב חוליות שזורות ובעובי לבחירה.",
+      "en": "ROPE necklace in gold with twisted links and a choice of widths."
+    },
+    "signature": {
+      "he": "",
+      "en": ""
+    },
+    "description": {
+      "he": "שרשרת ROPE בגוון זהב, בעיצוב חבל שזור ומלוטש. מתאימה לענידה יומיומית ולשילוב עם תכשיטים נוספים.",
+      "en": "ROPE necklace in gold with polished twisted links, ideal for everyday wear and layering."
+    },
+    "details": {
+      "he": [
+        "עיצוב: חוליות שזורות בסגנון חבל",
+        "גוון: זהב",
+        "עוביים לבחירה: 3, 4, 5 מ״מ",
+        "אורכים לבחירה: 40, 45, 50, 55 ס״מ"
+      ],
+      "en": [
+        "Style: twisted rope links",
+        "Color: Gold",
+        "Available widths: 3, 4, 5 mm",
+        "Available lengths: 40, 45, 50, 55 cm"
+      ]
+    },
+    "afterText": {
+      "he": "בחרו את הצבע, האורך והעובי שמתאימים לכם.",
+      "en": "Choose your preferred color, length and width."
+    },
+    "deliveryBusinessDays": {
+      "min": 9,
+      "max": 14
+    }
   }
 ];
 

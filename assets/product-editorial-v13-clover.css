@@ -116,7 +116,7 @@ html:not(.vs-a11y-high-contrast) body.product-page-body #productMain :is(#sizeOp
 html:not(.vs-a11y-high-contrast) body.product-page-body #productMain #giftPackagingBlock :is(.product-packaging-none,.product-packaging-choice):is(.is-selected,:hover) {
  border-color:var(--ed-outline-active)!important;box-shadow:none!important;transform:none!important;
 }
-html:not(.vs-a11y-high-contrast) body.product-page-body #productMain :is(#sizeBlock,#colorBlock,#classicTennisMetalBlock).vs-ed-option-group {
+html:not(.vs-a11y-high-contrast) body.product-page-body #productMain :is(#sizeBlock,#colorBlock,#necklaceBlock,#boxBlock,#classicTennisMetalBlock).vs-ed-option-group {
  border:0!important;background:transparent!important;box-shadow:none!important;padding:8px 0 13px!important;margin:0 0 7px!important;
 }
 html:not(.vs-a11y-high-contrast) body.product-page-body #productMain .vs-ed-option-group>.product-option-head {
@@ -128,21 +128,21 @@ html:not(.vs-a11y-high-contrast) body.product-page-body #productMain .vs-ed-opti
 html:not(.vs-a11y-high-contrast) body.product-page-body #productMain .vs-ed-option-group>.product-option-head .product-option-status {
  color:var(--ed-outline-muted)!important;font-size:12px!important;font-weight:400!important;line-height:1.4!important;
 }
-html:not(.vs-a11y-high-contrast) body.product-page-body #productMain :is(#sizeOptions,#colorOptions).vs-ed-measure-grid {
+html:not(.vs-a11y-high-contrast) body.product-page-body #productMain :is(#sizeOptions,#colorOptions,#necklaceOptions,#boxOptions).vs-ed-measure-grid {
  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:9px!important;width:100%!important;
 }
-html:not(.vs-a11y-high-contrast) body.product-page-body #productMain :is(#sizeOptions,#colorOptions).vs-ed-measure-grid[data-vs-count="2"] {grid-template-columns:repeat(2,minmax(0,1fr))!important;}
-html:not(.vs-a11y-high-contrast) body.product-page-body #productMain :is(#sizeOptions,#colorOptions).vs-ed-measure-grid .product-size-choice {
+html:not(.vs-a11y-high-contrast) body.product-page-body #productMain :is(#sizeOptions,#colorOptions,#necklaceOptions,#boxOptions).vs-ed-measure-grid[data-vs-count="2"] {grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+html:not(.vs-a11y-high-contrast) body.product-page-body #productMain :is(#sizeOptions,#colorOptions,#necklaceOptions,#boxOptions).vs-ed-measure-grid .product-size-choice {
  display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;min-height:44px!important;height:auto!important;
  border-radius:100px!important;padding:8px 5px!important;background:transparent!important;box-shadow:none!important;min-width:0!important;gap:0!important;
 }
-html:not(.vs-a11y-high-contrast) body.product-page-body #productMain :is(#sizeOptions,#colorOptions).vs-ed-measure-grid .product-size-choice.is-selected {
+html:not(.vs-a11y-high-contrast) body.product-page-body #productMain :is(#sizeOptions,#colorOptions,#necklaceOptions,#boxOptions).vs-ed-measure-grid .product-size-choice.is-selected {
  border-color:var(--ed-outline-active)!important;background:transparent!important;box-shadow:inset 0 0 0 .35px var(--ed-outline-active)!important;
 }
-html:not(.vs-a11y-high-contrast) body.product-page-body #productMain :is(#sizeOptions,#colorOptions).vs-ed-measure-grid .product-size-choice__label {
+html:not(.vs-a11y-high-contrast) body.product-page-body #productMain :is(#sizeOptions,#colorOptions,#necklaceOptions,#boxOptions).vs-ed-measure-grid .product-size-choice__label {
  color:var(--ed-ink)!important;font-weight:400!important;line-height:1.35!important;text-align:center!important;font-size:13px!important;
 }
-html:not(.vs-a11y-high-contrast) body.product-page-body #productMain :is(#sizeOptions,#colorOptions).vs-ed-measure-grid .product-size-choice__check {display:none!important;}
+html:not(.vs-a11y-high-contrast) body.product-page-body #productMain :is(#sizeOptions,#colorOptions,#necklaceOptions,#boxOptions).vs-ed-measure-grid .product-size-choice__check {display:none!important;}
 html:not(.vs-a11y-high-contrast) body.product-page-body #productMain :is(#sizeOptions,#colorOptions).vs-ed-circle-grid {
  display:flex!important;flex-wrap:wrap!important;justify-content:center!important;gap:8px!important;
 }
@@ -166,12 +166,12 @@ html:not(.vs-a11y-high-contrast) body.product-page-body #productMain .product-de
 @media(max-width:420px){#productMain .vs-ed-size-guide{position:static;align-self:center;} }
 
 /* V3: center incomplete measurement rows while preserving equal button widths. */
-html:not(.vs-a11y-high-contrast) body.product-page-body #productMain :is(#sizeOptions,#colorOptions).vs-ed-measure-grid {
+html:not(.vs-a11y-high-contrast) body.product-page-body #productMain :is(#sizeOptions,#colorOptions,#necklaceOptions,#boxOptions).vs-ed-measure-grid {
  display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;justify-content:center!important;align-items:stretch!important;
  --ed-measure-width:calc((100% - 18px)/3);
 }
-html:not(.vs-a11y-high-contrast) body.product-page-body #productMain :is(#sizeOptions,#colorOptions).vs-ed-measure-grid[data-vs-count="2"] {--ed-measure-width:calc((100% - 9px)/2);}
-html:not(.vs-a11y-high-contrast) body.product-page-body #productMain :is(#sizeOptions,#colorOptions).vs-ed-measure-grid > .product-size-choice {
+html:not(.vs-a11y-high-contrast) body.product-page-body #productMain :is(#sizeOptions,#colorOptions,#necklaceOptions,#boxOptions).vs-ed-measure-grid[data-vs-count="2"] {--ed-measure-width:calc((100% - 9px)/2);}
+html:not(.vs-a11y-high-contrast) body.product-page-body #productMain :is(#sizeOptions,#colorOptions,#necklaceOptions,#boxOptions).vs-ed-measure-grid > .product-size-choice {
  flex:0 0 var(--ed-measure-width)!important;width:var(--ed-measure-width)!important;max-width:var(--ed-measure-width)!important;min-width:0!important;box-sizing:border-box;
 }
 
@@ -329,3 +329,9 @@ html:not(.vs-a11y-high-contrast) body.product-page-body #productMain #boxOptions
 html:not(.vs-a11y-high-contrast) body.product-page-body #productMain #boxOptions .vs-clover-material-choice.is-selected{border-color:var(--ed-outline-active)!important;box-shadow:inset 0 0 0 .35px var(--ed-outline-active)!important;}
 html:not(.vs-a11y-high-contrast) body.product-page-body #productMain #boxOptions .vs-clover-material-choice .product-size-choice__label{font-size:13px!important;font-weight:400!important;text-align:center!important;color:var(--ed-ink)!important;}
 html:not(.vs-a11y-high-contrast) body.product-page-body #productMain .product-options:has(.vs-clover-material-choice){display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:16px!important;}
+
+/* Shared editorial dimensions, including legacy necklace/box thickness slots. */
+html:not(.vs-a11y-high-contrast) body.product-page-body #productMain .product-options:has(.vs-ed-width-group){display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;}
+html:not(.vs-a11y-high-contrast) body.product-page-body #productMain .vs-ed-width-group:not([hidden]){display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;width:100%!important;min-width:0!important;}
+html:not(.vs-a11y-high-contrast) body.product-page-body #productMain :is(#necklaceOptions,#boxOptions).vs-ed-measure-grid .product-size-choice__label{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:0!important;}
+html:not(.vs-a11y-high-contrast) body.product-page-body #productMain :is(#necklaceOptions,#boxOptions).vs-ed-measure-grid .product-size-choice__label strong{font:inherit!important;color:inherit!important;}
