@@ -2111,12 +2111,13 @@ async function uploadProductPhoto(blob, meta) {
     }
 
     if (optionsSection) optionsSection.style.display = '';
-    // Clover bracelets already display their metal and material selections in the options.
-    // Hide only their duplicate gallery summary; retain the original behavior for other products.
+    // The CLOVER bracelets and the five new necklace pairs already show
+    // their selections in the options area; omit the duplicate gallery summary.
     if (summary) {
-      var hideCloverSummary = product.cloverBraceletFamily === 'clover-bracelets-v1';
-      summary.hidden = hideCloverSummary;
-      summary.style.display = hideCloverSummary ? 'none' : '';
+      var hideGallerySummary = product.cloverBraceletFamily === 'clover-bracelets-v1' ||
+        /^product-34[0-9]$/.test(String(product.slug || ''));
+      summary.hidden = hideGallerySummary;
+      summary.style.display = hideGallerySummary ? 'none' : '';
     }
 
     if (optionsSection) optionsSection.hidden = false;
