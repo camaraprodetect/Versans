@@ -4178,9 +4178,7 @@
         var ranks=catalogCategoryOrders[catalogSelectedCategory]||[];
         var matching=catalogItemsCache.filter(function(item){return catalogBelongs(item,catalogSelectedCategory)});
         var full=ranks.filter(function(slug){return matching.some(function(item){return item.slug===slug})}).concat(matching.map(function(item){return item.slug}).filter(function(slug){return ranks.indexOf(slug)<0}));
-        var stylePosition=isStyleCategory(catalogSelectedCategory);
-        var typePositions=stylePosition?full.map(function(slug,i){return matching.some(function(item){return item.slug===slug&&item.styleCollectionType===p.styleCollectionType;})?i+1:0;}).filter(Boolean):[];
-        var position=make('input');position.type='number';position.min=String(typePositions.length?typePositions[0]:1);position.max=String(typePositions.length?typePositions[typePositions.length-1]:full.length);position.value=String(full.indexOf(p.slug)+1);position.setAttribute('aria-label','מיקום בקטגוריה');
+        var position=make('input');position.type='number';position.min='1';position.max=String(full.length);position.value=String(full.indexOf(p.slug)+1);position.setAttribute('aria-label','מיקום בקטגוריה');
         var move=catalogButton('העבר למיקום','',async function(){
           var wanted=Number(position.value);
           if(!Number.isInteger(wanted)||wanted<Number(position.min)||wanted>Number(position.max)){showToast('יש לבחור מיקום בין '+position.min+' ל-'+position.max);return}
@@ -4188,7 +4186,7 @@
           try{await apiAction('/api/admin/catalog/'+encodeURIComponent(p.slug)+'/position','POST',{category:catalogSelectedCategory,position:wanted});showToast('סדר המוצרים עודכן');await renderProductsPage()}
           catch(e){move.disabled=false;showToast('לא ניתן לשנות סדר: '+e.message)}
         });
-        reposition.appendChild(make('span','',stylePosition?'מיקום בקטגוריה · '+(p.styleCollectionType==='necklaces'?'שרשראות':'צמידים'):'מיקום בקטגוריה'));reposition.appendChild(position);reposition.appendChild(move);card.appendChild(reposition);
+        reposition.appendChild(make('span','','מיקום בקטגוריה'));reposition.appendChild(position);reposition.appendChild(move);card.appendChild(reposition);
       }
       grid.appendChild(card);
     });

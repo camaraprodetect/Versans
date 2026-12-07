@@ -2032,22 +2032,6 @@
        This is especially important after switching from another category. */
     versansWarmCurrentCatalogAhead(list);
 
-    if (ROUTES && ROUTES.isStyleCollection(state.filter)) {
-      grid.classList.remove('grid--collection-groups','grid--hat-groups','grid--hat-group-only','grid--hats-all');
-      grid.classList.add('grid--style-collection');
-      var styleGroups = [{key:'necklaces',label:'שרשראות'},{key:'bracelets',label:'צמידים'}];
-      grid.innerHTML = styleGroups.map(function(group){
-        var items = list.filter(function(p){return ROUTES.productType(p) === group.key;});
-        if (!items.length) return '';
-        items = catalogOrder.orderStyleCollection(items,state.filter,window.__VERSANS_CATEGORY_ORDERS__,ROUTES.productType);
-        return '<div class="style-collection-heading" data-style-group="'+group.key+'"><h3>'+esc(group.label)+'</h3><span>'+items.length+' מוצרים</span></div>'+items.map(renderProductCardHTML).join('');
-      }).join('') || '<p class="empty">'+esc(t('shop.empty'))+'</p>';
-      syncCachedCardHoverImages(grid);
-      renderCatalogLoadMore(grid,0,0);
-      return;
-    }
-    grid.classList.remove('grid--style-collection');
-
     if (state.filter === 'all') {
       grid.classList.remove('grid--hat-groups');
       if (!list.length) {

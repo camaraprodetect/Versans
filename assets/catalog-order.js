@@ -229,11 +229,9 @@
     if(category==='bracelets'||category==='bracelets-men')['product-292','product-293'].forEach(function(slug){ordered=moveProductToEnd(ordered,slug);});
     return applyAdminCategoryOrder(ordered,category,rules);
   }
-  function orderStyleCollection(list, category, rules, productType) {
-    var grouped = ['necklaces','bracelets'].map(function(type){
-      return applyAdminCategoryOrder(orderCategory(list.filter(function(p){return productType(p)===type;}),type,rules),category,rules);
-    });
-    return grouped[0].concat(grouped[1]);
+  function orderStyleCollection(list, category, rules) {
+    // A single mixed product list, with the same ranking as regular categories.
+    return orderCategory(list, category, rules);
   }
   function imageKey(path){return String(path||'').replace(/^\//,'').replace(/\?.*$/,'');}
   function orderColorOptions(options,product,products,rules,requested){
