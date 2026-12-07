@@ -33487,7 +33487,7 @@ var PRODUCTS = [
     "sizes": [
       {
         "id": "0.5-1-2",
-        "addPrice": 0.0,
+        "addPrice": 0,
         "label": {
           "he": "אבן 1: 0.5 קראט · אבן 2: 1 קראט · אבן 3: 2 קראט",
           "en": "Stone 1: 0.5 ct · Stone 2: 1 ct · Stone 3: 2 ct"
@@ -33499,7 +33499,7 @@ var PRODUCTS = [
       },
       {
         "id": "1-2-3",
-        "addPrice": 70.0,
+        "addPrice": 70,
         "label": {
           "he": "אבן 1: 1 קראט · אבן 2: 2 קראט · אבן 3: 3 קראט",
           "en": "Stone 1: 1 ct · Stone 2: 2 ct · Stone 3: 3 ct"
@@ -33511,7 +33511,7 @@ var PRODUCTS = [
       },
       {
         "id": "2-3-4",
-        "addPrice": 190.0,
+        "addPrice": 190,
         "label": {
           "he": "אבן 1: 2 קראט · אבן 2: 3 קראט · אבן 3: 4 קראט",
           "en": "Stone 1: 2 ct · Stone 2: 3 ct · Stone 3: 4 ct"
@@ -33523,7 +33523,7 @@ var PRODUCTS = [
       },
       {
         "id": "3-4-5",
-        "addPrice": 280.0,
+        "addPrice": 280,
         "label": {
           "he": "אבן 1: 3 קראט · אבן 2: 4 קראט · אבן 3: 5 קראט",
           "en": "Stone 1: 3 ct · Stone 2: 4 ct · Stone 3: 5 ct"
@@ -33659,7 +33659,7 @@ var PRODUCTS = [
     "sizes": [
       {
         "id": "0.5-1-2",
-        "addPrice": 0.0,
+        "addPrice": 0,
         "label": {
           "he": "אבן 1: 0.5 קראט · אבן 2: 1 קראט · אבן 3: 2 קראט",
           "en": "Stone 1: 0.5 ct · Stone 2: 1 ct · Stone 3: 2 ct"
@@ -33671,7 +33671,7 @@ var PRODUCTS = [
       },
       {
         "id": "1-2-3",
-        "addPrice": 70.0,
+        "addPrice": 70,
         "label": {
           "he": "אבן 1: 1 קראט · אבן 2: 2 קראט · אבן 3: 3 קראט",
           "en": "Stone 1: 1 ct · Stone 2: 2 ct · Stone 3: 3 ct"
@@ -33683,7 +33683,7 @@ var PRODUCTS = [
       },
       {
         "id": "2-3-4",
-        "addPrice": 190.0,
+        "addPrice": 190,
         "label": {
           "he": "אבן 1: 2 קראט · אבן 2: 3 קראט · אבן 3: 4 קראט",
           "en": "Stone 1: 2 ct · Stone 2: 3 ct · Stone 3: 4 ct"
@@ -33695,7 +33695,7 @@ var PRODUCTS = [
       },
       {
         "id": "3-4-5",
-        "addPrice": 280.0,
+        "addPrice": 280,
         "label": {
           "he": "אבן 1: 3 קראט · אבן 2: 4 קראט · אבן 3: 5 קראט",
           "en": "Stone 1: 3 ct · Stone 2: 4 ct · Stone 3: 5 ct"
@@ -33831,7 +33831,7 @@ var PRODUCTS = [
     "sizes": [
       {
         "id": "0.5-1-2",
-        "addPrice": 0.0,
+        "addPrice": 0,
         "label": {
           "he": "אבן 1: 0.5 קראט · אבן 2: 1 קראט · אבן 3: 2 קראט",
           "en": "Stone 1: 0.5 ct · Stone 2: 1 ct · Stone 3: 2 ct"
@@ -33843,7 +33843,7 @@ var PRODUCTS = [
       },
       {
         "id": "1-2-3",
-        "addPrice": 70.0,
+        "addPrice": 70,
         "label": {
           "he": "אבן 1: 1 קראט · אבן 2: 2 קראט · אבן 3: 3 קראט",
           "en": "Stone 1: 1 ct · Stone 2: 2 ct · Stone 3: 3 ct"
@@ -33855,7 +33855,7 @@ var PRODUCTS = [
       },
       {
         "id": "2-3-4",
-        "addPrice": 190.0,
+        "addPrice": 190,
         "label": {
           "he": "אבן 1: 2 קראט · אבן 2: 3 קראט · אבן 3: 4 קראט",
           "en": "Stone 1: 2 ct · Stone 2: 3 ct · Stone 3: 4 ct"
@@ -33867,7 +33867,7 @@ var PRODUCTS = [
       },
       {
         "id": "3-4-5",
-        "addPrice": 280.0,
+        "addPrice": 280,
         "label": {
           "he": "אבן 1: 3 קראט · אבן 2: 4 קראט · אבן 3: 5 קראט",
           "en": "Stone 1: 3 ct · Stone 2: 4 ct · Stone 3: 5 ct"
@@ -37448,6 +37448,368 @@ var PRODUCTS = [
     },
     "inStock": true,
     "necklaceDisplay": "text-row"
+  },
+  {
+    "id": "royal-tennis-necklace-silver-356",
+    "slug": "product-356",
+    "urlSlug": "royal-tennis-necklace-silver",
+    "sku": "VS-NK-356",
+    "category": "necklaces",
+    "categories": [
+      "necklaces"
+    ],
+    "badge": null,
+    "cardMode": "view",
+    "hideMessageCard": true,
+    "showAllGalleryThumbs": true,
+    "cardImage": "images/products/product-356/product-356-1.webp",
+    "hoverImage": "images/products/product-356/product-356-2.webp",
+    "collectionMedia": {
+      "men": {
+        "image": "images/products/product-356/product-356-1.webp",
+        "hoverImage": "images/products/product-356/product-356-2.webp"
+      },
+      "women": {
+        "image": "images/products/product-356/product-356-1.webp",
+        "hoverImage": "images/products/product-356/product-356-2.webp"
+      }
+    },
+    "sourceUrl": "https://he.aliexpress.com/item/1005009051188652.html?invitationCode=eVFLam1RLzBlUGRGM29zYUxaWkorSzFWUUhSM280eEd3ZjliaTJtY2FqS2VQemFTZUJrNWVWT0s1MU1hdTAyWg&channel=wishlistCard&srcSns=sns_Copy&sourceType=1&spreadType=socialShare&social_params=6000527947419&bizType=ProductDetail&spreadCode=eVFLam1RLzBlUGRGM29zYUxaWkorSzFWUUhSM280eEd3ZjliaTJtY2FqS2VQemFTZUJrNWVWT0s1MU1hdTAyWg&aff_fcid=5cddb974be8e4f3380dd238ef5dd299d-1796597392845-06249-_c3wZ8DnR&tt=MG&aff_fsk=_c3wZ8DnR&aff_platform=default&sk=_c3wZ8DnR&aff_trace_key=5cddb974be8e4f3380dd238ef5dd299d-1796597392845-06249-_c3wZ8DnR&shareId=6000527947419&businessType=ProductDetail&platform=AE&terminal_id=b8027be531734de2a44cc27f8e27b306&afSmartRedirect=y&gatewayAdapt=glo2isr",
+    "images": [
+      "images/products/product-356/product-356-1.webp",
+      "images/products/product-356/product-356-2.webp",
+      "images/products/product-357/product-357-1.webp",
+      "images/products/product-357/product-357-2.webp"
+    ],
+    "price": 279.9,
+    "compareAt": 369.9,
+    "title": {
+      "he": "שרשרת TENNIS רויאל - צבע כסף",
+      "en": "Royal Tennis Necklace - Silver"
+    },
+    "subtitle": {
+      "he": "שרשרת TENNIS רויאל בעיצוב תלתנים משובצים · עובי 6.5 מ״מ · לבחירה באורכים 45, 50 או 55 ס״מ · לבחירה בצבע כסף או זהב",
+      "en": "Royal tennis necklace with clover motifs · 6.5 mm width · available in 45, 50 or 55 cm · choose silver or gold"
+    },
+    "sizeHeading": {
+      "he": "בחרו אורך",
+      "en": "Choose length"
+    },
+    "sizeRequiredText": {
+      "he": "בחרו אורך שרשרת",
+      "en": "Choose necklace length"
+    },
+    "sizes": [
+      {
+        "id": "45cm",
+        "label": {
+          "he": "45 ס״מ",
+          "en": "45 cm"
+        },
+        "addPrice": 0,
+        "priceLabel": {
+          "he": "279.90 ₪",
+          "en": "₪279.90"
+        }
+      },
+      {
+        "id": "50cm",
+        "label": {
+          "he": "50 ס״מ",
+          "en": "50 cm"
+        },
+        "addPrice": 0,
+        "priceLabel": {
+          "he": "279.90 ₪",
+          "en": "₪279.90"
+        }
+      },
+      {
+        "id": "55cm",
+        "label": {
+          "he": "55 ס״מ",
+          "en": "55 cm"
+        },
+        "addPrice": 0,
+        "priceLabel": {
+          "he": "279.90 ₪",
+          "en": "₪279.90"
+        }
+      }
+    ],
+    "colorHeading": {
+      "he": "בחרו צבע",
+      "en": "Choose color"
+    },
+    "colorRequiredText": {
+      "he": "בחרו צבע שרשרת",
+      "en": "Choose necklace color"
+    },
+    "colorDisplay": "color-row",
+    "colors": [
+      {
+        "id": "silver",
+        "label": {
+          "he": "כסף",
+          "en": "Silver"
+        },
+        "swatch": "linear-gradient(135deg,#fbfbfb 0%,#cfd3d9 45%,#f9f9f9 70%,#9ea5ad 100%)",
+        "image": "images/products/product-356/product-356-1.webp",
+        "addPrice": 0
+      },
+      {
+        "id": "gold",
+        "label": {
+          "he": "זהב",
+          "en": "Gold"
+        },
+        "swatch": "linear-gradient(135deg,#fff1a9 0%,#d7aa3a 45%,#ffe496 70%,#b77d18 100%)",
+        "image": "images/products/product-357/product-357-1.webp",
+        "addPrice": 0
+      }
+    ],
+    "defaultColorId": "silver",
+    "variantImages": {
+      "silver": "images/products/product-356/product-356-1.webp",
+      "gold": "images/products/product-357/product-357-1.webp",
+      "45cm|silver": "images/products/product-356/product-356-1.webp",
+      "50cm|silver": "images/products/product-356/product-356-1.webp",
+      "55cm|silver": "images/products/product-356/product-356-1.webp",
+      "45cm|gold": "images/products/product-357/product-357-1.webp",
+      "50cm|gold": "images/products/product-357/product-357-1.webp",
+      "55cm|gold": "images/products/product-357/product-357-1.webp"
+    },
+    "cardTitle": {
+      "he": "שרשרת TENNIS רויאל - צבע כסף",
+      "en": "Royal Tennis Necklace - Silver"
+    },
+    "cardMessage": {
+      "he": "שרשרת TENNIS רויאל בגוון כסף עם בחירה של צבע ואורך.",
+      "en": "Royal Tennis necklace in silver with selectable color and length."
+    },
+    "signature": {
+      "he": "",
+      "en": ""
+    },
+    "description": {
+      "he": "שרשרת TENNIS רויאל בגוון כסף בעיצוב יוקרתי של תלתנים משובצים. בעמוד המוצר תוכלו לבחור בין צבע כסף או זהב, ובין אורכים 45, 50 או 55 ס״מ. בגלריה מופיעות כל תמונות הדגם בשני הצבעים.",
+      "en": "Royal Tennis necklace in silver with a premium clover-set design. On the product page you can choose silver or gold and select 45, 50 or 55 cm lengths. The gallery includes all product photos for both colors."
+    },
+    "details": {
+      "he": [
+        "שם הדגם: שרשרת TENNIS רויאל",
+        "צבע נוכחי: כסף",
+        "צבעים לבחירה: כסף או זהב",
+        "עיצוב: תלתנים משובצים לכל אורך השרשרת",
+        "עובי הדגם: 6.5 מ״מ",
+        "אורכים לבחירה: 45, 50 או 55 ס״מ",
+        "כולל את כל תמונות הדגם בשני הצבעים",
+        "בחירת צבע מעבירה לתמונה המתאימה ולגרסת הדגם בצבע שנבחר"
+      ],
+      "en": [
+        "Model: Royal Tennis Necklace",
+        "Current color: Silver",
+        "Available colors: Silver or Gold",
+        "Design: clover motifs set along the necklace",
+        "Model width: 6.5 mm",
+        "Available lengths: 45, 50 or 55 cm",
+        "Includes the full gallery for both colors",
+        "Selecting a color switches to the matching image and product color variant"
+      ]
+    },
+    "afterText": {
+      "he": "בחרו את הצבע והאורך שמתאימים לכם. שרשרת TENNIS רויאל מתאימה לענידה יומיומית, ליצירת שכבות ולמראה נוצץ של תלתנים משובצים.",
+      "en": "Choose the color and length that suit you. The Royal Tennis necklace is ideal for daily wear, layering and a brilliant clover-set look."
+    },
+    "deliveryBusinessDays": {
+      "min": 9,
+      "max": 14
+    },
+    "inStock": true,
+    "styleCollectionOverrides": {
+      "clovers": true
+    }
+  },
+  {
+    "id": "royal-tennis-necklace-gold-357",
+    "slug": "product-357",
+    "urlSlug": "royal-tennis-necklace-gold",
+    "sku": "VS-NK-357",
+    "category": "necklaces",
+    "categories": [
+      "necklaces"
+    ],
+    "badge": null,
+    "cardMode": "view",
+    "hideMessageCard": true,
+    "showAllGalleryThumbs": true,
+    "cardImage": "images/products/product-357/product-357-1.webp",
+    "hoverImage": "images/products/product-357/product-357-2.webp",
+    "collectionMedia": {
+      "men": {
+        "image": "images/products/product-357/product-357-1.webp",
+        "hoverImage": "images/products/product-357/product-357-2.webp"
+      },
+      "women": {
+        "image": "images/products/product-357/product-357-1.webp",
+        "hoverImage": "images/products/product-357/product-357-2.webp"
+      }
+    },
+    "sourceUrl": "https://he.aliexpress.com/item/1005009051188652.html?invitationCode=eVFLam1RLzBlUGRGM29zYUxaWkorSzFWUUhSM280eEd3ZjliaTJtY2FqS2VQemFTZUJrNWVWT0s1MU1hdTAyWg&channel=wishlistCard&srcSns=sns_Copy&sourceType=1&spreadType=socialShare&social_params=6000527947419&bizType=ProductDetail&spreadCode=eVFLam1RLzBlUGRGM29zYUxaWkorSzFWUUhSM280eEd3ZjliaTJtY2FqS2VQemFTZUJrNWVWT0s1MU1hdTAyWg&aff_fcid=5cddb974be8e4f3380dd238ef5dd299d-1796597392845-06249-_c3wZ8DnR&tt=MG&aff_fsk=_c3wZ8DnR&aff_platform=default&sk=_c3wZ8DnR&aff_trace_key=5cddb974be8e4f3380dd238ef5dd299d-1796597392845-06249-_c3wZ8DnR&shareId=6000527947419&businessType=ProductDetail&platform=AE&terminal_id=b8027be531734de2a44cc27f8e27b306&afSmartRedirect=y&gatewayAdapt=glo2isr",
+    "images": [
+      "images/products/product-357/product-357-1.webp",
+      "images/products/product-357/product-357-2.webp",
+      "images/products/product-356/product-356-1.webp",
+      "images/products/product-356/product-356-2.webp"
+    ],
+    "price": 279.9,
+    "compareAt": 369.9,
+    "title": {
+      "he": "שרשרת TENNIS רויאל - צבע זהב",
+      "en": "Royal Tennis Necklace - Gold"
+    },
+    "subtitle": {
+      "he": "שרשרת TENNIS רויאל בעיצוב תלתנים משובצים · עובי 6.5 מ״מ · לבחירה באורכים 45, 50 או 55 ס״מ · לבחירה בצבע כסף או זהב",
+      "en": "Royal tennis necklace with clover motifs · 6.5 mm width · available in 45, 50 or 55 cm · choose silver or gold"
+    },
+    "sizeHeading": {
+      "he": "בחרו אורך",
+      "en": "Choose length"
+    },
+    "sizeRequiredText": {
+      "he": "בחרו אורך שרשרת",
+      "en": "Choose necklace length"
+    },
+    "sizes": [
+      {
+        "id": "45cm",
+        "label": {
+          "he": "45 ס״מ",
+          "en": "45 cm"
+        },
+        "addPrice": 0,
+        "priceLabel": {
+          "he": "279.90 ₪",
+          "en": "₪279.90"
+        }
+      },
+      {
+        "id": "50cm",
+        "label": {
+          "he": "50 ס״מ",
+          "en": "50 cm"
+        },
+        "addPrice": 0,
+        "priceLabel": {
+          "he": "279.90 ₪",
+          "en": "₪279.90"
+        }
+      },
+      {
+        "id": "55cm",
+        "label": {
+          "he": "55 ס״מ",
+          "en": "55 cm"
+        },
+        "addPrice": 0,
+        "priceLabel": {
+          "he": "279.90 ₪",
+          "en": "₪279.90"
+        }
+      }
+    ],
+    "colorHeading": {
+      "he": "בחרו צבע",
+      "en": "Choose color"
+    },
+    "colorRequiredText": {
+      "he": "בחרו צבע שרשרת",
+      "en": "Choose necklace color"
+    },
+    "colorDisplay": "color-row",
+    "colors": [
+      {
+        "id": "silver",
+        "label": {
+          "he": "כסף",
+          "en": "Silver"
+        },
+        "swatch": "linear-gradient(135deg,#fbfbfb 0%,#cfd3d9 45%,#f9f9f9 70%,#9ea5ad 100%)",
+        "image": "images/products/product-356/product-356-1.webp",
+        "addPrice": 0
+      },
+      {
+        "id": "gold",
+        "label": {
+          "he": "זהב",
+          "en": "Gold"
+        },
+        "swatch": "linear-gradient(135deg,#fff1a9 0%,#d7aa3a 45%,#ffe496 70%,#b77d18 100%)",
+        "image": "images/products/product-357/product-357-1.webp",
+        "addPrice": 0
+      }
+    ],
+    "defaultColorId": "gold",
+    "variantImages": {
+      "silver": "images/products/product-356/product-356-1.webp",
+      "gold": "images/products/product-357/product-357-1.webp",
+      "45cm|silver": "images/products/product-356/product-356-1.webp",
+      "50cm|silver": "images/products/product-356/product-356-1.webp",
+      "55cm|silver": "images/products/product-356/product-356-1.webp",
+      "45cm|gold": "images/products/product-357/product-357-1.webp",
+      "50cm|gold": "images/products/product-357/product-357-1.webp",
+      "55cm|gold": "images/products/product-357/product-357-1.webp"
+    },
+    "cardTitle": {
+      "he": "שרשרת TENNIS רויאל - צבע זהב",
+      "en": "Royal Tennis Necklace - Gold"
+    },
+    "cardMessage": {
+      "he": "שרשרת TENNIS רויאל בגוון זהב עם בחירה של צבע ואורך.",
+      "en": "Royal Tennis necklace in gold with selectable color and length."
+    },
+    "signature": {
+      "he": "",
+      "en": ""
+    },
+    "description": {
+      "he": "שרשרת TENNIS רויאל בגוון זהב בעיצוב יוקרתי של תלתנים משובצים. בעמוד המוצר תוכלו לבחור בין צבע כסף או זהב, ובין אורכים 45, 50 או 55 ס״מ. בגלריה מופיעות כל תמונות הדגם בשני הצבעים.",
+      "en": "Royal Tennis necklace in gold with a premium clover-set design. On the product page you can choose silver or gold and select 45, 50 or 55 cm lengths. The gallery includes all product photos for both colors."
+    },
+    "details": {
+      "he": [
+        "שם הדגם: שרשרת TENNIS רויאל",
+        "צבע נוכחי: זהב",
+        "צבעים לבחירה: כסף או זהב",
+        "עיצוב: תלתנים משובצים לכל אורך השרשרת",
+        "עובי הדגם: 6.5 מ״מ",
+        "אורכים לבחירה: 45, 50 או 55 ס״מ",
+        "כולל את כל תמונות הדגם בשני הצבעים",
+        "בחירת צבע מעבירה לתמונה המתאימה ולגרסת הדגם בצבע שנבחר"
+      ],
+      "en": [
+        "Model: Royal Tennis Necklace",
+        "Current color: Gold",
+        "Available colors: Silver or Gold",
+        "Design: clover motifs set along the necklace",
+        "Model width: 6.5 mm",
+        "Available lengths: 45, 50 or 55 cm",
+        "Includes the full gallery for both colors",
+        "Selecting a color switches to the matching image and product color variant"
+      ]
+    },
+    "afterText": {
+      "he": "בחרו את הצבע והאורך שמתאימים לכם. שרשרת TENNIS רויאל מתאימה לענידה יומיומית, ליצירת שכבות ולמראה נוצץ של תלתנים משובצים.",
+      "en": "Choose the color and length that suit you. The Royal Tennis necklace is ideal for daily wear, layering and a brilliant clover-set look."
+    },
+    "deliveryBusinessDays": {
+      "min": 9,
+      "max": 14
+    },
+    "inStock": true,
+    "styleCollectionOverrides": {
+      "clovers": true
+    }
   }
 ];
 
