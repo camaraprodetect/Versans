@@ -44,8 +44,8 @@ test('each style collection preserves source-relative order for both kinds of je
  const visibility=require('../lib/storefront-category-visibility');
  for(const n of [77,90,235,236])assert.ok(visibility.isProductInHiddenCategory(p(n),{watches:true,rings:true}));
  });
- test('new watch and ring matches append without disturbing existing necklace and bracelet ranks',()=>{
+ test('ice watches mix in without disturbing existing necklace and bracelet ranks',()=>{
  const items=[p(77),p(235),p(10),p(237)];
- assert.deepEqual(order.orderStyleCollection(items,'ice',{},routes.productType,items).map(x=>x.slug),['product-10','product-237','product-235','product-77']);
+ assert.deepEqual(order.orderStyleCollection(items,'ice',{},routes.productType,items).map(x=>x.slug),['product-10','product-77','product-237','product-235']);
  assert.equal(order.orderStyleCollection(items,'ice',{ice:['product-77']},routes.productType,items)[0].slug,'product-77');
  });

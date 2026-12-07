@@ -229,6 +229,109 @@
     if(category==='bracelets'||category==='bracelets-men')['product-292','product-293'].forEach(function(slug){ordered=moveProductToEnd(ordered,slug);});
     return applyAdminCategoryOrder(ordered,category,rules);
   }
+  // A style-collection twin is a color variant of the same model, not
+  // merely a similar name. Keep the model's width/material/type identity.
+  function styleTwinKey(p) {
+    var id=String(p.id||'').toLowerCase();
+    var slug=String(p.slug||id);
+    var type=String(p.category||'');
+    // Legacy IDs predate consistent color suffixes. Explicitly map the
+    // known exceptions, checking identity rather than recycled product slugs.
+    if (/^tennis-chain-(?:3mm-01|gold-18)$/.test(id)) return 'classic-tennis-necklace';
+    if (/^flora-(?:cuban|gold|rose-gold)-chain-01$/.test(id)) return 'miami-necklace';
+    if (/^ice-new-york-(?:gold-)?cz-necklace-\d+$/.test(id)) return 'ice-new-york-necklace';
+    if (/^ice-new-york-cz-bracelet-(?:silver|gold)(?:-8mm|-14mm)?-\d+$/.test(id)) {
+      var width= /-8mm-/.test(id)||p.defaultColorId==='8mm'?'8mm':'14mm';
+      return 'ice-new-york-bracelet-'+width;
+    }
+    if (/^leandro-necklace-(?:silver|gold)-(?:340|341)$/.test(id)) return 'verona-necklace';
+    if (/^leandro-necklace-(?:silver|gold)-(?:316|317)$/.test(id)) return 'leandro-4mm-necklace';
+    if (/^watch-ice-supra-\d+$/.test(id)) return 'watch-ice-supra';
+    if (/^flora-tennis-bracelet-/.test(id)) return 'tennis-clover-bracelet';
+    if (/^clover-tennis-necklace-/.test(id)) return 'tennis-clover-necklace';
+    if (/^clover-bracelet-/.test(id)) return 'plain-clover-bracelet';
+    // Color-only suffixes on legacy SKU IDs. Preserve every other token,
+    // including dimensions and material, and don't match a bare model name.
+    var base=id.replace(/-\d+$/,'');
+    var neutral=base.replace(/(?:-(?:rose-gold|sky-blue|silver|gold|black|white|pink|green|blue|burgundy|red|orange|brown))+$/,'');
+    if(neutral && neutral!==base && !/^admin-/.test(id)) return type+':id:'+neutral;
+    // New admin-created products can have opaque UUIDs. Infer a pair only
+    // when an explicit color suffix is present; keep the rest of the title.
+    var title=typeof p.title==='string'?p.title:(p.title&&(p.title.he||p.title.en))||'';
+    var titleBase=String(title).trim().toLowerCase().replace(/\s+/g,' ');
+    var stripped=titleBase.replace(/\s*[-–—]\s*(?:צבע\s+|color\s+)?(?:(?:רוז גולד|זהב לבן|כסף|זהב|שחור|לבן|ורוד|ירוק|כחול|תכלת|בורדו|אדום|כתום|חום|rose gold|silver|gold|black|white|pink|green|blue|burgundy|red|orange|brown)(?:\s+|$))+$/i,'').trim();
+    if(stripped && stripped!==titleBase && /^admin-/.test(id)) {
+      var spec= ['colors','necklaces','boxes','sizes'].map(function(k){return (p[k]||[]).map(function(o){return String(o.id||'');}).filter(function(v){return /\d+(?:mm|cm|in|ct)|sterling|steel|925|material/.test(v);}).sort().join(',');}).join('|');
+      return type+':title:'+stripped+':'+spec;
+    }
+    return 'single:'+slug;
+  }
+  function styleTwinGroups(list) {
+    var groups=new Map();
+    list.forEach(function(p){var key=styleTwinKey(p);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(p);});
+    return Array.from(groups.values());
+  }
+  function groupStyleTwins(list) {
+    return styleTwinGroups(list).reduce(function(out,group){return out.concat(group);},[]);
+  }
+  // Position edits operate on whole blocks. Within a block, a selected
+  // color can still be reordered. Never insert a product between twins.
+  function moveStyleTwin(list,slug,position) {
+    var groups=styleTwinGroups(list), selected=groups.find(function(g){return g.some(function(p){return p.slug===slug;});});
+    if(!selected)return list.slice();
+    var index=selected.findIndex(function(p){return p.slug===slug;}), start=0;
+    for(var i=0;groups[i]!==selected;i++)start+=groups[i].length;
+    var wanted=position-1;
+    if(wanted>=start&&wanted<start+selected.length){
+      selected.splice(wanted-start,0,selected.splice(index,1)[0]);
+    } else {
+      groups=groups.filter(function(g){return g!==selected;});
+      var best=0, bestIndex=index, offset=0, distance=Infinity, change=Infinity;
+      function candidate(boundary) {
+        var slot=Math.max(0,Math.min(selected.length-1,wanted-offset));
+        var d=Math.abs(wanted-offset-slot), shift=Math.abs(slot-index);
+        if(d<distance||(d===distance&&(shift<change||(shift===change&&wanted>start)))) {
+          best=boundary;bestIndex=slot;distance=d;change=shift;
+        }
+      }
+      candidate(0);groups.forEach(function(g,i){offset+=g.length;candidate(i+1);});
+      selected.splice(bestIndex,0,selected.splice(index,1)[0]);
+      groups.splice(best,0,selected);
+    }
+    return groups.reduce(function(out,g){return out.concat(g);},[]);
+  }
+  // Distribute whole watch color families through the ICE collection. Use
+  // visible card counts so hidden products cannot push the watches to the end.
+  // The original necklace/bracelet order and every color-family block survive.
+  function spreadIceWatches(list, type, visibleSlugs) {
+    var groups=styleTwinGroups(list);
+    var watches=groups.filter(function(g){return type(g[0])==='watches';});
+    var jewelry=groups.filter(function(g){return type(g[0])!=='watches';});
+    if(!watches.length||jewelry.length<2)return list;
+    function visibleCount(g){return g.filter(function(p){return visibleSlugs.has(p.slug);}).length;}
+    var visibleWatches=watches.filter(function(g){return visibleCount(g)>0;});
+    if(!visibleWatches.length)return list;
+    var gaps=[], count=0;
+    jewelry.forEach(function(g,i){count+=visibleCount(g);gaps.push({index:i+1,count:count});});
+    var interior=gaps.filter(function(g){return g.count>0&&g.count<count;});
+    if(!interior.length)return list;
+    var inserts=new Map(), previous=-1;
+    visibleWatches.forEach(function(g,i){
+      var target=count*(i+1)/(visibleWatches.length+1);
+      // Prefer distinct interior gaps if enough exist; never split twins.
+      var choices=interior.filter(function(x,j){return j>previous&&interior.length-j>=visibleWatches.length-i;});
+      if(!choices.length)choices=interior.filter(function(x,j){return j>=Math.max(0,previous);});
+      if(!choices.length)choices=interior;
+      var best=choices.reduce(function(a,b){return Math.abs(b.count-target)<Math.abs(a.count-target)?b:a;});
+      previous=interior.indexOf(best);
+      if(!inserts.has(best.index))inserts.set(best.index,[]);
+      inserts.get(best.index).push(g);
+    });
+    var result=[];
+    jewelry.forEach(function(g,i){result=result.concat(g);(inserts.get(i+1)||[]).forEach(function(w){result=result.concat(w);});});
+    watches.filter(function(g){return !visibleCount(g);}).forEach(function(g){result=result.concat(g);});
+    return result;
+  }
   function orderStyleCollection(list, category, rules, productType, sourceCatalog) {
     // Merge the real necklace and bracelet rankings, not a new priority sort
     // of the style subset. Absolute source positions preserve the importance
@@ -249,7 +352,8 @@
     var merged = list.map(function(p,index){return {p:p,index:index,rank:ranks.get(p.slug)||{group:3,rank:Infinity,tie:4}};})
       .sort(function(a,b){return a.rank.group-b.rank.group || a.rank.rank-b.rank.rank || a.rank.tie-b.rank.tie || a.index-b.index;})
       .map(function(entry){return entry.p;});
-    return applyAdminCategoryOrder(merged,category,rules);
+    if(category==='ice')merged=spreadIceWatches(groupStyleTwins(merged),type,new Set(source.filter(function(p){return p&&p.hidden!==true;}).map(function(p){return p.slug;})));
+    return groupStyleTwins(applyAdminCategoryOrder(merged,category,rules));
   }
   function imageKey(path){return String(path||'').replace(/^\//,'').replace(/\?.*$/,'');}
   function orderColorOptions(options,product,products,rules,requested){
@@ -282,5 +386,5 @@
     var next=0;
     return mapped.map(function(x){return slots.has(x.index)?linked[next++].option:x.option;});
   }
-  return {orderStyleCollection:orderStyleCollection,priorityInfo:priorityInfo,orderCategory:orderCategory,applyAdminCategoryOrder:applyAdminCategoryOrder,orderColorOptions:orderColorOptions};
+  return {styleTwinKey:styleTwinKey,moveStyleTwin:moveStyleTwin,orderStyleCollection:orderStyleCollection,priorityInfo:priorityInfo,orderCategory:orderCategory,applyAdminCategoryOrder:applyAdminCategoryOrder,orderColorOptions:orderColorOptions};
 });
