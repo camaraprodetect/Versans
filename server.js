@@ -9338,8 +9338,20 @@ function serveStorefrontHtml(req, res, filePath, bootRoute, previewProduct) {
     const tagQuery = new URL(bootRoute || htmlBootRoute(req, '/'), 'https://versans.com').searchParams;
     const tagPage = !isAuthDocument && !previewProduct && !tagQuery.has('edit') && !tagQuery.has('admin_preview') &&
       ['index.html','product.html','necklaces.html','hats-index.html','hot.html','policies.html','warranty.html','bracelet-size-guide.html','necklace-size-guide.html','ring-size-guide.html'].includes(path.basename(filePath));
-    const tagAssets = tagPage ? '<script src="/assets/google-tag-manager.js?v=1"></script><script src="/assets/meta-pixel.js?v=1"></script>' : '';
-    body = body.replace(/<head(?:\s[^>]*)?>/i, '$&' + consentAssets + tagAssets);
+    // Keep the existing basic consent mode: no GTM requests until analytics opt-in.
+    // Include the consent-aware GTM bootstrap in the head of every public storefront document.
+    // Keep Meta's original page scope and separate marketing-consent integration.
+    const gtmPage = !isAuthDocument && !previewProduct && !tagQuery.has('edit') && !tagQuery.has('admin_preview') &&
+      (tagPage || ['prizes.html','content.html','greeting-editor.html'].includes(path.basename(filePath)));
+    const gtmHead = gtmPage ? '<!-- Google Tag Manager --><script data-versans-gtm="GTM-WXGXV32G">' +
+      fs.readFileSync(path.join(ROOT, 'assets', 'google-tag-manager.js'), 'utf8') + '</script><!-- End Google Tag Manager -->' : '';
+    const tagAssets = tagPage ? '<script src="/assets/meta-pixel.js?v=1"></script>' : '';
+    body = body.replace(/<head(?:\s[^>]*)?>/i, match => match + consentAssets + gtmHead + tagAssets);
+    // Without JS, the consent UI cannot run. Only render the official noscript iframe
+    // for visitors with a previously stored analytics opt-in, never on first visit or refusal.
+    if (gtmPage && analyticsConsent(req)) {
+      body = body.replace(/<body(?:\s[^>]*)?>/i, match => match + '<!-- Google Tag Manager (noscript) --><noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WXGXV32G" height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager"></iframe></noscript><!-- End Google Tag Manager (noscript) -->');
+    }
     body = body.replace(/(\/?assets\/(?:presence|product|store|promo-popups|marketing-storefront)\.js)(?:\?v=[^"\s'>]+)?/g, '$1?v=20261206-cookie-consent-v1');
     body = body.replace(/(\/?assets\/store\.js)(?:\?v=[^"\s'>]+)?/g, '$1?v=20261207-coupon-v4');
   }

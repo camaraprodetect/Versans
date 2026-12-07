@@ -26,7 +26,8 @@
     if (loaded) return;
     loaded = true;
     gtag('consent', 'update', state(true));
-    window.dataLayer.push({'gtm.start': Date.now(), event: 'gtm.js'});
+    // Official GTM bootstrap, gated by the existing analytics permission.
+    window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
     var script = document.createElement('script');
     script.async = true;
     script.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-WXGXV32G';
