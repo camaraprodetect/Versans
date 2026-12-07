@@ -9334,7 +9334,7 @@ function serveStorefrontHtml(req, res, filePath, bootRoute, previewProduct) {
     catch (error) { console.warn('SEO HTML enhancement skipped:', error.message); }
   }
   if (path.basename(filePath) !== 'admin.html') {
-    const consentAssets = '<link rel="stylesheet" href="/assets/cookie-consent.css?v=1"><script src="/assets/cookie-consent.js?v=3"></script>';
+    const consentAssets = '<link rel="stylesheet" href="/assets/cookie-consent.css?v=2"><script src="/assets/cookie-consent.js?v=4"></script>';
     const tagQuery = new URL(bootRoute || htmlBootRoute(req, '/'), 'https://versans.com').searchParams;
     const tagPage = !isAuthDocument && !previewProduct && !tagQuery.has('edit') && !tagQuery.has('admin_preview') &&
       ['index.html','product.html','necklaces.html','hats-index.html','hot.html','policies.html','warranty.html','bracelet-size-guide.html','necklace-size-guide.html','ring-size-guide.html'].includes(path.basename(filePath));
