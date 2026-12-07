@@ -564,6 +564,17 @@ html:not(.vs-a11y-high-contrast) body.product-page-body #productMain #classicCur
 #classicCurbMaterialOptions button:disabled{opacity:.45;cursor:not-allowed}
 #classicCurbMaterialOptions button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 </style>
+<style id="versans-product-subtitle-center">
+/* Center the subtitle box itself, not just the text within it. */
+html body.product-page-body #productMain .product-info > #productSubtitle {
+  box-sizing: border-box;
+  width: 100% !important;
+  max-width: 58ch !important;
+  margin-inline: auto !important;
+  align-self: center !important;
+  text-align: center !important;
+}
+</style>
 </head>
 <body class="product-page-body">
 <!-- VERSANS-PRODUCT-MOBILE-NAV-FIX-V4 -->
