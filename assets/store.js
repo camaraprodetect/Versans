@@ -52,84 +52,8 @@
   })();
 
 
-  var catalogBatchesShown = 1;
-  var catalogPagingKey = '';
   var catalogResizeTimer = null;
   var hatCarouselTimers = [];
-
-  /* TESTABLE: catalog paging helpers */
-  function catalogRowsPerBatch() {
-    return 10;
-  }
-  function catalogColumnCount(grid) {
-    var template = (getComputedStyle(grid).gridTemplateColumns || '').trim();
-    if (!template || template === 'none') return window.matchMedia('(max-width: 700px)').matches ? 2 : 3;
-    var columns = template.split(/\s+/).filter(Boolean).length;
-    return Math.max(1, columns || 1);
-  }
-  function catalogPageSize(grid) {
-    return catalogRowsPerBatch() * catalogColumnCount(grid);
-  }
-  function catalogVisibleCount(grid, batches) {
-    return catalogPageSize(grid) * Math.max(1, Number(batches) || 1);
-  }
-  function catalogHasMore(total, visible) {
-    return Number(visible) < Number(total);
-  }
-  /* END TESTABLE: catalog paging helpers */
-
-  function catalogPagingContextKey(grid) {
-    return [
-      state.filter,
-      JSON.stringify(state.catalogFilters || {}),
-      window.matchMedia('(max-width: 700px)').matches ? 'mobile' : 'desktop',
-      catalogColumnCount(grid)
-    ].join('|');
-  }
-
-  function ensureCatalogLoadMore(grid) {
-    var wrap = $('#catalogLoadMoreWrap');
-    if (wrap) return wrap;
-    wrap = document.createElement('div');
-    wrap.id = 'catalogLoadMoreWrap';
-    wrap.className = 'catalog-load-more';
-    wrap.hidden = true;
-    wrap.innerHTML = '<button class="catalog-load-more__btn" type="button" data-catalog-load-less hidden>' +
-      '<span>פחות מוצרים</span>' +
-      '</button>' +
-      '<button class="catalog-load-more__btn" type="button" data-catalog-load-more>' +
-      '<span>עוד מוצרים</span>' +
-      '</button>';
-    grid.insertAdjacentElement('afterend', wrap);
-    return wrap;
-  }
-
-  function renderCatalogLoadMore(grid, total, visible) {
-    var wrap = ensureCatalogLoadMore(grid);
-    var hasMore = catalogHasMore(total, visible);
-    var hasLess = catalogBatchesShown > 1 && Number(total) > 0;
-    var isHatsCatalog = state.filter === 'hats';
-    wrap.hidden = !hasMore && !hasLess;
-    wrap.classList.toggle('catalog-load-more--both', hasMore && hasLess);
-
-    var moreButton = $('[data-catalog-load-more]', wrap);
-    if (moreButton) {
-      var moreLabel = moreButton.querySelector('span');
-      if (moreLabel) moreLabel.textContent = isHatsCatalog ? 'עוד כובעים' : 'עוד מוצרים';
-      moreButton.hidden = !hasMore;
-      moreButton.setAttribute('aria-hidden', hasMore ? 'false' : 'true');
-      moreButton.disabled = !hasMore;
-    }
-
-    var lessButton = $('[data-catalog-load-less]', wrap);
-    if (lessButton) {
-      var lessLabel = lessButton.querySelector('span');
-      if (lessLabel) lessLabel.textContent = isHatsCatalog ? 'פחות כובעים' : 'פחות מוצרים';
-      lessButton.hidden = !hasLess;
-      lessButton.setAttribute('aria-hidden', hasLess ? 'false' : 'true');
-      lessButton.disabled = !hasLess;
-    }
-  }
 
   /* ---------- עזרים ------------------------------------------------------ */
   function read(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -1756,7 +1680,7 @@
         groupProducts = moveProductToEnd(groupProducts, 'product-293');
       }
 
-      groupProducts = ROUTES && ROUTES.isStyleCollection(group.key) ? catalogOrder.orderStyleCollection(groupProducts,group.key,window.__VERSANS_CATEGORY_ORDERS__,ROUTES.productType) : applyAdminCategoryOrder(groupProducts, group.key);
+      groupProducts = ROUTES && ROUTES.isStyleCollection(group.key) ? catalogOrder.orderStyleCollection(groupProducts,group.key,window.__VERSANS_CATEGORY_ORDERS__,ROUTES.productType,PRODUCTS) : applyAdminCategoryOrder(groupProducts, group.key);
       var loop = isMobileHomeScroller() ? { items: groupProducts.slice(), buffer: 0 } : homeCarouselLoopProducts(groupProducts, 4);
       return '' +
         '<section class="all-collection-group" data-all-collection-group="' + esc(group.key) + '">' +
@@ -1786,7 +1710,7 @@
     initHomeDeferredImages(grid);
     syncCachedCardHoverImages(grid);
     initHomeCollectionCarousels(grid);
-    renderCatalogLoadMore(grid, 0, 0);
+
   }
 
 
@@ -1945,22 +1869,12 @@
     grid.classList.remove('grid--hat-group-only');
     grid.classList.add('grid--hats-all');
 
-    /* Hats use the same row-based paging as the rest of the catalog:
-       10 rows on both desktop and mobile, regardless of column count. */
-    var pagingKey = catalogPagingContextKey(grid) + '|hats-all';
-    if (pagingKey !== catalogPagingKey) {
-      catalogPagingKey = pagingKey;
-      catalogBatchesShown = 1;
-    }
-
     // Hats have a separate grid renderer. Respect the category order saved by
     // the admin AFTER the default League Essential placement, just as the other
     // category grids do. Without this, moving hats in admin has no effect.
     var orderedList = applyAdminCategoryOrder(positionLeagueEssentialHats(filteredList), 'hats');
-    var visibleCount = catalogVisibleCount(grid, catalogBatchesShown);
-    var visibleList = orderedList.slice(0, visibleCount);
-    grid.innerHTML = visibleList.map(renderProductCardHTML).join('');
-    renderCatalogLoadMore(grid, orderedList.length, visibleList.length);
+    grid.innerHTML = orderedList.map(renderProductCardHTML).join('');
+    syncCachedCardHoverImages(grid);
   }
 
   function renderHatCollectionGroups(grid, filteredList) {
@@ -1995,7 +1909,7 @@
     grid.classList.add('grid--hat-groups');
     grid.classList.remove('grid--hat-group-only');
     grid.innerHTML = sections.join('');
-    renderCatalogLoadMore(grid, 0, 0);
+
     initHatCarousels();
   }
 
@@ -2016,7 +1930,7 @@
         '</div>' +
         '<div class="hat-group-page__products">' + section.products.map(renderProductCardHTML).join('') + '</div>' +
       '</section>';
-    renderCatalogLoadMore(grid, 0, 0);
+
   }
 
   function renderGrid() {
@@ -2028,16 +1942,13 @@
       return matchesCatalogFilters(p);
     });
 
-    /* Category cards should already be in cache before the customer scrolls.
-       This is especially important after switching from another category. */
-    versansWarmCurrentCatalogAhead(list);
 
     if (state.filter === 'all') {
       grid.classList.remove('grid--hat-groups');
       if (!list.length) {
         grid.classList.remove('grid--collection-groups');
         grid.innerHTML = '<p class="empty">' + esc(t('shop.empty')) + '</p>';
-        renderCatalogLoadMore(grid, 0, 0);
+
         return;
       }
       renderAllCollectionGroups(grid, list);
@@ -2051,9 +1962,10 @@
         grid.classList.remove('grid--hat-group-only');
         grid.classList.remove('grid--hats-all');
         grid.innerHTML = '<p class="empty">' + esc(t('shop.empty')) + '</p>';
-        renderCatalogLoadMore(grid, 0, 0);
+
         return;
       }
+      versansWarmCurrentCatalogAhead(list);
       renderAllHatsGrid(grid, list);
       return;
     }
@@ -2061,30 +1973,20 @@
     grid.classList.remove('grid--collection-groups');
     grid.classList.remove('grid--hat-groups');
     grid.classList.remove('grid--hats-all');
-    list = catalogOrder.orderCategory(list, state.filter, window.__VERSANS_CATEGORY_ORDERS__);
-    var pagingKey = catalogPagingContextKey(grid);
-    if (pagingKey !== catalogPagingKey) {
-      catalogPagingKey = pagingKey;
-      catalogBatchesShown = 1;
-    }
+    list = ROUTES && ROUTES.isStyleCollection(state.filter)
+      ? catalogOrder.orderStyleCollection(list, state.filter, window.__VERSANS_CATEGORY_ORDERS__, ROUTES.productType, PRODUCTS)
+      : catalogOrder.orderCategory(list, state.filter, window.__VERSANS_CATEGORY_ORDERS__);
 
     if (!list.length) {
       grid.innerHTML = '<p class="empty">' + esc(t('shop.empty')) + '</p>';
-      renderCatalogLoadMore(grid, 0, 0);
+
       return;
     }
 
-    // Show the complete necklaces collection without pagination. On small
-    // screens the old 10-row cap displayed only 20 of 21 necklaces, hiding
-    // product-288 even though it was correctly kept at the end.
-    var visibleCount = state.filter === 'necklaces'
-      ? list.length
-      : catalogVisibleCount(grid, catalogBatchesShown);
-    var visibleList = list.slice(0, visibleCount);
-    grid.innerHTML = visibleList.map(renderProductCardHTML).join('');
+    versansWarmCurrentCatalogAhead(list);
+    // Render every matching product in every category; images still lazy-load.
+    grid.innerHTML = list.map(renderProductCardHTML).join('');
     syncCachedCardHoverImages(grid);
-
-    renderCatalogLoadMore(grid, list.length, visibleList.length);
   }
 
   /* ---------- מודאל מוצר ------------------------------------------------- */
@@ -3206,38 +3108,6 @@ function orderTotal() {
   document.addEventListener('click', function (e) {
     var el;
 
-    if ((el = e.target.closest('[data-catalog-load-more]'))) {
-      e.preventDefault();
-      catalogBatchesShown += 1;
-      renderGrid();
-      return;
-    }
-
-    if ((el = e.target.closest('[data-catalog-load-less]'))) {
-      e.preventDefault();
-      var shouldRepositionAfterLess = state.filter === 'hats';
-      catalogBatchesShown = Math.max(1, catalogBatchesShown - 1);
-      renderGrid();
-
-      if (shouldRepositionAfterLess) {
-        requestAnimationFrame(function () {
-          requestAnimationFrame(function () {
-            var loadMoreWrap = $('#catalogLoadMoreWrap');
-            var catalogGrid = $('#grid') || $('.products') || $('.shop__grid');
-            var target = loadMoreWrap && !loadMoreWrap.hidden ? loadMoreWrap : catalogGrid;
-            if (!target) return;
-
-            var rect = target.getBoundingClientRect();
-            var viewportHeight = window.innerHeight || document.documentElement.clientHeight || 0;
-            var targetTop = window.scrollY + rect.top;
-            var scrollTop = Math.max(0, targetTop - Math.max(90, viewportHeight * 0.72));
-            window.scrollTo({ top: scrollTop, behavior: 'smooth' });
-          });
-        });
-      }
-      return;
-    }
-
     if ((el = e.target.closest('[data-hat-carousel-next]'))) {
       e.preventDefault();
       scrollHatCarousel(el.closest('.hat-carousel').querySelector('[data-hat-carousel-track]'), 1);
@@ -3495,7 +3365,7 @@ function orderTotal() {
   window.addEventListener('resize', function () {
     window.clearTimeout(catalogResizeTimer);
     catalogResizeTimer = window.setTimeout(function () {
-      if ($('#grid')) renderGrid();
+      if ($('#grid') && (state.filter === 'all' || state.filter === 'hats')) renderGrid();
     }, 140);
   }, { passive: true });
 

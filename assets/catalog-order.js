@@ -229,9 +229,27 @@
     if(category==='bracelets'||category==='bracelets-men')['product-292','product-293'].forEach(function(slug){ordered=moveProductToEnd(ordered,slug);});
     return applyAdminCategoryOrder(ordered,category,rules);
   }
-  function orderStyleCollection(list, category, rules) {
-    // A single mixed product list, with the same ranking as regular categories.
-    return orderCategory(list, category, rules);
+  function orderStyleCollection(list, category, rules, productType, sourceCatalog) {
+    // Merge the real necklace and bracelet rankings, not a new priority sort
+    // of the style subset. Absolute source positions preserve the importance
+    // of early products; necklace wins ties, while bracelets can lead when
+    // their actual source position is earlier. Manual style ordering wins.
+    var source = Array.isArray(sourceCatalog) ? sourceCatalog : list;
+    var type = typeof productType === 'function' ? productType : function(p) {
+      var keys = categories(p);
+      return keys.includes('necklaces') ? 'necklaces' : keys.some(function(k){return /^bracelets(?:-|$)/.test(k||'');}) ? 'bracelets' : keys.includes('rings') ? 'rings' : keys.some(function(k){return /^watches(?:-|$)/.test(k||'');}) ? 'watches' : '';
+    };
+    var ranks = new Map();
+    // Keep the existing mixed necklace/bracelet order. Other eligible
+    // jewellery follows in its original category order, unless manually moved.
+    ['necklaces','bracelets','rings','watches'].forEach(function(key, tie){
+      var rows = source.filter(function(p){return p && p.hidden !== true && type(p) === key;});
+      orderCategory(rows,key,rules).forEach(function(p,index){ranks.set(p.slug,{group:tie<2?0:tie-1,rank:index,tie:tie});});
+    });
+    var merged = list.map(function(p,index){return {p:p,index:index,rank:ranks.get(p.slug)||{group:3,rank:Infinity,tie:4}};})
+      .sort(function(a,b){return a.rank.group-b.rank.group || a.rank.rank-b.rank.rank || a.rank.tie-b.rank.tie || a.index-b.index;})
+      .map(function(entry){return entry.p;});
+    return applyAdminCategoryOrder(merged,category,rules);
   }
   function imageKey(path){return String(path||'').replace(/^\//,'').replace(/\?.*$/,'');}
   function orderColorOptions(options,product,products,rules,requested){

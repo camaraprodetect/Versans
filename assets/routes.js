@@ -69,6 +69,8 @@
     var cats = [p.category].concat(Array.isArray(p.categories) ? p.categories : []);
     if (cats.indexOf('necklaces') !== -1) return 'necklaces';
     if (cats.some(function(c){return /^bracelets(?:-|$)/.test(c || '');})) return 'bracelets';
+    if (cats.indexOf('rings') !== -1) return 'rings';
+    if (cats.some(function(c){return /^watches(?:-|$)/.test(c || '');})) return 'watches';
     return '';
   }
   function searchable(value) {
@@ -80,20 +82,27 @@
   }
   function matchesStyleCollection(p,key) {
     if (!p || p.hidden === true || !isStyleCollection(key) || !productType(p)) return false;
+    var type = productType(p);
     var override = p.styleCollectionOverrides && p.styleCollectionOverrides[key];
     if (typeof override === 'boolean') return override;
     var name = [p.title,p.cardTitle].map(searchable).join(' ').toLowerCase();
     var details = [p.subtitle,p.description,p.details,p.material,p.materials].map(searchable).join(' ').toLowerCase();
     var text = name + ' ' + details;
+    // Watches qualify only by an actual iced/stone-set design, not by
+    // quartz, watch crystal/glass, steel straps or a color called ice blue.
+    if (type === 'watches') return key === 'ice' && (/אייס|\biced\b|\bice\s+(?:watch|supra)\b|\bwatch\s+ice\b/.test(name) || /iced[- ]out|שיבוץ אבנים|משוב[צץ]\s+אבנ|stone[- ]set|encrusted|cubic zirconia/.test(details));
     var clover = /תלת[ןנ]|\bclovers?\b|four[- ]leaf/.test(text);
     var iced = /אייס|\bice[d]?\b|(?:^|[-_])ice(?:[-_]|$)|טניס|\btennis\b/.test(name) ||
-      /משוב[צץ]|שיבוץ|\bpav[eé]\b|\biced\b|stone[- ]set|\bencrusted\b|\bcrystals?\b|זירקוני|זירקון|\bzircon(?:ia)?\b|\bmoissanite\b|מואסנייט|\bcz\b|\bvvs[12]?\b/.test(text);
+      /משוב[צץ]|שיבוץ|\bpav[eé]\b|\biced\b|stone[- ]set|\bencrusted\b|\bcrystals?\b|זירקוני|זירקון|\bzircon(?:ia)?\b|\bmoissanite\b|מו[איי]?ס[א]?נייט|\bcz(?:[1-9]a)?\b|\bvvs[12]?\b/.test(text);
     var steel = /stainless[ -]steel|נירוסטה|פלדת אל[ -]?חלד/.test(text);
     var smoothChain = /גורמט|קיוב[ןנ]|קוב[ןנ]|טיטאן|ורונה|לוקסור|מילאנו|סיינה|לאונדרו|ליאנדרו|\b(?:curb|cuban|titan|verona|luxor|milano|siena|leandro|rope|herringbone|paperclip|figaro|snake|box chain|link chain)\b|חוליות|שרשרת חבל/.test(text);
     var otherStyle = /תליון|חמסה|מגן דוד|\bpendant\b|\bcharm\b|\bhermes\b|הרמס|רצועה|\bcord\b|\bbead(?:s|ed)?\b|חרוזים/.test(name+' '+details);
     if (key === 'clovers') return clover;
     if (key === 'ice') return iced;
-    return steel && smoothChain && !iced && !clover && !otherStyle;
+    // All plain classic curb variants belong together, including the two
+    // S925 bracelets and any future plain silver/gold variants of this family.
+    var classicCurb = /(?:גורמט|קיוב[ןנ]|קוב[ןנ])\s+(?:קלאסי(?:ת)?|classic\b)|\bclassic\s+(?:cuban|curb)(?:\s+link)?\b|\b(?:cuban|curb)\s+(?:link\s+)?classic\b/.test(name);
+    return (type === 'necklaces' || type === 'bracelets') && (classicCurb || (steel && smoothChain)) && !iced && !clover && !otherStyle;
   }
 
   function collectionPath(category) {

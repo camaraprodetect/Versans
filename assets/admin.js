@@ -4368,7 +4368,7 @@
         showToast((result.updated||0)+' מוצרים עודכנו בהצלחה');
         await renderProductsPage();
       } catch(err){
-        var errors={invalid_price:'מחיר לא תקין באחד המוצרים - לא נשמרו שינויים.',cannot_remove_last_category:'לא ניתן להסיר את הקטגוריה האחרונה ממוצר - לא נשמרו שינויים.',invalid_bulk_selection:'יש לבחור עד 60 מוצרים.',invalid_category:'קטגוריה לא תקינה.',invalid_style_product_type:'אפשר לשייך לקטגוריות הסגנון רק שרשראות וצמידים.'};
+        var errors={invalid_price:'מחיר לא תקין באחד המוצרים - לא נשמרו שינויים.',cannot_remove_last_category:'לא ניתן להסיר את הקטגוריה האחרונה ממוצר - לא נשמרו שינויים.',invalid_bulk_selection:'יש לבחור עד 60 מוצרים.',invalid_category:'קטגוריה לא תקינה.',invalid_style_product_type:'אפשר לשייך לקטגוריות הסגנון שרשראות, צמידים, טבעות ושעונים.'};
         showToast(errors[err.code]||'לא ניתן לבצע עריכה מרובה: '+(err.message||'שגיאה'));
       } finally{apply.disabled=false;apply.textContent='החל שינויים על הנבחרים';}
     });
