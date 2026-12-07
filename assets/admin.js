@@ -3814,8 +3814,10 @@
     ['necklaces','שרשראות'],['bracelets','צמידים'],['bracelets-men','צמידים לגברים'],['bracelets-women','צמידים לנשים'],['bracelets-fashion','צמידי אופנה'],
     ['rings','טבעות'],['photo-bracelets','תכשיט עם תמונה'],['watches','שעונים'],['watches-men','שעוני גברים'],['watches-women','שעוני נשים'],
     ['glasses','משקפיים'],['glasses-men','משקפי גברים'],['glasses-women','משקפי נשים'],['glasses-unisex','משקפי יוניסקס'],['hats','כובעים'],
-    ['custom','עיצוב אישי'],['women','נשים'],['men','גברים'],['unisex','יוניסקס']
+    ['custom','עיצוב אישי'],['women','נשים'],['men','גברים'],['unisex','יוניסקס'],['ice','אייסים'],['curbs','גורמטים'],['clovers','תלתנים']
   ];
+  function isStyleCategory(key){return ['ice','curbs','clovers'].includes(key);}
+  function catalogBelongs(p,key){return isStyleCategory(key)?(p.styleCollectionMembership||[]).includes(key):(p.categories||[p.category]).includes(key);}
   function catalogTitle(product) { return String((product.title && (product.title.he || product.title.en)) || product.name || product.id || ''); }
   function catalogPicture(value) {
     var s = String(value || '');
@@ -3945,7 +3947,7 @@
     var compareAt=catalogTextField('מחיר לפני הנחה (₪), אם יש',product && product.compareAt,'number');compareAt.input.step='.01';compareAt.input.min='0';
     var category=catalogTextField('קטגוריה *','');
     var categorySelect=make('select');
-    catalogCategories.forEach(function(pair){var o=make('option','',pair[1]);o.value=pair[0];categorySelect.appendChild(o)});
+    catalogCategories.filter(function(pair){return !isStyleCategory(pair[0]);}).forEach(function(pair){var o=make('option','',pair[1]);o.value=pair[0];categorySelect.appendChild(o)});
     categorySelect.value=(product && (product.category || (product.categories && product.categories[0])))||'necklaces';category.wrapper.replaceChild(categorySelect,category.input);category.input=categorySelect;
     var categories=catalogTextField('קטגוריות נוספות (מופרדות בפסיקים)',(product && product.categories||[]).join(', '));
     var subtitle=catalogTextField('תיאור קצר',product && product.subtitle && (product.subtitle.he||product.subtitle),'textarea');
@@ -4090,7 +4092,7 @@
     var normalized=catalogSearchText.trim().toLowerCase();
     return catalogItemsCache.filter(function(p){
       var categories=Array.isArray(p.categories)?p.categories:[p.category];
-      if(catalogSelectedCategory!=='all' && categories.indexOf(catalogSelectedCategory)<0)return false;
+      if(catalogSelectedCategory!=='all' && !catalogBelongs(p,catalogSelectedCategory))return false;
       if(catalogVisibilityFilter==='hidden' && !p.hidden)return false;
       if(catalogVisibilityFilter==='visible' && p.hidden)return false;
       return !normalized || [catalogTitle(p),p.id,p.slug,p.sku,p.category].some(function(s){return String(s||'').toLowerCase().indexOf(normalized)>=0});
@@ -4131,6 +4133,7 @@
         var ss=p.scheduled.sale, now=Date.now();
         meta.appendChild(make('small','catalog-sale-status',now<ss.startAt?'מבצע יתחיל: '+new Date(ss.startAt).toLocaleString('he-IL',{timeZone:'Asia/Jerusalem'}):now<ss.endAt?'מבצע פעיל – '+ss.price+' ₪':'מבצע הסתיים'));
       }
+      if(p.styleCollectionMembership && p.styleCollectionMembership.length) meta.appendChild(make('small','',p.styleCollectionMembership.map(function(key){return ({ice:'אייסים',curbs:'גורמטים',clovers:'תלתנים'})[key];}).join(' · ')));
       var insight=catalogInsights[p.slug]||{};
       var stats=make('div','catalog-insights');
       [ ['צפיות',insight.views||0],['הוספות לסל',insight.cartAdds||0],['הזמנות',insight.orders||0],['הכנסות',moneyAgorot(insight.revenueAgorot||0)],['רווח גולמי משוער',insight.grossProfitEstimateAgorot==null?'יש להגדיר עלות':moneyAgorot(insight.grossProfitEstimateAgorot)]].forEach(function(pair){
@@ -4173,17 +4176,19 @@
       if(catalogSelectedCategory!=='all'){
         var reposition=make('div','admin-catalog-reposition');
         var ranks=catalogCategoryOrders[catalogSelectedCategory]||[];
-        var matching=catalogItemsCache.filter(function(item){return (item.categories||[item.category]).indexOf(catalogSelectedCategory)>=0});
+        var matching=catalogItemsCache.filter(function(item){return catalogBelongs(item,catalogSelectedCategory)});
         var full=ranks.filter(function(slug){return matching.some(function(item){return item.slug===slug})}).concat(matching.map(function(item){return item.slug}).filter(function(slug){return ranks.indexOf(slug)<0}));
-        var position=make('input');position.type='number';position.min='1';position.max=String(full.length);position.value=String(full.indexOf(p.slug)+1);position.setAttribute('aria-label','מיקום בקטגוריה');
+        var stylePosition=isStyleCategory(catalogSelectedCategory);
+        var typePositions=stylePosition?full.map(function(slug,i){return matching.some(function(item){return item.slug===slug&&item.styleCollectionType===p.styleCollectionType;})?i+1:0;}).filter(Boolean):[];
+        var position=make('input');position.type='number';position.min=String(typePositions.length?typePositions[0]:1);position.max=String(typePositions.length?typePositions[typePositions.length-1]:full.length);position.value=String(full.indexOf(p.slug)+1);position.setAttribute('aria-label','מיקום בקטגוריה');
         var move=catalogButton('העבר למיקום','',async function(){
           var wanted=Number(position.value);
-          if(!Number.isInteger(wanted)||wanted<1||wanted>full.length){showToast('יש לבחור מיקום בין 1 ל-'+full.length);return}
+          if(!Number.isInteger(wanted)||wanted<Number(position.min)||wanted>Number(position.max)){showToast('יש לבחור מיקום בין '+position.min+' ל-'+position.max);return}
           move.disabled=true;
           try{await apiAction('/api/admin/catalog/'+encodeURIComponent(p.slug)+'/position','POST',{category:catalogSelectedCategory,position:wanted});showToast('סדר המוצרים עודכן');await renderProductsPage()}
           catch(e){move.disabled=false;showToast('לא ניתן לשנות סדר: '+e.message)}
         });
-        reposition.appendChild(make('span','','מיקום בקטגוריה'));reposition.appendChild(position);reposition.appendChild(move);card.appendChild(reposition);
+        reposition.appendChild(make('span','',stylePosition?'מיקום בקטגוריה · '+(p.styleCollectionType==='necklaces'?'שרשראות':'צמידים'):'מיקום בקטגוריה'));reposition.appendChild(position);reposition.appendChild(move);card.appendChild(reposition);
       }
       grid.appendChild(card);
     });
@@ -4207,7 +4212,7 @@
       return ['greeting','greeting-mom','greeting-partner','greeting-daughter','greeting-sister',
         'necklaces','bracelets','bracelets-men','bracelets-women','bracelets-fashion',
         'rings','photo-bracelets','watches','watches-men','watches-women',
-        'glasses','glasses-men','glasses-women','glasses-unisex','hats'].indexOf(pair[0])>=0;
+        'glasses','glasses-men','glasses-women','glasses-unisex','hats','ice','curbs','clovers'].indexOf(pair[0])>=0;
     });
     var parents={
       'greeting-mom':'greeting','greeting-partner':'greeting','greeting-daughter':'greeting','greeting-sister':'greeting',
@@ -4328,7 +4333,7 @@
       ['','בחר פעולה...'],['price_delta','הוסף / הפחת סכום מהמחיר'],['price_set','קבע מחיר אחיד'],
       ['stock_yes','סמן את כולם במלאי'],['stock_no','סמן את כולם כלא במלאי'],
       ['description_set','החלף תיאור בעברית'],['subtitle_set','החלף כותרת משנה'],['details_set','החלף פרטי מוצר (שורה לכל פרט)'],['features_set','החלף מאפיינים מתקדמים'],['materials_set','שנה חומר מוצר'],
-      ['category_add','הוסף לקטגוריה'],['category_remove','הסר מקטגוריה'],['category_replace','החלף את כל הקטגוריות'],
+      ['category_add','הוסף לקטגוריה'],['category_remove','הסר מקטגוריה'],['category_replace','החלף את כל הקטגוריות'],['category_auto','החזר סיווג אוטומטי (אייסים / גורמטים / תלתנים)'],
       ['visibility_hide','הסתר מהחנות'],['visibility_show','הצג בחנות']
     ].forEach(function(pair){var o=make('option','',pair[1]);o.value=pair[0];actionSelect.appendChild(o)});
     actionField.appendChild(actionSelect);
@@ -4351,7 +4356,7 @@
         if(action==='price_set' && body.value<0.01){showToast('יש להזין מחיר גדול מאפס');return;}
       } else if(action==='stock_yes'||action==='stock_no'){body.action='stock_set';body.value=action==='stock_yes';}
       else if(action==='visibility_hide'||action==='visibility_show'){body.action='visibility_set';body.value=action==='visibility_hide';}
-      else if(action.indexOf('category_')===0){body.category=categoryInput.value;}
+      else if(action.indexOf('category_')===0){body.category=categoryInput.value; if((action==='category_replace'&&isStyleCategory(body.category))||(action==='category_auto'&&!isStyleCategory(body.category))){showToast('לקטגוריות סגנון יש לבחור הוספה, הסרה או סיווג אוטומטי');return;}}
       else if(['description_set','subtitle_set','details_set','features_set','materials_set'].indexOf(action)>=0){body.value=textInput.value;}
       var description=actionSelect.options[actionSelect.selectedIndex].textContent;
       var message='הפעולה "'+description+'" תחול על '+slugs.length+' מוצרים שנבחרו. השינוי יתעדכן בחנות ויכול להשפיע על מחירים, מלאי או הצגת מוצרים.';
@@ -4365,7 +4370,7 @@
         showToast((result.updated||0)+' מוצרים עודכנו בהצלחה');
         await renderProductsPage();
       } catch(err){
-        var errors={invalid_price:'מחיר לא תקין באחד המוצרים - לא נשמרו שינויים.',cannot_remove_last_category:'לא ניתן להסיר את הקטגוריה האחרונה ממוצר - לא נשמרו שינויים.',invalid_bulk_selection:'יש לבחור עד 60 מוצרים.',invalid_category:'קטגוריה לא תקינה.'};
+        var errors={invalid_price:'מחיר לא תקין באחד המוצרים - לא נשמרו שינויים.',cannot_remove_last_category:'לא ניתן להסיר את הקטגוריה האחרונה ממוצר - לא נשמרו שינויים.',invalid_bulk_selection:'יש לבחור עד 60 מוצרים.',invalid_category:'קטגוריה לא תקינה.',invalid_style_product_type:'אפשר לשייך לקטגוריות הסגנון רק שרשראות וצמידים.'};
         showToast(errors[err.code]||'לא ניתן לבצע עריכה מרובה: '+(err.message||'שגיאה'));
       } finally{apply.disabled=false;apply.textContent='החל שינויים על הנבחרים';}
     });

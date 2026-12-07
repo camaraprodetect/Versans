@@ -14,9 +14,6 @@
     'greeting-daughter': '/gifts-for-daughter',
     'greeting-sister': '/gifts-for-sister',
     necklaces: '/necklaces',
-    ice: '/ice',
-    curbs: '/curbs',
-    clovers: '/clovers',
     bracelets: '/bracelets',
     'bracelets-men': '/bracelets-men',
     'bracelets-women': '/bracelets-women',
@@ -30,7 +27,10 @@
     'glasses-men': '/glasses-men',
     'glasses-women': '/glasses-women',
     'glasses-unisex': '/glasses-unisex',
-    hats: '/hats'
+    hats: '/hats',
+    ice: '/ice',
+    curbs: '/curbs',
+    clovers: '/clovers'
   };
 
   var PAGE_FILES = {
@@ -80,8 +80,10 @@
   }
   function matchesStyleCollection(p,key) {
     if (!p || p.hidden === true || !isStyleCollection(key) || !productType(p)) return false;
+    var override = p.styleCollectionOverrides && p.styleCollectionOverrides[key];
+    if (typeof override === 'boolean') return override;
     var name = [p.title,p.cardTitle].map(searchable).join(' ').toLowerCase();
-    var details = [p.subtitle,p.description,p.details,p.material].map(searchable).join(' ').toLowerCase();
+    var details = [p.subtitle,p.description,p.details,p.material,p.materials].map(searchable).join(' ').toLowerCase();
     var text = name + ' ' + details;
     var clover = /תלת[ןנ]|\bclovers?\b|four[- ]leaf/.test(text);
     var iced = /אייס|\bice[d]?\b|(?:^|[-_])ice(?:[-_]|$)|טניס|\btennis\b/.test(name) ||

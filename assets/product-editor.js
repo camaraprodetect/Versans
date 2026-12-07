@@ -113,6 +113,14 @@
     var fold=el('details','versans-editor__fold');fold.appendChild(el('summary','','פתיחת הגדרות נוספות'));more.appendChild(fold);
     entry(fold,'מק״ט',draft.sku||'',function(v){draft.sku=v;});
     entry(fold,'תגית מוצר',localized(draft.badge),function(v){draft.badge={...(draft.badge&&typeof draft.badge==='object'?draft.badge:{}),he:v,en:v};});
+    var styles=block('קטגוריות סגנון','סיווג אוטומטי לפי הדגם, או שיוך ידני. אינו משנה את הקטגוריה הראשית.','general');
+    [['ice','אייסים'],['curbs','גורמטים'],['clovers','תלתנים']].forEach(function(pair){
+      var wrap=el('label','versans-editor__field');wrap.appendChild(el('span','',pair[1]));
+      var select=el('select');[['auto','אוטומטי'],['yes','כלול בקטגוריה'],['no','אל תכלול בקטגוריה']].forEach(function(item){var o=el('option','',item[1]);o.value=item[0];select.appendChild(o);});
+      var current=(draft.styleCollectionOverrides||{})[pair[0]];select.value=current===true?'yes':current===false?'no':'auto';
+      select.addEventListener('change',function(){draft.styleCollectionOverrides={...(draft.styleCollectionOverrides||{})};if(select.value==='auto')delete draft.styleCollectionOverrides[pair[0]];else draft.styleCollectionOverrides[pair[0]]=select.value==='yes';touch();});
+      wrap.appendChild(select);styles.appendChild(wrap);
+    });
     entry(fold,'קטגוריה ראשית',draft.category||(draft.categories&&draft.categories[0])||'',function(v){draft.category=v;});
     entry(fold,'קטגוריות נוספות (מופרדות בפסיק)',(draft.categories||[]).join(', '),function(v){draft.categories=Array.from(new Set([draft.category].concat(v.split(',').map(x=>x.trim()).filter(Boolean))));});
   }

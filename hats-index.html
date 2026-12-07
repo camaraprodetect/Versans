@@ -381,7 +381,7 @@
 <link rel="stylesheet" href="/assets/marketing-storefront.css?v=20261023-marketing-v1">
 <link rel="stylesheet" href="/assets/promo-popups.css?v=20261013-video-minimal-v4">
 <link rel="stylesheet" href="/assets/theme-hats-index.css?v=20261128-v1">
-<link rel="stylesheet" href="/assets/storefront-theme.css?v=20261207-style-collections-v1">
+<link rel="stylesheet" href="/assets/storefront-theme.css?v=20261207-style-collections-admin-v2">
 <link rel="stylesheet" href="/assets/catalog-sale-badge.css?v=20261129-v1">
 </head>
 <body class="home-page">
@@ -445,14 +445,14 @@
       <a href="/message-jewelry#shop" data-cat="greeting" data-nav-cat="greeting">תכשיט עם ברכה</a>
       <a href="/necklaces#shop" data-cat="necklaces" data-nav-cat="necklaces">שרשראות</a>
       <a href="/bracelets#shop" data-cat="bracelets" data-nav-cat="bracelets">צמידים</a>
-      <a href="/ice#shop" data-cat="ice" data-nav-cat="ice">אייסים</a>
-      <a href="/curbs#shop" data-cat="curbs" data-nav-cat="curbs">גורמטים</a>
-      <a href="/clovers#shop" data-cat="clovers" data-nav-cat="clovers">תלתנים</a>
       <a href="/rings#shop" data-cat="rings" data-nav-cat="rings">טבעות</a>
       <a href="/photo-bracelets#shop" data-cat="photo-bracelets" data-nav-cat="photo-bracelets">תכשיטי תמונה</a>
       <a href="/watches#shop" data-cat="watches" data-nav-cat="watches">שעונים</a>
       <a href="/glasses#shop" data-cat="glasses" data-nav-cat="glasses">משקפיים</a>
       <a href="/hats#shop" data-cat="hats" data-nav-cat="hats">כובעים</a>
+      <a href="/ice#shop" data-cat="ice" data-nav-cat="ice">אייסים</a>
+      <a href="/curbs#shop" data-cat="curbs" data-nav-cat="curbs">גורמטים</a>
+      <a href="/clovers#shop" data-cat="clovers" data-nav-cat="clovers">תלתנים</a>
       <a class="nav__track-link" href="/track" aria-label="מעקב הזמנה">מעקב הזמנה</a>
     </nav>
     <script id="versansMobileCategoryOrder">
@@ -463,7 +463,7 @@
         return node.hasAttribute('data-nav-cat') && node.getAttribute('data-nav-cat') !== 'all';
       });
       if (!original.length) return;
-      var order = ['necklaces', 'bracelets', 'watches', 'greeting', 'glasses', 'ice', 'curbs', 'clovers', 'rings', 'photo-bracelets', 'hats'];
+      var order = ['necklaces', 'bracelets', 'watches', 'greeting', 'glasses', 'rings', 'photo-bracelets', 'hats', 'ice', 'curbs', 'clovers'];
       var mobile = original.slice().sort(function (a, b) {
         return order.indexOf(a.getAttribute('data-nav-cat')) - order.indexOf(b.getAttribute('data-nav-cat'));
       });
@@ -853,7 +853,7 @@
 <script src="/assets/config.js?v=20260922-support-email-v2"></script>
 <script src="/assets/products.js?v=20260929-custom-greeting-product-v1"></script>
 <script src="/assets/cart-state.js?v=20260928-buy2get1-meter-v1"></script>
-<script src="/assets/routes.js?v=20261207-style-collections-v1"></script>
+<script src="/assets/routes.js?v=20261207-style-collections-admin-v2"></script>
 <script src="/assets/site-header.js?v=20260922-hide-zero-favorites-v1"></script>
 <script src="/assets/glasses-pricing.js?v=20260912-glasses-v9"></script>
 <script src="/assets/pricing.js?v=20261023-marketing-v1"></script>

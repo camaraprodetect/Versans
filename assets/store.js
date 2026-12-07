@@ -1284,7 +1284,10 @@
     { key: 'glasses', title: 'משקפיים', allLabel: 'לכל המשקפיים' },
     { key: 'rings', title: 'טבעות', allLabel: 'לכל הטבעות' },
     { key: 'photo-bracelets', title: 'תכשיטי תמונה', allLabel: 'לכל תכשיטי התמונה' },
-    { key: 'hats', title: 'כובעים', allLabel: 'לכל הכובעים' }
+    { key: 'hats', title: 'כובעים', allLabel: 'לכל הכובעים' },
+    { key: 'ice', title: 'אייסים', allLabel: 'לכל האייסים' },
+    { key: 'curbs', title: 'גורמטים', allLabel: 'לכל הגורמטים' },
+    { key: 'clovers', title: 'תלתנים', allLabel: 'לכל התלתנים' }
   ];
 
 
@@ -1362,6 +1365,7 @@
 
   function productBelongsToCollection(p, key) {
     if (!p) return false;
+    if (ROUTES && ROUTES.isStyleCollection(key)) return ROUTES.matchesStyleCollection(p,key);
     if (key === 'glasses' && !isCurrentGlassesCollectionProduct(p)) return false;
     var collections = Array.isArray(p.categories) && p.categories.length ? p.categories : [p.category];
     return collections.indexOf(key) !== -1;
@@ -1752,7 +1756,7 @@
         groupProducts = moveProductToEnd(groupProducts, 'product-293');
       }
 
-      groupProducts = applyAdminCategoryOrder(groupProducts, group.key);
+      groupProducts = ROUTES && ROUTES.isStyleCollection(group.key) ? catalogOrder.orderStyleCollection(groupProducts,group.key,window.__VERSANS_CATEGORY_ORDERS__,ROUTES.productType) : applyAdminCategoryOrder(groupProducts, group.key);
       var loop = isMobileHomeScroller() ? { items: groupProducts.slice(), buffer: 0 } : homeCarouselLoopProducts(groupProducts, 4);
       return '' +
         '<section class="all-collection-group" data-all-collection-group="' + esc(group.key) + '">' +
@@ -2035,7 +2039,7 @@
       grid.innerHTML = styleGroups.map(function(group){
         var items = list.filter(function(p){return ROUTES.productType(p) === group.key;});
         if (!items.length) return '';
-        items = catalogOrder.orderCategory(items,group.key,window.__VERSANS_CATEGORY_ORDERS__);
+        items = catalogOrder.orderStyleCollection(items,state.filter,window.__VERSANS_CATEGORY_ORDERS__,ROUTES.productType);
         return '<div class="style-collection-heading" data-style-group="'+group.key+'"><h3>'+esc(group.label)+'</h3><span>'+items.length+' מוצרים</span></div>'+items.map(renderProductCardHTML).join('');
       }).join('') || '<p class="empty">'+esc(t('shop.empty'))+'</p>';
       syncCachedCardHoverImages(grid);

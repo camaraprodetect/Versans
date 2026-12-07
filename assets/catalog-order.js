@@ -229,6 +229,12 @@
     if(category==='bracelets'||category==='bracelets-men')['product-292','product-293'].forEach(function(slug){ordered=moveProductToEnd(ordered,slug);});
     return applyAdminCategoryOrder(ordered,category,rules);
   }
+  function orderStyleCollection(list, category, rules, productType) {
+    var grouped = ['necklaces','bracelets'].map(function(type){
+      return applyAdminCategoryOrder(orderCategory(list.filter(function(p){return productType(p)===type;}),type,rules),category,rules);
+    });
+    return grouped[0].concat(grouped[1]);
+  }
   function imageKey(path){return String(path||'').replace(/^\//,'').replace(/\?.*$/,'');}
   function orderColorOptions(options,product,products,rules,requested){
     if(!Array.isArray(options)||options.length<2||!product)return options||[];
@@ -260,5 +266,5 @@
     var next=0;
     return mapped.map(function(x){return slots.has(x.index)?linked[next++].option:x.option;});
   }
-  return {priorityInfo:priorityInfo,orderCategory:orderCategory,applyAdminCategoryOrder:applyAdminCategoryOrder,orderColorOptions:orderColorOptions};
+  return {orderStyleCollection:orderStyleCollection,priorityInfo:priorityInfo,orderCategory:orderCategory,applyAdminCategoryOrder:applyAdminCategoryOrder,orderColorOptions:orderColorOptions};
 });
