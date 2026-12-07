@@ -2838,6 +2838,7 @@ function orderTotal() {
   }
 
   function removeCoupon() {
+    couponRequestSerial++;
     state.coupon = null;
     var input = $('#coCouponCode');
     if (input) input.value = '';
@@ -2852,54 +2853,66 @@ function orderTotal() {
     if (code === 'coupon_expired') return state.lang === 'he' ? 'תוקף הקופון הסתיים.' : 'This coupon has expired.';
     if (code === 'product_not_available' || code === 'product_out_of_stock' || code === 'option_out_of_stock' || code === 'product_variant_mismatch' || /^A valid (necklace|box|size|color|packaging) selection is required$/.test(String(code || ''))) return state.lang === 'he' ? 'אחד הפריטים או האפשרויות בסל אינו זמין. יש לעדכן את הסל ולנסות שוב.' : 'An item or option in your cart is no longer available. Update the cart and try again.';
     if (code === 'invalid_coupon') return state.lang === 'he' ? 'קוד הקופון לא תקין או לא שייך לחשבון הזה.' : 'This coupon is invalid or does not belong to this account.';
+    if (code === 'origin_not_allowed') return state.lang === 'he' ? 'החיבור לקופה נחסם. פתחו מחדש את האתר ונסו שוב.' : 'Checkout connection blocked. Reopen the store and retry.';
+    if (code === 'Cart is empty' || code === 'No valid items' || code === 'cart_incomplete') return state.lang === 'he' ? 'הסל ריק או מכיל מוצר שלא הושלמו פרטיו. עדכנו את הסל.' : 'Your cart is empty or incomplete. Update your cart.';
+    if (code === 'combination_out_of_stock' || code === 'price_changed' || /^(A custom|A compatible|A valid English|Custom photo rights|Packaging is not available|LOVE FOREVER)/.test(String(code || ''))) return state.lang === 'he' ? 'יש לעדכן את פרטי המוצרים בסל לפני החלת הקופון.' : 'Update the cart items before applying the coupon.';
+    if (code === 'network_error') return state.lang === 'he' ? 'לא ניתן להתחבר לשרת. בדקו את החיבור ונסו שוב.' : 'Could not connect to the server. Check your connection and retry.';
     return state.lang === 'he' ? 'לא הצלחנו לבדוק את הקופון. נסו שוב.' : 'We could not validate the coupon. Please try again.';
   }
 
-  function applyCoupon() {
-    var input = $('#coCouponCode');
-    var button = $('#applyCouponBtn');
-    if (!input || !button) return;
+  var couponRequestSerial = 0;
+  async function applyCoupon() {
+    var input = $('#coCouponCode'), button = $('#applyCouponBtn');
+    if (!input || !button || button.disabled) return;
     var code = normalizeCouponCode(input.value);
     input.value = code;
-    if (!code) {
-      couponMessage(state.lang === 'he' ? 'הכניסו קוד קופון.' : 'Enter a coupon code.', 'error');
-      return;
-    }
+    if (!code) { couponMessage(state.lang === 'he' ? 'הכניסו קוד קופון.' : 'Enter a coupon code.', 'error'); return; }
+    var serial = ++couponRequestSerial;
     button.disabled = true;
     couponMessage(state.lang === 'he' ? 'בודקים את הקופון…' : 'Checking coupon…', 'loading');
-    fetch('/api/coupons/validate', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ code: code, items: checkoutItemsPayload(), lang: state.lang })
-    })
-    .then(function (r) { return r.json().catch(function () { return {}; }).then(function (data) { return { ok: r.ok, data: data }; }); })
-    .then(function (result) {
-      if (!result.ok || !result.data || !result.data.ok || !result.data.coupon) throw result.data || { error: 'coupon_error' };
-      state.coupon = {
-        code: normalizeCouponCode(result.data.coupon.code),
-        percent: Number(result.data.coupon.percent) || 0,
-        kind: result.data.coupon.kind === 'creator' ? 'creator' : (result.data.coupon.kind==='managed'?'managed':'welcome'),
-        amount: Number(result.data.coupon.amount)||0,
-        expiresAt: Number(result.data.coupon.expiresAt) || 0
-      };
-      // The server accepted the coupon. A rendering failure is not a rejection.
+    var accepted = false;
+    try {
+      if (window.VERSANS_CART_STATE) state.cart = window.VERSANS_CART_STATE.read();
+      var items = checkoutItemsPayload();
+      var lines = cartLines();
+      if (!items.length || lines.length !== items.length || lines.some(function(line){return line.pendingRequirements && line.pendingRequirements.length;})) throw {error:'cart_incomplete'};
+      var response;
       try {
-        renderCouponUi();
-        renderSummary();
-        renderCart();
-      } catch (renderError) {
-        console.error('Coupon accepted; checkout rendering failed:', renderError);
-        couponMessage(state.lang === 'he' ? 'הקופון אושר, אך התצוגה לא התעדכנה. רעננו את העמוד ונסו שוב.' : 'Coupon accepted, but the display could not be updated. Refresh and try again.', 'error');
+        response = await fetch('/api/coupons/validate', {
+          method:'POST', credentials:'same-origin', cache:'no-store',
+          headers:{'Content-Type':'application/json','Accept':'application/json'},
+          body:JSON.stringify({code:code,items:items,lang:state.lang,shippingMethod:shippingSelection()})
+        });
+      } catch (_) { throw {error:'network_error'}; }
+      var data = await response.json().catch(function(){return null;});
+      if (serial !== couponRequestSerial) return;
+      if (!response.ok || !data || !data.ok || !data.coupon) throw {error:data && data.error || 'invalid_response', status:response.status, reference:data && data.reference};
+      state.coupon = {code:normalizeCouponCode(data.coupon.code),percent:Number(data.coupon.percent)||0,kind:data.coupon.kind||'welcome',amount:Number(data.coupon.amount)||0,expiresAt:Number(data.coupon.expiresAt)||0};
+      accepted = true;
+      renderCouponUi();
+      renderSummary();
+      // The drawer is not required for checkout; a failure there must not invalidate the coupon.
+      try { renderCart(); } catch (error) { console.error('Coupon cart redraw:', error); }
+    } catch (error) {
+      if (serial !== couponRequestSerial) return;
+      console.error('Coupon validation:', error);
+      if (accepted) {
+        couponMessage(state.lang==='he'?'הקופון אושר, אך עדכון התצוגה נכשל. רעננו את העמוד ונסו שוב.':'Coupon accepted, but display update failed. Refresh and retry.', 'error');
+        return;
       }
-    })
-    .catch(function (err) {
       state.coupon = null;
       renderCouponUi();
       input.value = code;
-      couponMessage(couponErrorText(err && err.error), 'error');
-      renderSummary();
-      renderCart();
-    });
+      var message = couponErrorText(error && error.error);
+      var diagnostic = error && error.error;
+      if (diagnostic && /^[a-z_0-9]{1,60}$/i.test(diagnostic) && ['invalid_coupon','coupon_used','coupon_limit_reached','coupon_expired','login_required','cart_incomplete','network_error'].indexOf(diagnostic) === -1) {
+        message += ' (' + diagnostic + (error.status ? ' / HTTP ' + error.status : '') + (error.reference ? ' / ' + error.reference : '') + ')';
+      }
+      couponMessage(message,'error');
+      try { renderSummary(); renderCart(); } catch (renderError) { console.error('Coupon rejected; redraw:',renderError); }
+    } finally {
+      if (serial === couponRequestSerial) button.disabled = false;
+    }
   }
 
   function openCheckout() {

@@ -9341,6 +9341,7 @@ function serveStorefrontHtml(req, res, filePath, bootRoute, previewProduct) {
     const tagAssets = tagPage ? '<script src="/assets/google-tag-manager.js?v=1"></script><script src="/assets/meta-pixel.js?v=1"></script>' : '';
     body = body.replace(/<head(?:\s[^>]*)?>/i, '$&' + consentAssets + tagAssets);
     body = body.replace(/(\/?assets\/(?:presence|product|store|promo-popups|marketing-storefront)\.js)(?:\?v=[^"\s'>]+)?/g, '$1?v=20261206-cookie-consent-v1');
+    body = body.replace(/(\/?assets\/store\.js)(?:\?v=[^"\s'>]+)?/g, '$1?v=20261207-coupon-v4');
   }
   const query = new URL(bootRoute || htmlBootRoute(req, '/'), 'https://versans.com').searchParams;
   if (previewProduct || query.get('edit') === '1' || query.get('admin_preview') === '1') res.setHeader('X-Robots-Tag', 'noindex, nofollow');
@@ -9665,18 +9666,24 @@ const server = http.createServer(async (req, res) => {
         json(res, 403, { ok: false, error: 'origin_not_allowed' });
         return;
       }
-      // Validate against the same live catalog as checkout.
-      await catalogManager.refresh();
-      const currentUser = await getCurrentUser(req, res);
+      // Read the body before asynchronous DB work and keep validation stages identifiable.
+      let couponStage = 'request';
+      try {
       const body = await readJsonBody(req);
+      couponStage = 'catalog';
+      await catalogManager.refresh();
+      couponStage = 'session';
+      const currentUser = await getCurrentUser(req, res);
+      couponStage = 'coupon_lookup';
       const code = normalizeCouponCode(body && body.code);
       if (!code) { json(res,400,{ok:false,error:'invalid_coupon'}); return; }
       const managed=await marketingManager.getCoupon(code,currentUser);
       if(managed){
+        couponStage = 'pricing';
         const rules=(await marketingManager.publicConfig()).bundles;
         const priced=priceOrder(Array.isArray(body.items)?body.items:[],body.lang==='en'?'en':'he',{
           code:managed.code,percent:managed.type==='percent'?managed.value:0,type:managed.type,value:managed.value,freeShipping:managed.type==='percent'&&Number(managed.value)===100
-        },rules);
+        },rules,body.shippingMethod);
         json(res,200,{ok:true,coupon:{code:managed.code,percent:managed.type==='percent'?managed.value:0,kind:'managed',type:managed.type,amount:managed.type==='fixed'?managed.value:0,expiresAt:managed.endsAt,discount:priced.couponDiscount,total:priced.total}});return;
       }
       // Expired/disabled/fully-used managed codes must not fall through to personal coupons.
@@ -9717,6 +9724,13 @@ const server = http.createServer(async (req, res) => {
         }
       });
       return;
+      } catch (error) {
+        const reference = crypto.randomBytes(5).toString('hex');
+        console.error('[coupon-validation]', reference, couponStage, error);
+        const status = Number(error.status) || 500;
+        json(res, status, {ok:false,error:status>=500?'coupon_'+couponStage+'_failed':error.message,reference});
+        return;
+      }
     }
 
     if (pathname === '/api/create-payment' && req.method === 'POST') {
