@@ -381,26 +381,46 @@
 <link rel="stylesheet" href="/assets/marketing-storefront.css?v=20261023-marketing-v1">
 <link rel="stylesheet" href="/assets/promo-popups.css?v=20261013-video-minimal-v4">
 <link rel="stylesheet" href="/assets/theme-hats-index.css?v=20261128-v1">
-<link rel="stylesheet" href="/assets/storefront-theme.css?v=20261128-v3">
+<link rel="stylesheet" href="/assets/storefront-theme.css?v=20261207-style-collections-v1">
 <link rel="stylesheet" href="/assets/catalog-sale-badge.css?v=20261129-v1">
-<link rel="stylesheet" href="/assets/promo-countdown.css?v=20261207-3">
-<script defer src="/assets/promo-countdown.js?v=20261207-2"></script>
 </head>
 <body class="home-page">
 <a class="skip" href="#main">דילוג לתוכן</a>
 
 <!-- סרגל הודעה -->
-<div class="bar vs-promo-countdown" data-vs-promo-countdown aria-label="הטבות VerSans">
-  <div class="vs-promo-countdown__offer" data-vs-promo-offer hidden>
-    <a class="vs-promo-countdown__title" href="/#shop" title="המבצע עד חצות בין 5 ל-6 בינואר 2027">מבצע <bdi>2+1</bdi></a>
-    <div class="vs-promo-countdown__timer" role="timer" aria-live="off" aria-label="הזמן שנותר עד סיום המבצע">
-      <span class="vs-promo-countdown__unit">ימים: <span class="vs-promo-countdown__number" data-vs-count="days">00</span></span>
-      <span class="vs-promo-countdown__unit">שעות: <span class="vs-promo-countdown__number" data-vs-count="hours">00</span></span>
-      <span class="vs-promo-countdown__unit">דקות: <span class="vs-promo-countdown__number" data-vs-count="minutes">00</span></span>
-      <span class="vs-promo-countdown__unit">שניות: <span class="vs-promo-countdown__number" data-vs-count="seconds">00</span></span>
+<div class="bar promo-marquee" aria-label="הטבות VerSans">
+  <div class="promo-marquee__viewport">
+    <div class="promo-marquee__track">
+      <div class="promo-marquee__group">
+        <a class="promo-marquee__item promo-marquee__item--sale" href="/#shop"><span class="promo-marquee__icon">✶</span><span class="promo-he">מבצע 2+1</span></a>
+        <span class="promo-marquee__sep" aria-hidden="true">•</span>
+        <a class="promo-marquee__item promo-marquee__item--bundle" href="/policies"><span class="promo-marquee__icon">✓</span><span class="promo-he">תשלום מאובטח</span></a>
+        <span class="promo-marquee__sep" aria-hidden="true">•</span>
+        <a class="promo-marquee__item promo-marquee__item--greeting" href="/#shop"><span class="promo-marquee__icon">✉</span><span class="promo-he">תכשיט עם ברכה מעוצבת</span></a>
+        <span class="promo-marquee__sep" aria-hidden="true">•</span>
+        <a class="promo-marquee__item promo-marquee__item--shipping" href="/policies#shipping"><span class="promo-marquee__icon">✈</span><span class="promo-he">משלוח חינם</span></a>
+        <span class="promo-marquee__sep" aria-hidden="true">•</span>
+        <a class="promo-marquee__item promo-marquee__item--projection" href="/photo-projection-bracelet"><span class="promo-marquee__icon">◎</span><span class="promo-he">תכשיטים עם הקרנת תמונה אישית</span></a>
+        <span class="promo-marquee__sep" aria-hidden="true">•</span>
+        <a class="promo-marquee__item promo-marquee__item--reviews" href="/#shop"><span class="promo-marquee__icon">✦</span><span class="promo-he">תכשיטים בהתאמה אישית</span></a>
+        <span class="promo-marquee__sep" aria-hidden="true">•</span>
+      </div>
+      <div class="promo-marquee__group" aria-hidden="true">
+        <a class="promo-marquee__item promo-marquee__item--sale" href="/#shop" tabindex="-1"><span class="promo-marquee__icon">✶</span><span class="promo-he">מבצע 2+1</span></a>
+        <span class="promo-marquee__sep" aria-hidden="true">•</span>
+        <a class="promo-marquee__item promo-marquee__item--bundle" href="/policies" tabindex="-1"><span class="promo-marquee__icon">✓</span><span class="promo-he">תשלום מאובטח</span></a>
+        <span class="promo-marquee__sep" aria-hidden="true">•</span>
+        <a class="promo-marquee__item promo-marquee__item--greeting" href="/#shop" tabindex="-1"><span class="promo-marquee__icon">✉</span><span class="promo-he">תכשיט עם ברכה מעוצבת</span></a>
+        <span class="promo-marquee__sep" aria-hidden="true">•</span>
+        <a class="promo-marquee__item promo-marquee__item--shipping" href="/policies#shipping" tabindex="-1"><span class="promo-marquee__icon">✈</span><span class="promo-he">משלוח חינם</span></a>
+        <span class="promo-marquee__sep" aria-hidden="true">•</span>
+        <a class="promo-marquee__item promo-marquee__item--projection" href="/photo-projection-bracelet" tabindex="-1"><span class="promo-marquee__icon">◎</span><span class="promo-he">תכשיטים עם הקרנת תמונה אישית</span></a>
+        <span class="promo-marquee__sep" aria-hidden="true">•</span>
+        <a class="promo-marquee__item promo-marquee__item--reviews" href="/#shop" tabindex="-1"><span class="promo-marquee__icon">✦</span><span class="promo-he">תכשיטים בהתאמה אישית</span></a>
+        <span class="promo-marquee__sep" aria-hidden="true">•</span>
+      </div>
     </div>
   </div>
-  <a class="vs-promo-countdown__shipping" href="/policies#shipping"><svg class="vs-promo-countdown__shipping-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1 5h14v12H1zM15 9h4l3 4v4h-7"/><circle cx="5.5" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>משלוח חינם</a>
 </div>
 
 <!-- ניווט -->
@@ -425,6 +445,9 @@
       <a href="/message-jewelry#shop" data-cat="greeting" data-nav-cat="greeting">תכשיט עם ברכה</a>
       <a href="/necklaces#shop" data-cat="necklaces" data-nav-cat="necklaces">שרשראות</a>
       <a href="/bracelets#shop" data-cat="bracelets" data-nav-cat="bracelets">צמידים</a>
+      <a href="/ice#shop" data-cat="ice" data-nav-cat="ice">אייסים</a>
+      <a href="/curbs#shop" data-cat="curbs" data-nav-cat="curbs">גורמטים</a>
+      <a href="/clovers#shop" data-cat="clovers" data-nav-cat="clovers">תלתנים</a>
       <a href="/rings#shop" data-cat="rings" data-nav-cat="rings">טבעות</a>
       <a href="/photo-bracelets#shop" data-cat="photo-bracelets" data-nav-cat="photo-bracelets">תכשיטי תמונה</a>
       <a href="/watches#shop" data-cat="watches" data-nav-cat="watches">שעונים</a>
@@ -440,7 +463,7 @@
         return node.hasAttribute('data-nav-cat') && node.getAttribute('data-nav-cat') !== 'all';
       });
       if (!original.length) return;
-      var order = ['necklaces', 'bracelets', 'watches', 'greeting', 'glasses', 'rings', 'photo-bracelets', 'hats'];
+      var order = ['necklaces', 'bracelets', 'watches', 'greeting', 'glasses', 'ice', 'curbs', 'clovers', 'rings', 'photo-bracelets', 'hats'];
       var mobile = original.slice().sort(function (a, b) {
         return order.indexOf(a.getAttribute('data-nav-cat')) - order.indexOf(b.getAttribute('data-nav-cat'));
       });
@@ -830,15 +853,14 @@
 <script src="/assets/config.js?v=20260922-support-email-v2"></script>
 <script src="/assets/products.js?v=20260929-custom-greeting-product-v1"></script>
 <script src="/assets/cart-state.js?v=20260928-buy2get1-meter-v1"></script>
-<script src="/assets/routes.js?v=20260921-watch-subcats-v1"></script>
+<script src="/assets/routes.js?v=20261207-style-collections-v1"></script>
 <script src="/assets/site-header.js?v=20260922-hide-zero-favorites-v1"></script>
 <script src="/assets/glasses-pricing.js?v=20260912-glasses-v9"></script>
 <script src="/assets/pricing.js?v=20261023-marketing-v1"></script>
 <script src="/assets/i18n.js?v=20261126-required-address-v1"></script>
 <script src="/assets/reviews.js?v=20260914-pretty-urls-v1"></script>
 <script src="/assets/home.js?v=20260921-watch-subcats-v1"></script>
-<script src="/assets/catalog-order.js?v=20261204-category-colors-v1"></script>
-<script src="/assets/store.js?v=20261204-category-colors-v1"></script>
+<script src="/assets/store.js?v=20261129-sale-badge-v1"></script>
 <script src="/assets/auth-nav.js?v=20260914-pretty-urls-v1"></script>
   <script src="/assets/presence.js?v=20260915-presence-v1"></script>
   <script src="/assets/customer-service.js?v=20260926-support-label-v3"></script>

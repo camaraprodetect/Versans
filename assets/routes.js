@@ -14,6 +14,9 @@
     'greeting-daughter': '/gifts-for-daughter',
     'greeting-sister': '/gifts-for-sister',
     necklaces: '/necklaces',
+    ice: '/ice',
+    curbs: '/curbs',
+    clovers: '/clovers',
     bracelets: '/bracelets',
     'bracelets-men': '/bracelets-men',
     'bracelets-women': '/bracelets-women',
@@ -57,6 +60,40 @@
     LEGACY_PAGE_PATHS['/' + PAGE_FILES[prettyPath]] = prettyPath;
   });
 
+
+  // Style collections are derived from the current public catalog, not copies
+  // of products or primary categories. Admin edits therefore appear immediately.
+  var STYLE_COLLECTIONS = {ice:'אייסים', curbs:'גורמטים', clovers:'תלתנים'};
+  function isStyleCollection(key) { return Object.prototype.hasOwnProperty.call(STYLE_COLLECTIONS,key); }
+  function productType(p) {
+    var cats = [p.category].concat(Array.isArray(p.categories) ? p.categories : []);
+    if (cats.indexOf('necklaces') !== -1) return 'necklaces';
+    if (cats.some(function(c){return /^bracelets(?:-|$)/.test(c || '');})) return 'bracelets';
+    return '';
+  }
+  function searchable(value) {
+    if (!value) return '';
+    if (typeof value === 'string') return value;
+    if (Array.isArray(value)) return value.map(searchable).join(' ');
+    if (typeof value === 'object') return Object.keys(value).map(function(k){return searchable(value[k]);}).join(' ');
+    return '';
+  }
+  function matchesStyleCollection(p,key) {
+    if (!p || p.hidden === true || !isStyleCollection(key) || !productType(p)) return false;
+    var name = [p.title,p.cardTitle].map(searchable).join(' ').toLowerCase();
+    var details = [p.subtitle,p.description,p.details,p.material].map(searchable).join(' ').toLowerCase();
+    var text = name + ' ' + details;
+    var clover = /תלת[ןנ]|\bclovers?\b|four[- ]leaf/.test(text);
+    var iced = /אייס|\bice[d]?\b|(?:^|[-_])ice(?:[-_]|$)|טניס|\btennis\b/.test(name) ||
+      /משוב[צץ]|שיבוץ|\bpav[eé]\b|\biced\b|stone[- ]set|\bencrusted\b|\bcrystals?\b|זירקוני|זירקון|\bzircon(?:ia)?\b|\bmoissanite\b|מואסנייט|\bcz\b|\bvvs[12]?\b/.test(text);
+    var steel = /stainless[ -]steel|נירוסטה|פלדת אל[ -]?חלד/.test(text);
+    var smoothChain = /גורמט|קיוב[ןנ]|קוב[ןנ]|טיטאן|ורונה|לוקסור|מילאנו|סיינה|לאונדרו|ליאנדרו|\b(?:curb|cuban|titan|verona|luxor|milano|siena|leandro|rope|herringbone|paperclip|figaro|snake|box chain|link chain)\b|חוליות|שרשרת חבל/.test(text);
+    var otherStyle = /תליון|חמסה|מגן דוד|\bpendant\b|\bcharm\b|\bhermes\b|הרמס|רצועה|\bcord\b|\bbead(?:s|ed)?\b|חרוזים/.test(name+' '+details);
+    if (key === 'clovers') return clover;
+    if (key === 'ice') return iced;
+    return steel && smoothChain && !iced && !clover && !otherStyle;
+  }
+
   function collectionPath(category) {
     return COLLECTION_PATHS[category] || '/';
   }
@@ -87,6 +124,10 @@
 
   return {
     COLLECTION_PATHS: COLLECTION_PATHS,
+    STYLE_COLLECTIONS: STYLE_COLLECTIONS,
+    isStyleCollection: isStyleCollection,
+    productType: productType,
+    matchesStyleCollection: matchesStyleCollection,
     CATEGORY_BY_PATH: CATEGORY_BY_PATH,
     PAGE_FILES: PAGE_FILES,
     LEGACY_PAGE_PATHS: LEGACY_PAGE_PATHS,

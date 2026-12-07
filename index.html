@@ -886,7 +886,7 @@ html, body {
 .versans-no-apartment input{height:18px;width:18px;accent-color:#142333}
 </style>
 <link rel="stylesheet" href="/assets/theme-index.css?v=20261128-v1">
-<link rel="stylesheet" href="/assets/storefront-theme.css?v=20261128-v3">
+<link rel="stylesheet" href="/assets/storefront-theme.css?v=20261207-style-collections-v1">
 <link rel="stylesheet" href="/assets/catalog-sale-badge.css?v=20261129-v1">
 <link rel="stylesheet" href="/assets/promo-countdown.css?v=20261207-3">
 <script defer src="/assets/promo-countdown.js?v=20261207-2"></script>
@@ -930,6 +930,9 @@ html, body {
       <a href="/message-jewelry#shop" data-cat="greeting" data-nav-cat="greeting">תכשיט עם ברכה</a>
       <a href="/necklaces#shop" data-cat="necklaces" data-nav-cat="necklaces">שרשראות</a>
       <a href="/bracelets#shop" data-cat="bracelets" data-nav-cat="bracelets">צמידים</a>
+      <a href="/ice#shop" data-cat="ice" data-nav-cat="ice">אייסים</a>
+      <a href="/curbs#shop" data-cat="curbs" data-nav-cat="curbs">גורמטים</a>
+      <a href="/clovers#shop" data-cat="clovers" data-nav-cat="clovers">תלתנים</a>
       <a href="/rings#shop" data-cat="rings" data-nav-cat="rings">טבעות</a>
       <a href="/photo-bracelets#shop" data-cat="photo-bracelets" data-nav-cat="photo-bracelets">תכשיטי תמונה</a>
       <a href="/watches#shop" data-cat="watches" data-nav-cat="watches">שעונים</a>
@@ -947,7 +950,7 @@ html, body {
         return node.hasAttribute('data-nav-cat') && node.getAttribute('data-nav-cat') !== 'all';
       });
       if (!original.length) return;
-      var order = ['necklaces', 'bracelets', 'watches', 'greeting', 'glasses', 'rings', 'photo-bracelets', 'hats'];
+      var order = ['necklaces', 'bracelets', 'watches', 'greeting', 'glasses', 'ice', 'curbs', 'clovers', 'rings', 'photo-bracelets', 'hats'];
       var mobile = original.slice().sort(function (a, b) {
         return order.indexOf(a.getAttribute('data-nav-cat')) - order.indexOf(b.getAttribute('data-nav-cat'));
       });
@@ -1070,6 +1073,18 @@ html, body {
         <a class="mobile-collection-picker__item" href="/glasses#shop" data-cat="glasses">
           <span class="mobile-collection-picker__image"><img src="images/mobile-collections/glasses.png" alt="משקפיים" loading="lazy" decoding="async"></span>
           <span class="mobile-collection-picker__label">משקפיים</span>
+        </a>
+        <a class="mobile-collection-picker__item" href="/ice#shop" data-cat="ice">
+          <span class="mobile-collection-picker__image"><img src="/images/products/product-352/product-352-1.webp" alt="אייסים" loading="lazy" decoding="async"></span>
+          <span class="mobile-collection-picker__label">אייסים</span>
+        </a>
+        <a class="mobile-collection-picker__item" href="/curbs#shop" data-cat="curbs">
+          <span class="mobile-collection-picker__image"><img src="/images/products/product-350/product-350-1.webp" alt="גורמטים" loading="lazy" decoding="async"></span>
+          <span class="mobile-collection-picker__label">גורמטים</span>
+        </a>
+        <a class="mobile-collection-picker__item" href="/clovers#shop" data-cat="clovers">
+          <span class="mobile-collection-picker__image"><img src="/images/products/product-98/product-98-1.png" alt="תלתנים" loading="lazy" decoding="async"></span>
+          <span class="mobile-collection-picker__label">תלתנים</span>
         </a>
         <a class="mobile-collection-picker__item" href="/rings#shop" data-cat="rings">
           <span class="mobile-collection-picker__image"><img src="images/mobile-collections/rings.png" alt="טבעות" loading="lazy" decoding="async"></span>
@@ -1504,7 +1519,7 @@ html, body {
 <script src="assets/config.js?v=20260922-support-email-v2"></script>
 <script src="assets/products.js?v=20261003-delete-tachymeter-black-v35"></script>
 <script src="/assets/cart-state.js?v=20260928-buy2get1-meter-v1"></script>
-<script src="assets/routes.js?v=20260921-watch-subcats-v1"></script>
+<script src="assets/routes.js?v=20261207-style-collections-v1"></script>
 <script src="assets/site-header.js?v=20260922-hide-zero-favorites-v1"></script>
 <script src="assets/glasses-pricing.js?v=20260912-glasses-v9"></script>
 <script src="assets/pricing.js?v=20261023-marketing-v1"></script>
@@ -1513,7 +1528,7 @@ html, body {
 <script src="assets/home.js?v=20261126-shipping-meta-v1"></script>
 <script src="assets/shipping-rates.js?v=20261126-v1"></script>
 <script src="/assets/catalog-order.js?v=20261204-category-colors-v1"></script>
-<script src="assets/store.js?v=20261204-category-colors-v1"></script>
+<script src="assets/store.js?v=20261207-style-collections-v1"></script>
 <script src="assets/auth-nav.js?v=20260914-pretty-urls-v1"></script>
   <script src="/assets/presence.js?v=20260915-presence-v1"></script>
   <script src="/assets/customer-service.js?v=20260926-support-label-v3"></script>

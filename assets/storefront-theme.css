@@ -39,3 +39,22 @@ html[data-versans-theme="light"]{color-scheme:light}
   .nav .nav__inner > .nav__menu > a:not(.nav__track-link){font-size:.82rem!important}
   .nav .nav__inner > .nav__actions .iconbtn{min-width:36px;padding-inline:.3rem}
 }
+
+/* Style collections: existing responsive catalog cards, with full-row section headings. */
+.home-page #grid.grid--style-collection{grid-template-columns:repeat(4,minmax(0,1fr));align-items:start}
+.style-collection-heading{grid-column:1/-1;display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:0 0 12px;border-bottom:1px solid #d9dce0;margin:12px 0 -8px}
+.style-collection-heading:first-child{margin-top:0}
+.style-collection-heading h3{font-size:clamp(1.3rem,2vw,1.8rem);font-weight:600;margin:0;color:var(--ink)}
+.style-collection-heading span{font-size:.85rem;color:#65717a;white-space:nowrap}
+@media(max-width:700px){.home-page #grid.grid--style-collection{grid-template-columns:repeat(2,minmax(0,1fr))}.style-collection-heading{margin:8px 0 -4px;padding-bottom:8px}}
+/* Preserve a centered navbar; wrap only when the extra links need room. */
+@media(min-width:981px){
+ .nav .nav__inner:has(> .nav__menu):has(> .nav__actions){grid-template-columns:minmax(max-content,1fr) minmax(0,auto) minmax(max-content,1fr)!important}
+ .nav .nav__inner > .nav__menu{width:auto!important;max-width:100%;flex-wrap:wrap!important;row-gap:0!important;white-space:normal!important}
+ .nav .nav__inner > .nav__menu > a{white-space:nowrap}
+}
+@media(min-width:981px) and (max-width:1500px){
+ .nav .nav__inner > .nav__menu > a:not(.nav__track-link){padding-block:.35rem!important}
+ .nav .nav__inner > .nav__menu > a:not(.nav__track-link)::after{bottom:.1rem!important}
+ .nav .nav__inner > .nav__menu{padding-block:.35rem!important}
+}

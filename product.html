@@ -164,7 +164,7 @@ body:is([data-product-slug="product-285"],[data-product-slug="product-286"]) #si
 <link rel="stylesheet" href="/assets/mobile-nav-extras.css?v=20261126-best-sellers-menu-v2">
 <link rel="stylesheet" href="/assets/complete-look.css?v=20261128-v1">
 <link rel="stylesheet" href="/assets/theme-product.css?v=20261128-v1">
-<link rel="stylesheet" href="/assets/storefront-theme.css?v=20261128-v3">
+<link rel="stylesheet" href="/assets/storefront-theme.css?v=20261207-style-collections-v1">
 <style id="versans-neutral-product-options">
 /* Store-wide rule: no duplicate selection cards below the product gallery. */
 #productMain #productGallery > :is(.product-gallery__selection-summary, #selectionSummary) { display: none !important; }
@@ -602,6 +602,9 @@ html:not(.vs-a11y-high-contrast) body.product-page-body #productMain #classicCur
       <a href="/message-jewelry#shop" data-cat="greeting" data-nav-cat="greeting">תכשיט עם ברכה</a>
       <a href="/necklaces#shop" data-cat="necklaces" data-nav-cat="necklaces">שרשראות</a>
       <a href="/bracelets#shop" data-cat="bracelets" data-nav-cat="bracelets">צמידים</a>
+      <a href="/ice#shop" data-cat="ice" data-nav-cat="ice">אייסים</a>
+      <a href="/curbs#shop" data-cat="curbs" data-nav-cat="curbs">גורמטים</a>
+      <a href="/clovers#shop" data-cat="clovers" data-nav-cat="clovers">תלתנים</a>
       <a href="/rings#shop" data-cat="rings" data-nav-cat="rings">טבעות</a>
       <a href="/photo-bracelets#shop" data-cat="photo-bracelets" data-nav-cat="photo-bracelets">תכשיטי תמונה</a>
       <a href="/watches#shop" data-cat="watches" data-nav-cat="watches">שעונים</a>
@@ -619,7 +622,7 @@ html:not(.vs-a11y-high-contrast) body.product-page-body #productMain #classicCur
         return node.hasAttribute('data-nav-cat') && node.getAttribute('data-nav-cat') !== 'all';
       });
       if (!original.length) return;
-      var order = ['necklaces', 'bracelets', 'watches', 'greeting', 'glasses', 'rings', 'photo-bracelets', 'hats'];
+      var order = ['necklaces', 'bracelets', 'watches', 'greeting', 'glasses', 'ice', 'curbs', 'clovers', 'rings', 'photo-bracelets', 'hats'];
       var mobile = original.slice().sort(function (a, b) {
         return order.indexOf(a.getAttribute('data-nav-cat')) - order.indexOf(b.getAttribute('data-nav-cat'));
       });
@@ -1005,7 +1008,7 @@ html:not(.vs-a11y-high-contrast) body.product-page-body #productMain #classicCur
 <script src="assets/products.js?v=20261207-ice-width-v3"></script>
 <script src="/api/catalog/overrides.js?v=20261014-admin-catalog-v1"></script>
 <script src="/assets/cart-state.js?v=20261204-tennis-clover-colors-v2"></script>
-<script src="assets/routes.js?v=20261001-necklace-size-guide-v1"></script>
+<script src="assets/routes.js?v=20261207-style-collections-v1"></script>
 <script src="assets/site-header.js?v=20261129-clover-favorites-v2"></script>
 <script src="assets/glasses-pricing.js?v=20260912-glasses-v9"></script>
 <script src="/assets/pricing.js?v=20261023-marketing-v1"></script>

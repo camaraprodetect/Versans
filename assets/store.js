@@ -43,7 +43,7 @@
         'all', 'greeting', 'greeting-mom', 'greeting-partner', 'greeting-daughter', 'greeting-sister',
         'necklaces', 'bracelets', 'bracelets-men', 'bracelets-women', 'bracelets-fashion', 'rings', 'photo-bracelets', 'watches', 'watches-men', 'watches-women',
         'glasses', 'glasses-men', 'glasses-women', 'glasses-unisex',
-        'hats'
+        'hats', 'ice', 'curbs', 'clovers'
       ];
       if (requestedCategory && validCategories.indexOf(requestedCategory) !== -1 && !isCategoryHidden(requestedCategory)) {
         state.filter = requestedCategory;
@@ -276,6 +276,7 @@
   function currentCollectionProducts() {
     var list = PRODUCTS.filter(function (p) {
       if (state.filter === 'all') return true;
+      if (ROUTES && ROUTES.isStyleCollection(state.filter)) return ROUTES.matchesStyleCollection(p,state.filter);
       if (state.filter.indexOf('glasses') === 0 && !isCurrentGlassesCollectionProduct(p)) return false;
       var collections = Array.isArray(p.categories) && p.categories.length ? p.categories : [p.category];
       return collections.indexOf(state.filter) !== -1;
@@ -961,7 +962,7 @@
     if (!category || category === 'all') return PRODUCTS.slice();
     return PRODUCTS.filter(function (p) {
       var collections = Array.isArray(p.categories) && p.categories.length ? p.categories : [p.category];
-      return collections.indexOf(category) !== -1;
+      return ROUTES && ROUTES.isStyleCollection(category) ? ROUTES.matchesStyleCollection(p,category) : collections.indexOf(category) !== -1;
     });
   }
 
@@ -2026,6 +2027,22 @@
     /* Category cards should already be in cache before the customer scrolls.
        This is especially important after switching from another category. */
     versansWarmCurrentCatalogAhead(list);
+
+    if (ROUTES && ROUTES.isStyleCollection(state.filter)) {
+      grid.classList.remove('grid--collection-groups','grid--hat-groups','grid--hat-group-only','grid--hats-all');
+      grid.classList.add('grid--style-collection');
+      var styleGroups = [{key:'necklaces',label:'שרשראות'},{key:'bracelets',label:'צמידים'}];
+      grid.innerHTML = styleGroups.map(function(group){
+        var items = list.filter(function(p){return ROUTES.productType(p) === group.key;});
+        if (!items.length) return '';
+        items = catalogOrder.orderCategory(items,group.key,window.__VERSANS_CATEGORY_ORDERS__);
+        return '<div class="style-collection-heading" data-style-group="'+group.key+'"><h3>'+esc(group.label)+'</h3><span>'+items.length+' מוצרים</span></div>'+items.map(renderProductCardHTML).join('');
+      }).join('') || '<p class="empty">'+esc(t('shop.empty'))+'</p>';
+      syncCachedCardHoverImages(grid);
+      renderCatalogLoadMore(grid,0,0);
+      return;
+    }
+    grid.classList.remove('grid--style-collection');
 
     if (state.filter === 'all') {
       grid.classList.remove('grid--hat-groups');
