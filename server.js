@@ -9282,7 +9282,7 @@ function injectStorefrontRouting(html, bootRoute, previewProduct) {
   out = out
     .replace(/(\/?assets\/config\.js)(?:\?v=[^"'\s>]+)?/g, '$1?v=20261001-product-help-v1')
     .replace(/(\/?assets\/styles\.css)(?:\?v=[^"'\s>]+)?/g, '$1?v=20261001-product-help-v1')
-    .replace(/(\/?assets\/store\.js)(?:\?v=[^"'\s>]+)?/g, '$1?v=20261205-seo-visibility-v1')
+    .replace(/(\/?assets\/store\.js)(?:\?v=[^"'\s>]+)?/g, '$1?v=20261207-coupon-render-fix-v1')
     .replace(/(\/?assets\/products\.js)(?:\?v=[^"'\s>]+)?/g, '$1?v=live-' + currentCatalogVersion())
     .replace(/(\/?assets\/product\.js)(?:\?v=[^"'\s>]+)?/g, '$1?v=20261205-seo-product-v1')
     .replace(/(\/?assets\/cart-drawer\.js)(?:\?v=[^"'\s>]+)?/g, '$1?v=20261004-cart-checkout-fix-v64')
@@ -9664,6 +9664,8 @@ const server = http.createServer(async (req, res) => {
         json(res, 403, { ok: false, error: 'origin_not_allowed' });
         return;
       }
+      // Validate against the same live catalog as checkout.
+      await catalogManager.refresh();
       const currentUser = await getCurrentUser(req, res);
       const body = await readJsonBody(req);
       const code = normalizeCouponCode(body && body.code);

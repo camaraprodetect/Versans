@@ -2705,6 +2705,11 @@ function orderTotal() {
     '</div>';
   }
 
+  function isFashionBraceletProduct(p) {
+    return !!(p && (p.category === 'bracelets-fashion' ||
+      (Array.isArray(p.categories) && p.categories.indexOf('bracelets-fashion') !== -1)));
+  }
+
   function renderCart() {
     var body = $('#cartBody'), foot = $('#cartFoot');
     if (!body) return;
@@ -2840,6 +2845,7 @@ function orderTotal() {
     if (code === 'login_required') return state.lang === 'he' ? 'כדי להשתמש בקופון האישי צריך להתחבר לחשבון.' : 'Sign in to use your personal coupon.';
     if (code === 'coupon_used' || code === 'coupon_limit_reached') return state.lang === 'he' ? 'הקופון הזה כבר מומש.' : 'This coupon has already been used.';
     if (code === 'coupon_expired') return state.lang === 'he' ? 'תוקף הקופון הסתיים.' : 'This coupon has expired.';
+    if (code === 'product_not_available' || code === 'product_out_of_stock' || code === 'option_out_of_stock' || code === 'product_variant_mismatch' || /^A valid (necklace|box|size|color|packaging) selection is required$/.test(String(code || ''))) return state.lang === 'he' ? 'אחד הפריטים או האפשרויות בסל אינו זמין. יש לעדכן את הסל ולנסות שוב.' : 'An item or option in your cart is no longer available. Update the cart and try again.';
     if (code === 'invalid_coupon') return state.lang === 'he' ? 'קוד הקופון לא תקין או לא שייך לחשבון הזה.' : 'This coupon is invalid or does not belong to this account.';
     return state.lang === 'he' ? 'לא הצלחנו לבדוק את הקופון. נסו שוב.' : 'We could not validate the coupon. Please try again.';
   }
@@ -2871,14 +2877,20 @@ function orderTotal() {
         amount: Number(result.data.coupon.amount)||0,
         expiresAt: Number(result.data.coupon.expiresAt) || 0
       };
-      renderCouponUi();
-      renderSummary();
-      renderCart();
+      // The server accepted the coupon. A rendering failure is not a rejection.
+      try {
+        renderCouponUi();
+        renderSummary();
+        renderCart();
+      } catch (renderError) {
+        console.error('Coupon accepted; checkout rendering failed:', renderError);
+        couponMessage(state.lang === 'he' ? 'הקופון אושר, אך התצוגה לא התעדכנה. רעננו את העמוד ונסו שוב.' : 'Coupon accepted, but the display could not be updated. Refresh and try again.', 'error');
+      }
     })
     .catch(function (err) {
       state.coupon = null;
-      input.disabled = false;
-      button.disabled = false;
+      renderCouponUi();
+      input.value = code;
       couponMessage(couponErrorText(err && err.error), 'error');
       renderSummary();
       renderCart();
