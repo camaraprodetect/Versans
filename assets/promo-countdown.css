@@ -13,6 +13,22 @@
 .vs-promo-countdown__shipping-icon{display:inline-block;vertical-align:-3px;width:17px;height:17px;margin-inline-end:5px;color:#e7c89e}
 .vs-promo-countdown:not(.vs-promo-countdown--active) .vs-promo-countdown__shipping{border:0;padding:0}
 .vs-promo-countdown--active .vs-promo-countdown__shipping{border-inline-start:1px solid rgba(246,216,172,.27);padding-inline-start:clamp(12px,2.4vw,36px)}
-@media(max-width:760px){.vs-promo-countdown{flex-direction:column;gap:5px;padding:7px 6px;min-height:0}.vs-promo-countdown__offer{gap:8px;flex-wrap:wrap}.vs-promo-countdown__title{font-size:15px}.vs-promo-countdown__timer{gap:4px;font-size:11px}.vs-promo-countdown__unit{padding:3px 5px;gap:3px}.vs-promo-countdown__number{font-size:13px}.vs-promo-countdown__shipping{font-size:11px;line-height:1.4}.vs-promo-countdown--active .vs-promo-countdown__shipping{border:0;padding:0}.vs-promo-countdown__shipping-icon{width:14px;height:14px;vertical-align:-2px}}
-
-@media(max-width:440px){.vs-promo-countdown__offer{flex-direction:column;gap:4px;width:100%}.vs-promo-countdown__timer{max-width:100%;gap:3px;font-size:10px}.vs-promo-countdown__unit{padding:3px 4px;gap:2px}.vs-promo-countdown__number{font-size:12px}}
+@media(max-width:760px){
+  .vs-promo-countdown{flex-direction:column;gap:3px;padding:4px 5px;min-height:0;line-height:1.15}
+  .vs-promo-countdown__offer{flex-direction:row;flex-wrap:nowrap;gap:8px;width:100%}
+  .vs-promo-countdown__title{font-size:13px;flex-shrink:0;letter-spacing:0}
+  .vs-promo-countdown__timer{gap:3px;font-size:10px;max-width:100%;line-height:1.15}
+  .vs-promo-countdown__unit{padding:2px 4px;gap:2px;border-radius:4px}
+  .vs-promo-countdown__number{font-size:12px}
+  .vs-promo-countdown__shipping{font-size:11px;line-height:1.2;white-space:nowrap}
+  .vs-promo-countdown--active .vs-promo-countdown__shipping{border:0;padding:0}
+  .vs-promo-countdown__shipping-icon{width:12px;height:12px;vertical-align:-2px;margin-inline-end:3px}
+}
+@media(max-width:360px){
+  .vs-promo-countdown__offer{gap:5px}
+  .vs-promo-countdown__title{font-size:12px}
+  .vs-promo-countdown__timer{gap:2px;font-size:9px}
+  .vs-promo-countdown__unit{padding:2px 3px;gap:2px}
+  .vs-promo-countdown__number{font-size:11px}
+}
+@media(max-width:290px){.vs-promo-countdown__offer{flex-wrap:wrap;row-gap:3px}}
