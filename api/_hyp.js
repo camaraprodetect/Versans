@@ -75,6 +75,9 @@ function priceOrder(items, lang, coupon = null, bundleRules = null, shippingMeth
     const product = PRODUCTS.find((p) => p.id === item.id);
     if (!product) { const err = new Error('product_not_available'); err.status = 409; throw err; }
     if (product.inStock === false) { const err = new Error('product_out_of_stock'); err.status = 409; throw err; }
+    const iceVariant = {'ice-new-york-cz-bracelet-silver-352':['silver','14mm'],'ice-new-york-cz-bracelet-gold-353':['gold','14mm'],'ice-new-york-cz-bracelet-silver-8mm-354':['silver','8mm'],'ice-new-york-cz-bracelet-gold-8mm-355':['gold','8mm']}[product.id];
+    if (iceVariant && (item.necklace !== iceVariant[0] || item.color !== iceVariant[1])) { const err = new Error('product_variant_mismatch'); err.status = 409; throw err; }
+
 
     const qty = Math.min(20, Math.max(1, parseInt(item.qty, 10) || 1));
     let unitPrice = Number(product.price);

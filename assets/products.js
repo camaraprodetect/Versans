@@ -36691,392 +36691,764 @@ var PRODUCTS = [
       ]
     }
   },
-{
-  "category": "bracelets",
-  "categories": [
-    "bracelets",
-    "bracelets-men"
-  ],
-  "badge": null,
-  "cardMode": "view",
-  "hideMessageCard": true,
-  "showAllGalleryThumbs": true,
-  "price": 289.9,
-  "compareAt": 369.9,
-  "sizeHeading": {
-    "he": "בחרו אורך",
-    "en": "Choose length"
-  },
-  "sizeRequiredText": {
-    "he": "נא לבחור אורך",
-    "en": "Please choose a length"
-  },
-  "necklaceHeading": {
-    "he": "בחרו צבע",
-    "en": "Choose color"
-  },
-  "necklaceRequiredText": {
-    "he": "נא לבחור צבע",
-    "en": "Please choose a color"
-  },
-  "necklaceSummaryLabel": {
-    "he": "צבע",
-    "en": "Color"
-  },
-  "colorHeading": {
-    "he": "בחרו עובי",
-    "en": "Choose width"
-  },
-  "colorRequiredText": {
-    "he": "נא לבחור עובי",
-    "en": "Please choose a width"
-  },
-  "colorSummaryLabel": {
-    "he": "עובי",
-    "en": "Width"
-  },
-  "sizes": [
-    {
-      "id": "17cm",
-      "label": {
-        "he": "17 ס״מ",
-        "en": "17 cm"
-      },
-      "addPrice": 0,
-      "priceLabel": {
-        "he": "289.90 ₪",
-        "en": "₪289.90"
-      }
-    },
-    {
-      "id": "20cm",
-      "label": {
-        "he": "20 ס״מ",
-        "en": "20 cm"
-      },
-      "addPrice": 0,
-      "priceLabel": {
-        "he": "289.90 ₪",
-        "en": "₪289.90"
-      }
-    }
-  ],
-  "necklaces": [
-    {
-      "id": "silver",
-      "label": {
-        "he": "כסף",
-        "en": "Silver"
-      },
-      "image": "images/products/product-352/product-352-1.webp",
-      "swatch": "#ccd1d6"
-    },
-    {
-      "id": "gold",
-      "label": {
-        "he": "זהב",
-        "en": "Gold"
-      },
-      "image": "images/products/product-353/product-353-1.webp",
-      "swatch": "#d6ad4a"
-    }
-  ],
-  "colors": [
-    {
-      "id": "14mm",
-      "label": {
-        "he": "14 מ״מ",
-        "en": "14 mm"
-      },
-      "addPrice": 0
-    },
-    {
-      "id": "8mm",
-      "label": {
-        "he": "8 מ״מ",
-        "en": "8 mm"
-      },
-      "addPrice": 0
-    }
-  ],
-  "variantImages": {
-    "17cm|silver|14mm": "images/products/product-352/product-352-1.webp",
-    "17cm|silver|8mm": "images/products/product-352/product-352-2.webp",
-    "17cm|gold|14mm": "images/products/product-353/product-353-1.webp",
-    "17cm|gold|8mm": "images/products/product-353/product-353-2.webp",
-    "20cm|silver|14mm": "images/products/product-352/product-352-1.webp",
-    "20cm|silver|8mm": "images/products/product-352/product-352-2.webp",
-    "20cm|gold|14mm": "images/products/product-353/product-353-1.webp",
-    "20cm|gold|8mm": "images/products/product-353/product-353-2.webp",
-    "silver|14mm": "images/products/product-352/product-352-1.webp",
-    "silver|8mm": "images/products/product-352/product-352-2.webp",
-    "gold|14mm": "images/products/product-353/product-353-1.webp",
-    "gold|8mm": "images/products/product-353/product-353-2.webp"
-  },
-  "deliveryBusinessDays": {
-    "min": 9,
-    "max": 14
-  },
-  "id": "ice-new-york-cz-bracelet-silver-352",
-  "slug": "product-352",
-  "urlSlug": "ice-new-york-cz-bracelet-silver",
-  "sku": "VS-BR-352",
-  "defaultNecklaceId": "silver",
-  "defaultColorId": "14mm",
-  "cardImage": "images/products/product-352/product-352-1.webp",
-  "hoverImage": "images/products/product-352/product-352-2.webp",
-  "collectionMedia": {
-    "men": {
-      "image": "images/products/product-352/product-352-1.webp",
-      "hoverImage": "images/products/product-352/product-352-2.webp"
-    }
-  },
-  "images": [
-    "images/products/product-352/product-352-1.webp",
-    "images/products/product-352/product-352-2.webp",
-    "images/products/product-352/product-352-3.webp",
-    "images/products/product-353/product-353-1.webp",
-    "images/products/product-353/product-353-2.webp",
-    "images/products/product-353/product-353-3.webp"
-  ],
-  "title": {
-    "he": "צמיד ICE NEW YORK משובץ אבני CZ - צבע כסף",
-    "en": "ICE NEW YORK CZ Bracelet - Silver"
-  },
-  "subtitle": {
-    "he": "צמיד ICE NEW YORK משובץ אבני CZ בגוון כסף · לבחירה בצבע כסף או זהב · באורכים 17 או 20 ס״מ ובעובי 8 או 14 מ״מ",
-    "en": "ICE NEW YORK CZ bracelet in a silver-tone finish · choose silver or gold · available in 17 or 20 cm lengths and 8 or 14 mm widths."
-  },
-  "cardTitle": {
-    "he": "צמיד ICE NEW YORK משובץ אבני CZ - כסף",
-    "en": "ICE NEW YORK CZ Bracelet - Silver"
-  },
-  "cardMessage": {
-    "he": "צמיד ICE NEW YORK משובץ אבני CZ בגוון כסף, עם בחירה של צבע, אורך ועובי.",
-    "en": "Silver-tone ICE NEW YORK CZ bracelet with selectable color, length and width."
-  },
-  "description": {
-    "he": "צמיד ICE NEW YORK במראה אייס יוקרתי עם שיבוץ אבני CZ וחוליות בולטות. בעמוד המוצר ניתן לבחור בין צבע כסף או זהב, אורך 17 או 20 ס״מ, ועובי 8 או 14 מ״מ.",
-    "en": "ICE NEW YORK iced bracelet with CZ stones and bold links. On the product page you can choose silver or gold, a 17 or 20 cm length, and an 8 or 14 mm width."
-  },
-  "details": {
-    "he": [
-      "שם הדגם: צמיד ICE NEW YORK",
-      "שיבוץ: אבני CZ",
-      "צבעים לבחירה: כסף או זהב",
-      "אורכים לבחירה: 17 או 20 ס״מ",
-      "עוביים לבחירה: 8 מ״מ או 14 מ״מ",
-      "עיצוב חוליות אייס עם סוגר מרכזי משובץ"
+  {
+    "category": "bracelets",
+    "categories": [
+      "bracelets",
+      "bracelets-men"
     ],
-    "en": [
-      "Model: ICE NEW YORK bracelet",
-      "Stones: CZ stones",
-      "Available colors: Silver or Gold",
-      "Available lengths: 17 or 20 cm",
-      "Available widths: 8 mm or 14 mm",
-      "Iced link design with a center box clasp"
-    ]
-  },
-  "afterText": {
-    "he": "צמיד ICE NEW YORK משובץ אבני CZ במראה יוקרתי, עם בחירה של צבע, אורך ועובי.",
-    "en": "ICE NEW YORK CZ bracelet with a premium iced look and selectable color, length and width."
-  },
-  "inStock": true,
-  "necklaceDisplay": "text-row"
-},
-{
-  "category": "bracelets",
-  "categories": [
-    "bracelets",
-    "bracelets-men"
-  ],
-  "badge": null,
-  "cardMode": "view",
-  "hideMessageCard": true,
-  "showAllGalleryThumbs": true,
-  "price": 289.9,
-  "compareAt": 369.9,
-  "sizeHeading": {
-    "he": "בחרו אורך",
-    "en": "Choose length"
-  },
-  "sizeRequiredText": {
-    "he": "נא לבחור אורך",
-    "en": "Please choose a length"
-  },
-  "necklaceHeading": {
-    "he": "בחרו צבע",
-    "en": "Choose color"
-  },
-  "necklaceRequiredText": {
-    "he": "נא לבחור צבע",
-    "en": "Please choose a color"
-  },
-  "necklaceSummaryLabel": {
-    "he": "צבע",
-    "en": "Color"
-  },
-  "colorHeading": {
-    "he": "בחרו עובי",
-    "en": "Choose width"
-  },
-  "colorRequiredText": {
-    "he": "נא לבחור עובי",
-    "en": "Please choose a width"
-  },
-  "colorSummaryLabel": {
-    "he": "עובי",
-    "en": "Width"
-  },
-  "sizes": [
-    {
-      "id": "17cm",
-      "label": {
-        "he": "17 ס״מ",
-        "en": "17 cm"
+    "badge": null,
+    "cardMode": "view",
+    "hideMessageCard": true,
+    "showAllGalleryThumbs": true,
+    "price": 289.9,
+    "compareAt": 369.9,
+    "sizeHeading": {
+      "he": "בחרו אורך",
+      "en": "Choose length"
+    },
+    "sizeRequiredText": {
+      "he": "נא לבחור אורך",
+      "en": "Please choose a length"
+    },
+    "necklaceHeading": {
+      "he": "בחרו צבע",
+      "en": "Choose color"
+    },
+    "necklaceRequiredText": {
+      "he": "נא לבחור צבע",
+      "en": "Please choose a color"
+    },
+    "necklaceSummaryLabel": {
+      "he": "צבע",
+      "en": "Color"
+    },
+    "colorHeading": {
+      "he": "בחרו עובי",
+      "en": "Choose width"
+    },
+    "colorRequiredText": {
+      "he": "נא לבחור עובי",
+      "en": "Please choose a width"
+    },
+    "colorSummaryLabel": {
+      "he": "עובי",
+      "en": "Width"
+    },
+    "sizes": [
+      {
+        "id": "17cm",
+        "label": {
+          "he": "17 ס״מ",
+          "en": "17 cm"
+        },
+        "addPrice": 0,
+        "priceLabel": {
+          "he": "289.90 ₪",
+          "en": "₪289.90"
+        }
       },
-      "addPrice": 0,
-      "priceLabel": {
-        "he": "289.90 ₪",
-        "en": "₪289.90"
+      {
+        "id": "20cm",
+        "label": {
+          "he": "20 ס״מ",
+          "en": "20 cm"
+        },
+        "addPrice": 0,
+        "priceLabel": {
+          "he": "289.90 ₪",
+          "en": "₪289.90"
+        }
       }
-    },
-    {
-      "id": "20cm",
-      "label": {
-        "he": "20 ס״מ",
-        "en": "20 cm"
-      },
-      "addPrice": 0,
-      "priceLabel": {
-        "he": "289.90 ₪",
-        "en": "₪289.90"
-      }
-    }
-  ],
-  "necklaces": [
-    {
-      "id": "silver",
-      "label": {
-        "he": "כסף",
-        "en": "Silver"
-      },
-      "image": "images/products/product-352/product-352-1.webp",
-      "swatch": "#ccd1d6"
-    },
-    {
-      "id": "gold",
-      "label": {
-        "he": "זהב",
-        "en": "Gold"
-      },
-      "image": "images/products/product-353/product-353-1.webp",
-      "swatch": "#d6ad4a"
-    }
-  ],
-  "colors": [
-    {
-      "id": "14mm",
-      "label": {
-        "he": "14 מ״מ",
-        "en": "14 mm"
-      },
-      "addPrice": 0
-    },
-    {
-      "id": "8mm",
-      "label": {
-        "he": "8 מ״מ",
-        "en": "8 mm"
-      },
-      "addPrice": 0
-    }
-  ],
-  "variantImages": {
-    "17cm|silver|14mm": "images/products/product-352/product-352-1.webp",
-    "17cm|silver|8mm": "images/products/product-352/product-352-2.webp",
-    "17cm|gold|14mm": "images/products/product-353/product-353-1.webp",
-    "17cm|gold|8mm": "images/products/product-353/product-353-2.webp",
-    "20cm|silver|14mm": "images/products/product-352/product-352-1.webp",
-    "20cm|silver|8mm": "images/products/product-352/product-352-2.webp",
-    "20cm|gold|14mm": "images/products/product-353/product-353-1.webp",
-    "20cm|gold|8mm": "images/products/product-353/product-353-2.webp",
-    "silver|14mm": "images/products/product-352/product-352-1.webp",
-    "silver|8mm": "images/products/product-352/product-352-2.webp",
-    "gold|14mm": "images/products/product-353/product-353-1.webp",
-    "gold|8mm": "images/products/product-353/product-353-2.webp"
-  },
-  "deliveryBusinessDays": {
-    "min": 9,
-    "max": 14
-  },
-  "id": "ice-new-york-cz-bracelet-gold-353",
-  "slug": "product-353",
-  "urlSlug": "ice-new-york-cz-bracelet-gold",
-  "sku": "VS-BR-353",
-  "defaultNecklaceId": "gold",
-  "defaultColorId": "14mm",
-  "cardImage": "images/products/product-353/product-353-1.webp",
-  "hoverImage": "images/products/product-353/product-353-2.webp",
-  "collectionMedia": {
-    "men": {
-      "image": "images/products/product-353/product-353-1.webp",
-      "hoverImage": "images/products/product-353/product-353-2.webp"
-    }
-  },
-  "images": [
-    "images/products/product-353/product-353-1.webp",
-    "images/products/product-353/product-353-2.webp",
-    "images/products/product-353/product-353-3.webp",
-    "images/products/product-352/product-352-1.webp",
-    "images/products/product-352/product-352-2.webp",
-    "images/products/product-352/product-352-3.webp"
-  ],
-  "title": {
-    "he": "צמיד ICE NEW YORK משובץ אבני CZ - צבע זהב",
-    "en": "ICE NEW YORK CZ Bracelet - Gold"
-  },
-  "subtitle": {
-    "he": "צמיד ICE NEW YORK משובץ אבני CZ בגוון זהב · לבחירה בצבע כסף או זהב · באורכים 17 או 20 ס״מ ובעובי 8 או 14 מ״מ",
-    "en": "ICE NEW YORK CZ bracelet in a gold-tone finish · choose silver or gold · available in 17 or 20 cm lengths and 8 or 14 mm widths."
-  },
-  "cardTitle": {
-    "he": "צמיד ICE NEW YORK משובץ אבני CZ - זהב",
-    "en": "ICE NEW YORK CZ Bracelet - Gold"
-  },
-  "cardMessage": {
-    "he": "צמיד ICE NEW YORK משובץ אבני CZ בגוון זהב, עם בחירה של צבע, אורך ועובי.",
-    "en": "Gold-tone ICE NEW YORK CZ bracelet with selectable color, length and width."
-  },
-  "description": {
-    "he": "צמיד ICE NEW YORK במראה אייס יוקרתי עם שיבוץ אבני CZ וחוליות בולטות. בעמוד המוצר ניתן לבחור בין צבע כסף או זהב, אורך 17 או 20 ס״מ, ועובי 8 או 14 מ״מ.",
-    "en": "ICE NEW YORK iced bracelet with CZ stones and bold links. On the product page you can choose silver or gold, a 17 or 20 cm length, and an 8 or 14 mm width."
-  },
-  "details": {
-    "he": [
-      "שם הדגם: צמיד ICE NEW YORK",
-      "שיבוץ: אבני CZ",
-      "צבעים לבחירה: כסף או זהב",
-      "אורכים לבחירה: 17 או 20 ס״מ",
-      "עוביים לבחירה: 8 מ״מ או 14 מ״מ",
-      "עיצוב חוליות אייס עם סוגר מרכזי משובץ"
     ],
-    "en": [
-      "Model: ICE NEW YORK bracelet",
-      "Stones: CZ stones",
-      "Available colors: Silver or Gold",
-      "Available lengths: 17 or 20 cm",
-      "Available widths: 8 mm or 14 mm",
-      "Iced link design with a center box clasp"
-    ]
+    "necklaces": [
+      {
+        "id": "silver",
+        "label": {
+          "he": "כסף",
+          "en": "Silver"
+        },
+        "image": "images/products/product-352/product-352-1.webp",
+        "swatch": "#ccd1d6",
+        "addPrice": 0
+      },
+      {
+        "id": "gold",
+        "label": {
+          "he": "זהב",
+          "en": "Gold"
+        },
+        "image": "images/products/product-353/product-353-1.webp",
+        "swatch": "#d6ad4a",
+        "addPrice": 0
+      }
+    ],
+    "colors": [
+      {
+        "id": "14mm",
+        "label": {
+          "he": "14 מ״מ",
+          "en": "14 mm"
+        },
+        "addPrice": 0
+      },
+      {
+        "id": "8mm",
+        "label": {
+          "he": "8 מ״מ",
+          "en": "8 mm"
+        },
+        "addPrice": 0
+      }
+    ],
+    "variantImages": {
+      "silver|14mm": "images/products/product-352/product-352-1.webp",
+      "17cm|silver|14mm": "images/products/product-352/product-352-1.webp",
+      "20cm|silver|14mm": "images/products/product-352/product-352-1.webp",
+      "gold|14mm": "images/products/product-353/product-353-1.webp",
+      "17cm|gold|14mm": "images/products/product-353/product-353-1.webp",
+      "20cm|gold|14mm": "images/products/product-353/product-353-1.webp"
+    },
+    "deliveryBusinessDays": {
+      "min": 9,
+      "max": 14
+    },
+    "id": "ice-new-york-cz-bracelet-silver-352",
+    "slug": "product-352",
+    "urlSlug": "ice-new-york-cz-bracelet-silver",
+    "sku": "VS-BR-352",
+    "defaultNecklaceId": "silver",
+    "defaultColorId": "14mm",
+    "cardImage": "images/products/product-352/product-352-1.webp",
+    "hoverImage": "images/products/product-352/product-352-2.webp",
+    "collectionMedia": {
+      "men": {
+        "image": "images/products/product-352/product-352-1.webp",
+        "hoverImage": "images/products/product-352/product-352-2.webp"
+      }
+    },
+    "images": [
+      "images/products/product-352/product-352-1.webp",
+      "images/products/product-352/product-352-2.webp",
+      "images/products/product-352/product-352-3.webp",
+      "images/products/product-353/product-353-1.webp",
+      "images/products/product-353/product-353-2.webp",
+      "images/products/product-353/product-353-3.webp"
+    ],
+    "title": {
+      "he": "צמיד ICE NEW YORK משובץ אבני CZ - 14 מ״מ - צבע כסף",
+      "en": "ICE NEW YORK CZ Bracelet - 14 mm - Silver"
+    },
+    "subtitle": {
+      "he": "צמיד ICE NEW YORK משובץ אבני CZ בעובי 14 מ״מ בגוון כסף.",
+      "en": "ICE NEW YORK CZ bracelet, 14 mm, silver tone."
+    },
+    "cardTitle": {
+      "he": "צמיד ICE NEW YORK משובץ אבני CZ - 14 מ״מ - צבע כסף",
+      "en": "ICE NEW YORK CZ Bracelet - 14 mm - Silver"
+    },
+    "cardMessage": {
+      "he": "צמיד ICE NEW YORK משובץ אבני CZ בגוון כסף, עם בחירה של צבע, אורך ועובי.",
+      "en": "Silver-tone ICE NEW YORK CZ bracelet with selectable color, length and width."
+    },
+    "description": {
+      "he": "צמיד ICE NEW YORK במראה אייס עם אבני CZ, בעובי 14 מ״מ ובגוון כסף. ניתן לבחור צבע, אורך ועובי בעמוד המוצר.",
+      "en": "ICE NEW YORK iced CZ bracelet, 14 mm, silver tone. Select color, length and width on the product page."
+    },
+    "details": {
+      "he": [
+        "שם הדגם: צמיד ICE NEW YORK",
+        "שיבוץ: אבני CZ",
+        "צבעים לבחירה: כסף או זהב",
+        "אורכים לבחירה: 17 או 20 ס״מ",
+        "עובי הדגם: 14 מ״מ",
+        "עיצוב חוליות אייס עם סוגר מרכזי משובץ"
+      ],
+      "en": [
+        "Model: ICE NEW YORK bracelet",
+        "Stones: CZ stones",
+        "Available colors: Silver or Gold",
+        "Available lengths: 17 or 20 cm",
+        "Model width: 14 mm",
+        "Iced link design with a center box clasp"
+      ]
+    },
+    "afterText": {
+      "he": "צמיד ICE NEW YORK משובץ אבני CZ במראה יוקרתי, עם בחירה של צבע, אורך ועובי.",
+      "en": "ICE NEW YORK CZ bracelet with a premium iced look and selectable color, length and width."
+    },
+    "inStock": true,
+    "necklaceDisplay": "text-row"
   },
-  "afterText": {
-    "he": "צמיד ICE NEW YORK משובץ אבני CZ במראה יוקרתי, עם בחירה של צבע, אורך ועובי.",
-    "en": "ICE NEW YORK CZ bracelet with a premium iced look and selectable color, length and width."
+  {
+    "category": "bracelets",
+    "categories": [
+      "bracelets",
+      "bracelets-men"
+    ],
+    "badge": null,
+    "cardMode": "view",
+    "hideMessageCard": true,
+    "showAllGalleryThumbs": true,
+    "price": 289.9,
+    "compareAt": 369.9,
+    "sizeHeading": {
+      "he": "בחרו אורך",
+      "en": "Choose length"
+    },
+    "sizeRequiredText": {
+      "he": "נא לבחור אורך",
+      "en": "Please choose a length"
+    },
+    "necklaceHeading": {
+      "he": "בחרו צבע",
+      "en": "Choose color"
+    },
+    "necklaceRequiredText": {
+      "he": "נא לבחור צבע",
+      "en": "Please choose a color"
+    },
+    "necklaceSummaryLabel": {
+      "he": "צבע",
+      "en": "Color"
+    },
+    "colorHeading": {
+      "he": "בחרו עובי",
+      "en": "Choose width"
+    },
+    "colorRequiredText": {
+      "he": "נא לבחור עובי",
+      "en": "Please choose a width"
+    },
+    "colorSummaryLabel": {
+      "he": "עובי",
+      "en": "Width"
+    },
+    "sizes": [
+      {
+        "id": "17cm",
+        "label": {
+          "he": "17 ס״מ",
+          "en": "17 cm"
+        },
+        "addPrice": 0,
+        "priceLabel": {
+          "he": "289.90 ₪",
+          "en": "₪289.90"
+        }
+      },
+      {
+        "id": "20cm",
+        "label": {
+          "he": "20 ס״מ",
+          "en": "20 cm"
+        },
+        "addPrice": 0,
+        "priceLabel": {
+          "he": "289.90 ₪",
+          "en": "₪289.90"
+        }
+      }
+    ],
+    "necklaces": [
+      {
+        "id": "silver",
+        "label": {
+          "he": "כסף",
+          "en": "Silver"
+        },
+        "image": "images/products/product-352/product-352-1.webp",
+        "swatch": "#ccd1d6",
+        "addPrice": 0
+      },
+      {
+        "id": "gold",
+        "label": {
+          "he": "זהב",
+          "en": "Gold"
+        },
+        "image": "images/products/product-353/product-353-1.webp",
+        "swatch": "#d6ad4a",
+        "addPrice": 0
+      }
+    ],
+    "colors": [
+      {
+        "id": "14mm",
+        "label": {
+          "he": "14 מ״מ",
+          "en": "14 mm"
+        },
+        "addPrice": 0
+      },
+      {
+        "id": "8mm",
+        "label": {
+          "he": "8 מ״מ",
+          "en": "8 mm"
+        },
+        "addPrice": 0
+      }
+    ],
+    "variantImages": {
+      "silver|14mm": "images/products/product-352/product-352-1.webp",
+      "17cm|silver|14mm": "images/products/product-352/product-352-1.webp",
+      "20cm|silver|14mm": "images/products/product-352/product-352-1.webp",
+      "gold|14mm": "images/products/product-353/product-353-1.webp",
+      "17cm|gold|14mm": "images/products/product-353/product-353-1.webp",
+      "20cm|gold|14mm": "images/products/product-353/product-353-1.webp"
+    },
+    "deliveryBusinessDays": {
+      "min": 9,
+      "max": 14
+    },
+    "id": "ice-new-york-cz-bracelet-gold-353",
+    "slug": "product-353",
+    "urlSlug": "ice-new-york-cz-bracelet-gold",
+    "sku": "VS-BR-353",
+    "defaultNecklaceId": "gold",
+    "defaultColorId": "14mm",
+    "cardImage": "images/products/product-353/product-353-1.webp",
+    "hoverImage": "images/products/product-353/product-353-2.webp",
+    "collectionMedia": {
+      "men": {
+        "image": "images/products/product-353/product-353-1.webp",
+        "hoverImage": "images/products/product-353/product-353-2.webp"
+      }
+    },
+    "images": [
+      "images/products/product-353/product-353-1.webp",
+      "images/products/product-353/product-353-2.webp",
+      "images/products/product-353/product-353-3.webp",
+      "images/products/product-352/product-352-1.webp",
+      "images/products/product-352/product-352-2.webp",
+      "images/products/product-352/product-352-3.webp"
+    ],
+    "title": {
+      "he": "צמיד ICE NEW YORK משובץ אבני CZ - 14 מ״מ - צבע זהב",
+      "en": "ICE NEW YORK CZ Bracelet - 14 mm - Gold"
+    },
+    "subtitle": {
+      "he": "צמיד ICE NEW YORK משובץ אבני CZ בעובי 14 מ״מ בגוון זהב.",
+      "en": "ICE NEW YORK CZ bracelet, 14 mm, gold tone."
+    },
+    "cardTitle": {
+      "he": "צמיד ICE NEW YORK משובץ אבני CZ - 14 מ״מ - צבע זהב",
+      "en": "ICE NEW YORK CZ Bracelet - 14 mm - Gold"
+    },
+    "cardMessage": {
+      "he": "צמיד ICE NEW YORK משובץ אבני CZ בגוון זהב, עם בחירה של צבע, אורך ועובי.",
+      "en": "Gold-tone ICE NEW YORK CZ bracelet with selectable color, length and width."
+    },
+    "description": {
+      "he": "צמיד ICE NEW YORK במראה אייס עם אבני CZ, בעובי 14 מ״מ ובגוון זהב. ניתן לבחור צבע, אורך ועובי בעמוד המוצר.",
+      "en": "ICE NEW YORK iced CZ bracelet, 14 mm, gold tone. Select color, length and width on the product page."
+    },
+    "details": {
+      "he": [
+        "שם הדגם: צמיד ICE NEW YORK",
+        "שיבוץ: אבני CZ",
+        "צבעים לבחירה: כסף או זהב",
+        "אורכים לבחירה: 17 או 20 ס״מ",
+        "עובי הדגם: 14 מ״מ",
+        "עיצוב חוליות אייס עם סוגר מרכזי משובץ"
+      ],
+      "en": [
+        "Model: ICE NEW YORK bracelet",
+        "Stones: CZ stones",
+        "Available colors: Silver or Gold",
+        "Available lengths: 17 or 20 cm",
+        "Model width: 14 mm",
+        "Iced link design with a center box clasp"
+      ]
+    },
+    "afterText": {
+      "he": "צמיד ICE NEW YORK משובץ אבני CZ במראה יוקרתי, עם בחירה של צבע, אורך ועובי.",
+      "en": "ICE NEW YORK CZ bracelet with a premium iced look and selectable color, length and width."
+    },
+    "inStock": true,
+    "necklaceDisplay": "text-row"
   },
-  "inStock": true,
-  "necklaceDisplay": "text-row"
-}
+  {
+    "category": "bracelets",
+    "categories": [
+      "bracelets",
+      "bracelets-men"
+    ],
+    "badge": null,
+    "cardMode": "view",
+    "hideMessageCard": true,
+    "showAllGalleryThumbs": true,
+    "price": 269.9,
+    "compareAt": 349.9,
+    "sizeHeading": {
+      "he": "בחרו אורך",
+      "en": "Choose length"
+    },
+    "sizeRequiredText": {
+      "he": "נא לבחור אורך",
+      "en": "Please choose a length"
+    },
+    "necklaceHeading": {
+      "he": "בחרו צבע",
+      "en": "Choose color"
+    },
+    "necklaceRequiredText": {
+      "he": "נא לבחור צבע",
+      "en": "Please choose a color"
+    },
+    "necklaceSummaryLabel": {
+      "he": "צבע",
+      "en": "Color"
+    },
+    "colorHeading": {
+      "he": "בחרו עובי",
+      "en": "Choose width"
+    },
+    "colorRequiredText": {
+      "he": "נא לבחור עובי",
+      "en": "Please choose a width"
+    },
+    "colorSummaryLabel": {
+      "he": "עובי",
+      "en": "Width"
+    },
+    "sizes": [
+      {
+        "id": "17cm",
+        "label": {
+          "he": "17 ס״מ",
+          "en": "17 cm"
+        },
+        "addPrice": 0,
+        "priceLabel": {
+          "he": "269.90 ₪",
+          "en": "₪269.90"
+        }
+      },
+      {
+        "id": "20cm",
+        "label": {
+          "he": "20 ס״מ",
+          "en": "20 cm"
+        },
+        "addPrice": 0,
+        "priceLabel": {
+          "he": "269.90 ₪",
+          "en": "₪269.90"
+        }
+      }
+    ],
+    "necklaces": [
+      {
+        "id": "silver",
+        "label": {
+          "he": "כסף",
+          "en": "Silver"
+        },
+        "image": "images/products/product-354/product-354-1.webp",
+        "swatch": "#ccd1d6",
+        "addPrice": 0
+      },
+      {
+        "id": "gold",
+        "label": {
+          "he": "זהב",
+          "en": "Gold"
+        },
+        "image": "images/products/product-355/product-355-1.webp",
+        "swatch": "#d6ad4a",
+        "addPrice": 0
+      }
+    ],
+    "colors": [
+      {
+        "id": "14mm",
+        "label": {
+          "he": "14 מ״מ",
+          "en": "14 mm"
+        },
+        "addPrice": 0
+      },
+      {
+        "id": "8mm",
+        "label": {
+          "he": "8 מ״מ",
+          "en": "8 mm"
+        },
+        "addPrice": 0
+      }
+    ],
+    "variantImages": {
+      "silver|8mm": "images/products/product-354/product-354-1.webp",
+      "17cm|silver|8mm": "images/products/product-354/product-354-1.webp",
+      "20cm|silver|8mm": "images/products/product-354/product-354-1.webp",
+      "gold|8mm": "images/products/product-355/product-355-1.webp",
+      "17cm|gold|8mm": "images/products/product-355/product-355-1.webp",
+      "20cm|gold|8mm": "images/products/product-355/product-355-1.webp"
+    },
+    "deliveryBusinessDays": {
+      "min": 9,
+      "max": 14
+    },
+    "id": "ice-new-york-cz-bracelet-silver-8mm-354",
+    "slug": "product-354",
+    "urlSlug": "ice-new-york-cz-bracelet-silver-8mm",
+    "sku": "VS-BR-354",
+    "defaultNecklaceId": "silver",
+    "defaultColorId": "8mm",
+    "cardImage": "images/products/product-354/product-354-1.webp",
+    "hoverImage": "images/products/product-354/product-354-2.webp",
+    "collectionMedia": {
+      "men": {
+        "image": "images/products/product-354/product-354-1.webp",
+        "hoverImage": "images/products/product-354/product-354-2.webp"
+      }
+    },
+    "images": [
+      "images/products/product-354/product-354-1.webp",
+      "images/products/product-354/product-354-2.webp",
+      "images/products/product-354/product-354-3.webp",
+      "images/products/product-354/product-354-4.webp",
+      "images/products/product-355/product-355-1.webp",
+      "images/products/product-355/product-355-2.webp",
+      "images/products/product-355/product-355-3.webp"
+    ],
+    "title": {
+      "he": "צמיד ICE NEW YORK משובץ אבני CZ - 8 מ״מ - צבע כסף",
+      "en": "ICE NEW YORK CZ Bracelet - 8 mm - Silver"
+    },
+    "subtitle": {
+      "he": "צמיד ICE NEW YORK משובץ אבני CZ בעובי 8 מ״מ בגוון כסף.",
+      "en": "ICE NEW YORK CZ bracelet, 8 mm, silver tone."
+    },
+    "cardTitle": {
+      "he": "צמיד ICE NEW YORK משובץ אבני CZ - 8 מ״מ - צבע כסף",
+      "en": "ICE NEW YORK CZ Bracelet - 8 mm - Silver"
+    },
+    "cardMessage": {
+      "he": "צמיד ICE NEW YORK משובץ אבני CZ בגוון כסף, עם בחירה של צבע, אורך ועובי.",
+      "en": "Silver-tone ICE NEW YORK CZ bracelet with selectable color, length and width."
+    },
+    "description": {
+      "he": "צמיד ICE NEW YORK במראה אייס עם אבני CZ, בעובי 8 מ״מ ובגוון כסף. ניתן לבחור צבע, אורך ועובי בעמוד המוצר.",
+      "en": "ICE NEW YORK iced CZ bracelet, 8 mm, silver tone. Select color, length and width on the product page."
+    },
+    "details": {
+      "he": [
+        "שם הדגם: צמיד ICE NEW YORK",
+        "שיבוץ: אבני CZ",
+        "צבעים לבחירה: כסף או זהב",
+        "אורכים לבחירה: 17 או 20 ס״מ",
+        "עובי הדגם: 8 מ״מ",
+        "עיצוב חוליות אייס עם סוגר מרכזי משובץ"
+      ],
+      "en": [
+        "Model: ICE NEW YORK bracelet",
+        "Stones: CZ stones",
+        "Available colors: Silver or Gold",
+        "Available lengths: 17 or 20 cm",
+        "Model width: 8 mm",
+        "Iced link design with a center box clasp"
+      ]
+    },
+    "afterText": {
+      "he": "צמיד ICE NEW YORK משובץ אבני CZ במראה יוקרתי, עם בחירה של צבע, אורך ועובי.",
+      "en": "ICE NEW YORK CZ bracelet with a premium iced look and selectable color, length and width."
+    },
+    "inStock": true,
+    "necklaceDisplay": "text-row"
+  },
+  {
+    "category": "bracelets",
+    "categories": [
+      "bracelets",
+      "bracelets-men"
+    ],
+    "badge": null,
+    "cardMode": "view",
+    "hideMessageCard": true,
+    "showAllGalleryThumbs": true,
+    "price": 269.9,
+    "compareAt": 349.9,
+    "sizeHeading": {
+      "he": "בחרו אורך",
+      "en": "Choose length"
+    },
+    "sizeRequiredText": {
+      "he": "נא לבחור אורך",
+      "en": "Please choose a length"
+    },
+    "necklaceHeading": {
+      "he": "בחרו צבע",
+      "en": "Choose color"
+    },
+    "necklaceRequiredText": {
+      "he": "נא לבחור צבע",
+      "en": "Please choose a color"
+    },
+    "necklaceSummaryLabel": {
+      "he": "צבע",
+      "en": "Color"
+    },
+    "colorHeading": {
+      "he": "בחרו עובי",
+      "en": "Choose width"
+    },
+    "colorRequiredText": {
+      "he": "נא לבחור עובי",
+      "en": "Please choose a width"
+    },
+    "colorSummaryLabel": {
+      "he": "עובי",
+      "en": "Width"
+    },
+    "sizes": [
+      {
+        "id": "17cm",
+        "label": {
+          "he": "17 ס״מ",
+          "en": "17 cm"
+        },
+        "addPrice": 0,
+        "priceLabel": {
+          "he": "269.90 ₪",
+          "en": "₪269.90"
+        }
+      },
+      {
+        "id": "20cm",
+        "label": {
+          "he": "20 ס״מ",
+          "en": "20 cm"
+        },
+        "addPrice": 0,
+        "priceLabel": {
+          "he": "269.90 ₪",
+          "en": "₪269.90"
+        }
+      }
+    ],
+    "necklaces": [
+      {
+        "id": "silver",
+        "label": {
+          "he": "כסף",
+          "en": "Silver"
+        },
+        "image": "images/products/product-354/product-354-1.webp",
+        "swatch": "#ccd1d6",
+        "addPrice": 0
+      },
+      {
+        "id": "gold",
+        "label": {
+          "he": "זהב",
+          "en": "Gold"
+        },
+        "image": "images/products/product-355/product-355-1.webp",
+        "swatch": "#d6ad4a",
+        "addPrice": 0
+      }
+    ],
+    "colors": [
+      {
+        "id": "14mm",
+        "label": {
+          "he": "14 מ״מ",
+          "en": "14 mm"
+        },
+        "addPrice": 0
+      },
+      {
+        "id": "8mm",
+        "label": {
+          "he": "8 מ״מ",
+          "en": "8 mm"
+        },
+        "addPrice": 0
+      }
+    ],
+    "variantImages": {
+      "silver|8mm": "images/products/product-354/product-354-1.webp",
+      "17cm|silver|8mm": "images/products/product-354/product-354-1.webp",
+      "20cm|silver|8mm": "images/products/product-354/product-354-1.webp",
+      "gold|8mm": "images/products/product-355/product-355-1.webp",
+      "17cm|gold|8mm": "images/products/product-355/product-355-1.webp",
+      "20cm|gold|8mm": "images/products/product-355/product-355-1.webp"
+    },
+    "deliveryBusinessDays": {
+      "min": 9,
+      "max": 14
+    },
+    "id": "ice-new-york-cz-bracelet-gold-8mm-355",
+    "slug": "product-355",
+    "urlSlug": "ice-new-york-cz-bracelet-gold-8mm",
+    "sku": "VS-BR-355",
+    "defaultNecklaceId": "gold",
+    "defaultColorId": "8mm",
+    "cardImage": "images/products/product-355/product-355-1.webp",
+    "hoverImage": "images/products/product-355/product-355-2.webp",
+    "collectionMedia": {
+      "men": {
+        "image": "images/products/product-355/product-355-1.webp",
+        "hoverImage": "images/products/product-355/product-355-2.webp"
+      }
+    },
+    "images": [
+      "images/products/product-355/product-355-1.webp",
+      "images/products/product-355/product-355-2.webp",
+      "images/products/product-355/product-355-3.webp",
+      "images/products/product-354/product-354-1.webp",
+      "images/products/product-354/product-354-2.webp",
+      "images/products/product-354/product-354-3.webp",
+      "images/products/product-354/product-354-4.webp"
+    ],
+    "title": {
+      "he": "צמיד ICE NEW YORK משובץ אבני CZ - 8 מ״מ - צבע זהב",
+      "en": "ICE NEW YORK CZ Bracelet - 8 mm - Gold"
+    },
+    "subtitle": {
+      "he": "צמיד ICE NEW YORK משובץ אבני CZ בעובי 8 מ״מ בגוון זהב.",
+      "en": "ICE NEW YORK CZ bracelet, 8 mm, gold tone."
+    },
+    "cardTitle": {
+      "he": "צמיד ICE NEW YORK משובץ אבני CZ - 8 מ״מ - צבע זהב",
+      "en": "ICE NEW YORK CZ Bracelet - 8 mm - Gold"
+    },
+    "cardMessage": {
+      "he": "צמיד ICE NEW YORK משובץ אבני CZ בגוון זהב, עם בחירה של צבע, אורך ועובי.",
+      "en": "Gold-tone ICE NEW YORK CZ bracelet with selectable color, length and width."
+    },
+    "description": {
+      "he": "צמיד ICE NEW YORK במראה אייס עם אבני CZ, בעובי 8 מ״מ ובגוון זהב. ניתן לבחור צבע, אורך ועובי בעמוד המוצר.",
+      "en": "ICE NEW YORK iced CZ bracelet, 8 mm, gold tone. Select color, length and width on the product page."
+    },
+    "details": {
+      "he": [
+        "שם הדגם: צמיד ICE NEW YORK",
+        "שיבוץ: אבני CZ",
+        "צבעים לבחירה: כסף או זהב",
+        "אורכים לבחירה: 17 או 20 ס״מ",
+        "עובי הדגם: 8 מ״מ",
+        "עיצוב חוליות אייס עם סוגר מרכזי משובץ"
+      ],
+      "en": [
+        "Model: ICE NEW YORK bracelet",
+        "Stones: CZ stones",
+        "Available colors: Silver or Gold",
+        "Available lengths: 17 or 20 cm",
+        "Model width: 8 mm",
+        "Iced link design with a center box clasp"
+      ]
+    },
+    "afterText": {
+      "he": "צמיד ICE NEW YORK משובץ אבני CZ במראה יוקרתי, עם בחירה של צבע, אורך ועובי.",
+      "en": "ICE NEW YORK CZ bracelet with a premium iced look and selectable color, length and width."
+    },
+    "inStock": true,
+    "necklaceDisplay": "text-row"
+  }
 ];
 
 var CATEGORIES = [

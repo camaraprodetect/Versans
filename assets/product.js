@@ -72,8 +72,8 @@
     var material=findOption(product.boxes,params.get('material')); if(material&&material.inStock!==false)selectedBoxId=material.id;
     var length=findOption(product.sizes,params.get('size')); if(length&&length.inStock!==false)selectedSizeId=length.id;
   }
-  function linkedFamily(p) { return window.VERSANS_LINKED_PRODUCT_COLORS ? window.VERSANS_LINKED_PRODUCT_COLORS.family(p, PRODUCTS) : null; }
-  function linkedOptions(kind) { return window.VERSANS_LINKED_PRODUCT_COLORS ? window.VERSANS_LINKED_PRODUCT_COLORS.options(product, PRODUCTS, kind) : (product[kind] || []); }
+  function linkedFamily(p) { if(isIceNewYorkBracelet(p))return null; return window.VERSANS_LINKED_PRODUCT_COLORS ? window.VERSANS_LINKED_PRODUCT_COLORS.family(p, PRODUCTS) : null; }
+  function linkedOptions(kind) { if(isIceNewYorkBracelet(product))return product[kind]||[]; return window.VERSANS_LINKED_PRODUCT_COLORS ? window.VERSANS_LINKED_PRODUCT_COLORS.options(product, PRODUCTS, kind) : (product[kind] || []); }
   function syncLinkedColor() {
     var family=linkedFamily(product);
     if (!family || !family.current || !family.kind) return;
@@ -81,6 +81,12 @@
     if (family.kind==='necklaces') selectedNecklaceId=family.current.ownOptionId;
   }
   syncLinkedColor();
+  if(isIceNewYorkBracelet(product)){var ice=iceIdentity(product);selectedNecklaceId=ice[0];selectedColorId=ice[1];var iceLength=findOption(product.sizes,params.get('size'));if(iceLength&&iceLength.inStock!==false)selectedSizeId=iceLength.id;}
+  // Material is a separate catalog SKU, never a paid box or synthetic cart option.
+  if (classicCurbIdentity(product)) {
+    var curbLength = findOption(product.sizes, params.get('size'));
+    if (curbLength && curbLength.inStock !== false && !unavailableCombination(curbLength.id, selectedColorId)) selectedSizeId = curbLength.id;
+  }
   if (product) recordProductActivity('view', product);
   window.addEventListener('versans:cookie-consent',function(e){if(e.detail.analytics&&product)recordProductActivity('view',product);});
 
@@ -349,8 +355,103 @@
     }
     return '';
   }
+  function iceIdentity(p) {
+    var ids = {'ice-new-york-cz-bracelet-silver-352':['silver','14mm'],'ice-new-york-cz-bracelet-gold-353':['gold','14mm'],'ice-new-york-cz-bracelet-silver-8mm-354':['silver','8mm'],'ice-new-york-cz-bracelet-gold-8mm-355':['gold','8mm']};
+    return p && Object.prototype.hasOwnProperty.call(ids,p.id) ? ids[p.id] : null;
+  }
+  function switchIceBracelet(metal,width) {
+    var target=PRODUCTS.find(function(p){var i=iceIdentity(p);return i&&i[0]===metal&&i[1]===width&&p.hidden!==true;});
+    if (!target || target.inStock===false) {toast('האפשרות הזאת אזלה מהמלאי');return;}
+    if (target.id===product.id) return;
+    if(params.get('edit')==='1'){toast('כדי לערוך דגם אחר, פתחו את המוצר המתאים באדמין');return;}
+    var m=findOption(target.necklaces,metal),w=findOption(target.colors,width);
+    if(!m||!w||m.inStock===false||w.inStock===false){toast('האפשרות הזאת אזלה מהמלאי');return;}
+    product=target;selectedNecklaceId=metal;selectedColorId=width;
+    var length=findOption(product.sizes,selectedSizeId);
+    if(!length||length.inStock===false)selectedSizeId=null;
+    activeImageIndex=0;
+    try{var url=new URL(productPath(product),window.location.origin);var prior=new URLSearchParams(window.location.search);['id','color','metal','width','size'].forEach(function(k){prior.delete(k);});prior.forEach(function(v,k){url.searchParams.append(k,v);});if(selectedSizeId)url.searchParams.set('size',selectedSizeId);window.history.replaceState(window.history.state,'',url.pathname+url.search+window.location.hash);}catch(e){}
+    renderProduct();if(galleryImages().length)showGalleryImage(0);recordProductActivity('view',product);
+    window.dispatchEvent(new CustomEvent('versans:clover-product-changed',{detail:{product:product}}));
+    window.dispatchEvent(new CustomEvent('versans:product-changed',{detail:{product:product}}));
+  }
   function isIceNewYorkBracelet(p) {
-    return !!p && /^(ice-new-york-cz-bracelet-silver-352|ice-new-york-cz-bracelet-gold-353)$/.test(String(p.id || ''));
+    return !!iceIdentity(p);
+  }
+  function classicCurbIdentity(p) {
+    var identities = {
+      'classic-cuban-5mm-bracelet-silver-292': {material:'sterling', metal:'silver'},
+      'classic-cuban-5mm-bracelet-gold-293': {material:'sterling', metal:'gold'},
+      'classic-curb-bracelet-silver-350': {material:'steel', metal:'silver'},
+      'classic-curb-bracelet-gold-351': {material:'steel', metal:'gold'}
+    };
+    return p && Object.prototype.hasOwnProperty.call(identities,p.id) ? identities[p.id] : null;
+  }
+  function classicCurbTarget(material, metal) {
+    return PRODUCTS.find(function(p){var v=classicCurbIdentity(p);return v && v.material===material && v.metal===metal && p.hidden!==true;}) || null;
+  }
+  function classicCurbAvailable(target) {
+    if (!target || target.hidden===true || target.inStock===false) return false;
+    var identity=classicCurbIdentity(target);
+    if(!identity)return false;
+    var option=findOption(identity.material==='steel'?target.necklaces:target.colors,identity.metal);
+    return !!option && option.inStock!==false;
+  }
+  function switchClassicCurb(material, metal) {
+    var current=classicCurbIdentity(product);
+    if(!current)return;
+    if(current.material===material && current.metal===metal)return;
+    if(params.get('edit')==='1'){toast('כדי לערוך גרסה אחרת, פתחו את המוצר המתאים באדמין');return;}
+    var target=classicCurbTarget(material,metal);
+    if(!classicCurbAvailable(target)){toast('האפשרות הזאת אינה זמינה כרגע');return;}
+    // Switch to the actual destination SKU in memory, like the clover family.
+    // No document navigation: preserve the scroll position and compatible choices.
+    function valid(list, id) {
+      var option = findOption(list, id);
+      return option && option.inStock !== false ? option.id : null;
+    }
+    var width = material === 'steel' ? (current.material === 'steel' ? selectedColorId : '5mm') : metal;
+    var nextColor = valid(target.colors, width) || valid(target.colors, target.defaultColorId);
+    var nextSize = valid(target.sizes, selectedSizeId);
+    product = target;
+    selectedColorId = nextColor;
+    selectedNecklaceId = material === 'steel' ? valid(product.necklaces, metal) : null;
+    selectedSizeId = nextSize;
+    selectedBoxId = valid(product.boxes, selectedBoxId);
+    if (unavailableCombination(selectedSizeId, selectedColorId)) selectedSizeId = null;
+    var packaging = selectedPackaging();
+    if (!packaging || packaging.inStock === false) selectedPackagingId = null;
+    if (unavailableNoticeTimer) { clearTimeout(unavailableNoticeTimer); unavailableNoticeTimer = null; }
+    activeImageIndex = 0;
+    var route = new URL(productPath(product), window.location.origin);
+    var oldParams = new URLSearchParams(window.location.search);
+    ['id','color','size','metal','material'].forEach(function(key){oldParams.delete(key);});
+    oldParams.forEach(function(value,key){if(!route.searchParams.has(key))route.searchParams.append(key,value);});
+    if (material === 'steel' && selectedColorId) route.searchParams.set('color', selectedColorId);
+    if (selectedSizeId) route.searchParams.set('size', selectedSizeId);
+    params = new URLSearchParams(route.search);
+    try { window.history.replaceState(window.history.state, '', route.pathname + route.search + window.location.hash); } catch(e) {}
+    renderProduct();
+    if (galleryImages().length) showGalleryImage(0);
+    if (material === 'steel') updateVariantImageFromSelections();
+    recordProductActivity('view', product);
+    window.dispatchEvent(new CustomEvent('versans:clover-product-changed', {detail:{product:product}}));
+    window.dispatchEvent(new CustomEvent('versans:product-changed', {detail:{product:product}}));
+  }
+  function renderClassicCurbMaterial() {
+    var block=$('#classicCurbMaterialBlock'), wrap=$('#classicCurbMaterialOptions');
+    if(!block||!wrap)return;
+    var current=classicCurbIdentity(product);
+    block.hidden=!current;
+    if(!current){wrap.innerHTML='';return;}
+    var labels={steel:'Premium Stainless Steel',sterling:'925 Sterling Silver'};
+    var status=$('#classicCurbMaterialStatus');
+    if(status)status.textContent=labels[current.material];
+    wrap.innerHTML=['steel','sterling'].map(function(material){
+      var selected=material===current.material;
+      var disabled=!selected&&(!classicCurbAvailable(classicCurbTarget(material,current.metal))||params.get('edit')==='1');
+      return '<button type="button" class="product-size-choice vs-curb-material-choice'+(selected?' is-selected':'')+'" data-curb-material="'+material+'" aria-pressed="'+selected+'"'+(disabled?' disabled':'')+'><span class="product-size-choice__label">'+labels[material]+'</span></button>';
+    }).join('');
   }
   function isClassicCubanBracelet(p) {
     return !!p && /^(product-292|product-293)$/.test(String(p.slug || ''));
@@ -1746,6 +1847,7 @@ async function uploadProductPhoto(blob, meta) {
       outerId + '|' + shapeId + '|' + centerColorId,
       outerId + '|' + shapeId
     ];
+    if (classicCurbIdentity(product) && classicCurbIdentity(product).material==='steel') keys.push(shapeId+'|'+centerColorId);
     var src = '';
     for (var i = 0; i < keys.length; i++) {
       if (product.variantImages[keys[i]]) { src = product.variantImages[keys[i]]; break; }
@@ -1758,7 +1860,7 @@ async function uploadProductPhoto(blob, meta) {
   }
 
   function updateOptionSteps() {
-    var ids = ['necklaceBlock', 'boxBlock', 'classicTennisMetalBlock', 'sizeBlock', 'colorBlock', 'customNameBlock', 'customPhotoBlock', 'giftPackagingBlock', 'requiredCompanionBlock'];
+    var ids = ['necklaceBlock', 'boxBlock', 'classicTennisMetalBlock', 'classicCurbMaterialBlock', 'sizeBlock', 'colorBlock', 'customNameBlock', 'customPhotoBlock', 'giftPackagingBlock', 'requiredCompanionBlock'];
     var step = 1;
     ids.forEach(function (id) {
       var block = $('#' + id);
@@ -2123,6 +2225,7 @@ async function uploadProductPhoto(blob, meta) {
     arrangeProduct20CompactOptions();
     arrangeProduct15CompactOptions();
     renderClassicTennisMetal();
+    renderClassicCurbMaterial();
     renderCustomName();
     renderCustomPhoto();
     renderGiftPackaging();
@@ -2171,6 +2274,9 @@ async function uploadProductPhoto(blob, meta) {
   }
 
   function selectNecklace(optionId) {
+    if(isIceNewYorkBracelet(product)){var o=findOption(product.necklaces,optionId);if(o&&o.inStock!==false)switchIceBracelet(optionId,iceIdentity(product)[1]);return;}
+    var curb=classicCurbIdentity(product);
+    if(curb && curb.material==='steel' && /^(silver|gold)$/.test(optionId)){switchClassicCurb(curb.material,optionId);return;}
     if(handleLinkedOption('necklaces',optionId))return;
     var option = findOption(product.necklaces, optionId);
     if (option && option.inStock === false) { toast('האפשרות הזאת אזלה מהמלאי'); return; }
@@ -2224,6 +2330,9 @@ async function uploadProductPhoto(blob, meta) {
   }
 
   function selectColor(optionId) {
+    if(isIceNewYorkBracelet(product)){var o=findOption(product.colors,optionId);if(o&&o.inStock!==false)switchIceBracelet(iceIdentity(product)[0],optionId);return;}
+    var curb=classicCurbIdentity(product);
+    if(curb && curb.material==='sterling' && /^(silver|gold)$/.test(optionId)){switchClassicCurb(curb.material,optionId);return;}
     if(handleLinkedOption('colors',optionId))return;
     var option = findOption(product.colors, optionId);
     if (option && option.inStock === false) { toast('האפשרות הזאת אזלה מהמלאי'); return; }
@@ -2700,6 +2809,7 @@ async function uploadProductPhoto(blob, meta) {
     }
 
     renderOptions();
+    if(classicCurbIdentity(product) && classicCurbIdentity(product).material==='steel' && params.has('color')) updateVariantImageFromSelections();
     // The same stock badges and disabled controls apply to every category's
     // option renderer (including the 3-stone table and swatch layouts).
     [['data-size',product.sizes],['data-color',linkedOptions('colors')],['data-necklace',linkedOptions('necklaces')],['data-box',product.boxes]].forEach(function(group) {
@@ -2773,6 +2883,8 @@ async function uploadProductPhoto(blob, meta) {
 
 
   document.addEventListener('click', function (e) {
+    var curbMaterialButton=e.target.closest('[data-curb-material]');
+    if(curbMaterialButton){var curb=classicCurbIdentity(product);if(curb&&!curbMaterialButton.disabled)switchClassicCurb(curbMaterialButton.getAttribute('data-curb-material'),curb.metal);return;}
     var classicMetalButton = e.target.closest('[data-classic-tennis-metal]');
     if (classicMetalButton) { switchClassicTennisMetal(classicMetalButton.getAttribute('data-classic-tennis-metal')); return; }
     var necklaceButton = e.target.closest('[data-necklace]');
