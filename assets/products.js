@@ -7434,13 +7434,7 @@ var PRODUCTS = [
       "images/products/product-94/product-94-7.png",
       "images/products/product-94/product-94-8.png",
       "images/products/product-94/product-94-9.png",
-      "images/products/product-94/product-94-10.png",
-      "images/products/product-94/product-94-11.png",
-      "images/products/product-94/product-94-12.png",
-      "images/products/product-94/product-94-13.png",
-      "images/products/product-94/product-94-14.png",
-      "images/products/product-94/product-94-15.png",
-      "images/products/product-94/product-94-16.png"
+      "images/products/product-94/product-94-10.png"
     ],
     "price": 219.9,
     "title": {
@@ -7524,8 +7518,8 @@ var PRODUCTS = [
       ]
     },
     "afterText": {
-      "he": "הגלריה כוללת כעת 12 וריאנטים, תמונות תצוגה, ותמונות להמחשת המראה על הגוף.",
-      "en": "The gallery now includes 12 variants, showcase photos, and wear-reference images."
+      "he": "הגלריה כוללת את כל ששת הווריאנטים, תמונת hover קבוצתית, תמונות תצוגה, ותמונת יד להמחשת המראה על הגוף.",
+      "en": "The gallery includes all six variants, a shared hover image, showcase photos, and an on-wrist image for wear reference."
     },
     "deliveryBusinessDays": {
       "min": 9,
@@ -7599,70 +7593,9 @@ var PRODUCTS = [
         },
         "swatch": "#F5F5F5",
         "image": "images/products/product-94/product-94-6.png"
-      },
-      {
-        "id": "gold-pink",
-        "addPrice": 0,
-        "label": {
-          "he": "ורוד זהב",
-          "en": "Gold Pink"
-        },
-        "swatch": "linear-gradient(135deg,#d6af37 0 50%,#F3A4C4 50% 100%)",
-        "image": "images/products/product-94/product-94-11.png"
-      },
-      {
-        "id": "gold-green",
-        "addPrice": 0,
-        "label": {
-          "he": "ירוק זהב",
-          "en": "Gold Green"
-        },
-        "swatch": "linear-gradient(135deg,#d6af37 0 50%,#138A5B 50% 100%)",
-        "image": "images/products/product-94/product-94-12.png"
-      },
-      {
-        "id": "gold-white",
-        "addPrice": 0,
-        "label": {
-          "he": "לבן זהב",
-          "en": "Gold White"
-        },
-        "swatch": "linear-gradient(135deg,#d6af37 0 50%,#F5F5F5 50% 100%)",
-        "image": "images/products/product-94/product-94-13.png"
-      },
-      {
-        "id": "gold-red",
-        "addPrice": 0,
-        "label": {
-          "he": "אדום זהב",
-          "en": "Gold Red"
-        },
-        "swatch": "linear-gradient(135deg,#d6af37 0 50%,#8B1E1E 50% 100%)",
-        "image": "images/products/product-94/product-94-14.png"
-      },
-      {
-        "id": "silver-red",
-        "addPrice": 0,
-        "label": {
-          "he": "אדום כסף",
-          "en": "Silver Red"
-        },
-        "swatch": "linear-gradient(135deg,#C8CDD3 0 50%,#8B1E1E 50% 100%)",
-        "image": "images/products/product-94/product-94-15.png"
-      },
-      {
-        "id": "gold-blue",
-        "addPrice": 0,
-        "label": {
-          "he": "כחול זהב",
-          "en": "Gold Blue"
-        },
-        "swatch": "linear-gradient(135deg,#d6af37 0 50%,#22A8E8 50% 100%)",
-        "image": "images/products/product-94/product-94-16.png"
       }
     ],
-    "defaultColorId": "blue",
-    "sourceUrl": "https://he.aliexpress.com/item/1005012820322865.html?invitationCode=TGIrRUd4UEhwemVqdWpMV0JPY0M0SzFWUUhSM280eEd3ZjliaTJtY2FqS2VQemFTZUJrNWVWT0s1MU1hdTAyWg&srcSns=sns_Copy&spreadType=socialShare&social_params=6000526887264&bizType=ProductDetail&spreadCode=TGIrRUd4UEhwemVqdWpMV0JPY0M0SzFWUUhSM280eEd3ZjliaTJtY2FqS2VQemFTZUJrNWVWT0s1MU1hdTAyWg&aff_fcid=c5990a4ff676431daf6f2d1bf5cddc54-1796383540923-04358-_c2uOGocv&tt=MG&aff_fsk=_c2uOGocv&aff_platform=default&sk=_c2uOGocv&aff_trace_key=c5990a4ff676431daf6f2d1bf5cddc54-1796383540923-04358-_c2uOGocv&shareId=6000526887264&businessType=ProductDetail&platform=AE&terminal_id=b8027be531734de2a44cc27f8e27b306&afSmartRedirect=y&gatewayAdapt=glo2isr"
+    "defaultColorId": "blue"
   },
   {
     "id": "flora-tennis-bracelet-pink-95",
@@ -7699,13 +7632,7 @@ var PRODUCTS = [
       "images/products/product-95/product-95-7.png",
       "images/products/product-95/product-95-8.png",
       "images/products/product-95/product-95-9.png",
-      "images/products/product-95/product-95-10.png",
-      "images/products/product-95/product-95-11.png",
-      "images/products/product-95/product-95-12.png",
-      "images/products/product-95/product-95-13.png",
-      "images/products/product-95/product-95-14.png",
-      "images/products/product-95/product-95-15.png",
-      "images/products/product-95/product-95-16.png"
+      "images/products/product-95/product-95-10.png"
     ],
     "price": 219.9,
     "title": {
@@ -7789,8 +7716,8 @@ var PRODUCTS = [
       ]
     },
     "afterText": {
-      "he": "הגלריה כוללת כעת 12 וריאנטים, תמונות תצוגה, ותמונות להמחשת המראה על הגוף.",
-      "en": "The gallery now includes 12 variants, showcase photos, and wear-reference images."
+      "he": "הגלריה כוללת את כל ששת הווריאנטים, תמונת hover קבוצתית, תמונות תצוגה, ותמונת יד להמחשת המראה על הגוף.",
+      "en": "The gallery includes all six variants, a shared hover image, showcase photos, and an on-wrist image for wear reference."
     },
     "deliveryBusinessDays": {
       "min": 9,
@@ -7864,70 +7791,9 @@ var PRODUCTS = [
         },
         "swatch": "#F5F5F5",
         "image": "images/products/product-95/product-95-6.png"
-      },
-      {
-        "id": "gold-pink",
-        "addPrice": 0,
-        "label": {
-          "he": "ורוד זהב",
-          "en": "Gold Pink"
-        },
-        "swatch": "linear-gradient(135deg,#d6af37 0 50%,#F3A4C4 50% 100%)",
-        "image": "images/products/product-95/product-95-11.png"
-      },
-      {
-        "id": "gold-green",
-        "addPrice": 0,
-        "label": {
-          "he": "ירוק זהב",
-          "en": "Gold Green"
-        },
-        "swatch": "linear-gradient(135deg,#d6af37 0 50%,#138A5B 50% 100%)",
-        "image": "images/products/product-95/product-95-12.png"
-      },
-      {
-        "id": "gold-white",
-        "addPrice": 0,
-        "label": {
-          "he": "לבן זהב",
-          "en": "Gold White"
-        },
-        "swatch": "linear-gradient(135deg,#d6af37 0 50%,#F5F5F5 50% 100%)",
-        "image": "images/products/product-95/product-95-13.png"
-      },
-      {
-        "id": "gold-red",
-        "addPrice": 0,
-        "label": {
-          "he": "אדום זהב",
-          "en": "Gold Red"
-        },
-        "swatch": "linear-gradient(135deg,#d6af37 0 50%,#8B1E1E 50% 100%)",
-        "image": "images/products/product-95/product-95-14.png"
-      },
-      {
-        "id": "silver-red",
-        "addPrice": 0,
-        "label": {
-          "he": "אדום כסף",
-          "en": "Silver Red"
-        },
-        "swatch": "linear-gradient(135deg,#C8CDD3 0 50%,#8B1E1E 50% 100%)",
-        "image": "images/products/product-95/product-95-15.png"
-      },
-      {
-        "id": "gold-blue",
-        "addPrice": 0,
-        "label": {
-          "he": "כחול זהב",
-          "en": "Gold Blue"
-        },
-        "swatch": "linear-gradient(135deg,#d6af37 0 50%,#22A8E8 50% 100%)",
-        "image": "images/products/product-95/product-95-16.png"
       }
     ],
-    "defaultColorId": "pink",
-    "sourceUrl": "https://he.aliexpress.com/item/1005012820322865.html?invitationCode=TGIrRUd4UEhwemVqdWpMV0JPY0M0SzFWUUhSM280eEd3ZjliaTJtY2FqS2VQemFTZUJrNWVWT0s1MU1hdTAyWg&srcSns=sns_Copy&spreadType=socialShare&social_params=6000526887264&bizType=ProductDetail&spreadCode=TGIrRUd4UEhwemVqdWpMV0JPY0M0SzFWUUhSM280eEd3ZjliaTJtY2FqS2VQemFTZUJrNWVWT0s1MU1hdTAyWg&aff_fcid=c5990a4ff676431daf6f2d1bf5cddc54-1796383540923-04358-_c2uOGocv&tt=MG&aff_fsk=_c2uOGocv&aff_platform=default&sk=_c2uOGocv&aff_trace_key=c5990a4ff676431daf6f2d1bf5cddc54-1796383540923-04358-_c2uOGocv&shareId=6000526887264&businessType=ProductDetail&platform=AE&terminal_id=b8027be531734de2a44cc27f8e27b306&afSmartRedirect=y&gatewayAdapt=glo2isr"
+    "defaultColorId": "pink"
   },
   {
     "id": "flora-tennis-bracelet-black-gold-96",
@@ -7964,13 +7830,7 @@ var PRODUCTS = [
       "images/products/product-96/product-96-7.png",
       "images/products/product-96/product-96-8.png",
       "images/products/product-96/product-96-9.png",
-      "images/products/product-96/product-96-10.png",
-      "images/products/product-96/product-96-11.png",
-      "images/products/product-96/product-96-12.png",
-      "images/products/product-96/product-96-13.png",
-      "images/products/product-96/product-96-14.png",
-      "images/products/product-96/product-96-15.png",
-      "images/products/product-96/product-96-16.png"
+      "images/products/product-96/product-96-10.png"
     ],
     "price": 219.9,
     "title": {
@@ -8054,8 +7914,8 @@ var PRODUCTS = [
       ]
     },
     "afterText": {
-      "he": "הגלריה כוללת כעת 12 וריאנטים, תמונות תצוגה, ותמונות להמחשת המראה על הגוף.",
-      "en": "The gallery now includes 12 variants, showcase photos, and wear-reference images."
+      "he": "הגלריה כוללת את כל ששת הווריאנטים, תמונת hover קבוצתית, תמונות תצוגה, ותמונת יד להמחשת המראה על הגוף.",
+      "en": "The gallery includes all six variants, a shared hover image, showcase photos, and an on-wrist image for wear reference."
     },
     "deliveryBusinessDays": {
       "min": 9,
@@ -8129,70 +7989,9 @@ var PRODUCTS = [
         },
         "swatch": "#F5F5F5",
         "image": "images/products/product-96/product-96-6.png"
-      },
-      {
-        "id": "gold-pink",
-        "addPrice": 0,
-        "label": {
-          "he": "ורוד זהב",
-          "en": "Gold Pink"
-        },
-        "swatch": "linear-gradient(135deg,#d6af37 0 50%,#F3A4C4 50% 100%)",
-        "image": "images/products/product-96/product-96-11.png"
-      },
-      {
-        "id": "gold-green",
-        "addPrice": 0,
-        "label": {
-          "he": "ירוק זהב",
-          "en": "Gold Green"
-        },
-        "swatch": "linear-gradient(135deg,#d6af37 0 50%,#138A5B 50% 100%)",
-        "image": "images/products/product-96/product-96-12.png"
-      },
-      {
-        "id": "gold-white",
-        "addPrice": 0,
-        "label": {
-          "he": "לבן זהב",
-          "en": "Gold White"
-        },
-        "swatch": "linear-gradient(135deg,#d6af37 0 50%,#F5F5F5 50% 100%)",
-        "image": "images/products/product-96/product-96-13.png"
-      },
-      {
-        "id": "gold-red",
-        "addPrice": 0,
-        "label": {
-          "he": "אדום זהב",
-          "en": "Gold Red"
-        },
-        "swatch": "linear-gradient(135deg,#d6af37 0 50%,#8B1E1E 50% 100%)",
-        "image": "images/products/product-96/product-96-14.png"
-      },
-      {
-        "id": "silver-red",
-        "addPrice": 0,
-        "label": {
-          "he": "אדום כסף",
-          "en": "Silver Red"
-        },
-        "swatch": "linear-gradient(135deg,#C8CDD3 0 50%,#8B1E1E 50% 100%)",
-        "image": "images/products/product-96/product-96-15.png"
-      },
-      {
-        "id": "gold-blue",
-        "addPrice": 0,
-        "label": {
-          "he": "כחול זהב",
-          "en": "Gold Blue"
-        },
-        "swatch": "linear-gradient(135deg,#d6af37 0 50%,#22A8E8 50% 100%)",
-        "image": "images/products/product-96/product-96-16.png"
       }
     ],
-    "defaultColorId": "gold-black",
-    "sourceUrl": "https://he.aliexpress.com/item/1005012820322865.html?invitationCode=TGIrRUd4UEhwemVqdWpMV0JPY0M0SzFWUUhSM280eEd3ZjliaTJtY2FqS2VQemFTZUJrNWVWT0s1MU1hdTAyWg&srcSns=sns_Copy&spreadType=socialShare&social_params=6000526887264&bizType=ProductDetail&spreadCode=TGIrRUd4UEhwemVqdWpMV0JPY0M0SzFWUUhSM280eEd3ZjliaTJtY2FqS2VQemFTZUJrNWVWT0s1MU1hdTAyWg&aff_fcid=c5990a4ff676431daf6f2d1bf5cddc54-1796383540923-04358-_c2uOGocv&tt=MG&aff_fsk=_c2uOGocv&aff_platform=default&sk=_c2uOGocv&aff_trace_key=c5990a4ff676431daf6f2d1bf5cddc54-1796383540923-04358-_c2uOGocv&shareId=6000526887264&businessType=ProductDetail&platform=AE&terminal_id=b8027be531734de2a44cc27f8e27b306&afSmartRedirect=y&gatewayAdapt=glo2isr"
+    "defaultColorId": "gold-black"
   },
   {
     "id": "flora-tennis-bracelet-green-97",
@@ -8229,13 +8028,7 @@ var PRODUCTS = [
       "images/products/product-97/product-97-7.png",
       "images/products/product-97/product-97-8.png",
       "images/products/product-97/product-97-9.png",
-      "images/products/product-97/product-97-10.png",
-      "images/products/product-97/product-97-11.png",
-      "images/products/product-97/product-97-12.png",
-      "images/products/product-97/product-97-13.png",
-      "images/products/product-97/product-97-14.png",
-      "images/products/product-97/product-97-15.png",
-      "images/products/product-97/product-97-16.png"
+      "images/products/product-97/product-97-10.png"
     ],
     "price": 219.9,
     "title": {
@@ -8319,8 +8112,8 @@ var PRODUCTS = [
       ]
     },
     "afterText": {
-      "he": "הגלריה כוללת כעת 12 וריאנטים, תמונות תצוגה, ותמונות להמחשת המראה על הגוף.",
-      "en": "The gallery now includes 12 variants, showcase photos, and wear-reference images."
+      "he": "הגלריה כוללת את כל ששת הווריאנטים, תמונת hover קבוצתית, תמונות תצוגה, ותמונת יד להמחשת המראה על הגוף.",
+      "en": "The gallery includes all six variants, a shared hover image, showcase photos, and an on-wrist image for wear reference."
     },
     "deliveryBusinessDays": {
       "min": 9,
@@ -8394,70 +8187,9 @@ var PRODUCTS = [
         },
         "swatch": "#F5F5F5",
         "image": "images/products/product-97/product-97-6.png"
-      },
-      {
-        "id": "gold-pink",
-        "addPrice": 0,
-        "label": {
-          "he": "ורוד זהב",
-          "en": "Gold Pink"
-        },
-        "swatch": "linear-gradient(135deg,#d6af37 0 50%,#F3A4C4 50% 100%)",
-        "image": "images/products/product-97/product-97-11.png"
-      },
-      {
-        "id": "gold-green",
-        "addPrice": 0,
-        "label": {
-          "he": "ירוק זהב",
-          "en": "Gold Green"
-        },
-        "swatch": "linear-gradient(135deg,#d6af37 0 50%,#138A5B 50% 100%)",
-        "image": "images/products/product-97/product-97-12.png"
-      },
-      {
-        "id": "gold-white",
-        "addPrice": 0,
-        "label": {
-          "he": "לבן זהב",
-          "en": "Gold White"
-        },
-        "swatch": "linear-gradient(135deg,#d6af37 0 50%,#F5F5F5 50% 100%)",
-        "image": "images/products/product-97/product-97-13.png"
-      },
-      {
-        "id": "gold-red",
-        "addPrice": 0,
-        "label": {
-          "he": "אדום זהב",
-          "en": "Gold Red"
-        },
-        "swatch": "linear-gradient(135deg,#d6af37 0 50%,#8B1E1E 50% 100%)",
-        "image": "images/products/product-97/product-97-14.png"
-      },
-      {
-        "id": "silver-red",
-        "addPrice": 0,
-        "label": {
-          "he": "אדום כסף",
-          "en": "Silver Red"
-        },
-        "swatch": "linear-gradient(135deg,#C8CDD3 0 50%,#8B1E1E 50% 100%)",
-        "image": "images/products/product-97/product-97-15.png"
-      },
-      {
-        "id": "gold-blue",
-        "addPrice": 0,
-        "label": {
-          "he": "כחול זהב",
-          "en": "Gold Blue"
-        },
-        "swatch": "linear-gradient(135deg,#d6af37 0 50%,#22A8E8 50% 100%)",
-        "image": "images/products/product-97/product-97-16.png"
       }
     ],
-    "defaultColorId": "green",
-    "sourceUrl": "https://he.aliexpress.com/item/1005012820322865.html?invitationCode=TGIrRUd4UEhwemVqdWpMV0JPY0M0SzFWUUhSM280eEd3ZjliaTJtY2FqS2VQemFTZUJrNWVWT0s1MU1hdTAyWg&srcSns=sns_Copy&spreadType=socialShare&social_params=6000526887264&bizType=ProductDetail&spreadCode=TGIrRUd4UEhwemVqdWpMV0JPY0M0SzFWUUhSM280eEd3ZjliaTJtY2FqS2VQemFTZUJrNWVWT0s1MU1hdTAyWg&aff_fcid=c5990a4ff676431daf6f2d1bf5cddc54-1796383540923-04358-_c2uOGocv&tt=MG&aff_fsk=_c2uOGocv&aff_platform=default&sk=_c2uOGocv&aff_trace_key=c5990a4ff676431daf6f2d1bf5cddc54-1796383540923-04358-_c2uOGocv&shareId=6000526887264&businessType=ProductDetail&platform=AE&terminal_id=b8027be531734de2a44cc27f8e27b306&afSmartRedirect=y&gatewayAdapt=glo2isr"
+    "defaultColorId": "green"
   },
   {
     "id": "flora-tennis-bracelet-black-silver-98",
@@ -8494,13 +8226,7 @@ var PRODUCTS = [
       "images/products/product-98/product-98-7.png",
       "images/products/product-98/product-98-8.png",
       "images/products/product-98/product-98-9.png",
-      "images/products/product-98/product-98-10.png",
-      "images/products/product-98/product-98-11.png",
-      "images/products/product-98/product-98-12.png",
-      "images/products/product-98/product-98-13.png",
-      "images/products/product-98/product-98-14.png",
-      "images/products/product-98/product-98-15.png",
-      "images/products/product-98/product-98-16.png"
+      "images/products/product-98/product-98-10.png"
     ],
     "price": 219.9,
     "title": {
@@ -8584,8 +8310,8 @@ var PRODUCTS = [
       ]
     },
     "afterText": {
-      "he": "הגלריה כוללת כעת 12 וריאנטים, תמונות תצוגה, ותמונות להמחשת המראה על הגוף.",
-      "en": "The gallery now includes 12 variants, showcase photos, and wear-reference images."
+      "he": "הגלריה כוללת את כל ששת הווריאנטים, תמונת hover קבוצתית, תמונות תצוגה, ותמונת יד להמחשת המראה על הגוף.",
+      "en": "The gallery includes all six variants, a shared hover image, showcase photos, and an on-wrist image for wear reference."
     },
     "deliveryBusinessDays": {
       "min": 9,
@@ -8659,70 +8385,9 @@ var PRODUCTS = [
         },
         "swatch": "#F5F5F5",
         "image": "images/products/product-98/product-98-6.png"
-      },
-      {
-        "id": "gold-pink",
-        "addPrice": 0,
-        "label": {
-          "he": "ורוד זהב",
-          "en": "Gold Pink"
-        },
-        "swatch": "linear-gradient(135deg,#d6af37 0 50%,#F3A4C4 50% 100%)",
-        "image": "images/products/product-98/product-98-11.png"
-      },
-      {
-        "id": "gold-green",
-        "addPrice": 0,
-        "label": {
-          "he": "ירוק זהב",
-          "en": "Gold Green"
-        },
-        "swatch": "linear-gradient(135deg,#d6af37 0 50%,#138A5B 50% 100%)",
-        "image": "images/products/product-98/product-98-12.png"
-      },
-      {
-        "id": "gold-white",
-        "addPrice": 0,
-        "label": {
-          "he": "לבן זהב",
-          "en": "Gold White"
-        },
-        "swatch": "linear-gradient(135deg,#d6af37 0 50%,#F5F5F5 50% 100%)",
-        "image": "images/products/product-98/product-98-13.png"
-      },
-      {
-        "id": "gold-red",
-        "addPrice": 0,
-        "label": {
-          "he": "אדום זהב",
-          "en": "Gold Red"
-        },
-        "swatch": "linear-gradient(135deg,#d6af37 0 50%,#8B1E1E 50% 100%)",
-        "image": "images/products/product-98/product-98-14.png"
-      },
-      {
-        "id": "silver-red",
-        "addPrice": 0,
-        "label": {
-          "he": "אדום כסף",
-          "en": "Silver Red"
-        },
-        "swatch": "linear-gradient(135deg,#C8CDD3 0 50%,#8B1E1E 50% 100%)",
-        "image": "images/products/product-98/product-98-15.png"
-      },
-      {
-        "id": "gold-blue",
-        "addPrice": 0,
-        "label": {
-          "he": "כחול זהב",
-          "en": "Gold Blue"
-        },
-        "swatch": "linear-gradient(135deg,#d6af37 0 50%,#22A8E8 50% 100%)",
-        "image": "images/products/product-98/product-98-16.png"
       }
     ],
-    "defaultColorId": "black",
-    "sourceUrl": "https://he.aliexpress.com/item/1005012820322865.html?invitationCode=TGIrRUd4UEhwemVqdWpMV0JPY0M0SzFWUUhSM280eEd3ZjliaTJtY2FqS2VQemFTZUJrNWVWT0s1MU1hdTAyWg&srcSns=sns_Copy&spreadType=socialShare&social_params=6000526887264&bizType=ProductDetail&spreadCode=TGIrRUd4UEhwemVqdWpMV0JPY0M0SzFWUUhSM280eEd3ZjliaTJtY2FqS2VQemFTZUJrNWVWT0s1MU1hdTAyWg&aff_fcid=c5990a4ff676431daf6f2d1bf5cddc54-1796383540923-04358-_c2uOGocv&tt=MG&aff_fsk=_c2uOGocv&aff_platform=default&sk=_c2uOGocv&aff_trace_key=c5990a4ff676431daf6f2d1bf5cddc54-1796383540923-04358-_c2uOGocv&shareId=6000526887264&businessType=ProductDetail&platform=AE&terminal_id=b8027be531734de2a44cc27f8e27b306&afSmartRedirect=y&gatewayAdapt=glo2isr"
+    "defaultColorId": "black"
   },
   {
     "id": "flora-tennis-bracelet-white-99",
@@ -8759,13 +8424,7 @@ var PRODUCTS = [
       "images/products/product-99/product-99-7.png",
       "images/products/product-99/product-99-8.png",
       "images/products/product-99/product-99-9.png",
-      "images/products/product-99/product-99-10.png",
-      "images/products/product-99/product-99-11.png",
-      "images/products/product-99/product-99-12.png",
-      "images/products/product-99/product-99-13.png",
-      "images/products/product-99/product-99-14.png",
-      "images/products/product-99/product-99-15.png",
-      "images/products/product-99/product-99-16.png"
+      "images/products/product-99/product-99-10.png"
     ],
     "price": 219.9,
     "title": {
@@ -8849,8 +8508,8 @@ var PRODUCTS = [
       ]
     },
     "afterText": {
-      "he": "הגלריה כוללת כעת 12 וריאנטים, תמונות תצוגה, ותמונות להמחשת המראה על הגוף.",
-      "en": "The gallery now includes 12 variants, showcase photos, and wear-reference images."
+      "he": "הגלריה כוללת את כל ששת הווריאנטים, תמונת hover קבוצתית, תמונות תצוגה, ותמונת יד להמחשת המראה על הגוף.",
+      "en": "The gallery includes all six variants, a shared hover image, showcase photos, and an on-wrist image for wear reference."
     },
     "deliveryBusinessDays": {
       "min": 9,
@@ -8924,1660 +8583,9 @@ var PRODUCTS = [
         },
         "swatch": "#F5F5F5",
         "image": "images/products/product-99/product-99-1.png"
-      },
-      {
-        "id": "gold-pink",
-        "addPrice": 0,
-        "label": {
-          "he": "ורוד זהב",
-          "en": "Gold Pink"
-        },
-        "swatch": "linear-gradient(135deg,#d6af37 0 50%,#F3A4C4 50% 100%)",
-        "image": "images/products/product-99/product-99-11.png"
-      },
-      {
-        "id": "gold-green",
-        "addPrice": 0,
-        "label": {
-          "he": "ירוק זהב",
-          "en": "Gold Green"
-        },
-        "swatch": "linear-gradient(135deg,#d6af37 0 50%,#138A5B 50% 100%)",
-        "image": "images/products/product-99/product-99-12.png"
-      },
-      {
-        "id": "gold-white",
-        "addPrice": 0,
-        "label": {
-          "he": "לבן זהב",
-          "en": "Gold White"
-        },
-        "swatch": "linear-gradient(135deg,#d6af37 0 50%,#F5F5F5 50% 100%)",
-        "image": "images/products/product-99/product-99-13.png"
-      },
-      {
-        "id": "gold-red",
-        "addPrice": 0,
-        "label": {
-          "he": "אדום זהב",
-          "en": "Gold Red"
-        },
-        "swatch": "linear-gradient(135deg,#d6af37 0 50%,#8B1E1E 50% 100%)",
-        "image": "images/products/product-99/product-99-14.png"
-      },
-      {
-        "id": "silver-red",
-        "addPrice": 0,
-        "label": {
-          "he": "אדום כסף",
-          "en": "Silver Red"
-        },
-        "swatch": "linear-gradient(135deg,#C8CDD3 0 50%,#8B1E1E 50% 100%)",
-        "image": "images/products/product-99/product-99-15.png"
-      },
-      {
-        "id": "gold-blue",
-        "addPrice": 0,
-        "label": {
-          "he": "כחול זהב",
-          "en": "Gold Blue"
-        },
-        "swatch": "linear-gradient(135deg,#d6af37 0 50%,#22A8E8 50% 100%)",
-        "image": "images/products/product-99/product-99-16.png"
       }
     ],
-    "defaultColorId": "white",
-    "sourceUrl": "https://he.aliexpress.com/item/1005012820322865.html?invitationCode=TGIrRUd4UEhwemVqdWpMV0JPY0M0SzFWUUhSM280eEd3ZjliaTJtY2FqS2VQemFTZUJrNWVWT0s1MU1hdTAyWg&srcSns=sns_Copy&spreadType=socialShare&social_params=6000526887264&bizType=ProductDetail&spreadCode=TGIrRUd4UEhwemVqdWpMV0JPY0M0SzFWUUhSM280eEd3ZjliaTJtY2FqS2VQemFTZUJrNWVWT0s1MU1hdTAyWg&aff_fcid=c5990a4ff676431daf6f2d1bf5cddc54-1796383540923-04358-_c2uOGocv&tt=MG&aff_fsk=_c2uOGocv&aff_platform=default&sk=_c2uOGocv&aff_trace_key=c5990a4ff676431daf6f2d1bf5cddc54-1796383540923-04358-_c2uOGocv&shareId=6000526887264&businessType=ProductDetail&platform=AE&terminal_id=b8027be531734de2a44cc27f8e27b306&afSmartRedirect=y&gatewayAdapt=glo2isr"
-  },
-  {
-    "id": "flora-tennis-bracelet-gold-pink-294",
-    "slug": "product-294",
-    "urlSlug": "flora-tennis-bracelet-gold-pink",
-    "sku": "KW-BR-294",
-    "category": "bracelets",
-    "categories": [
-      "bracelets",
-      "bracelets-men",
-      "bracelets-women"
-    ],
-    "badge": null,
-    "hoverImage": "images/products/product-294/product-294-hover.png",
-    "collectionMedia": {
-      "women": {
-        "image": "images/products/product-294/product-294-11.png",
-        "hoverImage": "images/products/product-294/product-294-hover.png"
-      },
-      "men": {
-        "image": "images/products/product-294/product-294-11.png",
-        "hoverImage": "images/products/product-294/product-294-hover.png"
-      }
-    },
-    "cardMode": "view",
-    "hideMessageCard": true,
-    "images": [
-      "images/products/product-294/product-294-11.png",
-      "images/products/product-294/product-294-1.png",
-      "images/products/product-294/product-294-2.png",
-      "images/products/product-294/product-294-3.png",
-      "images/products/product-294/product-294-4.png",
-      "images/products/product-294/product-294-5.png",
-      "images/products/product-294/product-294-6.png",
-      "images/products/product-294/product-294-12.png",
-      "images/products/product-294/product-294-13.png",
-      "images/products/product-294/product-294-14.png",
-      "images/products/product-294/product-294-15.png",
-      "images/products/product-294/product-294-16.png",
-      "images/products/product-294/product-294-7.png",
-      "images/products/product-294/product-294-8.png",
-      "images/products/product-294/product-294-9.png",
-      "images/products/product-294/product-294-10.png"
-    ],
-    "price": 219.9,
-    "title": {
-      "he": "צמיד טניס תלתן - ורוד זהב",
-      "en": "Clover Tennis Bracelet - Gold Pink"
-    },
-    "subtitle": {
-      "he": "צמיד טניס יוניסקס לנשים ולגברים · לבחירה ב־17 או 20 ס״מ · גימור זהב עם מרכז תלתן בצבע ורוד",
-      "en": "Unisex tennis bracelet for women and men · choose 17 or 20 cm · gold finish with a pink clover center"
-    },
-    "sizeHeading": {
-      "he": "בחרו אורך",
-      "en": "Choose length"
-    },
-    "sizes": [
-      {
-        "id": "7in",
-        "addPrice": 0,
-        "priceLabel": {
-          "he": "219.90 ₪",
-          "en": "₪219.90"
-        },
-        "label": {
-          "he": "17 ס״מ",
-          "en": "17 cm"
-        }
-      },
-      {
-        "id": "8in",
-        "addPrice": 0,
-        "priceLabel": {
-          "he": "219.90 ₪",
-          "en": "₪219.90"
-        },
-        "label": {
-          "he": "20 ס״מ",
-          "en": "20 cm"
-        }
-      }
-    ],
-    "cardTitle": {
-      "he": "צמיד טניס תלתן - ורוד זהב",
-      "en": "Clover Tennis Bracelet - Gold Pink"
-    },
-    "cardMessage": {
-      "he": "צמיד טניס תלתן בגימור זהב עם מרכז תלתן בצבע ורוד. מתאים לנשים ולגברים ולשני אורכים לבחירה.",
-      "en": "A premium clover tennis bracelet in a gold finish with a pink clover center. Suitable for women and men with two lengths to choose from."
-    },
-    "signature": {
-      "he": "",
-      "en": ""
-    },
-    "details": {
-      "he": [
-        "צמיד טניס תלתן יוניסקס לנשים ולגברים",
-        "משובץ אבני Cubic Zirconia במראה יוקרתי",
-        "מרכז תלתן בצבע ורוד",
-        "לבחירה באורכים: 17 ס״מ או 20 ס״מ",
-        "סגנון: Hiphop/Rock",
-        "סוג צמיד: Chain & Link Bracelets",
-        "סוג שרשרת: Link Chain",
-        "גוון התכשיט: זהב",
-        "סוג מתכת: Copper",
-        "חומר: Cubic zirconia",
-        "דגם: ICECHARMI-119",
-        "המחיר מתעדכן אוטומטית לפי האורך שנבחר"
-      ],
-      "en": [
-        "Unisex clover tennis bracelet for women and men",
-        "Set with cubic zirconia stones for a luxurious look",
-        "Clover center color: Pink",
-        "Available in 17 cm or 20 cm lengths",
-        "Style: Hiphop/Rock",
-        "Bracelet type: Chain & Link Bracelets",
-        "Chain type: Link Chain",
-        "Jewelry tone: Gold",
-        "Metal type: Copper",
-        "Material: Cubic zirconia",
-        "Model: ICECHARMI-119",
-        "Price updates automatically according to the selected length"
-      ]
-    },
-    "afterText": {
-      "he": "הגלריה כוללת כעת 12 וריאנטים, תמונות תצוגה, ותמונות להמחשת המראה על הגוף.",
-      "en": "The gallery now includes 12 variants, showcase photos, and wear-reference images."
-    },
-    "deliveryBusinessDays": {
-      "min": 9,
-      "max": 14
-    },
-    "colorHeading": {
-      "he": "בחרו צבע",
-      "en": "Choose color"
-    },
-    "colorRequiredText": {
-      "he": "נא לבחור צבע",
-      "en": "Please choose a color"
-    },
-    "colors": [
-      {
-        "id": "blue",
-        "addPrice": 0,
-        "label": {
-          "he": "כחול",
-          "en": "Blue"
-        },
-        "swatch": "#22A8E8",
-        "image": "images/products/product-294/product-294-1.png"
-      },
-      {
-        "id": "pink",
-        "addPrice": 0,
-        "label": {
-          "he": "ורוד",
-          "en": "Pink"
-        },
-        "swatch": "#F3A4C4",
-        "image": "images/products/product-294/product-294-2.png"
-      },
-      {
-        "id": "gold-black",
-        "addPrice": 0,
-        "label": {
-          "he": "זהב/שחור",
-          "en": "Gold/Black"
-        },
-        "swatch": "linear-gradient(135deg,#d6af37 0 50%,#111 50% 100%)",
-        "image": "images/products/product-294/product-294-3.png"
-      },
-      {
-        "id": "green",
-        "addPrice": 0,
-        "label": {
-          "he": "ירוק",
-          "en": "Green"
-        },
-        "swatch": "#138A5B",
-        "image": "images/products/product-294/product-294-4.png"
-      },
-      {
-        "id": "black",
-        "addPrice": 0,
-        "label": {
-          "he": "שחור",
-          "en": "Black"
-        },
-        "swatch": "#111111",
-        "image": "images/products/product-294/product-294-5.png"
-      },
-      {
-        "id": "white",
-        "addPrice": 0,
-        "label": {
-          "he": "לבן",
-          "en": "White"
-        },
-        "swatch": "#F5F5F5",
-        "image": "images/products/product-294/product-294-6.png"
-      },
-      {
-        "id": "gold-pink",
-        "addPrice": 0,
-        "label": {
-          "he": "ורוד זהב",
-          "en": "Gold Pink"
-        },
-        "swatch": "linear-gradient(135deg,#d6af37 0 50%,#F3A4C4 50% 100%)",
-        "image": "images/products/product-294/product-294-11.png"
-      },
-      {
-        "id": "gold-green",
-        "addPrice": 0,
-        "label": {
-          "he": "ירוק זהב",
-          "en": "Gold Green"
-        },
-        "swatch": "linear-gradient(135deg,#d6af37 0 50%,#138A5B 50% 100%)",
-        "image": "images/products/product-294/product-294-12.png"
-      },
-      {
-        "id": "gold-white",
-        "addPrice": 0,
-        "label": {
-          "he": "לבן זהב",
-          "en": "Gold White"
-        },
-        "swatch": "linear-gradient(135deg,#d6af37 0 50%,#F5F5F5 50% 100%)",
-        "image": "images/products/product-294/product-294-13.png"
-      },
-      {
-        "id": "gold-red",
-        "addPrice": 0,
-        "label": {
-          "he": "אדום זהב",
-          "en": "Gold Red"
-        },
-        "swatch": "linear-gradient(135deg,#d6af37 0 50%,#8B1E1E 50% 100%)",
-        "image": "images/products/product-294/product-294-14.png"
-      },
-      {
-        "id": "silver-red",
-        "addPrice": 0,
-        "label": {
-          "he": "אדום כסף",
-          "en": "Silver Red"
-        },
-        "swatch": "linear-gradient(135deg,#C8CDD3 0 50%,#8B1E1E 50% 100%)",
-        "image": "images/products/product-294/product-294-15.png"
-      },
-      {
-        "id": "gold-blue",
-        "addPrice": 0,
-        "label": {
-          "he": "כחול זהב",
-          "en": "Gold Blue"
-        },
-        "swatch": "linear-gradient(135deg,#d6af37 0 50%,#22A8E8 50% 100%)",
-        "image": "images/products/product-294/product-294-16.png"
-      }
-    ],
-    "defaultColorId": "gold-pink",
-    "sourceUrl": "https://he.aliexpress.com/item/1005007435716827.html?invitationCode=TGIrRUd4UEhwemVtd3IzMVp2RTMrNjFWUUhSM280eEd3ZjliaTJtY2FqS2VQemFTZUJrNWVWT0s1MU1hdTAyWg&srcSns=sns_Copy&spreadType=socialShare&social_params=6000526775871&bizType=ProductDetail&spreadCode=TGIrRUd4UEhwemVtd3IzMVp2RTMrNjFWUUhSM280eEd3ZjliaTJtY2FqS2VQemFTZUJrNWVWT0s1MU1hdTAyWg&aff_fcid=d1f6b0b4fa6241959d68e71f3a63c77a-1796383886884-01643-_c3pGaXy9&tt=MG&aff_fsk=_c3pGaXy9&aff_platform=default&sk=_c3pGaXy9&aff_trace_key=d1f6b0b4fa6241959d68e71f3a63c77a-1796383886884-01643-_c3pGaXy9&shareId=6000526775871&businessType=ProductDetail&platform=AE&terminal_id=b8027be531734de2a44cc27f8e27b306&afSmartRedirect=y&gatewayAdapt=glo2isr"
-  },
-  {
-    "id": "flora-tennis-bracelet-gold-green-295",
-    "slug": "product-295",
-    "urlSlug": "flora-tennis-bracelet-gold-green",
-    "sku": "KW-BR-295",
-    "category": "bracelets",
-    "categories": [
-      "bracelets",
-      "bracelets-men",
-      "bracelets-women"
-    ],
-    "badge": null,
-    "hoverImage": "images/products/product-295/product-295-hover.png",
-    "collectionMedia": {
-      "women": {
-        "image": "images/products/product-295/product-295-12.png",
-        "hoverImage": "images/products/product-295/product-295-hover.png"
-      },
-      "men": {
-        "image": "images/products/product-295/product-295-12.png",
-        "hoverImage": "images/products/product-295/product-295-hover.png"
-      }
-    },
-    "cardMode": "view",
-    "hideMessageCard": true,
-    "images": [
-      "images/products/product-295/product-295-12.png",
-      "images/products/product-295/product-295-1.png",
-      "images/products/product-295/product-295-2.png",
-      "images/products/product-295/product-295-3.png",
-      "images/products/product-295/product-295-4.png",
-      "images/products/product-295/product-295-5.png",
-      "images/products/product-295/product-295-6.png",
-      "images/products/product-295/product-295-11.png",
-      "images/products/product-295/product-295-13.png",
-      "images/products/product-295/product-295-14.png",
-      "images/products/product-295/product-295-15.png",
-      "images/products/product-295/product-295-16.png",
-      "images/products/product-295/product-295-7.png",
-      "images/products/product-295/product-295-8.png",
-      "images/products/product-295/product-295-9.png",
-      "images/products/product-295/product-295-10.png"
-    ],
-    "price": 219.9,
-    "title": {
-      "he": "צמיד טניס תלתן - ירוק זהב",
-      "en": "Clover Tennis Bracelet - Gold Green"
-    },
-    "subtitle": {
-      "he": "צמיד טניס יוניסקס לנשים ולגברים · לבחירה ב־17 או 20 ס״מ · גימור זהב עם מרכז תלתן בצבע ירוק",
-      "en": "Unisex tennis bracelet for women and men · choose 17 or 20 cm · gold finish with a green clover center"
-    },
-    "sizeHeading": {
-      "he": "בחרו אורך",
-      "en": "Choose length"
-    },
-    "sizes": [
-      {
-        "id": "7in",
-        "addPrice": 0,
-        "priceLabel": {
-          "he": "219.90 ₪",
-          "en": "₪219.90"
-        },
-        "label": {
-          "he": "17 ס״מ",
-          "en": "17 cm"
-        }
-      },
-      {
-        "id": "8in",
-        "addPrice": 0,
-        "priceLabel": {
-          "he": "219.90 ₪",
-          "en": "₪219.90"
-        },
-        "label": {
-          "he": "20 ס״מ",
-          "en": "20 cm"
-        }
-      }
-    ],
-    "cardTitle": {
-      "he": "צמיד טניס תלתן - ירוק זהב",
-      "en": "Clover Tennis Bracelet - Gold Green"
-    },
-    "cardMessage": {
-      "he": "צמיד טניס תלתן בגימור זהב עם מרכז תלתן בצבע ירוק. מתאים לנשים ולגברים ולשני אורכים לבחירה.",
-      "en": "A premium clover tennis bracelet in a gold finish with a green clover center. Suitable for women and men with two lengths to choose from."
-    },
-    "signature": {
-      "he": "",
-      "en": ""
-    },
-    "details": {
-      "he": [
-        "צמיד טניס תלתן יוניסקס לנשים ולגברים",
-        "משובץ אבני Cubic Zirconia במראה יוקרתי",
-        "מרכז תלתן בצבע ירוק",
-        "לבחירה באורכים: 17 ס״מ או 20 ס״מ",
-        "סגנון: Hiphop/Rock",
-        "סוג צמיד: Chain & Link Bracelets",
-        "סוג שרשרת: Link Chain",
-        "גוון התכשיט: זהב",
-        "סוג מתכת: Copper",
-        "חומר: Cubic zirconia",
-        "דגם: ICECHARMI-119",
-        "המחיר מתעדכן אוטומטית לפי האורך שנבחר"
-      ],
-      "en": [
-        "Unisex clover tennis bracelet for women and men",
-        "Set with cubic zirconia stones for a luxurious look",
-        "Clover center color: Green",
-        "Available in 17 cm or 20 cm lengths",
-        "Style: Hiphop/Rock",
-        "Bracelet type: Chain & Link Bracelets",
-        "Chain type: Link Chain",
-        "Jewelry tone: Gold",
-        "Metal type: Copper",
-        "Material: Cubic zirconia",
-        "Model: ICECHARMI-119",
-        "Price updates automatically according to the selected length"
-      ]
-    },
-    "afterText": {
-      "he": "הגלריה כוללת כעת 12 וריאנטים, תמונות תצוגה, ותמונות להמחשת המראה על הגוף.",
-      "en": "The gallery now includes 12 variants, showcase photos, and wear-reference images."
-    },
-    "deliveryBusinessDays": {
-      "min": 9,
-      "max": 14
-    },
-    "colorHeading": {
-      "he": "בחרו צבע",
-      "en": "Choose color"
-    },
-    "colorRequiredText": {
-      "he": "נא לבחור צבע",
-      "en": "Please choose a color"
-    },
-    "colors": [
-      {
-        "id": "blue",
-        "addPrice": 0,
-        "label": {
-          "he": "כחול",
-          "en": "Blue"
-        },
-        "swatch": "#22A8E8",
-        "image": "images/products/product-295/product-295-1.png"
-      },
-      {
-        "id": "pink",
-        "addPrice": 0,
-        "label": {
-          "he": "ורוד",
-          "en": "Pink"
-        },
-        "swatch": "#F3A4C4",
-        "image": "images/products/product-295/product-295-2.png"
-      },
-      {
-        "id": "gold-black",
-        "addPrice": 0,
-        "label": {
-          "he": "זהב/שחור",
-          "en": "Gold/Black"
-        },
-        "swatch": "linear-gradient(135deg,#d6af37 0 50%,#111 50% 100%)",
-        "image": "images/products/product-295/product-295-3.png"
-      },
-      {
-        "id": "green",
-        "addPrice": 0,
-        "label": {
-          "he": "ירוק",
-          "en": "Green"
-        },
-        "swatch": "#138A5B",
-        "image": "images/products/product-295/product-295-4.png"
-      },
-      {
-        "id": "black",
-        "addPrice": 0,
-        "label": {
-          "he": "שחור",
-          "en": "Black"
-        },
-        "swatch": "#111111",
-        "image": "images/products/product-295/product-295-5.png"
-      },
-      {
-        "id": "white",
-        "addPrice": 0,
-        "label": {
-          "he": "לבן",
-          "en": "White"
-        },
-        "swatch": "#F5F5F5",
-        "image": "images/products/product-295/product-295-6.png"
-      },
-      {
-        "id": "gold-pink",
-        "addPrice": 0,
-        "label": {
-          "he": "ורוד זהב",
-          "en": "Gold Pink"
-        },
-        "swatch": "linear-gradient(135deg,#d6af37 0 50%,#F3A4C4 50% 100%)",
-        "image": "images/products/product-295/product-295-11.png"
-      },
-      {
-        "id": "gold-green",
-        "addPrice": 0,
-        "label": {
-          "he": "ירוק זהב",
-          "en": "Gold Green"
-        },
-        "swatch": "linear-gradient(135deg,#d6af37 0 50%,#138A5B 50% 100%)",
-        "image": "images/products/product-295/product-295-12.png"
-      },
-      {
-        "id": "gold-white",
-        "addPrice": 0,
-        "label": {
-          "he": "לבן זהב",
-          "en": "Gold White"
-        },
-        "swatch": "linear-gradient(135deg,#d6af37 0 50%,#F5F5F5 50% 100%)",
-        "image": "images/products/product-295/product-295-13.png"
-      },
-      {
-        "id": "gold-red",
-        "addPrice": 0,
-        "label": {
-          "he": "אדום זהב",
-          "en": "Gold Red"
-        },
-        "swatch": "linear-gradient(135deg,#d6af37 0 50%,#8B1E1E 50% 100%)",
-        "image": "images/products/product-295/product-295-14.png"
-      },
-      {
-        "id": "silver-red",
-        "addPrice": 0,
-        "label": {
-          "he": "אדום כסף",
-          "en": "Silver Red"
-        },
-        "swatch": "linear-gradient(135deg,#C8CDD3 0 50%,#8B1E1E 50% 100%)",
-        "image": "images/products/product-295/product-295-15.png"
-      },
-      {
-        "id": "gold-blue",
-        "addPrice": 0,
-        "label": {
-          "he": "כחול זהב",
-          "en": "Gold Blue"
-        },
-        "swatch": "linear-gradient(135deg,#d6af37 0 50%,#22A8E8 50% 100%)",
-        "image": "images/products/product-295/product-295-16.png"
-      }
-    ],
-    "defaultColorId": "gold-green",
-    "sourceUrl": "https://he.aliexpress.com/item/1005012820322865.html?invitationCode=TGIrRUd4UEhwemVqdWpMV0JPY0M0SzFWUUhSM280eEd3ZjliaTJtY2FqS2VQemFTZUJrNWVWT0s1MU1hdTAyWg&srcSns=sns_Copy&spreadType=socialShare&social_params=6000526887264&bizType=ProductDetail&spreadCode=TGIrRUd4UEhwemVqdWpMV0JPY0M0SzFWUUhSM280eEd3ZjliaTJtY2FqS2VQemFTZUJrNWVWT0s1MU1hdTAyWg&aff_fcid=c5990a4ff676431daf6f2d1bf5cddc54-1796383540923-04358-_c2uOGocv&tt=MG&aff_fsk=_c2uOGocv&aff_platform=default&sk=_c2uOGocv&aff_trace_key=c5990a4ff676431daf6f2d1bf5cddc54-1796383540923-04358-_c2uOGocv&shareId=6000526887264&businessType=ProductDetail&platform=AE&terminal_id=b8027be531734de2a44cc27f8e27b306&afSmartRedirect=y&gatewayAdapt=glo2isr"
-  },
-  {
-    "id": "flora-tennis-bracelet-gold-white-296",
-    "slug": "product-296",
-    "urlSlug": "flora-tennis-bracelet-gold-white",
-    "sku": "KW-BR-296",
-    "category": "bracelets",
-    "categories": [
-      "bracelets",
-      "bracelets-men",
-      "bracelets-women"
-    ],
-    "badge": null,
-    "hoverImage": "images/products/product-296/product-296-hover.png",
-    "collectionMedia": {
-      "women": {
-        "image": "images/products/product-296/product-296-13.png",
-        "hoverImage": "images/products/product-296/product-296-hover.png"
-      },
-      "men": {
-        "image": "images/products/product-296/product-296-13.png",
-        "hoverImage": "images/products/product-296/product-296-hover.png"
-      }
-    },
-    "cardMode": "view",
-    "hideMessageCard": true,
-    "images": [
-      "images/products/product-296/product-296-13.png",
-      "images/products/product-296/product-296-1.png",
-      "images/products/product-296/product-296-2.png",
-      "images/products/product-296/product-296-3.png",
-      "images/products/product-296/product-296-4.png",
-      "images/products/product-296/product-296-5.png",
-      "images/products/product-296/product-296-6.png",
-      "images/products/product-296/product-296-11.png",
-      "images/products/product-296/product-296-12.png",
-      "images/products/product-296/product-296-14.png",
-      "images/products/product-296/product-296-15.png",
-      "images/products/product-296/product-296-16.png",
-      "images/products/product-296/product-296-7.png",
-      "images/products/product-296/product-296-8.png",
-      "images/products/product-296/product-296-9.png",
-      "images/products/product-296/product-296-10.png"
-    ],
-    "price": 219.9,
-    "title": {
-      "he": "צמיד טניס תלתן - לבן זהב",
-      "en": "Clover Tennis Bracelet - Gold White"
-    },
-    "subtitle": {
-      "he": "צמיד טניס יוניסקס לנשים ולגברים · לבחירה ב־17 או 20 ס״מ · גימור זהב עם מרכז תלתן בצבע לבן",
-      "en": "Unisex tennis bracelet for women and men · choose 17 or 20 cm · gold finish with a white clover center"
-    },
-    "sizeHeading": {
-      "he": "בחרו אורך",
-      "en": "Choose length"
-    },
-    "sizes": [
-      {
-        "id": "7in",
-        "addPrice": 0,
-        "priceLabel": {
-          "he": "219.90 ₪",
-          "en": "₪219.90"
-        },
-        "label": {
-          "he": "17 ס״מ",
-          "en": "17 cm"
-        }
-      },
-      {
-        "id": "8in",
-        "addPrice": 0,
-        "priceLabel": {
-          "he": "219.90 ₪",
-          "en": "₪219.90"
-        },
-        "label": {
-          "he": "20 ס״מ",
-          "en": "20 cm"
-        }
-      }
-    ],
-    "cardTitle": {
-      "he": "צמיד טניס תלתן - לבן זהב",
-      "en": "Clover Tennis Bracelet - Gold White"
-    },
-    "cardMessage": {
-      "he": "צמיד טניס תלתן בגימור זהב עם מרכז תלתן בצבע לבן. מתאים לנשים ולגברים ולשני אורכים לבחירה.",
-      "en": "A premium clover tennis bracelet in a gold finish with a white clover center. Suitable for women and men with two lengths to choose from."
-    },
-    "signature": {
-      "he": "",
-      "en": ""
-    },
-    "details": {
-      "he": [
-        "צמיד טניס תלתן יוניסקס לנשים ולגברים",
-        "משובץ אבני Cubic Zirconia במראה יוקרתי",
-        "מרכז תלתן בצבע לבן",
-        "לבחירה באורכים: 17 ס״מ או 20 ס״מ",
-        "סגנון: Hiphop/Rock",
-        "סוג צמיד: Chain & Link Bracelets",
-        "סוג שרשרת: Link Chain",
-        "גוון התכשיט: זהב",
-        "סוג מתכת: Copper",
-        "חומר: Cubic zirconia",
-        "דגם: ICECHARMI-119",
-        "המחיר מתעדכן אוטומטית לפי האורך שנבחר"
-      ],
-      "en": [
-        "Unisex clover tennis bracelet for women and men",
-        "Set with cubic zirconia stones for a luxurious look",
-        "Clover center color: White",
-        "Available in 17 cm or 20 cm lengths",
-        "Style: Hiphop/Rock",
-        "Bracelet type: Chain & Link Bracelets",
-        "Chain type: Link Chain",
-        "Jewelry tone: Gold",
-        "Metal type: Copper",
-        "Material: Cubic zirconia",
-        "Model: ICECHARMI-119",
-        "Price updates automatically according to the selected length"
-      ]
-    },
-    "afterText": {
-      "he": "הגלריה כוללת כעת 12 וריאנטים, תמונות תצוגה, ותמונות להמחשת המראה על הגוף.",
-      "en": "The gallery now includes 12 variants, showcase photos, and wear-reference images."
-    },
-    "deliveryBusinessDays": {
-      "min": 9,
-      "max": 14
-    },
-    "colorHeading": {
-      "he": "בחרו צבע",
-      "en": "Choose color"
-    },
-    "colorRequiredText": {
-      "he": "נא לבחור צבע",
-      "en": "Please choose a color"
-    },
-    "colors": [
-      {
-        "id": "blue",
-        "addPrice": 0,
-        "label": {
-          "he": "כחול",
-          "en": "Blue"
-        },
-        "swatch": "#22A8E8",
-        "image": "images/products/product-296/product-296-1.png"
-      },
-      {
-        "id": "pink",
-        "addPrice": 0,
-        "label": {
-          "he": "ורוד",
-          "en": "Pink"
-        },
-        "swatch": "#F3A4C4",
-        "image": "images/products/product-296/product-296-2.png"
-      },
-      {
-        "id": "gold-black",
-        "addPrice": 0,
-        "label": {
-          "he": "זהב/שחור",
-          "en": "Gold/Black"
-        },
-        "swatch": "linear-gradient(135deg,#d6af37 0 50%,#111 50% 100%)",
-        "image": "images/products/product-296/product-296-3.png"
-      },
-      {
-        "id": "green",
-        "addPrice": 0,
-        "label": {
-          "he": "ירוק",
-          "en": "Green"
-        },
-        "swatch": "#138A5B",
-        "image": "images/products/product-296/product-296-4.png"
-      },
-      {
-        "id": "black",
-        "addPrice": 0,
-        "label": {
-          "he": "שחור",
-          "en": "Black"
-        },
-        "swatch": "#111111",
-        "image": "images/products/product-296/product-296-5.png"
-      },
-      {
-        "id": "white",
-        "addPrice": 0,
-        "label": {
-          "he": "לבן",
-          "en": "White"
-        },
-        "swatch": "#F5F5F5",
-        "image": "images/products/product-296/product-296-6.png"
-      },
-      {
-        "id": "gold-pink",
-        "addPrice": 0,
-        "label": {
-          "he": "ורוד זהב",
-          "en": "Gold Pink"
-        },
-        "swatch": "linear-gradient(135deg,#d6af37 0 50%,#F3A4C4 50% 100%)",
-        "image": "images/products/product-296/product-296-11.png"
-      },
-      {
-        "id": "gold-green",
-        "addPrice": 0,
-        "label": {
-          "he": "ירוק זהב",
-          "en": "Gold Green"
-        },
-        "swatch": "linear-gradient(135deg,#d6af37 0 50%,#138A5B 50% 100%)",
-        "image": "images/products/product-296/product-296-12.png"
-      },
-      {
-        "id": "gold-white",
-        "addPrice": 0,
-        "label": {
-          "he": "לבן זהב",
-          "en": "Gold White"
-        },
-        "swatch": "linear-gradient(135deg,#d6af37 0 50%,#F5F5F5 50% 100%)",
-        "image": "images/products/product-296/product-296-13.png"
-      },
-      {
-        "id": "gold-red",
-        "addPrice": 0,
-        "label": {
-          "he": "אדום זהב",
-          "en": "Gold Red"
-        },
-        "swatch": "linear-gradient(135deg,#d6af37 0 50%,#8B1E1E 50% 100%)",
-        "image": "images/products/product-296/product-296-14.png"
-      },
-      {
-        "id": "silver-red",
-        "addPrice": 0,
-        "label": {
-          "he": "אדום כסף",
-          "en": "Silver Red"
-        },
-        "swatch": "linear-gradient(135deg,#C8CDD3 0 50%,#8B1E1E 50% 100%)",
-        "image": "images/products/product-296/product-296-15.png"
-      },
-      {
-        "id": "gold-blue",
-        "addPrice": 0,
-        "label": {
-          "he": "כחול זהב",
-          "en": "Gold Blue"
-        },
-        "swatch": "linear-gradient(135deg,#d6af37 0 50%,#22A8E8 50% 100%)",
-        "image": "images/products/product-296/product-296-16.png"
-      }
-    ],
-    "defaultColorId": "gold-white",
-    "sourceUrl": "https://he.aliexpress.com/item/1005012820322865.html?invitationCode=TGIrRUd4UEhwemVqdWpMV0JPY0M0SzFWUUhSM280eEd3ZjliaTJtY2FqS2VQemFTZUJrNWVWT0s1MU1hdTAyWg&srcSns=sns_Copy&spreadType=socialShare&social_params=6000526887264&bizType=ProductDetail&spreadCode=TGIrRUd4UEhwemVqdWpMV0JPY0M0SzFWUUhSM280eEd3ZjliaTJtY2FqS2VQemFTZUJrNWVWT0s1MU1hdTAyWg&aff_fcid=c5990a4ff676431daf6f2d1bf5cddc54-1796383540923-04358-_c2uOGocv&tt=MG&aff_fsk=_c2uOGocv&aff_platform=default&sk=_c2uOGocv&aff_trace_key=c5990a4ff676431daf6f2d1bf5cddc54-1796383540923-04358-_c2uOGocv&shareId=6000526887264&businessType=ProductDetail&platform=AE&terminal_id=b8027be531734de2a44cc27f8e27b306&afSmartRedirect=y&gatewayAdapt=glo2isr"
-  },
-  {
-    "id": "flora-tennis-bracelet-gold-red-297",
-    "slug": "product-297",
-    "urlSlug": "flora-tennis-bracelet-gold-red",
-    "sku": "KW-BR-297",
-    "category": "bracelets",
-    "categories": [
-      "bracelets",
-      "bracelets-men",
-      "bracelets-women"
-    ],
-    "badge": null,
-    "hoverImage": "images/products/product-297/product-297-hover.png",
-    "collectionMedia": {
-      "women": {
-        "image": "images/products/product-297/product-297-14.png",
-        "hoverImage": "images/products/product-297/product-297-hover.png"
-      },
-      "men": {
-        "image": "images/products/product-297/product-297-14.png",
-        "hoverImage": "images/products/product-297/product-297-hover.png"
-      }
-    },
-    "cardMode": "view",
-    "hideMessageCard": true,
-    "images": [
-      "images/products/product-297/product-297-14.png",
-      "images/products/product-297/product-297-1.png",
-      "images/products/product-297/product-297-2.png",
-      "images/products/product-297/product-297-3.png",
-      "images/products/product-297/product-297-4.png",
-      "images/products/product-297/product-297-5.png",
-      "images/products/product-297/product-297-6.png",
-      "images/products/product-297/product-297-11.png",
-      "images/products/product-297/product-297-12.png",
-      "images/products/product-297/product-297-13.png",
-      "images/products/product-297/product-297-15.png",
-      "images/products/product-297/product-297-16.png",
-      "images/products/product-297/product-297-7.png",
-      "images/products/product-297/product-297-8.png",
-      "images/products/product-297/product-297-9.png",
-      "images/products/product-297/product-297-10.png"
-    ],
-    "price": 219.9,
-    "title": {
-      "he": "צמיד טניס תלתן - אדום זהב",
-      "en": "Clover Tennis Bracelet - Gold Red"
-    },
-    "subtitle": {
-      "he": "צמיד טניס יוניסקס לנשים ולגברים · לבחירה ב־17 או 20 ס״מ · גימור זהב עם מרכז תלתן בצבע אדום",
-      "en": "Unisex tennis bracelet for women and men · choose 17 or 20 cm · gold finish with a red clover center"
-    },
-    "sizeHeading": {
-      "he": "בחרו אורך",
-      "en": "Choose length"
-    },
-    "sizes": [
-      {
-        "id": "7in",
-        "addPrice": 0,
-        "priceLabel": {
-          "he": "219.90 ₪",
-          "en": "₪219.90"
-        },
-        "label": {
-          "he": "17 ס״מ",
-          "en": "17 cm"
-        }
-      },
-      {
-        "id": "8in",
-        "addPrice": 0,
-        "priceLabel": {
-          "he": "219.90 ₪",
-          "en": "₪219.90"
-        },
-        "label": {
-          "he": "20 ס״מ",
-          "en": "20 cm"
-        }
-      }
-    ],
-    "cardTitle": {
-      "he": "צמיד טניס תלתן - אדום זהב",
-      "en": "Clover Tennis Bracelet - Gold Red"
-    },
-    "cardMessage": {
-      "he": "צמיד טניס תלתן בגימור זהב עם מרכז תלתן בצבע אדום. מתאים לנשים ולגברים ולשני אורכים לבחירה.",
-      "en": "A premium clover tennis bracelet in a gold finish with a red clover center. Suitable for women and men with two lengths to choose from."
-    },
-    "signature": {
-      "he": "",
-      "en": ""
-    },
-    "details": {
-      "he": [
-        "צמיד טניס תלתן יוניסקס לנשים ולגברים",
-        "משובץ אבני Cubic Zirconia במראה יוקרתי",
-        "מרכז תלתן בצבע אדום",
-        "לבחירה באורכים: 17 ס״מ או 20 ס״מ",
-        "סגנון: Hiphop/Rock",
-        "סוג צמיד: Chain & Link Bracelets",
-        "סוג שרשרת: Link Chain",
-        "גוון התכשיט: זהב",
-        "סוג מתכת: Copper",
-        "חומר: Cubic zirconia",
-        "דגם: ICECHARMI-119",
-        "המחיר מתעדכן אוטומטית לפי האורך שנבחר"
-      ],
-      "en": [
-        "Unisex clover tennis bracelet for women and men",
-        "Set with cubic zirconia stones for a luxurious look",
-        "Clover center color: Red",
-        "Available in 17 cm or 20 cm lengths",
-        "Style: Hiphop/Rock",
-        "Bracelet type: Chain & Link Bracelets",
-        "Chain type: Link Chain",
-        "Jewelry tone: Gold",
-        "Metal type: Copper",
-        "Material: Cubic zirconia",
-        "Model: ICECHARMI-119",
-        "Price updates automatically according to the selected length"
-      ]
-    },
-    "afterText": {
-      "he": "הגלריה כוללת כעת 12 וריאנטים, תמונות תצוגה, ותמונות להמחשת המראה על הגוף.",
-      "en": "The gallery now includes 12 variants, showcase photos, and wear-reference images."
-    },
-    "deliveryBusinessDays": {
-      "min": 9,
-      "max": 14
-    },
-    "colorHeading": {
-      "he": "בחרו צבע",
-      "en": "Choose color"
-    },
-    "colorRequiredText": {
-      "he": "נא לבחור צבע",
-      "en": "Please choose a color"
-    },
-    "colors": [
-      {
-        "id": "blue",
-        "addPrice": 0,
-        "label": {
-          "he": "כחול",
-          "en": "Blue"
-        },
-        "swatch": "#22A8E8",
-        "image": "images/products/product-297/product-297-1.png"
-      },
-      {
-        "id": "pink",
-        "addPrice": 0,
-        "label": {
-          "he": "ורוד",
-          "en": "Pink"
-        },
-        "swatch": "#F3A4C4",
-        "image": "images/products/product-297/product-297-2.png"
-      },
-      {
-        "id": "gold-black",
-        "addPrice": 0,
-        "label": {
-          "he": "זהב/שחור",
-          "en": "Gold/Black"
-        },
-        "swatch": "linear-gradient(135deg,#d6af37 0 50%,#111 50% 100%)",
-        "image": "images/products/product-297/product-297-3.png"
-      },
-      {
-        "id": "green",
-        "addPrice": 0,
-        "label": {
-          "he": "ירוק",
-          "en": "Green"
-        },
-        "swatch": "#138A5B",
-        "image": "images/products/product-297/product-297-4.png"
-      },
-      {
-        "id": "black",
-        "addPrice": 0,
-        "label": {
-          "he": "שחור",
-          "en": "Black"
-        },
-        "swatch": "#111111",
-        "image": "images/products/product-297/product-297-5.png"
-      },
-      {
-        "id": "white",
-        "addPrice": 0,
-        "label": {
-          "he": "לבן",
-          "en": "White"
-        },
-        "swatch": "#F5F5F5",
-        "image": "images/products/product-297/product-297-6.png"
-      },
-      {
-        "id": "gold-pink",
-        "addPrice": 0,
-        "label": {
-          "he": "ורוד זהב",
-          "en": "Gold Pink"
-        },
-        "swatch": "linear-gradient(135deg,#d6af37 0 50%,#F3A4C4 50% 100%)",
-        "image": "images/products/product-297/product-297-11.png"
-      },
-      {
-        "id": "gold-green",
-        "addPrice": 0,
-        "label": {
-          "he": "ירוק זהב",
-          "en": "Gold Green"
-        },
-        "swatch": "linear-gradient(135deg,#d6af37 0 50%,#138A5B 50% 100%)",
-        "image": "images/products/product-297/product-297-12.png"
-      },
-      {
-        "id": "gold-white",
-        "addPrice": 0,
-        "label": {
-          "he": "לבן זהב",
-          "en": "Gold White"
-        },
-        "swatch": "linear-gradient(135deg,#d6af37 0 50%,#F5F5F5 50% 100%)",
-        "image": "images/products/product-297/product-297-13.png"
-      },
-      {
-        "id": "gold-red",
-        "addPrice": 0,
-        "label": {
-          "he": "אדום זהב",
-          "en": "Gold Red"
-        },
-        "swatch": "linear-gradient(135deg,#d6af37 0 50%,#8B1E1E 50% 100%)",
-        "image": "images/products/product-297/product-297-14.png"
-      },
-      {
-        "id": "silver-red",
-        "addPrice": 0,
-        "label": {
-          "he": "אדום כסף",
-          "en": "Silver Red"
-        },
-        "swatch": "linear-gradient(135deg,#C8CDD3 0 50%,#8B1E1E 50% 100%)",
-        "image": "images/products/product-297/product-297-15.png"
-      },
-      {
-        "id": "gold-blue",
-        "addPrice": 0,
-        "label": {
-          "he": "כחול זהב",
-          "en": "Gold Blue"
-        },
-        "swatch": "linear-gradient(135deg,#d6af37 0 50%,#22A8E8 50% 100%)",
-        "image": "images/products/product-297/product-297-16.png"
-      }
-    ],
-    "defaultColorId": "gold-red",
-    "sourceUrl": "https://he.aliexpress.com/item/1005012820322865.html?invitationCode=TGIrRUd4UEhwemVqdWpMV0JPY0M0SzFWUUhSM280eEd3ZjliaTJtY2FqS2VQemFTZUJrNWVWT0s1MU1hdTAyWg&srcSns=sns_Copy&spreadType=socialShare&social_params=6000526887264&bizType=ProductDetail&spreadCode=TGIrRUd4UEhwemVqdWpMV0JPY0M0SzFWUUhSM280eEd3ZjliaTJtY2FqS2VQemFTZUJrNWVWT0s1MU1hdTAyWg&aff_fcid=c5990a4ff676431daf6f2d1bf5cddc54-1796383540923-04358-_c2uOGocv&tt=MG&aff_fsk=_c2uOGocv&aff_platform=default&sk=_c2uOGocv&aff_trace_key=c5990a4ff676431daf6f2d1bf5cddc54-1796383540923-04358-_c2uOGocv&shareId=6000526887264&businessType=ProductDetail&platform=AE&terminal_id=b8027be531734de2a44cc27f8e27b306&afSmartRedirect=y&gatewayAdapt=glo2isr"
-  },
-  {
-    "id": "flora-tennis-bracelet-silver-red-298",
-    "slug": "product-298",
-    "urlSlug": "flora-tennis-bracelet-silver-red",
-    "sku": "KW-BR-298",
-    "category": "bracelets",
-    "categories": [
-      "bracelets",
-      "bracelets-men",
-      "bracelets-women"
-    ],
-    "badge": null,
-    "hoverImage": "images/products/product-298/product-298-hover.png",
-    "collectionMedia": {
-      "women": {
-        "image": "images/products/product-298/product-298-15.png",
-        "hoverImage": "images/products/product-298/product-298-hover.png"
-      },
-      "men": {
-        "image": "images/products/product-298/product-298-15.png",
-        "hoverImage": "images/products/product-298/product-298-hover.png"
-      }
-    },
-    "cardMode": "view",
-    "hideMessageCard": true,
-    "images": [
-      "images/products/product-298/product-298-15.png",
-      "images/products/product-298/product-298-1.png",
-      "images/products/product-298/product-298-2.png",
-      "images/products/product-298/product-298-3.png",
-      "images/products/product-298/product-298-4.png",
-      "images/products/product-298/product-298-5.png",
-      "images/products/product-298/product-298-6.png",
-      "images/products/product-298/product-298-11.png",
-      "images/products/product-298/product-298-12.png",
-      "images/products/product-298/product-298-13.png",
-      "images/products/product-298/product-298-14.png",
-      "images/products/product-298/product-298-16.png",
-      "images/products/product-298/product-298-7.png",
-      "images/products/product-298/product-298-8.png",
-      "images/products/product-298/product-298-9.png",
-      "images/products/product-298/product-298-10.png"
-    ],
-    "price": 219.9,
-    "title": {
-      "he": "צמיד טניס תלתן - אדום כסף",
-      "en": "Clover Tennis Bracelet - Silver Red"
-    },
-    "subtitle": {
-      "he": "צמיד טניס יוניסקס לנשים ולגברים · לבחירה ב־17 או 20 ס״מ · גימור כסף עם מרכז תלתן בצבע אדום",
-      "en": "Unisex tennis bracelet for women and men · choose 17 or 20 cm · silver finish with a red clover center"
-    },
-    "sizeHeading": {
-      "he": "בחרו אורך",
-      "en": "Choose length"
-    },
-    "sizes": [
-      {
-        "id": "7in",
-        "addPrice": 0,
-        "priceLabel": {
-          "he": "219.90 ₪",
-          "en": "₪219.90"
-        },
-        "label": {
-          "he": "17 ס״מ",
-          "en": "17 cm"
-        }
-      },
-      {
-        "id": "8in",
-        "addPrice": 0,
-        "priceLabel": {
-          "he": "219.90 ₪",
-          "en": "₪219.90"
-        },
-        "label": {
-          "he": "20 ס״מ",
-          "en": "20 cm"
-        }
-      }
-    ],
-    "cardTitle": {
-      "he": "צמיד טניס תלתן - אדום כסף",
-      "en": "Clover Tennis Bracelet - Silver Red"
-    },
-    "cardMessage": {
-      "he": "צמיד טניס תלתן בגימור כסף עם מרכז תלתן בצבע אדום. מתאים לנשים ולגברים ולשני אורכים לבחירה.",
-      "en": "A premium clover tennis bracelet in a silver finish with a red clover center. Suitable for women and men with two lengths to choose from."
-    },
-    "signature": {
-      "he": "",
-      "en": ""
-    },
-    "details": {
-      "he": [
-        "צמיד טניס תלתן יוניסקס לנשים ולגברים",
-        "משובץ אבני Cubic Zirconia במראה יוקרתי",
-        "מרכז תלתן בצבע אדום",
-        "לבחירה באורכים: 17 ס״מ או 20 ס״מ",
-        "סגנון: Hiphop/Rock",
-        "סוג צמיד: Chain & Link Bracelets",
-        "סוג שרשרת: Link Chain",
-        "גוון התכשיט: כסף / זהב לבן",
-        "סוג מתכת: Copper",
-        "חומר: Cubic zirconia",
-        "דגם: ICECHARMI-119",
-        "המחיר מתעדכן אוטומטית לפי האורך שנבחר"
-      ],
-      "en": [
-        "Unisex clover tennis bracelet for women and men",
-        "Set with cubic zirconia stones for a luxurious look",
-        "Clover center color: Red",
-        "Available in 17 cm or 20 cm lengths",
-        "Style: Hiphop/Rock",
-        "Bracelet type: Chain & Link Bracelets",
-        "Chain type: Link Chain",
-        "Jewelry tone: Silver / White Gold",
-        "Metal type: Copper",
-        "Material: Cubic zirconia",
-        "Model: ICECHARMI-119",
-        "Price updates automatically according to the selected length"
-      ]
-    },
-    "afterText": {
-      "he": "הגלריה כוללת כעת 12 וריאנטים, תמונות תצוגה, ותמונות להמחשת המראה על הגוף.",
-      "en": "The gallery now includes 12 variants, showcase photos, and wear-reference images."
-    },
-    "deliveryBusinessDays": {
-      "min": 9,
-      "max": 14
-    },
-    "colorHeading": {
-      "he": "בחרו צבע",
-      "en": "Choose color"
-    },
-    "colorRequiredText": {
-      "he": "נא לבחור צבע",
-      "en": "Please choose a color"
-    },
-    "colors": [
-      {
-        "id": "blue",
-        "addPrice": 0,
-        "label": {
-          "he": "כחול",
-          "en": "Blue"
-        },
-        "swatch": "#22A8E8",
-        "image": "images/products/product-298/product-298-1.png"
-      },
-      {
-        "id": "pink",
-        "addPrice": 0,
-        "label": {
-          "he": "ורוד",
-          "en": "Pink"
-        },
-        "swatch": "#F3A4C4",
-        "image": "images/products/product-298/product-298-2.png"
-      },
-      {
-        "id": "gold-black",
-        "addPrice": 0,
-        "label": {
-          "he": "זהב/שחור",
-          "en": "Gold/Black"
-        },
-        "swatch": "linear-gradient(135deg,#d6af37 0 50%,#111 50% 100%)",
-        "image": "images/products/product-298/product-298-3.png"
-      },
-      {
-        "id": "green",
-        "addPrice": 0,
-        "label": {
-          "he": "ירוק",
-          "en": "Green"
-        },
-        "swatch": "#138A5B",
-        "image": "images/products/product-298/product-298-4.png"
-      },
-      {
-        "id": "black",
-        "addPrice": 0,
-        "label": {
-          "he": "שחור",
-          "en": "Black"
-        },
-        "swatch": "#111111",
-        "image": "images/products/product-298/product-298-5.png"
-      },
-      {
-        "id": "white",
-        "addPrice": 0,
-        "label": {
-          "he": "לבן",
-          "en": "White"
-        },
-        "swatch": "#F5F5F5",
-        "image": "images/products/product-298/product-298-6.png"
-      },
-      {
-        "id": "gold-pink",
-        "addPrice": 0,
-        "label": {
-          "he": "ורוד זהב",
-          "en": "Gold Pink"
-        },
-        "swatch": "linear-gradient(135deg,#d6af37 0 50%,#F3A4C4 50% 100%)",
-        "image": "images/products/product-298/product-298-11.png"
-      },
-      {
-        "id": "gold-green",
-        "addPrice": 0,
-        "label": {
-          "he": "ירוק זהב",
-          "en": "Gold Green"
-        },
-        "swatch": "linear-gradient(135deg,#d6af37 0 50%,#138A5B 50% 100%)",
-        "image": "images/products/product-298/product-298-12.png"
-      },
-      {
-        "id": "gold-white",
-        "addPrice": 0,
-        "label": {
-          "he": "לבן זהב",
-          "en": "Gold White"
-        },
-        "swatch": "linear-gradient(135deg,#d6af37 0 50%,#F5F5F5 50% 100%)",
-        "image": "images/products/product-298/product-298-13.png"
-      },
-      {
-        "id": "gold-red",
-        "addPrice": 0,
-        "label": {
-          "he": "אדום זהב",
-          "en": "Gold Red"
-        },
-        "swatch": "linear-gradient(135deg,#d6af37 0 50%,#8B1E1E 50% 100%)",
-        "image": "images/products/product-298/product-298-14.png"
-      },
-      {
-        "id": "silver-red",
-        "addPrice": 0,
-        "label": {
-          "he": "אדום כסף",
-          "en": "Silver Red"
-        },
-        "swatch": "linear-gradient(135deg,#C8CDD3 0 50%,#8B1E1E 50% 100%)",
-        "image": "images/products/product-298/product-298-15.png"
-      },
-      {
-        "id": "gold-blue",
-        "addPrice": 0,
-        "label": {
-          "he": "כחול זהב",
-          "en": "Gold Blue"
-        },
-        "swatch": "linear-gradient(135deg,#d6af37 0 50%,#22A8E8 50% 100%)",
-        "image": "images/products/product-298/product-298-16.png"
-      }
-    ],
-    "defaultColorId": "silver-red",
-    "sourceUrl": "https://he.aliexpress.com/item/1005012820322865.html?invitationCode=TGIrRUd4UEhwemVqdWpMV0JPY0M0SzFWUUhSM280eEd3ZjliaTJtY2FqS2VQemFTZUJrNWVWT0s1MU1hdTAyWg&srcSns=sns_Copy&spreadType=socialShare&social_params=6000526887264&bizType=ProductDetail&spreadCode=TGIrRUd4UEhwemVqdWpMV0JPY0M0SzFWUUhSM280eEd3ZjliaTJtY2FqS2VQemFTZUJrNWVWT0s1MU1hdTAyWg&aff_fcid=c5990a4ff676431daf6f2d1bf5cddc54-1796383540923-04358-_c2uOGocv&tt=MG&aff_fsk=_c2uOGocv&aff_platform=default&sk=_c2uOGocv&aff_trace_key=c5990a4ff676431daf6f2d1bf5cddc54-1796383540923-04358-_c2uOGocv&shareId=6000526887264&businessType=ProductDetail&platform=AE&terminal_id=b8027be531734de2a44cc27f8e27b306&afSmartRedirect=y&gatewayAdapt=glo2isr"
-  },
-  {
-    "id": "flora-tennis-bracelet-gold-blue-299",
-    "slug": "product-299",
-    "urlSlug": "flora-tennis-bracelet-gold-blue",
-    "sku": "KW-BR-299",
-    "category": "bracelets",
-    "categories": [
-      "bracelets",
-      "bracelets-men",
-      "bracelets-women"
-    ],
-    "badge": null,
-    "hoverImage": "images/products/product-299/product-299-hover.png",
-    "collectionMedia": {
-      "women": {
-        "image": "images/products/product-299/product-299-16.png",
-        "hoverImage": "images/products/product-299/product-299-hover.png"
-      },
-      "men": {
-        "image": "images/products/product-299/product-299-16.png",
-        "hoverImage": "images/products/product-299/product-299-hover.png"
-      }
-    },
-    "cardMode": "view",
-    "hideMessageCard": true,
-    "images": [
-      "images/products/product-299/product-299-16.png",
-      "images/products/product-299/product-299-1.png",
-      "images/products/product-299/product-299-2.png",
-      "images/products/product-299/product-299-3.png",
-      "images/products/product-299/product-299-4.png",
-      "images/products/product-299/product-299-5.png",
-      "images/products/product-299/product-299-6.png",
-      "images/products/product-299/product-299-11.png",
-      "images/products/product-299/product-299-12.png",
-      "images/products/product-299/product-299-13.png",
-      "images/products/product-299/product-299-14.png",
-      "images/products/product-299/product-299-15.png",
-      "images/products/product-299/product-299-7.png",
-      "images/products/product-299/product-299-8.png",
-      "images/products/product-299/product-299-9.png",
-      "images/products/product-299/product-299-10.png"
-    ],
-    "price": 219.9,
-    "title": {
-      "he": "צמיד טניס תלתן - כחול זהב",
-      "en": "Clover Tennis Bracelet - Gold Blue"
-    },
-    "subtitle": {
-      "he": "צמיד טניס יוניסקס לנשים ולגברים · לבחירה ב־17 או 20 ס״מ · גימור זהב עם מרכז תלתן בצבע כחול",
-      "en": "Unisex tennis bracelet for women and men · choose 17 or 20 cm · gold finish with a blue clover center"
-    },
-    "sizeHeading": {
-      "he": "בחרו אורך",
-      "en": "Choose length"
-    },
-    "sizes": [
-      {
-        "id": "7in",
-        "addPrice": 0,
-        "priceLabel": {
-          "he": "219.90 ₪",
-          "en": "₪219.90"
-        },
-        "label": {
-          "he": "17 ס״מ",
-          "en": "17 cm"
-        }
-      },
-      {
-        "id": "8in",
-        "addPrice": 0,
-        "priceLabel": {
-          "he": "219.90 ₪",
-          "en": "₪219.90"
-        },
-        "label": {
-          "he": "20 ס״מ",
-          "en": "20 cm"
-        }
-      }
-    ],
-    "cardTitle": {
-      "he": "צמיד טניס תלתן - כחול זהב",
-      "en": "Clover Tennis Bracelet - Gold Blue"
-    },
-    "cardMessage": {
-      "he": "צמיד טניס תלתן בגימור זהב עם מרכז תלתן בצבע כחול. מתאים לנשים ולגברים ולשני אורכים לבחירה.",
-      "en": "A premium clover tennis bracelet in a gold finish with a blue clover center. Suitable for women and men with two lengths to choose from."
-    },
-    "signature": {
-      "he": "",
-      "en": ""
-    },
-    "details": {
-      "he": [
-        "צמיד טניס תלתן יוניסקס לנשים ולגברים",
-        "משובץ אבני Cubic Zirconia במראה יוקרתי",
-        "מרכז תלתן בצבע כחול",
-        "לבחירה באורכים: 17 ס״מ או 20 ס״מ",
-        "סגנון: Hiphop/Rock",
-        "סוג צמיד: Chain & Link Bracelets",
-        "סוג שרשרת: Link Chain",
-        "גוון התכשיט: זהב",
-        "סוג מתכת: Copper",
-        "חומר: Cubic zirconia",
-        "דגם: ICECHARMI-119",
-        "המחיר מתעדכן אוטומטית לפי האורך שנבחר"
-      ],
-      "en": [
-        "Unisex clover tennis bracelet for women and men",
-        "Set with cubic zirconia stones for a luxurious look",
-        "Clover center color: Blue",
-        "Available in 17 cm or 20 cm lengths",
-        "Style: Hiphop/Rock",
-        "Bracelet type: Chain & Link Bracelets",
-        "Chain type: Link Chain",
-        "Jewelry tone: Gold",
-        "Metal type: Copper",
-        "Material: Cubic zirconia",
-        "Model: ICECHARMI-119",
-        "Price updates automatically according to the selected length"
-      ]
-    },
-    "afterText": {
-      "he": "הגלריה כוללת כעת 12 וריאנטים, תמונות תצוגה, ותמונות להמחשת המראה על הגוף.",
-      "en": "The gallery now includes 12 variants, showcase photos, and wear-reference images."
-    },
-    "deliveryBusinessDays": {
-      "min": 9,
-      "max": 14
-    },
-    "colorHeading": {
-      "he": "בחרו צבע",
-      "en": "Choose color"
-    },
-    "colorRequiredText": {
-      "he": "נא לבחור צבע",
-      "en": "Please choose a color"
-    },
-    "colors": [
-      {
-        "id": "blue",
-        "addPrice": 0,
-        "label": {
-          "he": "כחול",
-          "en": "Blue"
-        },
-        "swatch": "#22A8E8",
-        "image": "images/products/product-299/product-299-1.png"
-      },
-      {
-        "id": "pink",
-        "addPrice": 0,
-        "label": {
-          "he": "ורוד",
-          "en": "Pink"
-        },
-        "swatch": "#F3A4C4",
-        "image": "images/products/product-299/product-299-2.png"
-      },
-      {
-        "id": "gold-black",
-        "addPrice": 0,
-        "label": {
-          "he": "זהב/שחור",
-          "en": "Gold/Black"
-        },
-        "swatch": "linear-gradient(135deg,#d6af37 0 50%,#111 50% 100%)",
-        "image": "images/products/product-299/product-299-3.png"
-      },
-      {
-        "id": "green",
-        "addPrice": 0,
-        "label": {
-          "he": "ירוק",
-          "en": "Green"
-        },
-        "swatch": "#138A5B",
-        "image": "images/products/product-299/product-299-4.png"
-      },
-      {
-        "id": "black",
-        "addPrice": 0,
-        "label": {
-          "he": "שחור",
-          "en": "Black"
-        },
-        "swatch": "#111111",
-        "image": "images/products/product-299/product-299-5.png"
-      },
-      {
-        "id": "white",
-        "addPrice": 0,
-        "label": {
-          "he": "לבן",
-          "en": "White"
-        },
-        "swatch": "#F5F5F5",
-        "image": "images/products/product-299/product-299-6.png"
-      },
-      {
-        "id": "gold-pink",
-        "addPrice": 0,
-        "label": {
-          "he": "ורוד זהב",
-          "en": "Gold Pink"
-        },
-        "swatch": "linear-gradient(135deg,#d6af37 0 50%,#F3A4C4 50% 100%)",
-        "image": "images/products/product-299/product-299-11.png"
-      },
-      {
-        "id": "gold-green",
-        "addPrice": 0,
-        "label": {
-          "he": "ירוק זהב",
-          "en": "Gold Green"
-        },
-        "swatch": "linear-gradient(135deg,#d6af37 0 50%,#138A5B 50% 100%)",
-        "image": "images/products/product-299/product-299-12.png"
-      },
-      {
-        "id": "gold-white",
-        "addPrice": 0,
-        "label": {
-          "he": "לבן זהב",
-          "en": "Gold White"
-        },
-        "swatch": "linear-gradient(135deg,#d6af37 0 50%,#F5F5F5 50% 100%)",
-        "image": "images/products/product-299/product-299-13.png"
-      },
-      {
-        "id": "gold-red",
-        "addPrice": 0,
-        "label": {
-          "he": "אדום זהב",
-          "en": "Gold Red"
-        },
-        "swatch": "linear-gradient(135deg,#d6af37 0 50%,#8B1E1E 50% 100%)",
-        "image": "images/products/product-299/product-299-14.png"
-      },
-      {
-        "id": "silver-red",
-        "addPrice": 0,
-        "label": {
-          "he": "אדום כסף",
-          "en": "Silver Red"
-        },
-        "swatch": "linear-gradient(135deg,#C8CDD3 0 50%,#8B1E1E 50% 100%)",
-        "image": "images/products/product-299/product-299-15.png"
-      },
-      {
-        "id": "gold-blue",
-        "addPrice": 0,
-        "label": {
-          "he": "כחול זהב",
-          "en": "Gold Blue"
-        },
-        "swatch": "linear-gradient(135deg,#d6af37 0 50%,#22A8E8 50% 100%)",
-        "image": "images/products/product-299/product-299-16.png"
-      }
-    ],
-    "defaultColorId": "gold-blue",
-    "sourceUrl": "https://he.aliexpress.com/item/1005012820322865.html?invitationCode=TGIrRUd4UEhwemVqdWpMV0JPY0M0SzFWUUhSM280eEd3ZjliaTJtY2FqS2VQemFTZUJrNWVWT0s1MU1hdTAyWg&srcSns=sns_Copy&spreadType=socialShare&social_params=6000526887264&bizType=ProductDetail&spreadCode=TGIrRUd4UEhwemVqdWpMV0JPY0M0SzFWUUhSM280eEd3ZjliaTJtY2FqS2VQemFTZUJrNWVWT0s1MU1hdTAyWg&aff_fcid=c5990a4ff676431daf6f2d1bf5cddc54-1796383540923-04358-_c2uOGocv&tt=MG&aff_fsk=_c2uOGocv&aff_platform=default&sk=_c2uOGocv&aff_trace_key=c5990a4ff676431daf6f2d1bf5cddc54-1796383540923-04358-_c2uOGocv&shareId=6000526887264&businessType=ProductDetail&platform=AE&terminal_id=b8027be531734de2a44cc27f8e27b306&afSmartRedirect=y&gatewayAdapt=glo2isr"
+    "defaultColorId": "white"
   },
   {
     "id": "new-era-la-dodgers-gray-angels-hat-100",
@@ -32859,3838 +30867,1848 @@ var PRODUCTS = [
       "max": 14
     }
   },
-  {
-    "id": "tennis-moissanite-ring-gold-285",
-    "slug": "product-285",
-    "urlSlug": "tennis-moissanite-ring-gold",
-    "sku": "VS-RING-285",
-    "category": "rings",
-    "categories": [
-      "rings"
-    ],
-    "badge": {
-      "he": "Moissanite 4mm",
-      "en": "Moissanite 4mm"
-    },
-    "cardMode": "view",
-    "hideMessageCard": true,
-    "cardImage": "images/products/product-285/product-285-1.png",
-    "hoverImage": "images/products/product-285/product-285-3.png",
-    "images": [
-      "images/products/product-285/product-285-1.png",
-      "images/products/product-285/product-285-2.png",
-      "images/products/product-285/product-285-3.png",
-      "images/products/product-286/product-286-1.png",
-      "images/products/product-286/product-286-2.png",
-      "images/products/product-286/product-286-3.png"
-    ],
-    "showAllGalleryThumbs": true,
-    "price": 199.9,
-    "title": {
-      "he": "טבעת טניס מויסנייט קלאסית - צבע זהב",
-      "en": "Classic Moissanite Tennis Ring - Gold"
-    },
-    "subtitle": {
-      "he": "טבעת טניס מויסנייט 4 מ״מ · לבחירה בצבע כסף או זהב ובמידות 5–9 כולל חצאים",
-      "en": "4mm moissanite tennis ring · choose silver or gold in sizes 5–9 including half sizes"
-    },
-    "sizeHeading": {
-      "he": "בחרו מידה",
-      "en": "Choose size"
-    },
-    "sizes": [
-      {
-        "id": "5",
-        "addPrice": 0,
-        "priceLabel": {
-          "he": "199.90 ₪",
-          "en": "₪199.90"
-        },
-        "label": {
-          "he": "5",
-          "en": "5"
-        }
-      },
-      {
-        "id": "5.5",
-        "addPrice": 0,
-        "priceLabel": {
-          "he": "199.90 ₪",
-          "en": "₪199.90"
-        },
-        "label": {
-          "he": "5.5",
-          "en": "5.5"
-        }
-      },
-      {
-        "id": "6",
-        "addPrice": 0,
-        "priceLabel": {
-          "he": "199.90 ₪",
-          "en": "₪199.90"
-        },
-        "label": {
-          "he": "6",
-          "en": "6"
-        }
-      },
-      {
-        "id": "6.5",
-        "addPrice": 0,
-        "priceLabel": {
-          "he": "199.90 ₪",
-          "en": "₪199.90"
-        },
-        "label": {
-          "he": "6.5",
-          "en": "6.5"
-        }
-      },
-      {
-        "id": "7",
-        "addPrice": 0,
-        "priceLabel": {
-          "he": "199.90 ₪",
-          "en": "₪199.90"
-        },
-        "label": {
-          "he": "7",
-          "en": "7"
-        }
-      },
-      {
-        "id": "7.5",
-        "addPrice": 0,
-        "priceLabel": {
-          "he": "199.90 ₪",
-          "en": "₪199.90"
-        },
-        "label": {
-          "he": "7.5",
-          "en": "7.5"
-        }
-      },
-      {
-        "id": "8",
-        "addPrice": 0,
-        "priceLabel": {
-          "he": "199.90 ₪",
-          "en": "₪199.90"
-        },
-        "label": {
-          "he": "8",
-          "en": "8"
-        }
-      },
-      {
-        "id": "8.5",
-        "addPrice": 0,
-        "priceLabel": {
-          "he": "199.90 ₪",
-          "en": "₪199.90"
-        },
-        "label": {
-          "he": "8.5",
-          "en": "8.5"
-        }
-      },
-      {
-        "id": "9",
-        "addPrice": 0,
-        "priceLabel": {
-          "he": "199.90 ₪",
-          "en": "₪199.90"
-        },
-        "label": {
-          "he": "9",
-          "en": "9"
-        }
-      }
-    ],
-    "colorHeading": {
-      "he": "בחרו צבע",
-      "en": "Choose color"
-    },
-    "colorRequiredText": {
-      "he": "נא לבחור צבע",
-      "en": "Please choose a color"
-    },
-    "colorDisplay": "color-row",
-    "colors": [
-      {
-        "id": "silver",
-        "label": {
-          "he": "כסף",
-          "en": "Silver"
-        },
-        "swatch": "linear-gradient(135deg,#fbfbfb 0%,#bfc5cc 48%,#f7f8fa 72%,#9da4ac 100%)",
-        "image": "images/products/product-286/product-286-1.png"
-      },
-      {
-        "id": "gold",
-        "label": {
-          "he": "זהב",
-          "en": "Gold"
-        },
-        "swatch": "linear-gradient(135deg,#fff0a8 0%,#d5a233 48%,#ffe28a 72%,#b67d18 100%)",
-        "image": "images/products/product-285/product-285-1.png"
-      }
-    ],
-    "defaultColorId": "gold",
-    "cardTitle": {
-      "he": "טבעת טניס מויסנייט קלאסית - צבע זהב",
-      "en": "Classic Moissanite Tennis Ring - Gold"
-    },
-    "cardMessage": {
-      "he": "טבעת טניס מויסנייט 4 מ״מ, לבחירה בצבע כסף או זהב ובמידות 5–9 כולל חצאים. כל המידות במחיר אחיד.",
-      "en": "4mm moissanite tennis ring available in silver or gold and sizes 5–9 including half sizes. All sizes at one price."
-    },
-    "signature": {
-      "he": "",
-      "en": ""
-    },
-    "details": {
-      "he": [
-        "אבנים: Moissanite DVVS1 בגודל 4 מ״מ",
-        "עיצוב: טבעת טניס קלאסית משובצת",
-        "צבעים לבחירה: כסף או זהב",
-        "מידות לבחירה: 5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9",
-        "מחיר: 199.90 ₪ לכל המידות",
-        "הגלריה כוללת את כל 6 התמונות של גרסאות הכסף והזהב"
-      ],
-      "en": [
-        "Stones: 4mm DVVS1 moissanite",
-        "Design: classic tennis ring",
-        "Available colors: Silver or Gold",
-        "Available sizes: 5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9",
-        "Price: ₪199.90 for all sizes",
-        "Gallery includes all 6 images of the silver and gold versions"
-      ]
-    },
-    "afterText": {
-      "he": "בחרו צבע ומידה. בעמוד המוצר מוצגות כל 6 התמונות של גרסאות הכסף והזהב.",
-      "en": "Choose a color and size. The product page displays all 6 images of the silver and gold versions."
-    },
-    "deliveryBusinessDays": {
-      "min": 9,
-      "max": 14
-    }
+{
+  "id": "tennis-moissanite-ring-gold-285",
+  "slug": "product-285",
+  "urlSlug": "tennis-moissanite-ring-gold",
+  "sku": "VS-RING-285",
+  "category": "rings",
+  "categories": [
+    "rings"
+  ],
+  "badge": {
+    "he": "Moissanite 4mm",
+    "en": "Moissanite 4mm"
   },
-  {
-    "id": "tennis-moissanite-ring-silver-286",
-    "slug": "product-286",
-    "urlSlug": "tennis-moissanite-ring-silver",
-    "sku": "VS-RING-286",
-    "category": "rings",
-    "categories": [
-      "rings"
-    ],
-    "badge": {
-      "he": "Moissanite 4mm",
-      "en": "Moissanite 4mm"
-    },
-    "cardMode": "view",
-    "hideMessageCard": true,
-    "cardImage": "images/products/product-286/product-286-1.png",
-    "hoverImage": "images/products/product-286/product-286-3.png",
-    "images": [
-      "images/products/product-286/product-286-1.png",
-      "images/products/product-286/product-286-2.png",
-      "images/products/product-286/product-286-3.png",
-      "images/products/product-285/product-285-1.png",
-      "images/products/product-285/product-285-2.png",
-      "images/products/product-285/product-285-3.png"
-    ],
-    "showAllGalleryThumbs": true,
-    "price": 199.9,
-    "title": {
-      "he": "טבעת טניס מויסנייט קלאסית - צבע כסף",
-      "en": "Classic Moissanite Tennis Ring - Silver"
-    },
-    "subtitle": {
-      "he": "טבעת טניס מויסנייט 4 מ״מ · לבחירה בצבע כסף או זהב ובמידות 5–9 כולל חצאים",
-      "en": "4mm moissanite tennis ring · choose silver or gold in sizes 5–9 including half sizes"
-    },
-    "sizeHeading": {
-      "he": "בחרו מידה",
-      "en": "Choose size"
-    },
-    "sizes": [
-      {
-        "id": "5",
-        "addPrice": 0,
-        "priceLabel": {
-          "he": "199.90 ₪",
-          "en": "₪199.90"
-        },
-        "label": {
-          "he": "5",
-          "en": "5"
-        }
-      },
-      {
-        "id": "5.5",
-        "addPrice": 0,
-        "priceLabel": {
-          "he": "199.90 ₪",
-          "en": "₪199.90"
-        },
-        "label": {
-          "he": "5.5",
-          "en": "5.5"
-        }
-      },
-      {
-        "id": "6",
-        "addPrice": 0,
-        "priceLabel": {
-          "he": "199.90 ₪",
-          "en": "₪199.90"
-        },
-        "label": {
-          "he": "6",
-          "en": "6"
-        }
-      },
-      {
-        "id": "6.5",
-        "addPrice": 0,
-        "priceLabel": {
-          "he": "199.90 ₪",
-          "en": "₪199.90"
-        },
-        "label": {
-          "he": "6.5",
-          "en": "6.5"
-        }
-      },
-      {
-        "id": "7",
-        "addPrice": 0,
-        "priceLabel": {
-          "he": "199.90 ₪",
-          "en": "₪199.90"
-        },
-        "label": {
-          "he": "7",
-          "en": "7"
-        }
-      },
-      {
-        "id": "7.5",
-        "addPrice": 0,
-        "priceLabel": {
-          "he": "199.90 ₪",
-          "en": "₪199.90"
-        },
-        "label": {
-          "he": "7.5",
-          "en": "7.5"
-        }
-      },
-      {
-        "id": "8",
-        "addPrice": 0,
-        "priceLabel": {
-          "he": "199.90 ₪",
-          "en": "₪199.90"
-        },
-        "label": {
-          "he": "8",
-          "en": "8"
-        }
-      },
-      {
-        "id": "8.5",
-        "addPrice": 0,
-        "priceLabel": {
-          "he": "199.90 ₪",
-          "en": "₪199.90"
-        },
-        "label": {
-          "he": "8.5",
-          "en": "8.5"
-        }
-      },
-      {
-        "id": "9",
-        "addPrice": 0,
-        "priceLabel": {
-          "he": "199.90 ₪",
-          "en": "₪199.90"
-        },
-        "label": {
-          "he": "9",
-          "en": "9"
-        }
-      }
-    ],
-    "colorHeading": {
-      "he": "בחרו צבע",
-      "en": "Choose color"
-    },
-    "colorRequiredText": {
-      "he": "נא לבחור צבע",
-      "en": "Please choose a color"
-    },
-    "colorDisplay": "color-row",
-    "colors": [
-      {
-        "id": "silver",
-        "label": {
-          "he": "כסף",
-          "en": "Silver"
-        },
-        "swatch": "linear-gradient(135deg,#fbfbfb 0%,#bfc5cc 48%,#f7f8fa 72%,#9da4ac 100%)",
-        "image": "images/products/product-286/product-286-1.png"
-      },
-      {
-        "id": "gold",
-        "label": {
-          "he": "זהב",
-          "en": "Gold"
-        },
-        "swatch": "linear-gradient(135deg,#fff0a8 0%,#d5a233 48%,#ffe28a 72%,#b67d18 100%)",
-        "image": "images/products/product-285/product-285-1.png"
-      }
-    ],
-    "defaultColorId": "silver",
-    "cardTitle": {
-      "he": "טבעת טניס מויסנייט קלאסית - צבע כסף",
-      "en": "Classic Moissanite Tennis Ring - Silver"
-    },
-    "cardMessage": {
-      "he": "טבעת טניס מויסנייט 4 מ״מ, לבחירה בצבע כסף או זהב ובמידות 5–9 כולל חצאים. כל המידות במחיר אחיד.",
-      "en": "4mm moissanite tennis ring available in silver or gold and sizes 5–9 including half sizes. All sizes at one price."
-    },
-    "signature": {
-      "he": "",
-      "en": ""
-    },
-    "details": {
-      "he": [
-        "אבנים: Moissanite DVVS1 בגודל 4 מ״מ",
-        "עיצוב: טבעת טניס קלאסית משובצת",
-        "צבעים לבחירה: כסף או זהב",
-        "מידות לבחירה: 5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9",
-        "מחיר: 199.90 ₪ לכל המידות",
-        "הגלריה כוללת את כל 6 התמונות של גרסאות הכסף והזהב"
-      ],
-      "en": [
-        "Stones: 4mm DVVS1 moissanite",
-        "Design: classic tennis ring",
-        "Available colors: Silver or Gold",
-        "Available sizes: 5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9",
-        "Price: ₪199.90 for all sizes",
-        "Gallery includes all 6 images of the silver and gold versions"
-      ]
-    },
-    "afterText": {
-      "he": "בחרו צבע ומידה. בעמוד המוצר מוצגות כל 6 התמונות של גרסאות הכסף והזהב.",
-      "en": "Choose a color and size. The product page displays all 6 images of the silver and gold versions."
-    },
-    "deliveryBusinessDays": {
-      "min": 9,
-      "max": 14
-    }
+  "cardMode": "view",
+  "hideMessageCard": true,
+  "cardImage": "images/products/product-285/product-285-1.png",
+  "hoverImage": "images/products/product-285/product-285-3.png",
+  "images": [
+    "images/products/product-285/product-285-1.png",
+    "images/products/product-285/product-285-2.png",
+    "images/products/product-285/product-285-3.png",
+    "images/products/product-286/product-286-1.png",
+    "images/products/product-286/product-286-2.png",
+    "images/products/product-286/product-286-3.png"
+  ],
+  "showAllGalleryThumbs": true,
+  "price": 199.9,
+  "title": {
+    "he": "טבעת טניס מויסנייט קלאסית - צבע זהב",
+    "en": "Classic Moissanite Tennis Ring - Gold"
   },
-  {
-    "id": "moissanite-flower-necklace-silver-287",
-    "slug": "product-287",
-    "urlSlug": "moissanite-flower-necklace-silver",
-    "sku": "VS-NK-287",
-    "category": "necklaces",
-    "categories": [
-      "necklaces"
-    ],
-    "badge": {
-      "he": "חדש",
-      "en": "New"
-    },
-    "cardMode": "view",
-    "hideMessageCard": true,
-    "cardImage": "images/products/product-287/product-287-1.png",
-    "hoverImage": "images/products/product-287/product-287-2.png",
-    "images": [
-      "images/products/product-287/product-287-1.png",
-      "images/products/product-287/product-287-2.png",
-      "images/products/product-287/product-287-3.png"
-    ],
-    "showAllGalleryThumbs": true,
-    "price": 339.9,
-    "title": {
-      "he": "שרשרת פרחי מואסנייט - צבע כסף",
-      "en": "Moissanite Flower Necklace - Silver"
-    },
-    "subtitle": {
-      "he": "שרשרת פרחים משובצת אבני Moissanite · כסף סטרלינג S925 · אורך 40 ס״מ",
-      "en": "Moissanite flower necklace · S925 sterling silver · 40 cm"
-    },
-    "cardTitle": {
-      "he": "שרשרת פרחי מואסנייט - צבע כסף",
-      "en": "Moissanite Flower Necklace - Silver"
-    },
-    "cardMessage": {
-      "he": "שרשרת פרחים עדינה משובצת אבני מואסנייט, עשויה כסף סטרלינג S925 באורך 40 ס״מ.",
-      "en": "Delicate S925 sterling silver flower necklace with Moissanite stones, 40 cm long."
-    },
-    "signature": {
-      "he": "",
-      "en": ""
-    },
-    "description": {
-      "he": "שרשרת פרחי מואסנייט בגוון כסף, בעיצוב עדין של פרחים משובצים המסודרים בקשת מעוגלת. השרשרת עשויה כסף סטרלינג S925 ומשובצת אבני Moissanite, באורך 40 ס״מ.",
-      "en": "A delicate S925 sterling silver flower necklace with sparkling Moissanite stones arranged in a gently curved floral motif. Length: 40 cm."
-    },
-    "details": {
-      "he": [
-        "עיצוב: שרשרת פרחים עדינה עם שיבוץ נוצץ",
-        "אבנים: Moissanite",
-        "חומר: כסף סטרלינג S925",
-        "צבע: כסף",
-        "אורך השרשרת: 40 ס״מ",
-        "שרשרת הארכה: כ-5 ס״מ"
-      ],
-      "en": [
-        "Design: delicate floral necklace with sparkling stones",
-        "Stones: Moissanite",
-        "Material: S925 sterling silver",
-        "Color: Silver",
-        "Chain length: 40 cm",
-        "Extension chain: approx. 5 cm"
-      ]
-    },
-    "afterText": {
-      "he": "שרשרת פרחים עדינה בגוון כסף, משובצת אבני מואסנייט ובאורך 40 ס״מ.",
-      "en": "A delicate silver Moissanite flower necklace, 40 cm long."
-    },
-    "deliveryBusinessDays": {
-      "min": 9,
-      "max": 14
-    }
+  "subtitle": {
+    "he": "טבעת טניס מויסנייט 4 מ״מ · לבחירה בצבע כסף או זהב ובמידות 5–9 כולל חצאים",
+    "en": "4mm moissanite tennis ring · choose silver or gold in sizes 5–9 including half sizes"
   },
-  {
-    "id": "moissanite-clover-necklace-silver-288",
-    "slug": "product-288",
-    "urlSlug": "moissanite-clover-necklace-silver",
-    "sku": "VS-NK-288",
-    "category": "necklaces",
-    "categories": [
-      "necklaces"
-    ],
-    "badge": null,
-    "cardMode": "view",
-    "hideMessageCard": true,
-    "cardImage": "images/products/product-288/product-288-1.png",
-    "hoverImage": "images/products/product-288/product-288-2.png",
-    "images": [
-      "images/products/product-288/product-288-1.png",
-      "images/products/product-288/product-288-2.png",
-      "images/products/product-288/product-288-3.png",
-      "images/products/product-288/product-288-4.png",
-      "images/products/product-288/product-288-5.png"
-    ],
-    "showAllGalleryThumbs": true,
-    "price": 349.9,
-    "title": {
-      "he": "שרשרת תלתן מואסנייט - צבע כסף",
-      "en": "Moissanite Clover Necklace - Silver"
-    },
-    "subtitle": {
-      "he": "שרשרת תלתנים משובצת אבני Moissanite · כסף סטרלינג S925 · אורך 40 ס״מ",
-      "en": "Clover necklace set with Moissanite · S925 sterling silver · 40 cm"
-    },
-    "cardTitle": {
-      "he": "שרשרת תלתן מואסנייט - צבע כסף",
-      "en": "Moissanite Clover Necklace - Silver"
-    },
-    "cardMessage": {
-      "he": "שרשרת כסף סטרלינג S925 עם חמישה תלתנים נוצצים המשובצים אבני מואסנייט.",
-      "en": "S925 sterling silver necklace with five sparkling Moissanite clover motifs."
-    },
-    "signature": {
-      "he": "",
-      "en": ""
-    },
-    "description": {
-      "he": "שרשרת תלתן מואסנייט בגוון כסף, עשויה כסף סטרלינג S925 ומשובצת אבני Moissanite בעיצוב חמישה תלתנים עדינים לאורך השרשרת. אורך השרשרת 40 ס״מ עם שרשרת הארכה של כ-5 ס״מ.",
-      "en": "A delicate S925 sterling silver necklace featuring five clover motifs set with Moissanite stones. Chain length: 40 cm, plus an approximately 5 cm extension."
-    },
-    "details": {
-      "he": [
-        "עיצוב: חמישה תלתנים משובצים לאורך השרשרת",
-        "אבנים: Moissanite",
-        "חומר: כסף סטרלינג S925",
-        "גוון התכשיט: כסף",
-        "אורך השרשרת: 40 ס״מ",
-        "שרשרת הארכה: כ-5 ס״מ",
-        "מראה עדין ונוצץ לשימוש יומיומי ולאירועים"
-      ],
-      "en": [
-        "Design: five clover motifs along the chain",
-        "Gemstones: Moissanite",
-        "Material: S925 sterling silver",
-        "Jewelry color: Silver",
-        "Necklace length: 40 cm",
-        "Extension chain: approx. 5 cm",
-        "Delicate sparkle for everyday wear and occasions"
-      ]
-    },
-    "afterText": {
-      "he": "שרשרת תלתנים אלגנטית בגוון כסף עם אבני מואסנייט, עשויה כסף סטרלינג S925.",
-      "en": "Elegant S925 sterling silver clover necklace set with Moissanite stones."
-    },
-    "deliveryBusinessDays": {
-      "min": 9,
-      "max": 14
-    }
+  "sizeHeading": {
+    "he": "בחרו מידה",
+    "en": "Choose size"
   },
-  {
-    "id": "moissanite-three-drop-silver-289",
-    "slug": "product-289",
-    "urlSlug": "moissanite-three-drop-necklace-silver",
-    "sku": "VS-NK-289",
-    "category": "necklaces",
-    "categories": [
-      "necklaces"
-    ],
-    "badge": null,
-    "cardMode": "view",
-    "hideMessageCard": true,
-    "cardImage": "images/products/product-289/product-289-1.png",
-    "hoverImage": "images/products/product-289/product-289-3.png",
-    "images": [
-      "images/products/product-289/product-289-1.png",
-      "images/products/product-289/product-289-2.png",
-      "images/products/product-289/product-289-3.png"
-    ],
-    "showAllGalleryThumbs": true,
-    "price": 399.9,
-    "startingPrice": false,
-    "title": {
-      "he": "שרשרת טיפות מואסנייט - צבע כסף",
-      "en": "Moissanite Three-Drop Necklace - Silver"
-    },
-    "subtitle": {
-      "he": "שרשרת שלוש טיפות משובצת אבני Moissanite בחיתוך טיפה · גוון כסף · ארבע אפשרויות גודל",
-      "en": "Three pear-cut Moissanite stones · Silver finish · four stone-size options"
-    },
-    "sizeHeading": {
-      "he": "בחרו משקל אבנים (קראט)",
-      "en": "Choose stone carat weights"
-    },
-    "sizeRequiredText": {
-      "he": "נא לבחור גודל אבנים",
-      "en": "Please choose stone sizes"
-    },
-    "sizes": [
-      {
-        "id": "0.5-1-2",
-        "addPrice": 0.0,
-        "label": {
-          "he": "אבן 1: 0.5 קראט · אבן 2: 1 קראט · אבן 3: 2 קראט",
-          "en": "Stone 1: 0.5 ct · Stone 2: 1 ct · Stone 3: 2 ct"
-        },
-        "priceLabel": {
-          "he": "399.90 ₪",
-          "en": "₪399.90"
-        }
+  "sizes": [
+    {
+      "id": "5",
+      "addPrice": 0,
+      "priceLabel": {
+        "he": "199.90 ₪",
+        "en": "₪199.90"
       },
-      {
-        "id": "1-2-3",
-        "addPrice": 70.0,
-        "label": {
-          "he": "אבן 1: 1 קראט · אבן 2: 2 קראט · אבן 3: 3 קראט",
-          "en": "Stone 1: 1 ct · Stone 2: 2 ct · Stone 3: 3 ct"
-        },
-        "priceLabel": {
-          "he": "469.90 ₪",
-          "en": "₪469.90"
-        }
-      },
-      {
-        "id": "2-3-4",
-        "addPrice": 190.0,
-        "label": {
-          "he": "אבן 1: 2 קראט · אבן 2: 3 קראט · אבן 3: 4 קראט",
-          "en": "Stone 1: 2 ct · Stone 2: 3 ct · Stone 3: 4 ct"
-        },
-        "priceLabel": {
-          "he": "589.90 ₪",
-          "en": "₪589.90"
-        }
-      },
-      {
-        "id": "3-4-5",
-        "addPrice": 280.0,
-        "label": {
-          "he": "אבן 1: 3 קראט · אבן 2: 4 קראט · אבן 3: 5 קראט",
-          "en": "Stone 1: 3 ct · Stone 2: 4 ct · Stone 3: 5 ct"
-        },
-        "priceLabel": {
-          "he": "679.90 ₪",
-          "en": "₪679.90"
-        }
+      "label": {
+        "he": "5",
+        "en": "5"
       }
-    ],
-    "colorHeading": {
-      "he": "בחרו צבע",
-      "en": "Choose color"
     },
-    "colorRequiredText": {
-      "he": "בחרו צבע",
-      "en": "Choose a color"
-    },
-    "colorDisplay": "image-choice",
-    "colors": [
-      {
-        "id": "silver",
-        "label": {
-          "he": "כסף",
-          "en": "Silver"
-        },
-        "swatch": "#d3d9df",
-        "image": "images/products/product-289/product-289-1.png",
-        "addPrice": 0
+    {
+      "id": "5.5",
+      "addPrice": 0,
+      "priceLabel": {
+        "he": "199.90 ₪",
+        "en": "₪199.90"
       },
-      {
-        "id": "gold",
-        "label": {
-          "he": "זהב",
-          "en": "Gold"
-        },
-        "swatch": "#d6ad4a",
-        "image": "images/products/product-290/product-290-1.png",
-        "addPrice": 0
-      },
-      {
-        "id": "rose-gold",
-        "label": {
-          "he": "רוז גולד",
-          "en": "Rose Gold"
-        },
-        "swatch": "#dba188",
-        "image": "images/products/product-291/product-291-1.png",
-        "addPrice": 0
+      "label": {
+        "he": "5.5",
+        "en": "5.5"
       }
-    ],
-    "defaultColorId": "silver",
-    "cardTitle": {
-      "he": "שרשרת טיפות מואסנייט - צבע כסף",
-      "en": "Moissanite Three-Drop Necklace - Silver"
     },
-    "cardMessage": {
-      "he": "שלוש אבני Moissanite בחיתוך טיפה עם ארבע אפשרויות קראט · גוון כסף.",
-      "en": "Three pear-cut Moissanite stones in Silver, four carat options."
+    {
+      "id": "6",
+      "addPrice": 0,
+      "priceLabel": {
+        "he": "199.90 ₪",
+        "en": "₪199.90"
+      },
+      "label": {
+        "he": "6",
+        "en": "6"
+      }
     },
-    "signature": {
-      "he": "",
-      "en": ""
+    {
+      "id": "6.5",
+      "addPrice": 0,
+      "priceLabel": {
+        "he": "199.90 ₪",
+        "en": "₪199.90"
+      },
+      "label": {
+        "he": "6.5",
+        "en": "6.5"
+      }
     },
-    "description": {
-      "he": "שרשרת שלוש טיפות מואסנייט בגוון כסף, משובצת שלוש אבני Moissanite בחיתוך טיפה (Pear Cut), בגדלים הנבחרים. עשויה כסף סטרלינג S925.",
-      "en": "Three pear-cut Moissanite-stone necklace in a Silver finish. Choose the weight of each stone from four available combinations."
+    {
+      "id": "7",
+      "addPrice": 0,
+      "priceLabel": {
+        "he": "199.90 ₪",
+        "en": "₪199.90"
+      },
+      "label": {
+        "he": "7",
+        "en": "7"
+      }
     },
-    "details": {
-      "he": [
-        "גוון השרשרת: כסף",
-        "חומר: כסף סטרלינג S925",
-        "שיבוץ: שלוש אבני Moissanite בחיתוך טיפה (Pear Cut)",
-        "אבני מואסנייט בחיתוך טיפה ובמראה נוצץ",
-        "לבחירה ארבעה שילובי משקלי אבנים (בקראט)",
-        "מחיר משתנה לפי גודל האבנים הנבחר"
-      ],
-      "en": [
-        "Finish: Silver",
-        "925 sterling silver base; finish varies by color",
-        "Three pear-cut Moissanite stones",
-        "Sparkling pear-cut Moissanite stones",
-        "Four gemstone carat combinations",
-        "Price adjusts to selected stone size"
-      ]
+    {
+      "id": "7.5",
+      "addPrice": 0,
+      "priceLabel": {
+        "he": "199.90 ₪",
+        "en": "₪199.90"
+      },
+      "label": {
+        "he": "7.5",
+        "en": "7.5"
+      }
     },
-    "afterText": {
-      "he": "שרשרת טיפות מואסנייט נוצצת, זמינה בשלושה צבעים ובארבע אפשרויות גודל לאבנים.",
-      "en": "Moissanite three-drop necklace available in three finishes and four carat combinations."
+    {
+      "id": "8",
+      "addPrice": 0,
+      "priceLabel": {
+        "he": "199.90 ₪",
+        "en": "₪199.90"
+      },
+      "label": {
+        "he": "8",
+        "en": "8"
+      }
     },
-    "deliveryBusinessDays": {
-      "min": 9,
-      "max": 14
+    {
+      "id": "8.5",
+      "addPrice": 0,
+      "priceLabel": {
+        "he": "199.90 ₪",
+        "en": "₪199.90"
+      },
+      "label": {
+        "he": "8.5",
+        "en": "8.5"
+      }
+    },
+    {
+      "id": "9",
+      "addPrice": 0,
+      "priceLabel": {
+        "he": "199.90 ₪",
+        "en": "₪199.90"
+      },
+      "label": {
+        "he": "9",
+        "en": "9"
+      }
     }
+  ],
+  "colorHeading": {
+    "he": "בחרו צבע",
+    "en": "Choose color"
   },
-  {
-    "id": "moissanite-three-drop-gold-290",
-    "slug": "product-290",
-    "urlSlug": "moissanite-three-drop-necklace-gold",
-    "sku": "VS-NK-290",
-    "category": "necklaces",
-    "categories": [
-      "necklaces"
-    ],
-    "badge": null,
-    "cardMode": "view",
-    "hideMessageCard": true,
-    "cardImage": "images/products/product-290/product-290-1.png",
-    "hoverImage": "images/products/product-289/product-289-3.png",
-    "images": [
-      "images/products/product-290/product-290-1.png",
-      "images/products/product-289/product-289-3.png"
-    ],
-    "showAllGalleryThumbs": true,
-    "price": 399.9,
-    "startingPrice": false,
-    "title": {
-      "he": "שרשרת טיפות מואסנייט - צבע זהב",
-      "en": "Moissanite Three-Drop Necklace - Gold"
-    },
-    "subtitle": {
-      "he": "שרשרת שלוש טיפות משובצת אבני Moissanite בחיתוך טיפה · גוון זהב · ארבע אפשרויות גודל",
-      "en": "Three pear-cut Moissanite stones · Gold finish · four stone-size options"
-    },
-    "sizeHeading": {
-      "he": "בחרו משקל אבנים (קראט)",
-      "en": "Choose stone carat weights"
-    },
-    "sizeRequiredText": {
-      "he": "נא לבחור גודל אבנים",
-      "en": "Please choose stone sizes"
-    },
-    "sizes": [
-      {
-        "id": "0.5-1-2",
-        "addPrice": 0.0,
-        "label": {
-          "he": "אבן 1: 0.5 קראט · אבן 2: 1 קראט · אבן 3: 2 קראט",
-          "en": "Stone 1: 0.5 ct · Stone 2: 1 ct · Stone 3: 2 ct"
-        },
-        "priceLabel": {
-          "he": "399.90 ₪",
-          "en": "₪399.90"
-        }
-      },
-      {
-        "id": "1-2-3",
-        "addPrice": 70.0,
-        "label": {
-          "he": "אבן 1: 1 קראט · אבן 2: 2 קראט · אבן 3: 3 קראט",
-          "en": "Stone 1: 1 ct · Stone 2: 2 ct · Stone 3: 3 ct"
-        },
-        "priceLabel": {
-          "he": "469.90 ₪",
-          "en": "₪469.90"
-        }
-      },
-      {
-        "id": "2-3-4",
-        "addPrice": 190.0,
-        "label": {
-          "he": "אבן 1: 2 קראט · אבן 2: 3 קראט · אבן 3: 4 קראט",
-          "en": "Stone 1: 2 ct · Stone 2: 3 ct · Stone 3: 4 ct"
-        },
-        "priceLabel": {
-          "he": "589.90 ₪",
-          "en": "₪589.90"
-        }
-      },
-      {
-        "id": "3-4-5",
-        "addPrice": 280.0,
-        "label": {
-          "he": "אבן 1: 3 קראט · אבן 2: 4 קראט · אבן 3: 5 קראט",
-          "en": "Stone 1: 3 ct · Stone 2: 4 ct · Stone 3: 5 ct"
-        },
-        "priceLabel": {
-          "he": "679.90 ₪",
-          "en": "₪679.90"
-        }
-      }
-    ],
-    "colorHeading": {
-      "he": "בחרו צבע",
-      "en": "Choose color"
-    },
-    "colorRequiredText": {
-      "he": "בחרו צבע",
-      "en": "Choose a color"
-    },
-    "colorDisplay": "image-choice",
-    "colors": [
-      {
-        "id": "silver",
-        "label": {
-          "he": "כסף",
-          "en": "Silver"
-        },
-        "swatch": "#d3d9df",
-        "image": "images/products/product-289/product-289-1.png",
-        "addPrice": 0
-      },
-      {
-        "id": "gold",
-        "label": {
-          "he": "זהב",
-          "en": "Gold"
-        },
-        "swatch": "#d6ad4a",
-        "image": "images/products/product-290/product-290-1.png",
-        "addPrice": 0
-      },
-      {
-        "id": "rose-gold",
-        "label": {
-          "he": "רוז גולד",
-          "en": "Rose Gold"
-        },
-        "swatch": "#dba188",
-        "image": "images/products/product-291/product-291-1.png",
-        "addPrice": 0
-      }
-    ],
-    "defaultColorId": "gold",
-    "cardTitle": {
-      "he": "שרשרת טיפות מואסנייט - צבע זהב",
-      "en": "Moissanite Three-Drop Necklace - Gold"
-    },
-    "cardMessage": {
-      "he": "שלוש אבני Moissanite בחיתוך טיפה עם ארבע אפשרויות קראט · גוון זהב.",
-      "en": "Three pear-cut Moissanite stones in Gold, four carat options."
-    },
-    "signature": {
-      "he": "",
-      "en": ""
-    },
-    "description": {
-      "he": "שרשרת שלוש טיפות מואסנייט בגוון זהב, משובצת שלוש אבני Moissanite בחיתוך טיפה (Pear Cut), בגדלים הנבחרים. עשויה כסף סטרלינג S925 בציפוי זהב 18K.",
-      "en": "Three pear-cut Moissanite-stone necklace in a Gold finish. Choose the weight of each stone from four available combinations."
-    },
-    "details": {
-      "he": [
-        "גוון השרשרת: זהב",
-        "חומר: כסף סטרלינג S925 בציפוי זהב 18K",
-        "שיבוץ: שלוש אבני Moissanite בחיתוך טיפה (Pear Cut)",
-        "אבני מואסנייט בחיתוך טיפה ובמראה נוצץ",
-        "לבחירה ארבעה שילובי משקלי אבנים (בקראט)",
-        "מחיר משתנה לפי גודל האבנים הנבחר"
-      ],
-      "en": [
-        "Finish: Gold",
-        "925 sterling silver base; finish varies by color",
-        "Three pear-cut Moissanite stones",
-        "Sparkling pear-cut Moissanite stones",
-        "Four gemstone carat combinations",
-        "Price adjusts to selected stone size"
-      ]
-    },
-    "afterText": {
-      "he": "שרשרת טיפות מואסנייט נוצצת, זמינה בשלושה צבעים ובארבע אפשרויות גודל לאבנים.",
-      "en": "Moissanite three-drop necklace available in three finishes and four carat combinations."
-    },
-    "deliveryBusinessDays": {
-      "min": 9,
-      "max": 14
-    }
+  "colorRequiredText": {
+    "he": "נא לבחור צבע",
+    "en": "Please choose a color"
   },
-  {
-    "id": "moissanite-three-drop-rose-gold-291",
-    "slug": "product-291",
-    "urlSlug": "moissanite-three-drop-necklace-rose-gold",
-    "sku": "VS-NK-291",
-    "category": "necklaces",
-    "categories": [
-      "necklaces"
-    ],
-    "badge": null,
-    "cardMode": "view",
-    "hideMessageCard": true,
-    "cardImage": "images/products/product-291/product-291-1.png",
-    "hoverImage": "images/products/product-289/product-289-3.png",
-    "images": [
-      "images/products/product-291/product-291-1.png",
-      "images/products/product-289/product-289-3.png"
-    ],
-    "showAllGalleryThumbs": true,
-    "price": 399.9,
-    "startingPrice": false,
-    "title": {
-      "he": "שרשרת טיפות מואסנייט - צבע רוז גולד",
-      "en": "Moissanite Three-Drop Necklace - Rose Gold"
-    },
-    "subtitle": {
-      "he": "שרשרת שלוש טיפות משובצת אבני Moissanite בחיתוך טיפה · גוון רוז גולד · ארבע אפשרויות גודל",
-      "en": "Three pear-cut Moissanite stones · Rose Gold finish · four stone-size options"
-    },
-    "sizeHeading": {
-      "he": "בחרו משקל אבנים (קראט)",
-      "en": "Choose stone carat weights"
-    },
-    "sizeRequiredText": {
-      "he": "נא לבחור גודל אבנים",
-      "en": "Please choose stone sizes"
-    },
-    "sizes": [
-      {
-        "id": "0.5-1-2",
-        "addPrice": 0.0,
-        "label": {
-          "he": "אבן 1: 0.5 קראט · אבן 2: 1 קראט · אבן 3: 2 קראט",
-          "en": "Stone 1: 0.5 ct · Stone 2: 1 ct · Stone 3: 2 ct"
-        },
-        "priceLabel": {
-          "he": "399.90 ₪",
-          "en": "₪399.90"
-        }
+  "colorDisplay": "color-row",
+  "colors": [
+    {
+      "id": "silver",
+      "label": {
+        "he": "כסף",
+        "en": "Silver"
       },
-      {
-        "id": "1-2-3",
-        "addPrice": 70.0,
-        "label": {
-          "he": "אבן 1: 1 קראט · אבן 2: 2 קראט · אבן 3: 3 קראט",
-          "en": "Stone 1: 1 ct · Stone 2: 2 ct · Stone 3: 3 ct"
-        },
-        "priceLabel": {
-          "he": "469.90 ₪",
-          "en": "₪469.90"
-        }
+      "swatch": "linear-gradient(135deg,#fbfbfb 0%,#bfc5cc 48%,#f7f8fa 72%,#9da4ac 100%)",
+      "image": "images/products/product-286/product-286-1.png"
+    },
+    {
+      "id": "gold",
+      "label": {
+        "he": "זהב",
+        "en": "Gold"
       },
-      {
-        "id": "2-3-4",
-        "addPrice": 190.0,
-        "label": {
-          "he": "אבן 1: 2 קראט · אבן 2: 3 קראט · אבן 3: 4 קראט",
-          "en": "Stone 1: 2 ct · Stone 2: 3 ct · Stone 3: 4 ct"
-        },
-        "priceLabel": {
-          "he": "589.90 ₪",
-          "en": "₪589.90"
-        }
-      },
-      {
-        "id": "3-4-5",
-        "addPrice": 280.0,
-        "label": {
-          "he": "אבן 1: 3 קראט · אבן 2: 4 קראט · אבן 3: 5 קראט",
-          "en": "Stone 1: 3 ct · Stone 2: 4 ct · Stone 3: 5 ct"
-        },
-        "priceLabel": {
-          "he": "679.90 ₪",
-          "en": "₪679.90"
-        }
-      }
-    ],
-    "colorHeading": {
-      "he": "בחרו צבע",
-      "en": "Choose color"
-    },
-    "colorRequiredText": {
-      "he": "בחרו צבע",
-      "en": "Choose a color"
-    },
-    "colorDisplay": "image-choice",
-    "colors": [
-      {
-        "id": "silver",
-        "label": {
-          "he": "כסף",
-          "en": "Silver"
-        },
-        "swatch": "#d3d9df",
-        "image": "images/products/product-289/product-289-1.png",
-        "addPrice": 0
-      },
-      {
-        "id": "gold",
-        "label": {
-          "he": "זהב",
-          "en": "Gold"
-        },
-        "swatch": "#d6ad4a",
-        "image": "images/products/product-290/product-290-1.png",
-        "addPrice": 0
-      },
-      {
-        "id": "rose-gold",
-        "label": {
-          "he": "רוז גולד",
-          "en": "Rose Gold"
-        },
-        "swatch": "#dba188",
-        "image": "images/products/product-291/product-291-1.png",
-        "addPrice": 0
-      }
-    ],
-    "defaultColorId": "rose-gold",
-    "cardTitle": {
-      "he": "שרשרת טיפות מואסנייט - צבע רוז גולד",
-      "en": "Moissanite Three-Drop Necklace - Rose Gold"
-    },
-    "cardMessage": {
-      "he": "שלוש אבני Moissanite בחיתוך טיפה עם ארבע אפשרויות קראט · גוון רוז גולד.",
-      "en": "Three pear-cut Moissanite stones in Rose Gold, four carat options."
-    },
-    "signature": {
-      "he": "",
-      "en": ""
-    },
-    "description": {
-      "he": "שרשרת שלוש טיפות מואסנייט בגוון רוז גולד, משובצת שלוש אבני Moissanite בחיתוך טיפה (Pear Cut), בגדלים הנבחרים. עשויה כסף סטרלינג S925 בציפוי רוז גולד.",
-      "en": "Three pear-cut Moissanite-stone necklace in a Rose Gold finish. Choose the weight of each stone from four available combinations."
-    },
-    "details": {
-      "he": [
-        "גוון השרשרת: רוז גולד",
-        "חומר: כסף סטרלינג S925 בציפוי רוז גולד",
-        "שיבוץ: שלוש אבני Moissanite בחיתוך טיפה (Pear Cut)",
-        "אבני מואסנייט בחיתוך טיפה ובמראה נוצץ",
-        "לבחירה ארבעה שילובי משקלי אבנים (בקראט)",
-        "מחיר משתנה לפי גודל האבנים הנבחר"
-      ],
-      "en": [
-        "Finish: Rose Gold",
-        "925 sterling silver base; finish varies by color",
-        "Three pear-cut Moissanite stones",
-        "Sparkling pear-cut Moissanite stones",
-        "Four gemstone carat combinations",
-        "Price adjusts to selected stone size"
-      ]
-    },
-    "afterText": {
-      "he": "שרשרת טיפות מואסנייט נוצצת, זמינה בשלושה צבעים ובארבע אפשרויות גודל לאבנים.",
-      "en": "Moissanite three-drop necklace available in three finishes and four carat combinations."
-    },
-    "deliveryBusinessDays": {
-      "min": 9,
-      "max": 14
+      "swatch": "linear-gradient(135deg,#fff0a8 0%,#d5a233 48%,#ffe28a 72%,#b67d18 100%)",
+      "image": "images/products/product-285/product-285-1.png"
     }
+  ],
+  "defaultColorId": "gold",
+  "cardTitle": {
+    "he": "טבעת טניס מויסנייט קלאסית - צבע זהב",
+    "en": "Classic Moissanite Tennis Ring - Gold"
   },
-  {
-    "id": "classic-cuban-5mm-bracelet-silver-292",
-    "slug": "product-292",
-    "urlSlug": "classic-cuban-5mm-bracelet-silver",
-    "sku": "VS-BR-292",
-    "category": "bracelets",
-    "categories": [
-      "bracelets",
-      "bracelets-men"
-    ],
-    "badge": null,
-    "cardMode": "view",
-    "hideMessageCard": true,
-    "showAllGalleryThumbs": true,
-    "cardImage": "images/products/product-292/product-292-1.png",
-    "hoverImage": "images/products/product-292/product-292-2.png",
-    "collectionMedia": {
-      "men": {
-        "image": "images/products/product-292/product-292-1.png",
-        "hoverImage": "images/products/product-292/product-292-2.png"
-      }
-    },
-    "images": [
-      "images/products/product-292/product-292-1.png",
-      "images/products/product-292/product-292-2.png",
-      "images/products/product-292/product-292-3.png",
-      "images/products/product-292/product-292-4.png"
-    ],
-    "price": 349.9,
-    "title": {
-      "he": "צמיד קיובן קלאסי 5 מ״מ - צבע כסף",
-      "en": "Classic 5mm Cuban Bracelet - Silver"
-    },
-    "subtitle": {
-      "he": "צמיד חוליות קיובן 5 מ״מ בגוון כסף · כסף סטרלינג S925",
-      "en": "5mm Cuban link bracelet in Silver · S925 sterling silver"
-    },
-    "sizeHeading": {
-      "he": "בחרו אורך צמיד",
-      "en": "Choose bracelet length"
-    },
-    "sizeRequiredText": {
-      "he": "בחרו אורך צמיד",
-      "en": "Choose bracelet length"
-    },
-    "sizes": [
-      {
-        "id": "17cm",
-        "label": {
-          "he": "17 ס״מ",
-          "en": "17 cm"
-        },
-        "addPrice": 0,
-        "priceLabel": {
-          "he": "349.90 ₪",
-          "en": "₪349.90"
-        }
-      },
-      {
-        "id": "18cm",
-        "label": {
-          "he": "18 ס״מ",
-          "en": "18 cm"
-        },
-        "addPrice": 10,
-        "priceLabel": {
-          "he": "359.90 ₪",
-          "en": "₪359.90"
-        }
-      },
-      {
-        "id": "19cm",
-        "label": {
-          "he": "19 ס״מ",
-          "en": "19 cm"
-        },
-        "addPrice": 20,
-        "priceLabel": {
-          "he": "369.90 ₪",
-          "en": "₪369.90"
-        }
-      },
-      {
-        "id": "20cm",
-        "label": {
-          "he": "20 ס״מ",
-          "en": "20 cm"
-        },
-        "addPrice": 30,
-        "priceLabel": {
-          "he": "379.90 ₪",
-          "en": "₪379.90"
-        }
-      },
-      {
-        "id": "21cm",
-        "label": {
-          "he": "21 ס״מ",
-          "en": "21 cm"
-        },
-        "addPrice": 40,
-        "priceLabel": {
-          "he": "389.90 ₪",
-          "en": "₪389.90"
-        }
-      }
-    ],
-    "colorHeading": {
-      "he": "בחרו צבע",
-      "en": "Choose color"
-    },
-    "colorRequiredText": {
-      "he": "בחרו צבע צמיד",
-      "en": "Choose bracelet color"
-    },
-    "colorDisplay": "color-row",
-    "colors": [
-      {
-        "id": "silver",
-        "label": {
-          "he": "כסף",
-          "en": "Silver"
-        },
-        "swatch": "#ccd1d6",
-        "image": "images/products/product-292/product-292-1.png",
-        "addPrice": 0
-      },
-      {
-        "id": "gold",
-        "label": {
-          "he": "זהב",
-          "en": "Gold"
-        },
-        "swatch": "#d6ad4a",
-        "image": "images/products/product-293/product-293-1.png",
-        "addPrice": 0
-      }
-    ],
-    "defaultColorId": "silver",
-    "cardTitle": {
-      "he": "צמיד קיובן קלאסי 5 מ״מ - צבע כסף",
-      "en": "Classic 5mm Cuban Bracelet - Silver"
-    },
-    "cardMessage": {
-      "he": "צמיד קיובן קלאסי 5 מ״מ בגוון כסף",
-      "en": "Classic 5mm Cuban link bracelet in Silver"
-    },
-    "signature": {
-      "he": "",
-      "en": ""
-    },
-    "description": {
-      "he": "צמיד קיובן קלאסי ברוחב 5 מ״מ בצבע כסף, בעיצוב חוליות צפופות ומלוטשות. כסף סטרלינג S925. ניתן לבחור אורך של 17–21 ס״מ.",
-      "en": "A classic polished 5mm Cuban link bracelet in Silver. Crafted from S925 sterling silver. Available in lengths from 17 to 21 cm."
-    },
-    "details": {
-      "he": [
-        "סוג: צמיד חוליות קיובן קלאסי",
-        "רוחב: 5 מ״מ",
-        "חומר: כסף סטרלינג S925",
-        "צבע: כסף",
-        "אורכים לבחירה: 17, 18, 19, 20, 21 ס״מ",
-        "גימור: חוליות מלוטשות"
-      ],
-      "en": [
-        "Style: classic Cuban link bracelet",
-        "Width: 5 mm",
-        "Material: S925 sterling silver",
-        "Color: Silver",
-        "Available lengths: 17, 18, 19, 20, 21 cm",
-        "Finish: polished links"
-      ]
-    },
-    "afterText": {
-      "he": "צמיד קיובן 5 מ״מ בגוון כסף עם בחירת אורך לנוחות מרבית.",
-      "en": "Classic 5 mm Cuban link bracelet in Silver, with your choice of length."
-    },
-    "deliveryBusinessDays": {
-      "min": 9,
-      "max": 14
-    }
+  "cardMessage": {
+    "he": "טבעת טניס מויסנייט 4 מ״מ, לבחירה בצבע כסף או זהב ובמידות 5–9 כולל חצאים. כל המידות במחיר אחיד.",
+    "en": "4mm moissanite tennis ring available in silver or gold and sizes 5–9 including half sizes. All sizes at one price."
   },
-  {
-    "id": "classic-cuban-5mm-bracelet-gold-293",
-    "slug": "product-293",
-    "urlSlug": "classic-cuban-5mm-bracelet-gold",
-    "sku": "VS-BR-293",
-    "category": "bracelets",
-    "categories": [
-      "bracelets",
-      "bracelets-men"
-    ],
-    "badge": null,
-    "cardMode": "view",
-    "hideMessageCard": true,
-    "showAllGalleryThumbs": true,
-    "cardImage": "images/products/product-293/product-293-1.png",
-    "hoverImage": "images/products/product-293/product-293-2.png",
-    "collectionMedia": {
-      "men": {
-        "image": "images/products/product-293/product-293-1.png",
-        "hoverImage": "images/products/product-293/product-293-2.png"
-      }
-    },
-    "images": [
-      "images/products/product-293/product-293-1.png",
-      "images/products/product-293/product-293-2.png",
-      "images/products/product-293/product-293-3.png",
-      "images/products/product-293/product-293-4.png"
-    ],
-    "price": 349.9,
-    "title": {
-      "he": "צמיד קיובן קלאסי 5 מ״מ - צבע זהב",
-      "en": "Classic 5mm Cuban Bracelet - Gold"
-    },
-    "subtitle": {
-      "he": "צמיד חוליות קיובן 5 מ״מ בגוון זהב · כסף סטרלינג S925 בציפוי זהב 18 קראט",
-      "en": "5mm Cuban link bracelet in Gold · 18K gold-plated S925 sterling silver"
-    },
-    "sizeHeading": {
-      "he": "בחרו אורך צמיד",
-      "en": "Choose bracelet length"
-    },
-    "sizeRequiredText": {
-      "he": "בחרו אורך צמיד",
-      "en": "Choose bracelet length"
-    },
-    "sizes": [
-      {
-        "id": "17cm",
-        "label": {
-          "he": "17 ס״מ",
-          "en": "17 cm"
-        },
-        "addPrice": 0,
-        "priceLabel": {
-          "he": "349.90 ₪",
-          "en": "₪349.90"
-        }
-      },
-      {
-        "id": "18cm",
-        "label": {
-          "he": "18 ס״מ",
-          "en": "18 cm"
-        },
-        "addPrice": 10,
-        "priceLabel": {
-          "he": "359.90 ₪",
-          "en": "₪359.90"
-        }
-      },
-      {
-        "id": "19cm",
-        "label": {
-          "he": "19 ס״מ",
-          "en": "19 cm"
-        },
-        "addPrice": 20,
-        "priceLabel": {
-          "he": "369.90 ₪",
-          "en": "₪369.90"
-        }
-      },
-      {
-        "id": "20cm",
-        "label": {
-          "he": "20 ס״מ",
-          "en": "20 cm"
-        },
-        "addPrice": 30,
-        "priceLabel": {
-          "he": "379.90 ₪",
-          "en": "₪379.90"
-        }
-      },
-      {
-        "id": "21cm",
-        "label": {
-          "he": "21 ס״מ",
-          "en": "21 cm"
-        },
-        "addPrice": 40,
-        "priceLabel": {
-          "he": "389.90 ₪",
-          "en": "₪389.90"
-        }
-      }
-    ],
-    "colorHeading": {
-      "he": "בחרו צבע",
-      "en": "Choose color"
-    },
-    "colorRequiredText": {
-      "he": "בחרו צבע צמיד",
-      "en": "Choose bracelet color"
-    },
-    "colorDisplay": "color-row",
-    "colors": [
-      {
-        "id": "silver",
-        "label": {
-          "he": "כסף",
-          "en": "Silver"
-        },
-        "swatch": "#ccd1d6",
-        "image": "images/products/product-292/product-292-1.png",
-        "addPrice": 0
-      },
-      {
-        "id": "gold",
-        "label": {
-          "he": "זהב",
-          "en": "Gold"
-        },
-        "swatch": "#d6ad4a",
-        "image": "images/products/product-293/product-293-1.png",
-        "addPrice": 0
-      }
-    ],
-    "defaultColorId": "gold",
-    "cardTitle": {
-      "he": "צמיד קיובן קלאסי 5 מ״מ - צבע זהב",
-      "en": "Classic 5mm Cuban Bracelet - Gold"
-    },
-    "cardMessage": {
-      "he": "צמיד קיובן קלאסי 5 מ״מ בגוון זהב",
-      "en": "Classic 5mm Cuban link bracelet in Gold"
-    },
-    "signature": {
-      "he": "",
-      "en": ""
-    },
-    "description": {
-      "he": "צמיד קיובן קלאסי ברוחב 5 מ״מ בצבע זהב, בעיצוב חוליות צפופות ומלוטשות. כסף סטרלינג S925 בציפוי זהב 18 קראט. ניתן לבחור אורך של 17–21 ס״מ.",
-      "en": "A classic polished 5mm Cuban link bracelet in Gold. Crafted from 18K gold-plated S925 sterling silver. Available in lengths from 17 to 21 cm."
-    },
-    "details": {
-      "he": [
-        "סוג: צמיד חוליות קיובן קלאסי",
-        "רוחב: 5 מ״מ",
-        "חומר: כסף סטרלינג S925 בציפוי זהב 18 קראט",
-        "צבע: זהב",
-        "אורכים לבחירה: 17, 18, 19, 20, 21 ס״מ",
-        "גימור: חוליות מלוטשות"
-      ],
-      "en": [
-        "Style: classic Cuban link bracelet",
-        "Width: 5 mm",
-        "Material: 18K gold-plated S925 sterling silver",
-        "Color: Gold",
-        "Available lengths: 17, 18, 19, 20, 21 cm",
-        "Finish: polished links"
-      ]
-    },
-    "afterText": {
-      "he": "צמיד קיובן 5 מ״מ בגוון זהב עם בחירת אורך לנוחות מרבית.",
-      "en": "Classic 5 mm Cuban link bracelet in Gold, with your choice of length."
-    },
-    "deliveryBusinessDays": {
-      "min": 9,
-      "max": 14
-    }
+  "signature": {
+    "he": "",
+    "en": ""
   },
-  {
-    "id": "leandro-necklace-silver-340",
-    "slug": "product-340",
-    "urlSlug": "leandro-necklace-silver",
-    "sku": "VS-NK-340",
-    "category": "necklaces",
-    "categories": [
-      "necklaces"
+  "details": {
+    "he": [
+      "אבנים: Moissanite DVVS1 בגודל 4 מ״מ",
+      "עיצוב: טבעת טניס קלאסית משובצת",
+      "צבעים לבחירה: כסף או זהב",
+      "מידות לבחירה: 5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9",
+      "מחיר: 199.90 ₪ לכל המידות",
+      "הגלריה כוללת את כל 6 התמונות של גרסאות הכסף והזהב"
     ],
-    "badge": null,
-    "cardMode": "view",
-    "hideMessageCard": true,
-    "showAllGalleryThumbs": true,
-    "cardImage": "images/products/product-340/product-340-1.png",
-    "hoverImage": "images/products/product-340/product-340-2.png",
-    "collectionMedia": {
-      "men": {
-        "image": "images/products/product-340/product-340-1.png",
-        "hoverImage": "images/products/product-340/product-340-2.png"
-      },
-      "women": {
-        "image": "images/products/product-340/product-340-1.png",
-        "hoverImage": "images/products/product-340/product-340-2.png"
-      }
-    },
-    "sourceUrl": "https://he.aliexpress.com/item/1005005712638996.html?invitationCode=VVVBRG45enl2ZUZvVHNreEN4RWYwYTFWUUhSM280eEd3ZjliaTJtY2FqS2VQemFTZUJrNWVWT0s1MU1hdTAyWg&srcSns=sns_Copy&spreadType=socialShare&social_params=6000527093760&bizType=ProductDetail&spreadCode=VVVBRG45enl2ZUZvVHNreEN4RWYwYTFWUUhSM280eEd3ZjliaTJtY2FqS2VQemFTZUJrNWVWT0s1MU1hdTAyWg&aff_fcid=91ba76324a07476bb4306705dcbba525-1796423404340-08930-_c2x5ULMz&tt=MG&aff_fsk=_c2x5ULMz&aff_platform=default&sk=_c2x5ULMz&aff_trace_key=91ba76324a07476bb4306705dcbba525-1796423404340-08930-_c2x5ULMz&shareId=6000527093760&businessType=ProductDetail&platform=AE&terminal_id=11c284625c2a4368aae236cae79df5d9&afSmartRedirect=y&gatewayAdapt=glo2isr#nav-description",
-    "images": [
-      "images/products/product-340/product-340-1.png",
-      "images/products/product-340/product-340-2.png",
-      "images/products/product-340/product-340-3.png",
-      "images/products/product-340/product-340-4.png"
-    ],
-    "price": 149.9,
-    "title": {
-      "he": "שרשרת ורונה - צבע כסף",
-      "en": "Verona Necklace - Silver"
-    },
-    "subtitle": {
-      "he": "שרשרת חוליות ורונה בעיצוב נקי · לבחירה בעובי 1.5 או 2.5 מ״מ · לבחירה בצבע כסף או זהב · Premium Stainless Steel",
-      "en": "Verona link necklace with a clean minimal look · available in 1.5 or 2.5 mm thickness · choose silver or gold · Premium Stainless Steel"
-    },
-    "sizeHeading": {
-      "he": "בחרו אורך",
-      "en": "Choose length"
-    },
-    "sizeRequiredText": {
-      "he": "בחרו אורך שרשרת",
-      "en": "Choose necklace length"
-    },
-    "sizes": [
-      {
-        "id": "40cm",
-        "label": {
-          "he": "40 ס״מ",
-          "en": "40 cm"
-        },
-        "addPrice": 0,
-        "priceLabel": {
-          "he": "149.90 ₪",
-          "en": "₪149.90"
-        }
-      },
-      {
-        "id": "45cm",
-        "label": {
-          "he": "45 ס״מ",
-          "en": "45 cm"
-        },
-        "addPrice": 0,
-        "priceLabel": {
-          "he": "149.90 ₪",
-          "en": "₪149.90"
-        }
-      },
-      {
-        "id": "50cm",
-        "label": {
-          "he": "50 ס״מ",
-          "en": "50 cm"
-        },
-        "addPrice": 0,
-        "priceLabel": {
-          "he": "149.90 ₪",
-          "en": "₪149.90"
-        }
-      },
-      {
-        "id": "55cm",
-        "label": {
-          "he": "55 ס״מ",
-          "en": "55 cm"
-        },
-        "addPrice": 0,
-        "priceLabel": {
-          "he": "149.90 ₪",
-          "en": "₪149.90"
-        }
-      }
-    ],
-    "necklaceHeading": {
-      "he": "בחרו עובי",
-      "en": "Choose thickness"
-    },
-    "necklaceSummaryLabel": {
-      "he": "עובי",
-      "en": "Thickness"
-    },
-    "necklaceDisplay": "text-row",
-    "necklaces": [
-      {
-        "id": "1.5mm",
-        "label": {
-          "he": "1.5 מ״מ",
-          "en": "1.5 mm"
-        },
-        "addPrice": 0
-      },
-      {
-        "id": "2.5mm",
-        "label": {
-          "he": "2.5 מ״מ",
-          "en": "2.5 mm"
-        },
-        "addPrice": 0
-      }
-    ],
-    "defaultNecklaceId": "1.5mm",
-    "colorHeading": {
-      "he": "בחרו צבע",
-      "en": "Choose color"
-    },
-    "colorRequiredText": {
-      "he": "בחרו צבע שרשרת",
-      "en": "Choose necklace color"
-    },
-    "colorDisplay": "color-row",
-    "colors": [
-      {
-        "id": "silver",
-        "label": {
-          "he": "כסף",
-          "en": "Silver"
-        },
-        "swatch": "linear-gradient(135deg,#fbfbfb 0%,#cfd3d9 45%,#f9f9f9 70%,#9ea5ad 100%)",
-        "image": "images/products/product-340/product-340-1.png",
-        "addPrice": 0
-      },
-      {
-        "id": "gold",
-        "label": {
-          "he": "זהב",
-          "en": "Gold"
-        },
-        "swatch": "linear-gradient(135deg,#fff1a9 0%,#d7aa3a 45%,#ffe496 70%,#b77d18 100%)",
-        "image": "images/products/product-341/product-341-1.png",
-        "addPrice": 0
-      }
-    ],
-    "defaultColorId": "silver",
-    "cardTitle": {
-      "he": "שרשרת ורונה - צבע כסף",
-      "en": "Verona Necklace - Silver"
-    },
-    "cardMessage": {
-      "he": "שרשרת ורונה מינימליסטית בגוון כסף, עם בחירת עובי 1.5 או 2.5 מ״מ ואורך 40–55 ס״מ.",
-      "en": "A minimalist Verona necklace in silver, with 1.5 or 2.5 mm thickness and 40–55 cm length options."
-    },
-    "signature": {
-      "he": "",
-      "en": ""
-    },
-    "description": {
-      "he": "שרשרת ורונה בגוון כסף עם מראה נקי ואלגנטי שמתאים ליום יום. בעמוד המוצר תוכלו לבחור בין צבע כסף או זהב, בין עובי 1.5 מ״מ או 2.5 מ״מ, ובין אורכים 40, 45, 50 או 55 ס״מ. השרשרת עשויה מ־Premium Stainless Steel.",
-      "en": "A clean, elegant Verona necklace in silver for everyday wear. Choose between silver or gold, 1.5 mm or 2.5 mm thickness, and 40, 45, 50 or 55 cm lengths. Made from Premium Stainless Steel."
-    },
-    "details": {
-      "he": [
-        "סוג: שרשרת ורונה חוליות",
-        "צבעים לבחירה: כסף או זהב",
-        "עוביים לבחירה: 1.5 מ״מ או 2.5 מ״מ",
-        "אורכים לבחירה: 40, 45, 50, 55 ס״מ",
-        "גימור: חלק ומלוטש",
-        "סגנון: מינימליסטי ויוניסקס",
-        "חומר: Premium Stainless Steel"
-      ],
-      "en": [
-        "Style: Verona link necklace",
-        "Available colors: Silver or Gold",
-        "Available thicknesses: 1.5 mm or 2.5 mm",
-        "Available lengths: 40, 45, 50, 55 cm",
-        "Finish: smooth polished links",
-        "Style: minimalist and unisex",
-        "Material: Premium Stainless Steel"
-      ]
-    },
-    "afterText": {
-      "he": "בחרו את הצבע, העובי והאורך שמתאימים לכם. שרשרת ורונה מתאימה לענידה יומיומית ולשילוב עם תכשיטים נוספים.",
-      "en": "Choose the color, thickness and length that suit you. The Verona necklace is ideal for everyday wear and layering."
-    },
-    "deliveryBusinessDays": {
-      "min": 9,
-      "max": 14
-    }
+    "en": [
+      "Stones: 4mm DVVS1 moissanite",
+      "Design: classic tennis ring",
+      "Available colors: Silver or Gold",
+      "Available sizes: 5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9",
+      "Price: ₪199.90 for all sizes",
+      "Gallery includes all 6 images of the silver and gold versions"
+    ]
   },
-  {
-    "id": "leandro-necklace-gold-341",
-    "slug": "product-341",
-    "urlSlug": "leandro-necklace-gold",
-    "sku": "VS-NK-341",
-    "category": "necklaces",
-    "categories": [
-      "necklaces"
-    ],
-    "badge": null,
-    "cardMode": "view",
-    "hideMessageCard": true,
-    "showAllGalleryThumbs": true,
-    "cardImage": "images/products/product-341/product-341-1.png",
-    "hoverImage": "images/products/product-341/product-341-2.png",
-    "collectionMedia": {
-      "men": {
-        "image": "images/products/product-341/product-341-1.png",
-        "hoverImage": "images/products/product-341/product-341-2.png"
-      },
-      "women": {
-        "image": "images/products/product-341/product-341-1.png",
-        "hoverImage": "images/products/product-341/product-341-2.png"
-      }
-    },
-    "sourceUrl": "https://he.aliexpress.com/item/1005005714748424.html?pdp_npi=4%40pre%21ILS%21%E2%82%AA+4.74%21%21%E2%82%AA+3.89%21%211.42%21%21%402101611117964236768008124e1007%2112000036116081607%21sh%21IL%218170712317%21X&spm=a2g0o.store_pc_home.promotePruductList_2018138721507.1005005714748424&gatewayAdapt=glo2isr",
-    "images": [
-      "images/products/product-341/product-341-1.png",
-      "images/products/product-341/product-341-2.png",
-      "images/products/product-341/product-341-3.png",
-      "images/products/product-341/product-341-4.png"
-    ],
-    "price": 149.9,
-    "title": {
-      "he": "שרשרת ורונה - צבע זהב",
-      "en": "Verona Necklace - Gold"
-    },
-    "subtitle": {
-      "he": "שרשרת חוליות ורונה בעיצוב נקי · לבחירה בעובי 1.5 או 2.5 מ״מ · לבחירה בצבע כסף או זהב · Premium Stainless Steel",
-      "en": "Verona link necklace with a clean minimal look · available in 1.5 or 2.5 mm thickness · choose silver or gold · Premium Stainless Steel"
-    },
-    "sizeHeading": {
-      "he": "בחרו אורך",
-      "en": "Choose length"
-    },
-    "sizeRequiredText": {
-      "he": "בחרו אורך שרשרת",
-      "en": "Choose necklace length"
-    },
-    "sizes": [
-      {
-        "id": "40cm",
-        "label": {
-          "he": "40 ס״מ",
-          "en": "40 cm"
-        },
-        "addPrice": 0,
-        "priceLabel": {
-          "he": "149.90 ₪",
-          "en": "₪149.90"
-        }
-      },
-      {
-        "id": "45cm",
-        "label": {
-          "he": "45 ס״מ",
-          "en": "45 cm"
-        },
-        "addPrice": 0,
-        "priceLabel": {
-          "he": "149.90 ₪",
-          "en": "₪149.90"
-        }
-      },
-      {
-        "id": "50cm",
-        "label": {
-          "he": "50 ס״מ",
-          "en": "50 cm"
-        },
-        "addPrice": 0,
-        "priceLabel": {
-          "he": "149.90 ₪",
-          "en": "₪149.90"
-        }
-      },
-      {
-        "id": "55cm",
-        "label": {
-          "he": "55 ס״מ",
-          "en": "55 cm"
-        },
-        "addPrice": 0,
-        "priceLabel": {
-          "he": "149.90 ₪",
-          "en": "₪149.90"
-        }
-      }
-    ],
-    "necklaceHeading": {
-      "he": "בחרו עובי",
-      "en": "Choose thickness"
-    },
-    "necklaceSummaryLabel": {
-      "he": "עובי",
-      "en": "Thickness"
-    },
-    "necklaceDisplay": "text-row",
-    "necklaces": [
-      {
-        "id": "1.5mm",
-        "label": {
-          "he": "1.5 מ״מ",
-          "en": "1.5 mm"
-        },
-        "addPrice": 0
-      },
-      {
-        "id": "2.5mm",
-        "label": {
-          "he": "2.5 מ״מ",
-          "en": "2.5 mm"
-        },
-        "addPrice": 0
-      }
-    ],
-    "defaultNecklaceId": "1.5mm",
-    "colorHeading": {
-      "he": "בחרו צבע",
-      "en": "Choose color"
-    },
-    "colorRequiredText": {
-      "he": "בחרו צבע שרשרת",
-      "en": "Choose necklace color"
-    },
-    "colorDisplay": "color-row",
-    "colors": [
-      {
-        "id": "silver",
-        "label": {
-          "he": "כסף",
-          "en": "Silver"
-        },
-        "swatch": "linear-gradient(135deg,#fbfbfb 0%,#cfd3d9 45%,#f9f9f9 70%,#9ea5ad 100%)",
-        "image": "images/products/product-340/product-340-1.png",
-        "addPrice": 0
-      },
-      {
-        "id": "gold",
-        "label": {
-          "he": "זהב",
-          "en": "Gold"
-        },
-        "swatch": "linear-gradient(135deg,#fff1a9 0%,#d7aa3a 45%,#ffe496 70%,#b77d18 100%)",
-        "image": "images/products/product-341/product-341-1.png",
-        "addPrice": 0
-      }
-    ],
-    "defaultColorId": "gold",
-    "cardTitle": {
-      "he": "שרשרת ורונה - צבע זהב",
-      "en": "Verona Necklace - Gold"
-    },
-    "cardMessage": {
-      "he": "שרשרת ורונה מינימליסטית בגוון זהב, עם בחירת עובי 1.5 או 2.5 מ״מ ואורך 40–55 ס״מ.",
-      "en": "A minimalist Verona necklace in gold, with 1.5 or 2.5 mm thickness and 40–55 cm length options."
-    },
-    "signature": {
-      "he": "",
-      "en": ""
-    },
-    "description": {
-      "he": "שרשרת ורונה בגוון זהב עם מראה נקי ואלגנטי שמתאים ליום יום. בעמוד המוצר תוכלו לבחור בין צבע כסף או זהב, בין עובי 1.5 מ״מ או 2.5 מ״מ, ובין אורכים 40, 45, 50 או 55 ס״מ. השרשרת עשויה מ־Premium Stainless Steel.",
-      "en": "A clean, elegant Verona necklace in gold for everyday wear. Choose between silver or gold, 1.5 mm or 2.5 mm thickness, and 40, 45, 50 or 55 cm lengths. Made from Premium Stainless Steel."
-    },
-    "details": {
-      "he": [
-        "סוג: שרשרת ורונה חוליות",
-        "צבעים לבחירה: כסף או זהב",
-        "עוביים לבחירה: 1.5 מ״מ או 2.5 מ״מ",
-        "אורכים לבחירה: 40, 45, 50, 55 ס״מ",
-        "גימור: חלק ומלוטש",
-        "סגנון: מינימליסטי ויוניסקס",
-        "חומר: Premium Stainless Steel"
-      ],
-      "en": [
-        "Style: Verona link necklace",
-        "Available colors: Silver or Gold",
-        "Available thicknesses: 1.5 mm or 2.5 mm",
-        "Available lengths: 40, 45, 50, 55 cm",
-        "Finish: smooth polished links",
-        "Style: minimalist and unisex",
-        "Material: Premium Stainless Steel"
-      ]
-    },
-    "afterText": {
-      "he": "בחרו את הצבע, העובי והאורך שמתאימים לכם. שרשרת ורונה מתאימה לענידה יומיומית ולשילוב עם תכשיטים נוספים.",
-      "en": "Choose the color, thickness and length that suit you. The Verona necklace is ideal for everyday wear and layering."
-    },
-    "deliveryBusinessDays": {
-      "min": 9,
-      "max": 14
-    }
+  "afterText": {
+    "he": "בחרו צבע ומידה. בעמוד המוצר מוצגות כל 6 התמונות של גרסאות הכסף והזהב.",
+    "en": "Choose a color and size. The product page displays all 6 images of the silver and gold versions."
   },
-  {
-    "id": "luxor-necklace-silver-342",
-    "slug": "product-342",
-    "urlSlug": "luxor-necklace-silver",
-    "sku": "VS-NK-342",
-    "category": "necklaces",
-    "categories": [
-      "necklaces"
-    ],
-    "badge": null,
-    "cardMode": "view",
-    "hideMessageCard": true,
-    "showAllGalleryThumbs": true,
-    "cardImage": "images/products/product-342/product-342-1.png",
-    "hoverImage": "images/products/product-342/product-342-2.png",
-    "collectionMedia": {
-      "men": {
-        "image": "images/products/product-342/product-342-1.png",
-        "hoverImage": "images/products/product-342/product-342-2.png"
-      },
-      "women": {
-        "image": "images/products/product-342/product-342-1.png",
-        "hoverImage": "images/products/product-342/product-342-2.png"
-      }
-    },
-    "sourceUrl": "https://he.aliexpress.com/item/32750309719.html?spm=a2g0o.store_pc_home.promoteRecommendProducts_6309863.32750309719&gatewayAdapt=glo2isr",
-    "images": [
-      "images/products/product-342/product-342-1.png",
-      "images/products/product-342/product-342-2.png",
-      "images/products/product-342/product-342-3.png",
-      "images/products/product-342/product-342-4.png"
-    ],
-    "price": 149.9,
-    "compareAtPrice": 199.9,
-    "title": {
-      "he": "שרשרת לוקסור - צבע כסף",
-      "en": "Luxor Necklace - Silver"
-    },
-    "subtitle": {
-      "he": "שרשרת לוקסור שטוחה בעיצוב אלגנטי · לבחירה בעובי 3, 4 או 5 מ״מ · לבחירה בצבע כסף או זהב · Premium Stainless Steel",
-      "en": "Luxor flat herringbone necklace · choose 3, 4 or 5 mm thickness · available in silver or gold · Premium Stainless Steel"
-    },
-    "sizeHeading": {
-      "he": "בחרו אורך",
-      "en": "Choose length"
-    },
-    "sizeRequiredText": {
-      "he": "בחרו אורך שרשרת",
-      "en": "Choose necklace length"
-    },
-    "sizes": [
-      {
-        "id": "40cm",
-        "label": {
-          "he": "40 ס״מ",
-          "en": "40 cm"
-        },
-        "addPrice": 0,
-        "priceLabel": {
-          "he": "149.90 ₪",
-          "en": "₪149.90"
-        }
-      },
-      {
-        "id": "45cm",
-        "label": {
-          "he": "45 ס״מ",
-          "en": "45 cm"
-        },
-        "addPrice": 0,
-        "priceLabel": {
-          "he": "149.90 ₪",
-          "en": "₪149.90"
-        }
-      },
-      {
-        "id": "50cm",
-        "label": {
-          "he": "50 ס״מ",
-          "en": "50 cm"
-        },
-        "addPrice": 0,
-        "priceLabel": {
-          "he": "149.90 ₪",
-          "en": "₪149.90"
-        }
-      },
-      {
-        "id": "55cm",
-        "label": {
-          "he": "55 ס״מ",
-          "en": "55 cm"
-        },
-        "addPrice": 0,
-        "priceLabel": {
-          "he": "149.90 ₪",
-          "en": "₪149.90"
-        }
-      }
-    ],
-    "necklaceHeading": {
-      "he": "בחרו עובי",
-      "en": "Choose thickness"
-    },
-    "necklaceSummaryLabel": {
-      "he": "עובי",
-      "en": "Thickness"
-    },
-    "necklaceDisplay": "text-row",
-    "necklaces": [
-      {
-        "id": "3mm",
-        "label": {
-          "he": "3 מ״מ",
-          "en": "3 mm"
-        },
-        "addPrice": 0
-      },
-      {
-        "id": "4mm",
-        "label": {
-          "he": "4 מ״מ",
-          "en": "4 mm"
-        },
-        "addPrice": 0
-      },
-      {
-        "id": "5mm",
-        "label": {
-          "he": "5 מ״מ",
-          "en": "5 mm"
-        },
-        "addPrice": 0
-      }
-    ],
-    "defaultNecklaceId": "3mm",
-    "colorHeading": {
-      "he": "בחרו צבע",
-      "en": "Choose color"
-    },
-    "colorRequiredText": {
-      "he": "בחרו צבע שרשרת",
-      "en": "Choose necklace color"
-    },
-    "colorDisplay": "color-row",
-    "colors": [
-      {
-        "id": "silver",
-        "label": {
-          "he": "כסף",
-          "en": "Silver"
-        },
-        "swatch": "linear-gradient(135deg,#fbfbfb 0%,#cfd3d9 45%,#f9f9f9 70%,#9ea5ad 100%)",
-        "image": "images/products/product-342/product-342-1.png",
-        "addPrice": 0
-      },
-      {
-        "id": "gold",
-        "label": {
-          "he": "זהב",
-          "en": "Gold"
-        },
-        "swatch": "linear-gradient(135deg,#fff1a9 0%,#d7aa3a 45%,#ffe496 70%,#b77d18 100%)",
-        "image": "images/products/product-343/product-343-1.png",
-        "addPrice": 0
-      }
-    ],
-    "defaultColorId": "silver",
-    "cardTitle": {
-      "he": "שרשרת לוקסור - צבע כסף",
-      "en": "Luxor Necklace - Silver"
-    },
-    "cardMessage": {
-      "he": "שרשרת לוקסור שטוחה בגוון כסף, עם בחירת עובי 3, 4 או 5 מ״מ ואורך 40–55 ס״מ.",
-      "en": "Luxor flat necklace in silver, with 3, 4 or 5 mm thickness and 40–55 cm length options."
-    },
-    "signature": {
-      "he": "",
-      "en": ""
-    },
-    "description": {
-      "he": "שרשרת לוקסור בגוון כסף עם מראה שטוח, נקי ואלגנטי. בעמוד המוצר תוכלו לבחור בין צבע כסף או זהב, בין עובי 3 מ״מ, 4 מ״מ או 5 מ״מ, ובין אורכים 40, 45, 50 או 55 ס״מ. השרשרת עשויה מ־Premium Stainless Steel.",
-      "en": "Luxor necklace in silver with a flat, clean and elegant look. Choose between silver or gold, 3 mm, 4 mm or 5 mm thickness, and 40, 45, 50 or 55 cm lengths. Made from Premium Stainless Steel."
-    },
-    "details": {
-      "he": [
-        "סוג: שרשרת לוקסור / הרינגבון שטוחה",
-        "צבעים לבחירה: כסף או זהב",
-        "עוביים לבחירה: 3 מ״מ, 4 מ״מ או 5 מ״מ",
-        "אורכים לבחירה: 40, 45, 50, 55 ס״מ",
-        "גימור: שטוח ומלוטש",
-        "סגנון: נקי ואלגנטי",
-        "חומר: Premium Stainless Steel"
-      ],
-      "en": [
-        "Style: Luxor / flat herringbone necklace",
-        "Available colors: Silver or Gold",
-        "Available thicknesses: 3 mm, 4 mm or 5 mm",
-        "Available lengths: 40, 45, 50, 55 cm",
-        "Finish: flat and polished",
-        "Style: clean and elegant",
-        "Material: Premium Stainless Steel"
-      ]
-    },
-    "afterText": {
-      "he": "בחרו את הצבע, העובי והאורך שמתאימים לכם. שרשרת לוקסור מתאימה לענידה יומיומית ולשילוב עם תכשיטים נוספים.",
-      "en": "Choose the color, thickness and length that suit you. The Luxor necklace is ideal for everyday wear and layering."
-    },
-    "deliveryBusinessDays": {
-      "min": 9,
-      "max": 14
-    }
-  },
-  {
-    "id": "luxor-necklace-gold-343",
-    "slug": "product-343",
-    "urlSlug": "luxor-necklace-gold",
-    "sku": "VS-NK-343",
-    "category": "necklaces",
-    "categories": [
-      "necklaces"
-    ],
-    "badge": null,
-    "cardMode": "view",
-    "hideMessageCard": true,
-    "showAllGalleryThumbs": true,
-    "cardImage": "images/products/product-343/product-343-1.png",
-    "hoverImage": "images/products/product-343/product-343-2.png",
-    "collectionMedia": {
-      "men": {
-        "image": "images/products/product-343/product-343-1.png",
-        "hoverImage": "images/products/product-343/product-343-2.png"
-      },
-      "women": {
-        "image": "images/products/product-343/product-343-1.png",
-        "hoverImage": "images/products/product-343/product-343-2.png"
-      }
-    },
-    "sourceUrl": "https://he.aliexpress.com/item/32750309719.html?spm=a2g0o.store_pc_home.promoteRecommendProducts_6309863.32750309719&gatewayAdapt=glo2isr",
-    "images": [
-      "images/products/product-343/product-343-1.png",
-      "images/products/product-343/product-343-2.png",
-      "images/products/product-343/product-343-3.png",
-      "images/products/product-343/product-343-4.png"
-    ],
-    "price": 149.9,
-    "compareAtPrice": 199.9,
-    "title": {
-      "he": "שרשרת לוקסור - צבע זהב",
-      "en": "Luxor Necklace - Gold"
-    },
-    "subtitle": {
-      "he": "שרשרת לוקסור שטוחה בעיצוב אלגנטי · לבחירה בעובי 3, 4 או 5 מ״מ · לבחירה בצבע כסף או זהב · Premium Stainless Steel",
-      "en": "Luxor flat herringbone necklace · choose 3, 4 or 5 mm thickness · available in silver or gold · Premium Stainless Steel"
-    },
-    "sizeHeading": {
-      "he": "בחרו אורך",
-      "en": "Choose length"
-    },
-    "sizeRequiredText": {
-      "he": "בחרו אורך שרשרת",
-      "en": "Choose necklace length"
-    },
-    "sizes": [
-      {
-        "id": "40cm",
-        "label": {
-          "he": "40 ס״מ",
-          "en": "40 cm"
-        },
-        "addPrice": 0,
-        "priceLabel": {
-          "he": "149.90 ₪",
-          "en": "₪149.90"
-        }
-      },
-      {
-        "id": "45cm",
-        "label": {
-          "he": "45 ס״מ",
-          "en": "45 cm"
-        },
-        "addPrice": 0,
-        "priceLabel": {
-          "he": "149.90 ₪",
-          "en": "₪149.90"
-        }
-      },
-      {
-        "id": "50cm",
-        "label": {
-          "he": "50 ס״מ",
-          "en": "50 cm"
-        },
-        "addPrice": 0,
-        "priceLabel": {
-          "he": "149.90 ₪",
-          "en": "₪149.90"
-        }
-      },
-      {
-        "id": "55cm",
-        "label": {
-          "he": "55 ס״מ",
-          "en": "55 cm"
-        },
-        "addPrice": 0,
-        "priceLabel": {
-          "he": "149.90 ₪",
-          "en": "₪149.90"
-        }
-      }
-    ],
-    "necklaceHeading": {
-      "he": "בחרו עובי",
-      "en": "Choose thickness"
-    },
-    "necklaceSummaryLabel": {
-      "he": "עובי",
-      "en": "Thickness"
-    },
-    "necklaceDisplay": "text-row",
-    "necklaces": [
-      {
-        "id": "3mm",
-        "label": {
-          "he": "3 מ״מ",
-          "en": "3 mm"
-        },
-        "addPrice": 0
-      },
-      {
-        "id": "4mm",
-        "label": {
-          "he": "4 מ״מ",
-          "en": "4 mm"
-        },
-        "addPrice": 0
-      },
-      {
-        "id": "5mm",
-        "label": {
-          "he": "5 מ״מ",
-          "en": "5 mm"
-        },
-        "addPrice": 0
-      }
-    ],
-    "defaultNecklaceId": "3mm",
-    "colorHeading": {
-      "he": "בחרו צבע",
-      "en": "Choose color"
-    },
-    "colorRequiredText": {
-      "he": "בחרו צבע שרשרת",
-      "en": "Choose necklace color"
-    },
-    "colorDisplay": "color-row",
-    "colors": [
-      {
-        "id": "silver",
-        "label": {
-          "he": "כסף",
-          "en": "Silver"
-        },
-        "swatch": "linear-gradient(135deg,#fbfbfb 0%,#cfd3d9 45%,#f9f9f9 70%,#9ea5ad 100%)",
-        "image": "images/products/product-342/product-342-1.png",
-        "addPrice": 0
-      },
-      {
-        "id": "gold",
-        "label": {
-          "he": "זהב",
-          "en": "Gold"
-        },
-        "swatch": "linear-gradient(135deg,#fff1a9 0%,#d7aa3a 45%,#ffe496 70%,#b77d18 100%)",
-        "image": "images/products/product-343/product-343-1.png",
-        "addPrice": 0
-      }
-    ],
-    "defaultColorId": "gold",
-    "cardTitle": {
-      "he": "שרשרת לוקסור - צבע זהב",
-      "en": "Luxor Necklace - Gold"
-    },
-    "cardMessage": {
-      "he": "שרשרת לוקסור שטוחה בגוון זהב, עם בחירת עובי 3, 4 או 5 מ״מ ואורך 40–55 ס״מ.",
-      "en": "Luxor flat necklace in gold, with 3, 4 or 5 mm thickness and 40–55 cm length options."
-    },
-    "signature": {
-      "he": "",
-      "en": ""
-    },
-    "description": {
-      "he": "שרשרת לוקסור בגוון זהב עם מראה שטוח, נקי ואלגנטי. בעמוד המוצר תוכלו לבחור בין צבע כסף או זהב, בין עובי 3 מ״מ, 4 מ״מ או 5 מ״מ, ובין אורכים 40, 45, 50 או 55 ס״מ. השרשרת עשויה מ־Premium Stainless Steel.",
-      "en": "Luxor necklace in gold with a flat, clean and elegant look. Choose between silver or gold, 3 mm, 4 mm or 5 mm thickness, and 40, 45, 50 or 55 cm lengths. Made from Premium Stainless Steel."
-    },
-    "details": {
-      "he": [
-        "סוג: שרשרת לוקסור / הרינגבון שטוחה",
-        "צבעים לבחירה: כסף או זהב",
-        "עוביים לבחירה: 3 מ״מ, 4 מ״מ או 5 מ״מ",
-        "אורכים לבחירה: 40, 45, 50, 55 ס״מ",
-        "גימור: שטוח ומלוטש",
-        "סגנון: נקי ואלגנטי",
-        "חומר: Premium Stainless Steel"
-      ],
-      "en": [
-        "Style: Luxor / flat herringbone necklace",
-        "Available colors: Silver or Gold",
-        "Available thicknesses: 3 mm, 4 mm or 5 mm",
-        "Available lengths: 40, 45, 50, 55 cm",
-        "Finish: flat and polished",
-        "Style: clean and elegant",
-        "Material: Premium Stainless Steel"
-      ]
-    },
-    "afterText": {
-      "he": "בחרו את הצבע, העובי והאורך שמתאימים לכם. שרשרת לוקסור מתאימה לענידה יומיומית ולשילוב עם תכשיטים נוספים.",
-      "en": "Choose the color, thickness and length that suit you. The Luxor necklace is ideal for everyday wear and layering."
-    },
-    "deliveryBusinessDays": {
-      "min": 9,
-      "max": 14
-    }
-  },
-  {
-    "id": "milano-necklace-silver-344",
-    "slug": "product-344",
-    "urlSlug": "milano-necklace-silver",
-    "sku": "VS-NK-344",
-    "category": "necklaces",
-    "categories": [
-      "necklaces"
-    ],
-    "badge": null,
-    "cardMode": "view",
-    "hideMessageCard": true,
-    "showAllGalleryThumbs": true,
-    "cardImage": "images/products/product-344/product-344-1.webp",
-    "hoverImage": "images/products/product-344/product-344-2.webp",
-    "collectionMedia": {
-      "men": {
-        "image": "images/products/product-344/product-344-1.webp",
-        "hoverImage": "images/products/product-344/product-344-2.webp"
-      },
-      "women": {
-        "image": "images/products/product-344/product-344-1.webp",
-        "hoverImage": "images/products/product-344/product-344-2.webp"
-      }
-    },
-    "images": [
-      "images/products/product-344/product-344-1.webp",
-      "images/products/product-344/product-344-2.webp",
-      "images/products/product-345/product-345-1.webp",
-      "images/products/product-345/product-345-2.webp"
-    ],
-    "price": 149.9,
-    "compareAt": 199.9,
-    "title": {
-      "he": "שרשרת מילאנו - צבע כסף",
-      "en": "Milano Necklace - Silver"
-    },
-    "subtitle": {
-      "he": "שרשרת חוליות מלבניות בעיצוב נקי ואלגנטי · עובי 4 מ״מ · Premium Stainless Steel",
-      "en": "Polished rectangular link necklace · 4 mm width · Premium Stainless Steel"
-    },
-    "sizeHeading": {
-      "he": "בחרו אורך",
-      "en": "Choose length"
-    },
-    "sizeRequiredText": {
-      "he": "בחרו אורך שרשרת",
-      "en": "Choose necklace length"
-    },
-    "sizes": [
-      {
-        "id": "40cm",
-        "label": {
-          "he": "40 ס״מ",
-          "en": "40 cm"
-        },
-        "addPrice": 0
-      },
-      {
-        "id": "45cm",
-        "label": {
-          "he": "45 ס״מ",
-          "en": "45 cm"
-        },
-        "addPrice": 0
-      },
-      {
-        "id": "50cm",
-        "label": {
-          "he": "50 ס״מ",
-          "en": "50 cm"
-        },
-        "addPrice": 0
-      },
-      {
-        "id": "55cm",
-        "label": {
-          "he": "55 ס״מ",
-          "en": "55 cm"
-        },
-        "addPrice": 0
-      }
-    ],
-    "necklaceHeading": {
-      "he": "עובי",
-      "en": "Width"
-    },
-    "necklaceSummaryLabel": {
-      "he": "עובי",
-      "en": "Width"
-    },
-    "necklaceDisplay": "text-row",
-    "necklaces": [
-      {
-        "id": "4mm",
-        "label": {
-          "he": "4 מ״מ",
-          "en": "4 mm"
-        },
-        "addPrice": 0
-      }
-    ],
-    "defaultNecklaceId": "4mm",
-    "colorHeading": {
-      "he": "בחרו צבע",
-      "en": "Choose color"
-    },
-    "colorRequiredText": {
-      "he": "בחרו צבע שרשרת",
-      "en": "Choose necklace color"
-    },
-    "colorDisplay": "color-row",
-    "colors": [
-      {
-        "id": "silver",
-        "label": {
-          "he": "כסף",
-          "en": "Silver"
-        },
-        "swatch": "linear-gradient(135deg,#fbfbfb 0%,#cfd3d9 45%,#f9f9f9 70%,#9ea5ad 100%)",
-        "image": "images/products/product-344/product-344-1.webp",
-        "addPrice": 0
-      },
-      {
-        "id": "gold",
-        "label": {
-          "he": "זהב",
-          "en": "Gold"
-        },
-        "swatch": "linear-gradient(135deg,#fff1a9 0%,#d7aa3a 45%,#ffe496 70%,#b77d18 100%)",
-        "image": "images/products/product-345/product-345-1.webp",
-        "addPrice": 0
-      }
-    ],
-    "defaultColorId": "silver",
-    "cardTitle": {
-      "he": "שרשרת מילאנו - צבע כסף",
-      "en": "Milano Necklace - Silver"
-    },
-    "cardMessage": {
-      "he": "שרשרת מילאנו בגוון כסף, עם חוליות מלבניות מלוטשות ועובי 4 מ״מ.",
-      "en": "Milano necklace in silver, with polished rectangular links and a 4 mm width."
-    },
-    "signature": {
-      "he": "",
-      "en": ""
-    },
-    "description": {
-      "he": "שרשרת מילאנו בגוון כסף, בעיצוב חוליות מלבניות מוארכות ובגימור מלוטש. מתאימה לענידה יומיומית ולשילוב עם תכשיטים נוספים. השרשרת עשויה מ־Premium Stainless Steel.",
-      "en": "Milano necklace in silver with elongated rectangular links and a polished finish. Ideal for everyday wear and layering. Made from Premium Stainless Steel."
-    },
-    "details": {
-      "he": [
-        "עיצוב: חוליות מלבניות מוארכות",
-        "גוון: כסף",
-        "עובי: 4 מ״מ",
-        "אורכים לבחירה: 40, 45, 50, 55 ס״מ",
-        "סוגר לובסטר",
-        "חומר: Premium Stainless Steel"
-      ],
-      "en": [
-        "Style: elongated rectangular links",
-        "Color: Silver",
-        "Width: 4 mm",
-        "Available lengths: 40, 45, 50, 55 cm",
-        "Lobster clasp",
-        "Material: Premium Stainless Steel"
-      ]
-    },
-    "afterText": {
-      "he": "בחרו את הצבע והאורך שמתאימים לכם.",
-      "en": "Choose your preferred color and length."
-    },
-    "deliveryBusinessDays": {
-      "min": 9,
-      "max": 14
-    }
-  },
-  {
-    "id": "milano-necklace-gold-345",
-    "slug": "product-345",
-    "urlSlug": "milano-necklace-gold",
-    "sku": "VS-NK-345",
-    "category": "necklaces",
-    "categories": [
-      "necklaces"
-    ],
-    "badge": null,
-    "cardMode": "view",
-    "hideMessageCard": true,
-    "showAllGalleryThumbs": true,
-    "cardImage": "images/products/product-345/product-345-1.webp",
-    "hoverImage": "images/products/product-345/product-345-2.webp",
-    "collectionMedia": {
-      "men": {
-        "image": "images/products/product-345/product-345-1.webp",
-        "hoverImage": "images/products/product-345/product-345-2.webp"
-      },
-      "women": {
-        "image": "images/products/product-345/product-345-1.webp",
-        "hoverImage": "images/products/product-345/product-345-2.webp"
-      }
-    },
-    "images": [
-      "images/products/product-345/product-345-1.webp",
-      "images/products/product-345/product-345-2.webp",
-      "images/products/product-344/product-344-1.webp",
-      "images/products/product-344/product-344-2.webp"
-    ],
-    "price": 149.9,
-    "compareAt": 199.9,
-    "title": {
-      "he": "שרשרת מילאנו - צבע זהב",
-      "en": "Milano Necklace - Gold"
-    },
-    "subtitle": {
-      "he": "שרשרת חוליות מלבניות בעיצוב נקי ואלגנטי · עובי 4 מ״מ · Premium Stainless Steel",
-      "en": "Polished rectangular link necklace · 4 mm width · Premium Stainless Steel"
-    },
-    "sizeHeading": {
-      "he": "בחרו אורך",
-      "en": "Choose length"
-    },
-    "sizeRequiredText": {
-      "he": "בחרו אורך שרשרת",
-      "en": "Choose necklace length"
-    },
-    "sizes": [
-      {
-        "id": "40cm",
-        "label": {
-          "he": "40 ס״מ",
-          "en": "40 cm"
-        },
-        "addPrice": 0
-      },
-      {
-        "id": "45cm",
-        "label": {
-          "he": "45 ס״מ",
-          "en": "45 cm"
-        },
-        "addPrice": 0
-      },
-      {
-        "id": "50cm",
-        "label": {
-          "he": "50 ס״מ",
-          "en": "50 cm"
-        },
-        "addPrice": 0
-      },
-      {
-        "id": "55cm",
-        "label": {
-          "he": "55 ס״מ",
-          "en": "55 cm"
-        },
-        "addPrice": 0
-      }
-    ],
-    "necklaceHeading": {
-      "he": "עובי",
-      "en": "Width"
-    },
-    "necklaceSummaryLabel": {
-      "he": "עובי",
-      "en": "Width"
-    },
-    "necklaceDisplay": "text-row",
-    "necklaces": [
-      {
-        "id": "4mm",
-        "label": {
-          "he": "4 מ״מ",
-          "en": "4 mm"
-        },
-        "addPrice": 0
-      }
-    ],
-    "defaultNecklaceId": "4mm",
-    "colorHeading": {
-      "he": "בחרו צבע",
-      "en": "Choose color"
-    },
-    "colorRequiredText": {
-      "he": "בחרו צבע שרשרת",
-      "en": "Choose necklace color"
-    },
-    "colorDisplay": "color-row",
-    "colors": [
-      {
-        "id": "silver",
-        "label": {
-          "he": "כסף",
-          "en": "Silver"
-        },
-        "swatch": "linear-gradient(135deg,#fbfbfb 0%,#cfd3d9 45%,#f9f9f9 70%,#9ea5ad 100%)",
-        "image": "images/products/product-344/product-344-1.webp",
-        "addPrice": 0
-      },
-      {
-        "id": "gold",
-        "label": {
-          "he": "זהב",
-          "en": "Gold"
-        },
-        "swatch": "linear-gradient(135deg,#fff1a9 0%,#d7aa3a 45%,#ffe496 70%,#b77d18 100%)",
-        "image": "images/products/product-345/product-345-1.webp",
-        "addPrice": 0
-      }
-    ],
-    "defaultColorId": "gold",
-    "cardTitle": {
-      "he": "שרשרת מילאנו - צבע זהב",
-      "en": "Milano Necklace - Gold"
-    },
-    "cardMessage": {
-      "he": "שרשרת מילאנו בגוון זהב, עם חוליות מלבניות מלוטשות ועובי 4 מ״מ.",
-      "en": "Milano necklace in gold, with polished rectangular links and a 4 mm width."
-    },
-    "signature": {
-      "he": "",
-      "en": ""
-    },
-    "description": {
-      "he": "שרשרת מילאנו בגוון זהב, בעיצוב חוליות מלבניות מוארכות ובגימור מלוטש. מתאימה לענידה יומיומית ולשילוב עם תכשיטים נוספים. השרשרת עשויה מ־Premium Stainless Steel.",
-      "en": "Milano necklace in gold with elongated rectangular links and a polished finish. Ideal for everyday wear and layering. Made from Premium Stainless Steel."
-    },
-    "details": {
-      "he": [
-        "עיצוב: חוליות מלבניות מוארכות",
-        "גוון: זהב",
-        "עובי: 4 מ״מ",
-        "אורכים לבחירה: 40, 45, 50, 55 ס״מ",
-        "סוגר לובסטר",
-        "חומר: Premium Stainless Steel"
-      ],
-      "en": [
-        "Style: elongated rectangular links",
-        "Color: Gold",
-        "Width: 4 mm",
-        "Available lengths: 40, 45, 50, 55 cm",
-        "Lobster clasp",
-        "Material: Premium Stainless Steel"
-      ]
-    },
-    "afterText": {
-      "he": "בחרו את הצבע והאורך שמתאימים לכם.",
-      "en": "Choose your preferred color and length."
-    },
-    "deliveryBusinessDays": {
-      "min": 9,
-      "max": 14
-    }
-  },
-  {
-    "id": "siena-necklace-silver-346",
-    "slug": "product-346",
-    "urlSlug": "siena-necklace-silver",
-    "sku": "VS-NK-346",
-    "category": "necklaces",
-    "categories": [
-      "necklaces"
-    ],
-    "badge": null,
-    "cardMode": "view",
-    "hideMessageCard": true,
-    "showAllGalleryThumbs": true,
-    "cardImage": "images/products/product-346/product-346-1.webp",
-    "hoverImage": "images/products/product-346/product-346-2.webp",
-    "collectionMedia": {
-      "men": {
-        "image": "images/products/product-346/product-346-1.webp",
-        "hoverImage": "images/products/product-346/product-346-2.webp"
-      },
-      "women": {
-        "image": "images/products/product-346/product-346-1.webp",
-        "hoverImage": "images/products/product-346/product-346-2.webp"
-      }
-    },
-    "images": [
-      "images/products/product-346/product-346-1.webp",
-      "images/products/product-346/product-346-2.webp",
-      "images/products/product-347/product-347-1.webp",
-      "images/products/product-347/product-347-2.webp"
-    ],
-    "price": 149.9,
-    "compareAt": 199.9,
-    "title": {
-      "he": "שרשרת סיינה - צבע כסף",
-      "en": "Siena Necklace - Silver"
-    },
-    "subtitle": {
-      "he": "שרשרת חוליות אובליות בעיצוב נקי ואלגנטי · עובי 2.5 מ״מ · Premium Stainless Steel",
-      "en": "Polished oval link necklace · 2.5 mm width · Premium Stainless Steel"
-    },
-    "sizeHeading": {
-      "he": "בחרו אורך",
-      "en": "Choose length"
-    },
-    "sizeRequiredText": {
-      "he": "בחרו אורך שרשרת",
-      "en": "Choose necklace length"
-    },
-    "sizes": [
-      {
-        "id": "40cm",
-        "label": {
-          "he": "40 ס״מ",
-          "en": "40 cm"
-        },
-        "addPrice": 0
-      },
-      {
-        "id": "45cm",
-        "label": {
-          "he": "45 ס״מ",
-          "en": "45 cm"
-        },
-        "addPrice": 0
-      },
-      {
-        "id": "50cm",
-        "label": {
-          "he": "50 ס״מ",
-          "en": "50 cm"
-        },
-        "addPrice": 0
-      },
-      {
-        "id": "55cm",
-        "label": {
-          "he": "55 ס״מ",
-          "en": "55 cm"
-        },
-        "addPrice": 0
-      }
-    ],
-    "necklaceHeading": {
-      "he": "עובי",
-      "en": "Width"
-    },
-    "necklaceSummaryLabel": {
-      "he": "עובי",
-      "en": "Width"
-    },
-    "necklaceDisplay": "text-row",
-    "necklaces": [
-      {
-        "id": "2.5mm",
-        "label": {
-          "he": "2.5 מ״מ",
-          "en": "2.5 mm"
-        },
-        "addPrice": 0
-      }
-    ],
-    "defaultNecklaceId": "2.5mm",
-    "colorHeading": {
-      "he": "בחרו צבע",
-      "en": "Choose color"
-    },
-    "colorRequiredText": {
-      "he": "בחרו צבע שרשרת",
-      "en": "Choose necklace color"
-    },
-    "colorDisplay": "color-row",
-    "colors": [
-      {
-        "id": "silver",
-        "label": {
-          "he": "כסף",
-          "en": "Silver"
-        },
-        "swatch": "linear-gradient(135deg,#fbfbfb 0%,#cfd3d9 45%,#f9f9f9 70%,#9ea5ad 100%)",
-        "image": "images/products/product-346/product-346-1.webp",
-        "addPrice": 0
-      },
-      {
-        "id": "gold",
-        "label": {
-          "he": "זהב",
-          "en": "Gold"
-        },
-        "swatch": "linear-gradient(135deg,#fff1a9 0%,#d7aa3a 45%,#ffe496 70%,#b77d18 100%)",
-        "image": "images/products/product-347/product-347-1.webp",
-        "addPrice": 0
-      }
-    ],
-    "defaultColorId": "silver",
-    "cardTitle": {
-      "he": "שרשרת סיינה - צבע כסף",
-      "en": "Siena Necklace - Silver"
-    },
-    "cardMessage": {
-      "he": "שרשרת סיינה בגוון כסף, עם חוליות אובליות מלוטשות ועובי 2.5 מ״מ.",
-      "en": "Siena necklace in silver, with polished oval links and a 2.5 mm width."
-    },
-    "signature": {
-      "he": "",
-      "en": ""
-    },
-    "description": {
-      "he": "שרשרת סיינה בגוון כסף, בעיצוב חוליות אובליות מוארכות ובגימור מלוטש. מתאימה לענידה יומיומית ולשילוב עם תכשיטים נוספים. השרשרת עשויה מ־Premium Stainless Steel.",
-      "en": "Siena necklace in silver with elongated oval links and a polished finish. Ideal for everyday wear and layering. Made from Premium Stainless Steel."
-    },
-    "details": {
-      "he": [
-        "עיצוב: חוליות אובליות מוארכות",
-        "גוון: כסף",
-        "עובי: 2.5 מ״מ",
-        "אורכים לבחירה: 40, 45, 50, 55 ס״מ",
-        "סוגר לובסטר",
-        "חומר: Premium Stainless Steel"
-      ],
-      "en": [
-        "Style: elongated oval links",
-        "Color: Silver",
-        "Width: 2.5 mm",
-        "Available lengths: 40, 45, 50, 55 cm",
-        "Lobster clasp",
-        "Material: Premium Stainless Steel"
-      ]
-    },
-    "afterText": {
-      "he": "בחרו את הצבע והאורך שמתאימים לכם.",
-      "en": "Choose your preferred color and length."
-    },
-    "deliveryBusinessDays": {
-      "min": 9,
-      "max": 14
-    }
-  },
-  {
-    "id": "siena-necklace-gold-347",
-    "slug": "product-347",
-    "urlSlug": "siena-necklace-gold",
-    "sku": "VS-NK-347",
-    "category": "necklaces",
-    "categories": [
-      "necklaces"
-    ],
-    "badge": null,
-    "cardMode": "view",
-    "hideMessageCard": true,
-    "showAllGalleryThumbs": true,
-    "cardImage": "images/products/product-347/product-347-1.webp",
-    "hoverImage": "images/products/product-347/product-347-2.webp",
-    "collectionMedia": {
-      "men": {
-        "image": "images/products/product-347/product-347-1.webp",
-        "hoverImage": "images/products/product-347/product-347-2.webp"
-      },
-      "women": {
-        "image": "images/products/product-347/product-347-1.webp",
-        "hoverImage": "images/products/product-347/product-347-2.webp"
-      }
-    },
-    "images": [
-      "images/products/product-347/product-347-1.webp",
-      "images/products/product-347/product-347-2.webp",
-      "images/products/product-346/product-346-1.webp",
-      "images/products/product-346/product-346-2.webp"
-    ],
-    "price": 149.9,
-    "compareAt": 199.9,
-    "title": {
-      "he": "שרשרת סיינה - צבע זהב",
-      "en": "Siena Necklace - Gold"
-    },
-    "subtitle": {
-      "he": "שרשרת חוליות אובליות בעיצוב נקי ואלגנטי · עובי 2.5 מ״מ · Premium Stainless Steel",
-      "en": "Polished oval link necklace · 2.5 mm width · Premium Stainless Steel"
-    },
-    "sizeHeading": {
-      "he": "בחרו אורך",
-      "en": "Choose length"
-    },
-    "sizeRequiredText": {
-      "he": "בחרו אורך שרשרת",
-      "en": "Choose necklace length"
-    },
-    "sizes": [
-      {
-        "id": "40cm",
-        "label": {
-          "he": "40 ס״מ",
-          "en": "40 cm"
-        },
-        "addPrice": 0
-      },
-      {
-        "id": "45cm",
-        "label": {
-          "he": "45 ס״מ",
-          "en": "45 cm"
-        },
-        "addPrice": 0
-      },
-      {
-        "id": "50cm",
-        "label": {
-          "he": "50 ס״מ",
-          "en": "50 cm"
-        },
-        "addPrice": 0
-      },
-      {
-        "id": "55cm",
-        "label": {
-          "he": "55 ס״מ",
-          "en": "55 cm"
-        },
-        "addPrice": 0
-      }
-    ],
-    "necklaceHeading": {
-      "he": "עובי",
-      "en": "Width"
-    },
-    "necklaceSummaryLabel": {
-      "he": "עובי",
-      "en": "Width"
-    },
-    "necklaceDisplay": "text-row",
-    "necklaces": [
-      {
-        "id": "2.5mm",
-        "label": {
-          "he": "2.5 מ״מ",
-          "en": "2.5 mm"
-        },
-        "addPrice": 0
-      }
-    ],
-    "defaultNecklaceId": "2.5mm",
-    "colorHeading": {
-      "he": "בחרו צבע",
-      "en": "Choose color"
-    },
-    "colorRequiredText": {
-      "he": "בחרו צבע שרשרת",
-      "en": "Choose necklace color"
-    },
-    "colorDisplay": "color-row",
-    "colors": [
-      {
-        "id": "silver",
-        "label": {
-          "he": "כסף",
-          "en": "Silver"
-        },
-        "swatch": "linear-gradient(135deg,#fbfbfb 0%,#cfd3d9 45%,#f9f9f9 70%,#9ea5ad 100%)",
-        "image": "images/products/product-346/product-346-1.webp",
-        "addPrice": 0
-      },
-      {
-        "id": "gold",
-        "label": {
-          "he": "זהב",
-          "en": "Gold"
-        },
-        "swatch": "linear-gradient(135deg,#fff1a9 0%,#d7aa3a 45%,#ffe496 70%,#b77d18 100%)",
-        "image": "images/products/product-347/product-347-1.webp",
-        "addPrice": 0
-      }
-    ],
-    "defaultColorId": "gold",
-    "cardTitle": {
-      "he": "שרשרת סיינה - צבע זהב",
-      "en": "Siena Necklace - Gold"
-    },
-    "cardMessage": {
-      "he": "שרשרת סיינה בגוון זהב, עם חוליות אובליות מלוטשות ועובי 2.5 מ״מ.",
-      "en": "Siena necklace in gold, with polished oval links and a 2.5 mm width."
-    },
-    "signature": {
-      "he": "",
-      "en": ""
-    },
-    "description": {
-      "he": "שרשרת סיינה בגוון זהב, בעיצוב חוליות אובליות מוארכות ובגימור מלוטש. מתאימה לענידה יומיומית ולשילוב עם תכשיטים נוספים. השרשרת עשויה מ־Premium Stainless Steel.",
-      "en": "Siena necklace in gold with elongated oval links and a polished finish. Ideal for everyday wear and layering. Made from Premium Stainless Steel."
-    },
-    "details": {
-      "he": [
-        "עיצוב: חוליות אובליות מוארכות",
-        "גוון: זהב",
-        "עובי: 2.5 מ״מ",
-        "אורכים לבחירה: 40, 45, 50, 55 ס״מ",
-        "סוגר לובסטר",
-        "חומר: Premium Stainless Steel"
-      ],
-      "en": [
-        "Style: elongated oval links",
-        "Color: Gold",
-        "Width: 2.5 mm",
-        "Available lengths: 40, 45, 50, 55 cm",
-        "Lobster clasp",
-        "Material: Premium Stainless Steel"
-      ]
-    },
-    "afterText": {
-      "he": "בחרו את הצבע והאורך שמתאימים לכם.",
-      "en": "Choose your preferred color and length."
-    },
-    "deliveryBusinessDays": {
-      "min": 9,
-      "max": 14
-    }
-  },
-  {
-    "id": "rope-necklace-silver-348",
-    "slug": "product-348",
-    "urlSlug": "rope-necklace-silver",
-    "sku": "VS-NK-348",
-    "category": "necklaces",
-    "categories": [
-      "necklaces"
-    ],
-    "badge": null,
-    "cardMode": "view",
-    "hideMessageCard": true,
-    "showAllGalleryThumbs": true,
-    "cardImage": "images/products/product-348/product-348-1.webp",
-    "hoverImage": "images/products/product-348/product-348-2.webp",
-    "collectionMedia": {
-      "men": {
-        "image": "images/products/product-348/product-348-1.webp",
-        "hoverImage": "images/products/product-348/product-348-2.webp"
-      },
-      "women": {
-        "image": "images/products/product-348/product-348-1.webp",
-        "hoverImage": "images/products/product-348/product-348-2.webp"
-      }
-    },
-    "images": [
-      "images/products/product-348/product-348-1.webp",
-      "images/products/product-348/product-348-2.webp",
-      "images/products/product-348/product-348-3.webp",
-      "images/products/product-349/product-349-1.webp",
-      "images/products/product-349/product-349-2.webp",
-      "images/products/product-349/product-349-3.webp"
-    ],
-    "price": 159.9,
-    "compareAt": 219.9,
-    "title": {
-      "he": "שרשרת ROPE - צבע כסף",
-      "en": "ROPE Necklace - Silver"
-    },
-    "subtitle": {
-      "he": "שרשרת בעיצוב חבל שזור · לבחירה בעובי 3, 4 או 5 מ״מ · Premium Stainless Steel",
-      "en": "Twisted rope necklace · available in 3, 4 or 5 mm widths · Premium Stainless Steel"
-    },
-    "sizeHeading": {
-      "he": "בחרו אורך",
-      "en": "Choose length"
-    },
-    "sizeRequiredText": {
-      "he": "בחרו אורך שרשרת",
-      "en": "Choose necklace length"
-    },
-    "sizes": [
-      {
-        "id": "40cm",
-        "label": {
-          "he": "40 ס״מ",
-          "en": "40 cm"
-        },
-        "addPrice": 0
-      },
-      {
-        "id": "45cm",
-        "label": {
-          "he": "45 ס״מ",
-          "en": "45 cm"
-        },
-        "addPrice": 0
-      },
-      {
-        "id": "50cm",
-        "label": {
-          "he": "50 ס״מ",
-          "en": "50 cm"
-        },
-        "addPrice": 0
-      },
-      {
-        "id": "55cm",
-        "label": {
-          "he": "55 ס״מ",
-          "en": "55 cm"
-        },
-        "addPrice": 0
-      }
-    ],
-    "necklaceHeading": {
-      "he": "עובי",
-      "en": "Width"
-    },
-    "necklaceSummaryLabel": {
-      "he": "עובי",
-      "en": "Width"
-    },
-    "necklaceDisplay": "text-row",
-    "necklaces": [
-      {
-        "id": "3mm",
-        "label": {
-          "he": "3 מ״מ",
-          "en": "3 mm"
-        },
-        "addPrice": 0
-      },
-      {
-        "id": "4mm",
-        "label": {
-          "he": "4 מ״מ",
-          "en": "4 mm"
-        },
-        "addPrice": 0
-      },
-      {
-        "id": "5mm",
-        "label": {
-          "he": "5 מ״מ",
-          "en": "5 mm"
-        },
-        "addPrice": 0
-      }
-    ],
-    "defaultNecklaceId": "3mm",
-    "colorHeading": {
-      "he": "בחרו צבע",
-      "en": "Choose color"
-    },
-    "colorRequiredText": {
-      "he": "בחרו צבע שרשרת",
-      "en": "Choose necklace color"
-    },
-    "colorDisplay": "color-row",
-    "colors": [
-      {
-        "id": "silver",
-        "label": {
-          "he": "כסף",
-          "en": "Silver"
-        },
-        "swatch": "linear-gradient(135deg,#fbfbfb 0%,#cfd3d9 45%,#f9f9f9 70%,#9ea5ad 100%)",
-        "image": "images/products/product-348/product-348-1.webp",
-        "addPrice": 0
-      },
-      {
-        "id": "gold",
-        "label": {
-          "he": "זהב",
-          "en": "Gold"
-        },
-        "swatch": "linear-gradient(135deg,#fff1a9 0%,#d7aa3a 45%,#ffe496 70%,#b77d18 100%)",
-        "image": "images/products/product-349/product-349-1.webp",
-        "addPrice": 0
-      }
-    ],
-    "defaultColorId": "silver",
-    "cardTitle": {
-      "he": "שרשרת ROPE - צבע כסף",
-      "en": "ROPE Necklace - Silver"
-    },
-    "cardMessage": {
-      "he": "שרשרת ROPE בגוון כסף, בעיצוב חוליות שזורות ובעובי לבחירה.",
-      "en": "ROPE necklace in silver with twisted links and a choice of widths."
-    },
-    "signature": {
-      "he": "",
-      "en": ""
-    },
-    "description": {
-      "he": "שרשרת ROPE בגוון כסף, בעיצוב חבל שזור ומלוטש. מתאימה לענידה יומיומית ולשילוב עם תכשיטים נוספים. השרשרת עשויה מ־Premium Stainless Steel.",
-      "en": "ROPE necklace in silver with polished twisted links, ideal for everyday wear and layering. Made from Premium Stainless Steel."
-    },
-    "details": {
-      "he": [
-        "עיצוב: חוליות שזורות בסגנון חבל",
-        "גוון: כסף",
-        "עוביים לבחירה: 3, 4, 5 מ״מ",
-        "אורכים לבחירה: 40, 45, 50, 55 ס״מ",
-        "חומר: Premium Stainless Steel"
-      ],
-      "en": [
-        "Style: twisted rope links",
-        "Color: Silver",
-        "Available widths: 3, 4, 5 mm",
-        "Available lengths: 40, 45, 50, 55 cm",
-        "Material: Premium Stainless Steel"
-      ]
-    },
-    "afterText": {
-      "he": "בחרו את הצבע, האורך והעובי שמתאימים לכם.",
-      "en": "Choose your preferred color, length and width."
-    },
-    "deliveryBusinessDays": {
-      "min": 9,
-      "max": 14
-    }
-  },
-  {
-    "id": "rope-necklace-gold-349",
-    "slug": "product-349",
-    "urlSlug": "rope-necklace-gold",
-    "sku": "VS-NK-349",
-    "category": "necklaces",
-    "categories": [
-      "necklaces"
-    ],
-    "badge": null,
-    "cardMode": "view",
-    "hideMessageCard": true,
-    "showAllGalleryThumbs": true,
-    "cardImage": "images/products/product-349/product-349-1.webp",
-    "hoverImage": "images/products/product-349/product-349-2.webp",
-    "collectionMedia": {
-      "men": {
-        "image": "images/products/product-349/product-349-1.webp",
-        "hoverImage": "images/products/product-349/product-349-2.webp"
-      },
-      "women": {
-        "image": "images/products/product-349/product-349-1.webp",
-        "hoverImage": "images/products/product-349/product-349-2.webp"
-      }
-    },
-    "images": [
-      "images/products/product-349/product-349-1.webp",
-      "images/products/product-349/product-349-2.webp",
-      "images/products/product-349/product-349-3.webp",
-      "images/products/product-348/product-348-1.webp",
-      "images/products/product-348/product-348-2.webp",
-      "images/products/product-348/product-348-3.webp"
-    ],
-    "price": 159.9,
-    "compareAt": 219.9,
-    "title": {
-      "he": "שרשרת ROPE - צבע זהב",
-      "en": "ROPE Necklace - Gold"
-    },
-    "subtitle": {
-      "he": "שרשרת בעיצוב חבל שזור · לבחירה בעובי 3, 4 או 5 מ״מ · Premium Stainless Steel",
-      "en": "Twisted rope necklace · available in 3, 4 or 5 mm widths · Premium Stainless Steel"
-    },
-    "sizeHeading": {
-      "he": "בחרו אורך",
-      "en": "Choose length"
-    },
-    "sizeRequiredText": {
-      "he": "בחרו אורך שרשרת",
-      "en": "Choose necklace length"
-    },
-    "sizes": [
-      {
-        "id": "40cm",
-        "label": {
-          "he": "40 ס״מ",
-          "en": "40 cm"
-        },
-        "addPrice": 0
-      },
-      {
-        "id": "45cm",
-        "label": {
-          "he": "45 ס״מ",
-          "en": "45 cm"
-        },
-        "addPrice": 0
-      },
-      {
-        "id": "50cm",
-        "label": {
-          "he": "50 ס״מ",
-          "en": "50 cm"
-        },
-        "addPrice": 0
-      },
-      {
-        "id": "55cm",
-        "label": {
-          "he": "55 ס״מ",
-          "en": "55 cm"
-        },
-        "addPrice": 0
-      }
-    ],
-    "necklaceHeading": {
-      "he": "עובי",
-      "en": "Width"
-    },
-    "necklaceSummaryLabel": {
-      "he": "עובי",
-      "en": "Width"
-    },
-    "necklaceDisplay": "text-row",
-    "necklaces": [
-      {
-        "id": "3mm",
-        "label": {
-          "he": "3 מ״מ",
-          "en": "3 mm"
-        },
-        "addPrice": 0
-      },
-      {
-        "id": "4mm",
-        "label": {
-          "he": "4 מ״מ",
-          "en": "4 mm"
-        },
-        "addPrice": 0
-      },
-      {
-        "id": "5mm",
-        "label": {
-          "he": "5 מ״מ",
-          "en": "5 mm"
-        },
-        "addPrice": 0
-      }
-    ],
-    "defaultNecklaceId": "3mm",
-    "colorHeading": {
-      "he": "בחרו צבע",
-      "en": "Choose color"
-    },
-    "colorRequiredText": {
-      "he": "בחרו צבע שרשרת",
-      "en": "Choose necklace color"
-    },
-    "colorDisplay": "color-row",
-    "colors": [
-      {
-        "id": "silver",
-        "label": {
-          "he": "כסף",
-          "en": "Silver"
-        },
-        "swatch": "linear-gradient(135deg,#fbfbfb 0%,#cfd3d9 45%,#f9f9f9 70%,#9ea5ad 100%)",
-        "image": "images/products/product-348/product-348-1.webp",
-        "addPrice": 0
-      },
-      {
-        "id": "gold",
-        "label": {
-          "he": "זהב",
-          "en": "Gold"
-        },
-        "swatch": "linear-gradient(135deg,#fff1a9 0%,#d7aa3a 45%,#ffe496 70%,#b77d18 100%)",
-        "image": "images/products/product-349/product-349-1.webp",
-        "addPrice": 0
-      }
-    ],
-    "defaultColorId": "gold",
-    "cardTitle": {
-      "he": "שרשרת ROPE - צבע זהב",
-      "en": "ROPE Necklace - Gold"
-    },
-    "cardMessage": {
-      "he": "שרשרת ROPE בגוון זהב, בעיצוב חוליות שזורות ובעובי לבחירה.",
-      "en": "ROPE necklace in gold with twisted links and a choice of widths."
-    },
-    "signature": {
-      "he": "",
-      "en": ""
-    },
-    "description": {
-      "he": "שרשרת ROPE בגוון זהב, בעיצוב חבל שזור ומלוטש. מתאימה לענידה יומיומית ולשילוב עם תכשיטים נוספים. השרשרת עשויה מ־Premium Stainless Steel.",
-      "en": "ROPE necklace in gold with polished twisted links, ideal for everyday wear and layering. Made from Premium Stainless Steel."
-    },
-    "details": {
-      "he": [
-        "עיצוב: חוליות שזורות בסגנון חבל",
-        "גוון: זהב",
-        "עוביים לבחירה: 3, 4, 5 מ״מ",
-        "אורכים לבחירה: 40, 45, 50, 55 ס״מ",
-        "חומר: Premium Stainless Steel"
-      ],
-      "en": [
-        "Style: twisted rope links",
-        "Color: Gold",
-        "Available widths: 3, 4, 5 mm",
-        "Available lengths: 40, 45, 50, 55 cm",
-        "Material: Premium Stainless Steel"
-      ]
-    },
-    "afterText": {
-      "he": "בחרו את הצבע, האורך והעובי שמתאימים לכם.",
-      "en": "Choose your preferred color, length and width."
-    },
-    "deliveryBusinessDays": {
-      "min": 9,
-      "max": 14
-    }
-  },
-  {
-    "category": "bracelets",
-    "categories": [
-      "bracelets",
-      "bracelets-men"
-    ],
-    "badge": null,
-    "cardMode": "view",
-    "hideMessageCard": true,
-    "showAllGalleryThumbs": true,
-    "sourceUrl": "https://he.aliexpress.com/item/1005006156604134.html?invitationCode=MVVValF0NytrQVhYa2Q1MXQ0WVZ0cTFWUUhSM280eEd3ZjliaTJtY2FqS2VQemFTZUJrNWVWT0s1MU1hdTAyWg&srcSns=sns_Copy&spreadType=socialShare&social_params=6000527320010&bizType=ProductDetail&spreadCode=MVVValF0NytrQVhYa2Q1MXQ0WVZ0cTFWUUhSM280eEd3ZjliaTJtY2FqS2VQemFTZUJrNWVWT0s1MU1hdTAyWg&aff_fcid=f9f70918321a4bc7a3935a0b32380b47-1796477494268-09939-_c4FbkDLb&tt=MG&aff_fsk=_c4FbkDLb&aff_platform=default&sk=_c4FbkDLb&aff_trace_key=f9f70918321a4bc7a3935a0b32380b47-1796477494268-09939-_c4FbkDLb&shareId=6000527320010&businessType=ProductDetail&platform=AE&terminal_id=11c284625c2a4368aae236cae79df5d9&afSmartRedirect=y&gatewayAdapt=glo2isr",
-    "price": 149.9,
-    "compareAt": 219.9,
-    "subtitle": {
-      "he": "צמיד גורמט קלאסי · Premium Stainless Steel · לבחירה באורך, רוחב וצבע",
-      "en": "Classic curb bracelet · Premium Stainless Steel · choose length, width and color"
-    },
-    "necklaceHeading": {
-      "he": "בחרו צבע",
-      "en": "Choose color"
-    },
-    "necklaceSummaryLabel": {
-      "he": "צבע",
-      "en": "Color"
-    },
-    "necklaceDisplay": "text-row",
-    "necklaces": [
-      {
-        "id": "silver",
-        "label": {
-          "he": "כסף",
-          "en": "Silver"
-        },
-        "swatch": "linear-gradient(135deg,#fbfbfb 0%,#cfd3d9 45%,#f9f9f9 70%,#9ea5ad 100%)",
-        "image": "images/products/product-350/product-350-3.webp"
-      },
-      {
-        "id": "gold",
-        "label": {
-          "he": "זהב",
-          "en": "Gold"
-        },
-        "swatch": "linear-gradient(135deg,#fff1a9 0%,#d7aa3a 45%,#ffe496 70%,#b77d18 100%)",
-        "image": "images/products/product-351/product-351-2.webp"
-      }
-    ],
-    "sizeHeading": {
-      "he": "בחרו אורך",
-      "en": "Choose length"
-    },
-    "sizes": [
-      {
-        "id": "17cm",
-        "addPrice": 0,
-        "label": {
-          "he": "17 ס״מ",
-          "en": "17 cm"
-        },
-        "priceLabel": {
-          "he": "149.90 ₪",
-          "en": "₪149.90"
-        }
-      },
-      {
-        "id": "21cm",
-        "addPrice": 0,
-        "label": {
-          "he": "21 ס״מ",
-          "en": "21 cm"
-        },
-        "priceLabel": {
-          "he": "149.90 ₪",
-          "en": "₪149.90"
-        }
-      }
-    ],
-    "colorHeading": {
-      "he": "בחרו רוחב",
-      "en": "Choose width"
-    },
-    "colorRequiredText": {
-      "he": "בחרו רוחב צמיד",
-      "en": "Choose bracelet width"
-    },
-    "colors": [
-      {
-        "id": "3mm",
-        "addPrice": 0,
-        "label": {
-          "he": "3 מ״מ",
-          "en": "3 mm"
-        },
-        "priceLabel": {
-          "he": "ללא תוספת",
-          "en": "Included"
-        }
-      },
-      {
-        "id": "5mm",
-        "addPrice": 0,
-        "label": {
-          "he": "5 מ״מ",
-          "en": "5 mm"
-        },
-        "priceLabel": {
-          "he": "ללא תוספת",
-          "en": "Included"
-        }
-      },
-      {
-        "id": "7mm",
-        "addPrice": 0,
-        "label": {
-          "he": "7 מ״מ",
-          "en": "7 mm"
-        },
-        "priceLabel": {
-          "he": "ללא תוספת",
-          "en": "Included"
-        }
-      }
-    ],
-    "variantImages": {
-      "silver|3mm": "images/products/product-350/product-350-3.webp",
-      "silver|5mm": "images/products/product-350/product-350-4.webp",
-      "silver|7mm": "images/products/product-350/product-350-5.webp",
-      "gold|3mm": "images/products/product-351/product-351-2.webp",
-      "gold|5mm": "images/products/product-351/product-351-3.webp",
-      "gold|7mm": "images/products/product-351/product-351-4.webp",
-      "silver": "images/products/product-350/product-350-3.webp",
-      "gold": "images/products/product-351/product-351-2.webp",
-      "3mm": "images/products/product-350/product-350-3.webp",
-      "5mm": "images/products/product-350/product-350-4.webp",
-      "7mm": "images/products/product-350/product-350-5.webp"
-    },
-    "afterText": {
-      "he": "בחרו את הצבע, האורך והרוחב שמתאימים לכם. בחירת הרוחב תעביר אוטומטית לתמונה המתאימה לצבע שבחרתם.",
-      "en": "Choose the color, length and width that suit you. Selecting a width automatically switches to the matching image for the chosen color."
-    },
-    "deliveryBusinessDays": {
-      "min": 9,
-      "max": 14
-    },
-    "id": "classic-curb-bracelet-silver-350",
-    "slug": "product-350",
-    "urlSlug": "classic-curb-bracelet-silver",
-    "sku": "VS-BR-350",
-    "defaultNecklaceId": "silver",
-    "defaultColorId": "3mm",
-    "cardImage": "images/products/product-350/product-350-1.webp",
-    "hoverImage": "images/products/product-350/product-350-2.webp",
-    "collectionMedia": {
-      "men": {
-        "image": "images/products/product-350/product-350-1.webp",
-        "hoverImage": "images/products/product-350/product-350-2.webp"
-      },
-      "women": {
-        "image": "images/products/product-350/product-350-1.webp",
-        "hoverImage": "images/products/product-350/product-350-2.webp"
-      }
-    },
-    "images": [
-      "images/products/product-350/product-350-1.webp",
-      "images/products/product-350/product-350-2.webp",
-      "images/products/product-350/product-350-3.webp",
-      "images/products/product-350/product-350-4.webp",
-      "images/products/product-350/product-350-5.webp",
-      "images/products/product-351/product-351-1.webp",
-      "images/products/product-351/product-351-2.webp",
-      "images/products/product-351/product-351-3.webp",
-      "images/products/product-351/product-351-4.webp"
-    ],
-    "title": {
-      "he": "צמיד גורמט קלאסי - צבע כסף",
-      "en": "Classic Curb Bracelet - Silver"
-    },
-    "cardTitle": {
-      "he": "צמיד גורמט קלאסי - צבע כסף",
-      "en": "Classic Curb Bracelet - Silver"
-    },
-    "cardMessage": {
-      "he": "צמיד גורמט קלאסי בגוון כסף עם בחירה של אורך, רוחב וצבע.",
-      "en": "Classic curb bracelet in silver with selectable length, width and color."
-    },
-    "signature": {
-      "he": "",
-      "en": ""
-    },
-    "description": {
-      "he": "צמיד גורמט קלאסי בגוון כסף, עם חוליות מלוטשות למראה נקי ויומיומי. מגיע עם כל התמונות של הדגם בכסף ובזהב, עם בחירה באורך 17 או 21 ס״מ וברוחב 3, 5 או 7 מ״מ. עשוי Premium Stainless Steel.",
-      "en": "Classic curb bracelet in silver with polished links for a clean everyday look. Includes the full gallery for both silver and gold, with 17 or 21 cm lengths and 3, 5 or 7 mm widths. Made from Premium Stainless Steel."
-    },
-    "details": {
-      "he": [
-        "צמיד גורמט קלאסי במראה נקי ויומיומי",
-        "גוון: כסף",
-        "חומר: Premium Stainless Steel",
-        "לבחירה בצבע כסף או זהב",
-        "רוחבים לבחירה: 3, 5 או 7 מ״מ",
-        "אורכים לבחירה: 17 או 21 ס״מ",
-        "כולל את כל תמונות הדגם בשני הצבעים",
-        "בחירת רוחב מעבירה לתמונה המתאימה לצבע שנבחר"
-      ],
-      "en": [
-        "Classic curb bracelet with a clean everyday look",
-        "Color: Silver",
-        "Material: Premium Stainless Steel",
-        "Available in silver or gold",
-        "Available widths: 3, 5 or 7 mm",
-        "Available lengths: 17 or 21 cm",
-        "Includes the full gallery for both colors",
-        "Selecting a width switches to the matching image for the chosen color"
-      ]
-    }
-  },
-  {
-    "category": "bracelets",
-    "categories": [
-      "bracelets",
-      "bracelets-men"
-    ],
-    "badge": null,
-    "cardMode": "view",
-    "hideMessageCard": true,
-    "showAllGalleryThumbs": true,
-    "sourceUrl": "https://he.aliexpress.com/item/1005006156604134.html?invitationCode=MVVValF0NytrQVhYa2Q1MXQ0WVZ0cTFWUUhSM280eEd3ZjliaTJtY2FqS2VQemFTZUJrNWVWT0s1MU1hdTAyWg&srcSns=sns_Copy&spreadType=socialShare&social_params=6000527320010&bizType=ProductDetail&spreadCode=MVVValF0NytrQVhYa2Q1MXQ0WVZ0cTFWUUhSM280eEd3ZjliaTJtY2FqS2VQemFTZUJrNWVWT0s1MU1hdTAyWg&aff_fcid=f9f70918321a4bc7a3935a0b32380b47-1796477494268-09939-_c4FbkDLb&tt=MG&aff_fsk=_c4FbkDLb&aff_platform=default&sk=_c4FbkDLb&aff_trace_key=f9f70918321a4bc7a3935a0b32380b47-1796477494268-09939-_c4FbkDLb&shareId=6000527320010&businessType=ProductDetail&platform=AE&terminal_id=11c284625c2a4368aae236cae79df5d9&afSmartRedirect=y&gatewayAdapt=glo2isr",
-    "price": 149.9,
-    "compareAt": 219.9,
-    "subtitle": {
-      "he": "צמיד גורמט קלאסי · Premium Stainless Steel · לבחירה באורך, רוחב וצבע",
-      "en": "Classic curb bracelet · Premium Stainless Steel · choose length, width and color"
-    },
-    "necklaceHeading": {
-      "he": "בחרו צבע",
-      "en": "Choose color"
-    },
-    "necklaceSummaryLabel": {
-      "he": "צבע",
-      "en": "Color"
-    },
-    "necklaceDisplay": "text-row",
-    "necklaces": [
-      {
-        "id": "silver",
-        "label": {
-          "he": "כסף",
-          "en": "Silver"
-        },
-        "swatch": "linear-gradient(135deg,#fbfbfb 0%,#cfd3d9 45%,#f9f9f9 70%,#9ea5ad 100%)",
-        "image": "images/products/product-350/product-350-3.webp"
-      },
-      {
-        "id": "gold",
-        "label": {
-          "he": "זהב",
-          "en": "Gold"
-        },
-        "swatch": "linear-gradient(135deg,#fff1a9 0%,#d7aa3a 45%,#ffe496 70%,#b77d18 100%)",
-        "image": "images/products/product-351/product-351-2.webp"
-      }
-    ],
-    "sizeHeading": {
-      "he": "בחרו אורך",
-      "en": "Choose length"
-    },
-    "sizes": [
-      {
-        "id": "17cm",
-        "addPrice": 0,
-        "label": {
-          "he": "17 ס״מ",
-          "en": "17 cm"
-        },
-        "priceLabel": {
-          "he": "149.90 ₪",
-          "en": "₪149.90"
-        }
-      },
-      {
-        "id": "21cm",
-        "addPrice": 0,
-        "label": {
-          "he": "21 ס״מ",
-          "en": "21 cm"
-        },
-        "priceLabel": {
-          "he": "149.90 ₪",
-          "en": "₪149.90"
-        }
-      }
-    ],
-    "colorHeading": {
-      "he": "בחרו רוחב",
-      "en": "Choose width"
-    },
-    "colorRequiredText": {
-      "he": "בחרו רוחב צמיד",
-      "en": "Choose bracelet width"
-    },
-    "colors": [
-      {
-        "id": "3mm",
-        "addPrice": 0,
-        "label": {
-          "he": "3 מ״מ",
-          "en": "3 mm"
-        },
-        "priceLabel": {
-          "he": "ללא תוספת",
-          "en": "Included"
-        }
-      },
-      {
-        "id": "5mm",
-        "addPrice": 0,
-        "label": {
-          "he": "5 מ״מ",
-          "en": "5 mm"
-        },
-        "priceLabel": {
-          "he": "ללא תוספת",
-          "en": "Included"
-        }
-      },
-      {
-        "id": "7mm",
-        "addPrice": 0,
-        "label": {
-          "he": "7 מ״מ",
-          "en": "7 mm"
-        },
-        "priceLabel": {
-          "he": "ללא תוספת",
-          "en": "Included"
-        }
-      }
-    ],
-    "variantImages": {
-      "silver|3mm": "images/products/product-350/product-350-3.webp",
-      "silver|5mm": "images/products/product-350/product-350-4.webp",
-      "silver|7mm": "images/products/product-350/product-350-5.webp",
-      "gold|3mm": "images/products/product-351/product-351-2.webp",
-      "gold|5mm": "images/products/product-351/product-351-3.webp",
-      "gold|7mm": "images/products/product-351/product-351-4.webp",
-      "silver": "images/products/product-350/product-350-3.webp",
-      "gold": "images/products/product-351/product-351-2.webp",
-      "3mm": "images/products/product-350/product-350-3.webp",
-      "5mm": "images/products/product-350/product-350-4.webp",
-      "7mm": "images/products/product-350/product-350-5.webp"
-    },
-    "afterText": {
-      "he": "בחרו את הצבע, האורך והרוחב שמתאימים לכם. בחירת הרוחב תעביר אוטומטית לתמונה המתאימה לצבע שבחרתם.",
-      "en": "Choose the color, length and width that suit you. Selecting a width automatically switches to the matching image for the chosen color."
-    },
-    "deliveryBusinessDays": {
-      "min": 9,
-      "max": 14
-    },
-    "id": "classic-curb-bracelet-gold-351",
-    "slug": "product-351",
-    "urlSlug": "classic-curb-bracelet-gold",
-    "sku": "VS-BR-351",
-    "defaultNecklaceId": "gold",
-    "defaultColorId": "3mm",
-    "cardImage": "images/products/product-351/product-351-2.webp",
-    "hoverImage": "images/products/product-351/product-351-1.webp",
-    "collectionMedia": {
-      "men": {
-        "image": "images/products/product-351/product-351-2.webp",
-        "hoverImage": "images/products/product-351/product-351-1.webp"
-      },
-      "women": {
-        "image": "images/products/product-351/product-351-2.webp",
-        "hoverImage": "images/products/product-351/product-351-1.webp"
-      }
-    },
-    "images": [
-      "images/products/product-351/product-351-1.webp",
-      "images/products/product-351/product-351-2.webp",
-      "images/products/product-351/product-351-3.webp",
-      "images/products/product-351/product-351-4.webp",
-      "images/products/product-350/product-350-1.webp",
-      "images/products/product-350/product-350-2.webp",
-      "images/products/product-350/product-350-3.webp",
-      "images/products/product-350/product-350-4.webp",
-      "images/products/product-350/product-350-5.webp"
-    ],
-    "title": {
-      "he": "צמיד גורמט קלאסי - צבע זהב",
-      "en": "Classic Curb Bracelet - Gold"
-    },
-    "cardTitle": {
-      "he": "צמיד גורמט קלאסי - צבע זהב",
-      "en": "Classic Curb Bracelet - Gold"
-    },
-    "cardMessage": {
-      "he": "צמיד גורמט קלאסי בגוון זהב עם בחירה של אורך, רוחב וצבע.",
-      "en": "Classic curb bracelet in gold with selectable length, width and color."
-    },
-    "signature": {
-      "he": "",
-      "en": ""
-    },
-    "description": {
-      "he": "צמיד גורמט קלאסי בגוון זהב, עם חוליות מלוטשות למראה נקי ויומיומי. מגיע עם כל התמונות של הדגם בכסף ובזהב, עם בחירה באורך 17 או 21 ס״מ וברוחב 3, 5 או 7 מ״מ. עשוי Premium Stainless Steel.",
-      "en": "Classic curb bracelet in gold with polished links for a clean everyday look. Includes the full gallery for both silver and gold, with 17 or 21 cm lengths and 3, 5 or 7 mm widths. Made from Premium Stainless Steel."
-    },
-    "details": {
-      "he": [
-        "צמיד גורמט קלאסי במראה נקי ויומיומי",
-        "גוון: זהב",
-        "חומר: Premium Stainless Steel",
-        "לבחירה בצבע כסף או זהב",
-        "רוחבים לבחירה: 3, 5 או 7 מ״מ",
-        "אורכים לבחירה: 17 או 21 ס״מ",
-        "כולל את כל תמונות הדגם בשני הצבעים",
-        "בחירת רוחב מעבירה לתמונה המתאימה לצבע שנבחר"
-      ],
-      "en": [
-        "Classic curb bracelet with a clean everyday look",
-        "Color: Gold",
-        "Material: Premium Stainless Steel",
-        "Available in silver or gold",
-        "Available widths: 3, 5 or 7 mm",
-        "Available lengths: 17 or 21 cm",
-        "Includes the full gallery for both colors",
-        "Selecting a width switches to the matching image for the chosen color"
-      ]
-    }
+  "deliveryBusinessDays": {
+    "min": 9,
+    "max": 14
   }
+},
+{
+  "id": "tennis-moissanite-ring-silver-286",
+  "slug": "product-286",
+  "urlSlug": "tennis-moissanite-ring-silver",
+  "sku": "VS-RING-286",
+  "category": "rings",
+  "categories": [
+    "rings"
+  ],
+  "badge": {
+    "he": "Moissanite 4mm",
+    "en": "Moissanite 4mm"
+  },
+  "cardMode": "view",
+  "hideMessageCard": true,
+  "cardImage": "images/products/product-286/product-286-1.png",
+  "hoverImage": "images/products/product-286/product-286-3.png",
+  "images": [
+    "images/products/product-286/product-286-1.png",
+    "images/products/product-286/product-286-2.png",
+    "images/products/product-286/product-286-3.png",
+    "images/products/product-285/product-285-1.png",
+    "images/products/product-285/product-285-2.png",
+    "images/products/product-285/product-285-3.png"
+  ],
+  "showAllGalleryThumbs": true,
+  "price": 199.9,
+  "title": {
+    "he": "טבעת טניס מויסנייט קלאסית - צבע כסף",
+    "en": "Classic Moissanite Tennis Ring - Silver"
+  },
+  "subtitle": {
+    "he": "טבעת טניס מויסנייט 4 מ״מ · לבחירה בצבע כסף או זהב ובמידות 5–9 כולל חצאים",
+    "en": "4mm moissanite tennis ring · choose silver or gold in sizes 5–9 including half sizes"
+  },
+  "sizeHeading": {
+    "he": "בחרו מידה",
+    "en": "Choose size"
+  },
+  "sizes": [
+    {
+      "id": "5",
+      "addPrice": 0,
+      "priceLabel": {
+        "he": "199.90 ₪",
+        "en": "₪199.90"
+      },
+      "label": {
+        "he": "5",
+        "en": "5"
+      }
+    },
+    {
+      "id": "5.5",
+      "addPrice": 0,
+      "priceLabel": {
+        "he": "199.90 ₪",
+        "en": "₪199.90"
+      },
+      "label": {
+        "he": "5.5",
+        "en": "5.5"
+      }
+    },
+    {
+      "id": "6",
+      "addPrice": 0,
+      "priceLabel": {
+        "he": "199.90 ₪",
+        "en": "₪199.90"
+      },
+      "label": {
+        "he": "6",
+        "en": "6"
+      }
+    },
+    {
+      "id": "6.5",
+      "addPrice": 0,
+      "priceLabel": {
+        "he": "199.90 ₪",
+        "en": "₪199.90"
+      },
+      "label": {
+        "he": "6.5",
+        "en": "6.5"
+      }
+    },
+    {
+      "id": "7",
+      "addPrice": 0,
+      "priceLabel": {
+        "he": "199.90 ₪",
+        "en": "₪199.90"
+      },
+      "label": {
+        "he": "7",
+        "en": "7"
+      }
+    },
+    {
+      "id": "7.5",
+      "addPrice": 0,
+      "priceLabel": {
+        "he": "199.90 ₪",
+        "en": "₪199.90"
+      },
+      "label": {
+        "he": "7.5",
+        "en": "7.5"
+      }
+    },
+    {
+      "id": "8",
+      "addPrice": 0,
+      "priceLabel": {
+        "he": "199.90 ₪",
+        "en": "₪199.90"
+      },
+      "label": {
+        "he": "8",
+        "en": "8"
+      }
+    },
+    {
+      "id": "8.5",
+      "addPrice": 0,
+      "priceLabel": {
+        "he": "199.90 ₪",
+        "en": "₪199.90"
+      },
+      "label": {
+        "he": "8.5",
+        "en": "8.5"
+      }
+    },
+    {
+      "id": "9",
+      "addPrice": 0,
+      "priceLabel": {
+        "he": "199.90 ₪",
+        "en": "₪199.90"
+      },
+      "label": {
+        "he": "9",
+        "en": "9"
+      }
+    }
+  ],
+  "colorHeading": {
+    "he": "בחרו צבע",
+    "en": "Choose color"
+  },
+  "colorRequiredText": {
+    "he": "נא לבחור צבע",
+    "en": "Please choose a color"
+  },
+  "colorDisplay": "color-row",
+  "colors": [
+    {
+      "id": "silver",
+      "label": {
+        "he": "כסף",
+        "en": "Silver"
+      },
+      "swatch": "linear-gradient(135deg,#fbfbfb 0%,#bfc5cc 48%,#f7f8fa 72%,#9da4ac 100%)",
+      "image": "images/products/product-286/product-286-1.png"
+    },
+    {
+      "id": "gold",
+      "label": {
+        "he": "זהב",
+        "en": "Gold"
+      },
+      "swatch": "linear-gradient(135deg,#fff0a8 0%,#d5a233 48%,#ffe28a 72%,#b67d18 100%)",
+      "image": "images/products/product-285/product-285-1.png"
+    }
+  ],
+  "defaultColorId": "silver",
+  "cardTitle": {
+    "he": "טבעת טניס מויסנייט קלאסית - צבע כסף",
+    "en": "Classic Moissanite Tennis Ring - Silver"
+  },
+  "cardMessage": {
+    "he": "טבעת טניס מויסנייט 4 מ״מ, לבחירה בצבע כסף או זהב ובמידות 5–9 כולל חצאים. כל המידות במחיר אחיד.",
+    "en": "4mm moissanite tennis ring available in silver or gold and sizes 5–9 including half sizes. All sizes at one price."
+  },
+  "signature": {
+    "he": "",
+    "en": ""
+  },
+  "details": {
+    "he": [
+      "אבנים: Moissanite DVVS1 בגודל 4 מ״מ",
+      "עיצוב: טבעת טניס קלאסית משובצת",
+      "צבעים לבחירה: כסף או זהב",
+      "מידות לבחירה: 5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9",
+      "מחיר: 199.90 ₪ לכל המידות",
+      "הגלריה כוללת את כל 6 התמונות של גרסאות הכסף והזהב"
+    ],
+    "en": [
+      "Stones: 4mm DVVS1 moissanite",
+      "Design: classic tennis ring",
+      "Available colors: Silver or Gold",
+      "Available sizes: 5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9",
+      "Price: ₪199.90 for all sizes",
+      "Gallery includes all 6 images of the silver and gold versions"
+    ]
+  },
+  "afterText": {
+    "he": "בחרו צבע ומידה. בעמוד המוצר מוצגות כל 6 התמונות של גרסאות הכסף והזהב.",
+    "en": "Choose a color and size. The product page displays all 6 images of the silver and gold versions."
+  },
+  "deliveryBusinessDays": {
+    "min": 9,
+    "max": 14
+  }
+},
+{
+  "id": "moissanite-flower-necklace-silver-287",
+  "slug": "product-287",
+  "urlSlug": "moissanite-flower-necklace-silver",
+  "sku": "VS-NK-287",
+  "category": "necklaces",
+  "categories": [
+    "necklaces"
+  ],
+  "badge": {"he":"חדש","en":"New"},
+
+  "cardMode": "view",
+  "hideMessageCard": true,
+  "cardImage": "images/products/product-287/product-287-1.png",
+  "hoverImage": "images/products/product-287/product-287-2.png",
+  "images": [
+    "images/products/product-287/product-287-1.png",
+    "images/products/product-287/product-287-2.png",
+    "images/products/product-287/product-287-3.png"
+  ],
+  "showAllGalleryThumbs": true,
+  "price": 339.9,
+  "title": {
+    "he": "שרשרת פרחי מואסנייט - צבע כסף",
+    "en": "Moissanite Flower Necklace - Silver"
+  },
+  "subtitle": {
+    "he": "שרשרת פרחים משובצת אבני Moissanite · כסף סטרלינג S925 · אורך 40 ס״מ",
+    "en": "Moissanite flower necklace · S925 sterling silver · 40 cm"
+  },
+  "cardTitle": {
+    "he": "שרשרת פרחי מואסנייט - צבע כסף",
+    "en": "Moissanite Flower Necklace - Silver"
+  },
+  "cardMessage": {
+    "he": "שרשרת פרחים עדינה משובצת אבני מואסנייט, עשויה כסף סטרלינג S925 באורך 40 ס״מ.",
+    "en": "Delicate S925 sterling silver flower necklace with Moissanite stones, 40 cm long."
+  },
+  "signature": {
+    "he": "",
+    "en": ""
+  },
+  "description": {
+    "he": "שרשרת פרחי מואסנייט בגוון כסף, בעיצוב עדין של פרחים משובצים המסודרים בקשת מעוגלת. השרשרת עשויה כסף סטרלינג S925 ומשובצת אבני Moissanite, באורך 40 ס״מ.",
+    "en": "A delicate S925 sterling silver flower necklace with sparkling Moissanite stones arranged in a gently curved floral motif. Length: 40 cm."
+  },
+  "details": {
+    "he": [
+      "עיצוב: שרשרת פרחים עדינה עם שיבוץ נוצץ",
+      "אבנים: Moissanite",
+      "חומר: כסף סטרלינג S925",
+      "צבע: כסף",
+      "אורך השרשרת: 40 ס״מ",
+      "שרשרת הארכה: כ-5 ס״מ"
+    ],
+    "en": [
+      "Design: delicate floral necklace with sparkling stones",
+      "Stones: Moissanite",
+      "Material: S925 sterling silver",
+      "Color: Silver",
+      "Chain length: 40 cm",
+      "Extension chain: approx. 5 cm"
+    ]
+  },
+  "afterText": {
+    "he": "שרשרת פרחים עדינה בגוון כסף, משובצת אבני מואסנייט ובאורך 40 ס״מ.",
+    "en": "A delicate silver Moissanite flower necklace, 40 cm long."
+  },
+  "deliveryBusinessDays": {
+    "min": 9,
+    "max": 14
+  }
+},
+{
+  "id": "moissanite-clover-necklace-silver-288",
+  "slug": "product-288",
+  "urlSlug": "moissanite-clover-necklace-silver",
+  "sku": "VS-NK-288",
+  "category": "necklaces",
+  "categories": [
+    "necklaces"
+  ],
+  "badge": null,
+
+  "cardMode": "view",
+  "hideMessageCard": true,
+  "cardImage": "images/products/product-288/product-288-1.png",
+  "hoverImage": "images/products/product-288/product-288-2.png",
+  "images": [
+    "images/products/product-288/product-288-1.png",
+    "images/products/product-288/product-288-2.png",
+    "images/products/product-288/product-288-3.png",
+    "images/products/product-288/product-288-4.png",
+    "images/products/product-288/product-288-5.png"
+  ],
+  "showAllGalleryThumbs": true,
+  "price": 349.9,
+  "title": {
+    "he": "שרשרת תלתן מואסנייט - צבע כסף",
+    "en": "Moissanite Clover Necklace - Silver"
+  },
+  "subtitle": {
+    "he": "שרשרת תלתנים משובצת אבני Moissanite · כסף סטרלינג S925 · אורך 40 ס״מ",
+    "en": "Clover necklace set with Moissanite · S925 sterling silver · 40 cm"
+  },
+  "cardTitle": {
+    "he": "שרשרת תלתן מואסנייט - צבע כסף",
+    "en": "Moissanite Clover Necklace - Silver"
+  },
+  "cardMessage": {
+    "he": "שרשרת כסף סטרלינג S925 עם חמישה תלתנים נוצצים המשובצים אבני מואסנייט.",
+    "en": "S925 sterling silver necklace with five sparkling Moissanite clover motifs."
+  },
+  "signature": {
+    "he": "",
+    "en": ""
+  },
+  "description": {
+    "he": "שרשרת תלתן מואסנייט בגוון כסף, עשויה כסף סטרלינג S925 ומשובצת אבני Moissanite בעיצוב חמישה תלתנים עדינים לאורך השרשרת. אורך השרשרת 40 ס״מ עם שרשרת הארכה של כ-5 ס״מ.",
+    "en": "A delicate S925 sterling silver necklace featuring five clover motifs set with Moissanite stones. Chain length: 40 cm, plus an approximately 5 cm extension."
+  },
+  "details": {
+    "he": [
+      "עיצוב: חמישה תלתנים משובצים לאורך השרשרת",
+      "אבנים: Moissanite",
+      "חומר: כסף סטרלינג S925",
+      "גוון התכשיט: כסף",
+      "אורך השרשרת: 40 ס״מ",
+      "שרשרת הארכה: כ-5 ס״מ",
+      "מראה עדין ונוצץ לשימוש יומיומי ולאירועים"
+    ],
+    "en": [
+      "Design: five clover motifs along the chain",
+      "Gemstones: Moissanite",
+      "Material: S925 sterling silver",
+      "Jewelry color: Silver",
+      "Necklace length: 40 cm",
+      "Extension chain: approx. 5 cm",
+      "Delicate sparkle for everyday wear and occasions"
+    ]
+  },
+  "afterText": {
+    "he": "שרשרת תלתנים אלגנטית בגוון כסף עם אבני מואסנייט, עשויה כסף סטרלינג S925.",
+    "en": "Elegant S925 sterling silver clover necklace set with Moissanite stones."
+  },
+  "deliveryBusinessDays": {
+    "min": 9,
+    "max": 14
+  }
+},
+{
+  "id": "moissanite-three-drop-silver-289",
+  "slug": "product-289",
+  "urlSlug": "moissanite-three-drop-necklace-silver",
+  "sku": "VS-NK-289",
+  "category": "necklaces",
+  "categories": [
+    "necklaces"
+  ],
+  "badge": null,
+
+  "cardMode": "view",
+  "hideMessageCard": true,
+  "cardImage": "images/products/product-289/product-289-1.png",
+  "hoverImage": "images/products/product-289/product-289-3.png",
+  "images": [
+    "images/products/product-289/product-289-1.png",
+    "images/products/product-289/product-289-2.png",
+    "images/products/product-289/product-289-3.png"
+  ],
+  "showAllGalleryThumbs": true,
+  "price": 399.9,
+  "startingPrice": false,
+  "title": {
+    "he": "שרשרת טיפות מואסנייט - צבע כסף",
+    "en": "Moissanite Three-Drop Necklace - Silver"
+  },
+  "subtitle": {
+    "he": "שרשרת שלוש טיפות משובצת אבני Moissanite בחיתוך טיפה · גוון כסף · ארבע אפשרויות גודל",
+    "en": "Three pear-cut Moissanite stones · Silver finish · four stone-size options"
+  },
+  "sizeHeading": {
+    "he": "בחרו משקל אבנים (קראט)",
+    "en": "Choose stone carat weights"
+  },
+  "sizeRequiredText": {
+    "he": "נא לבחור גודל אבנים",
+    "en": "Please choose stone sizes"
+  },
+  "sizes": [
+    {
+      "id": "0.5-1-2",
+      "addPrice": 0.0,
+      "label": {
+        "he": "אבן 1: 0.5 קראט · אבן 2: 1 קראט · אבן 3: 2 קראט",
+        "en": "Stone 1: 0.5 ct · Stone 2: 1 ct · Stone 3: 2 ct"
+      },
+      "priceLabel": {
+        "he": "399.90 ₪",
+        "en": "₪399.90"
+      }
+    },
+    {
+      "id": "1-2-3",
+      "addPrice": 70.0,
+      "label": {
+        "he": "אבן 1: 1 קראט · אבן 2: 2 קראט · אבן 3: 3 קראט",
+        "en": "Stone 1: 1 ct · Stone 2: 2 ct · Stone 3: 3 ct"
+      },
+      "priceLabel": {
+        "he": "469.90 ₪",
+        "en": "₪469.90"
+      }
+    },
+    {
+      "id": "2-3-4",
+      "addPrice": 190.0,
+      "label": {
+        "he": "אבן 1: 2 קראט · אבן 2: 3 קראט · אבן 3: 4 קראט",
+        "en": "Stone 1: 2 ct · Stone 2: 3 ct · Stone 3: 4 ct"
+      },
+      "priceLabel": {
+        "he": "589.90 ₪",
+        "en": "₪589.90"
+      }
+    },
+    {
+      "id": "3-4-5",
+      "addPrice": 280.0,
+      "label": {
+        "he": "אבן 1: 3 קראט · אבן 2: 4 קראט · אבן 3: 5 קראט",
+        "en": "Stone 1: 3 ct · Stone 2: 4 ct · Stone 3: 5 ct"
+      },
+      "priceLabel": {
+        "he": "679.90 ₪",
+        "en": "₪679.90"
+      }
+    }
+  ],
+  "colorHeading": {
+    "he": "בחרו צבע",
+    "en": "Choose color"
+  },
+  "colorRequiredText": {
+    "he": "בחרו צבע",
+    "en": "Choose a color"
+  },
+  "colorDisplay": "image-choice",
+  "colors": [
+    {
+      "id": "silver",
+      "label": {
+        "he": "כסף",
+        "en": "Silver"
+      },
+      "swatch": "#d3d9df",
+      "image": "images/products/product-289/product-289-1.png",
+      "addPrice": 0
+    },
+    {
+      "id": "gold",
+      "label": {
+        "he": "זהב",
+        "en": "Gold"
+      },
+      "swatch": "#d6ad4a",
+      "image": "images/products/product-290/product-290-1.png",
+      "addPrice": 0
+    },
+    {
+      "id": "rose-gold",
+      "label": {
+        "he": "רוז גולד",
+        "en": "Rose Gold"
+      },
+      "swatch": "#dba188",
+      "image": "images/products/product-291/product-291-1.png",
+      "addPrice": 0
+    }
+  ],
+  "defaultColorId": "silver",
+  "cardTitle": {
+    "he": "שרשרת טיפות מואסנייט - צבע כסף",
+    "en": "Moissanite Three-Drop Necklace - Silver"
+  },
+  "cardMessage": {
+    "he": "שלוש אבני Moissanite בחיתוך טיפה עם ארבע אפשרויות קראט · גוון כסף.",
+    "en": "Three pear-cut Moissanite stones in Silver, four carat options."
+  },
+  "signature": {
+    "he": "",
+    "en": ""
+  },
+  "description": {
+    "he": "שרשרת שלוש טיפות מואסנייט בגוון כסף, משובצת שלוש אבני Moissanite בחיתוך טיפה (Pear Cut), בגדלים הנבחרים. עשויה כסף סטרלינג S925.",
+    "en": "Three pear-cut Moissanite-stone necklace in a Silver finish. Choose the weight of each stone from four available combinations."
+  },
+  "details": {
+    "he": [
+      "גוון השרשרת: כסף",
+      "חומר: כסף סטרלינג S925",
+      "שיבוץ: שלוש אבני Moissanite בחיתוך טיפה (Pear Cut)",
+      "אבני מואסנייט בחיתוך טיפה ובמראה נוצץ",
+      "לבחירה ארבעה שילובי משקלי אבנים (בקראט)",
+      "מחיר משתנה לפי גודל האבנים הנבחר"
+    ],
+    "en": [
+      "Finish: Silver",
+      "925 sterling silver base; finish varies by color",
+      "Three pear-cut Moissanite stones",
+      "Sparkling pear-cut Moissanite stones",
+      "Four gemstone carat combinations",
+      "Price adjusts to selected stone size"
+    ]
+  },
+  "afterText": {
+    "he": "שרשרת טיפות מואסנייט נוצצת, זמינה בשלושה צבעים ובארבע אפשרויות גודל לאבנים.",
+    "en": "Moissanite three-drop necklace available in three finishes and four carat combinations."
+  },
+  "deliveryBusinessDays": {
+    "min": 9,
+    "max": 14
+  }
+},
+{
+  "id": "moissanite-three-drop-gold-290",
+  "slug": "product-290",
+  "urlSlug": "moissanite-three-drop-necklace-gold",
+  "sku": "VS-NK-290",
+  "category": "necklaces",
+  "categories": [
+    "necklaces"
+  ],
+  "badge": null,
+
+  "cardMode": "view",
+  "hideMessageCard": true,
+  "cardImage": "images/products/product-290/product-290-1.png",
+  "hoverImage": "images/products/product-289/product-289-3.png",
+  "images": [
+    "images/products/product-290/product-290-1.png",
+    "images/products/product-289/product-289-3.png"
+  ],
+  "showAllGalleryThumbs": true,
+  "price": 399.9,
+  "startingPrice": false,
+  "title": {
+    "he": "שרשרת טיפות מואסנייט - צבע זהב",
+    "en": "Moissanite Three-Drop Necklace - Gold"
+  },
+  "subtitle": {
+    "he": "שרשרת שלוש טיפות משובצת אבני Moissanite בחיתוך טיפה · גוון זהב · ארבע אפשרויות גודל",
+    "en": "Three pear-cut Moissanite stones · Gold finish · four stone-size options"
+  },
+  "sizeHeading": {
+    "he": "בחרו משקל אבנים (קראט)",
+    "en": "Choose stone carat weights"
+  },
+  "sizeRequiredText": {
+    "he": "נא לבחור גודל אבנים",
+    "en": "Please choose stone sizes"
+  },
+  "sizes": [
+    {
+      "id": "0.5-1-2",
+      "addPrice": 0.0,
+      "label": {
+        "he": "אבן 1: 0.5 קראט · אבן 2: 1 קראט · אבן 3: 2 קראט",
+        "en": "Stone 1: 0.5 ct · Stone 2: 1 ct · Stone 3: 2 ct"
+      },
+      "priceLabel": {
+        "he": "399.90 ₪",
+        "en": "₪399.90"
+      }
+    },
+    {
+      "id": "1-2-3",
+      "addPrice": 70.0,
+      "label": {
+        "he": "אבן 1: 1 קראט · אבן 2: 2 קראט · אבן 3: 3 קראט",
+        "en": "Stone 1: 1 ct · Stone 2: 2 ct · Stone 3: 3 ct"
+      },
+      "priceLabel": {
+        "he": "469.90 ₪",
+        "en": "₪469.90"
+      }
+    },
+    {
+      "id": "2-3-4",
+      "addPrice": 190.0,
+      "label": {
+        "he": "אבן 1: 2 קראט · אבן 2: 3 קראט · אבן 3: 4 קראט",
+        "en": "Stone 1: 2 ct · Stone 2: 3 ct · Stone 3: 4 ct"
+      },
+      "priceLabel": {
+        "he": "589.90 ₪",
+        "en": "₪589.90"
+      }
+    },
+    {
+      "id": "3-4-5",
+      "addPrice": 280.0,
+      "label": {
+        "he": "אבן 1: 3 קראט · אבן 2: 4 קראט · אבן 3: 5 קראט",
+        "en": "Stone 1: 3 ct · Stone 2: 4 ct · Stone 3: 5 ct"
+      },
+      "priceLabel": {
+        "he": "679.90 ₪",
+        "en": "₪679.90"
+      }
+    }
+  ],
+  "colorHeading": {
+    "he": "בחרו צבע",
+    "en": "Choose color"
+  },
+  "colorRequiredText": {
+    "he": "בחרו צבע",
+    "en": "Choose a color"
+  },
+  "colorDisplay": "image-choice",
+  "colors": [
+    {
+      "id": "silver",
+      "label": {
+        "he": "כסף",
+        "en": "Silver"
+      },
+      "swatch": "#d3d9df",
+      "image": "images/products/product-289/product-289-1.png",
+      "addPrice": 0
+    },
+    {
+      "id": "gold",
+      "label": {
+        "he": "זהב",
+        "en": "Gold"
+      },
+      "swatch": "#d6ad4a",
+      "image": "images/products/product-290/product-290-1.png",
+      "addPrice": 0
+    },
+    {
+      "id": "rose-gold",
+      "label": {
+        "he": "רוז גולד",
+        "en": "Rose Gold"
+      },
+      "swatch": "#dba188",
+      "image": "images/products/product-291/product-291-1.png",
+      "addPrice": 0
+    }
+  ],
+  "defaultColorId": "gold",
+  "cardTitle": {
+    "he": "שרשרת טיפות מואסנייט - צבע זהב",
+    "en": "Moissanite Three-Drop Necklace - Gold"
+  },
+  "cardMessage": {
+    "he": "שלוש אבני Moissanite בחיתוך טיפה עם ארבע אפשרויות קראט · גוון זהב.",
+    "en": "Three pear-cut Moissanite stones in Gold, four carat options."
+  },
+  "signature": {
+    "he": "",
+    "en": ""
+  },
+  "description": {
+    "he": "שרשרת שלוש טיפות מואסנייט בגוון זהב, משובצת שלוש אבני Moissanite בחיתוך טיפה (Pear Cut), בגדלים הנבחרים. עשויה כסף סטרלינג S925 בציפוי זהב 18K.",
+    "en": "Three pear-cut Moissanite-stone necklace in a Gold finish. Choose the weight of each stone from four available combinations."
+  },
+  "details": {
+    "he": [
+      "גוון השרשרת: זהב",
+      "חומר: כסף סטרלינג S925 בציפוי זהב 18K",
+      "שיבוץ: שלוש אבני Moissanite בחיתוך טיפה (Pear Cut)",
+      "אבני מואסנייט בחיתוך טיפה ובמראה נוצץ",
+      "לבחירה ארבעה שילובי משקלי אבנים (בקראט)",
+      "מחיר משתנה לפי גודל האבנים הנבחר"
+    ],
+    "en": [
+      "Finish: Gold",
+      "925 sterling silver base; finish varies by color",
+      "Three pear-cut Moissanite stones",
+      "Sparkling pear-cut Moissanite stones",
+      "Four gemstone carat combinations",
+      "Price adjusts to selected stone size"
+    ]
+  },
+  "afterText": {
+    "he": "שרשרת טיפות מואסנייט נוצצת, זמינה בשלושה צבעים ובארבע אפשרויות גודל לאבנים.",
+    "en": "Moissanite three-drop necklace available in three finishes and four carat combinations."
+  },
+  "deliveryBusinessDays": {
+    "min": 9,
+    "max": 14
+  }
+},
+{
+  "id": "moissanite-three-drop-rose-gold-291",
+  "slug": "product-291",
+  "urlSlug": "moissanite-three-drop-necklace-rose-gold",
+  "sku": "VS-NK-291",
+  "category": "necklaces",
+  "categories": [
+    "necklaces"
+  ],
+  "badge": null,
+
+  "cardMode": "view",
+  "hideMessageCard": true,
+  "cardImage": "images/products/product-291/product-291-1.png",
+  "hoverImage": "images/products/product-289/product-289-3.png",
+  "images": [
+    "images/products/product-291/product-291-1.png",
+    "images/products/product-289/product-289-3.png"
+  ],
+  "showAllGalleryThumbs": true,
+  "price": 399.9,
+  "startingPrice": false,
+  "title": {
+    "he": "שרשרת טיפות מואסנייט - צבע רוז גולד",
+    "en": "Moissanite Three-Drop Necklace - Rose Gold"
+  },
+  "subtitle": {
+    "he": "שרשרת שלוש טיפות משובצת אבני Moissanite בחיתוך טיפה · גוון רוז גולד · ארבע אפשרויות גודל",
+    "en": "Three pear-cut Moissanite stones · Rose Gold finish · four stone-size options"
+  },
+  "sizeHeading": {
+    "he": "בחרו משקל אבנים (קראט)",
+    "en": "Choose stone carat weights"
+  },
+  "sizeRequiredText": {
+    "he": "נא לבחור גודל אבנים",
+    "en": "Please choose stone sizes"
+  },
+  "sizes": [
+    {
+      "id": "0.5-1-2",
+      "addPrice": 0.0,
+      "label": {
+        "he": "אבן 1: 0.5 קראט · אבן 2: 1 קראט · אבן 3: 2 קראט",
+        "en": "Stone 1: 0.5 ct · Stone 2: 1 ct · Stone 3: 2 ct"
+      },
+      "priceLabel": {
+        "he": "399.90 ₪",
+        "en": "₪399.90"
+      }
+    },
+    {
+      "id": "1-2-3",
+      "addPrice": 70.0,
+      "label": {
+        "he": "אבן 1: 1 קראט · אבן 2: 2 קראט · אבן 3: 3 קראט",
+        "en": "Stone 1: 1 ct · Stone 2: 2 ct · Stone 3: 3 ct"
+      },
+      "priceLabel": {
+        "he": "469.90 ₪",
+        "en": "₪469.90"
+      }
+    },
+    {
+      "id": "2-3-4",
+      "addPrice": 190.0,
+      "label": {
+        "he": "אבן 1: 2 קראט · אבן 2: 3 קראט · אבן 3: 4 קראט",
+        "en": "Stone 1: 2 ct · Stone 2: 3 ct · Stone 3: 4 ct"
+      },
+      "priceLabel": {
+        "he": "589.90 ₪",
+        "en": "₪589.90"
+      }
+    },
+    {
+      "id": "3-4-5",
+      "addPrice": 280.0,
+      "label": {
+        "he": "אבן 1: 3 קראט · אבן 2: 4 קראט · אבן 3: 5 קראט",
+        "en": "Stone 1: 3 ct · Stone 2: 4 ct · Stone 3: 5 ct"
+      },
+      "priceLabel": {
+        "he": "679.90 ₪",
+        "en": "₪679.90"
+      }
+    }
+  ],
+  "colorHeading": {
+    "he": "בחרו צבע",
+    "en": "Choose color"
+  },
+  "colorRequiredText": {
+    "he": "בחרו צבע",
+    "en": "Choose a color"
+  },
+  "colorDisplay": "image-choice",
+  "colors": [
+    {
+      "id": "silver",
+      "label": {
+        "he": "כסף",
+        "en": "Silver"
+      },
+      "swatch": "#d3d9df",
+      "image": "images/products/product-289/product-289-1.png",
+      "addPrice": 0
+    },
+    {
+      "id": "gold",
+      "label": {
+        "he": "זהב",
+        "en": "Gold"
+      },
+      "swatch": "#d6ad4a",
+      "image": "images/products/product-290/product-290-1.png",
+      "addPrice": 0
+    },
+    {
+      "id": "rose-gold",
+      "label": {
+        "he": "רוז גולד",
+        "en": "Rose Gold"
+      },
+      "swatch": "#dba188",
+      "image": "images/products/product-291/product-291-1.png",
+      "addPrice": 0
+    }
+  ],
+  "defaultColorId": "rose-gold",
+  "cardTitle": {
+    "he": "שרשרת טיפות מואסנייט - צבע רוז גולד",
+    "en": "Moissanite Three-Drop Necklace - Rose Gold"
+  },
+  "cardMessage": {
+    "he": "שלוש אבני Moissanite בחיתוך טיפה עם ארבע אפשרויות קראט · גוון רוז גולד.",
+    "en": "Three pear-cut Moissanite stones in Rose Gold, four carat options."
+  },
+  "signature": {
+    "he": "",
+    "en": ""
+  },
+  "description": {
+    "he": "שרשרת שלוש טיפות מואסנייט בגוון רוז גולד, משובצת שלוש אבני Moissanite בחיתוך טיפה (Pear Cut), בגדלים הנבחרים. עשויה כסף סטרלינג S925 בציפוי רוז גולד.",
+    "en": "Three pear-cut Moissanite-stone necklace in a Rose Gold finish. Choose the weight of each stone from four available combinations."
+  },
+  "details": {
+    "he": [
+      "גוון השרשרת: רוז גולד",
+      "חומר: כסף סטרלינג S925 בציפוי רוז גולד",
+      "שיבוץ: שלוש אבני Moissanite בחיתוך טיפה (Pear Cut)",
+      "אבני מואסנייט בחיתוך טיפה ובמראה נוצץ",
+      "לבחירה ארבעה שילובי משקלי אבנים (בקראט)",
+      "מחיר משתנה לפי גודל האבנים הנבחר"
+    ],
+    "en": [
+      "Finish: Rose Gold",
+      "925 sterling silver base; finish varies by color",
+      "Three pear-cut Moissanite stones",
+      "Sparkling pear-cut Moissanite stones",
+      "Four gemstone carat combinations",
+      "Price adjusts to selected stone size"
+    ]
+  },
+  "afterText": {
+    "he": "שרשרת טיפות מואסנייט נוצצת, זמינה בשלושה צבעים ובארבע אפשרויות גודל לאבנים.",
+    "en": "Moissanite three-drop necklace available in three finishes and four carat combinations."
+  },
+  "deliveryBusinessDays": {
+    "min": 9,
+    "max": 14
+  }
+},
+{
+  "id": "classic-cuban-5mm-bracelet-silver-292",
+  "slug": "product-292",
+  "urlSlug": "classic-cuban-5mm-bracelet-silver",
+  "sku": "VS-BR-292",
+  "category": "bracelets",
+  "categories": [
+    "bracelets",
+    "bracelets-men"
+  ],
+  "badge": null,
+  "cardMode": "view",
+  "hideMessageCard": true,
+  "showAllGalleryThumbs": true,
+  "cardImage": "images/products/product-292/product-292-1.png",
+  "hoverImage": "images/products/product-292/product-292-2.png",
+  "collectionMedia": {
+    "men": {
+      "image": "images/products/product-292/product-292-1.png",
+      "hoverImage": "images/products/product-292/product-292-2.png"
+    }
+  },
+  "images": [
+    "images/products/product-292/product-292-1.png",
+    "images/products/product-292/product-292-2.png",
+    "images/products/product-292/product-292-3.png",
+    "images/products/product-292/product-292-4.png"
+  ],
+  "price": 349.9,
+  "title": {
+    "he": "צמיד קיובן קלאסי 5 מ״מ - צבע כסף",
+    "en": "Classic 5mm Cuban Bracelet - Silver"
+  },
+  "subtitle": {
+    "he": "צמיד חוליות קיובן 5 מ״מ בגוון כסף · כסף סטרלינג S925",
+    "en": "5mm Cuban link bracelet in Silver · S925 sterling silver"
+  },
+  "sizeHeading": {
+    "he": "בחרו אורך צמיד",
+    "en": "Choose bracelet length"
+  },
+  "sizeRequiredText": {
+    "he": "בחרו אורך צמיד",
+    "en": "Choose bracelet length"
+  },
+  "sizes": [
+    {
+      "id": "17cm",
+      "label": {
+        "he": "17 ס״מ",
+        "en": "17 cm"
+      },
+      "addPrice": 0,
+      "priceLabel": {
+        "he": "349.90 ₪",
+        "en": "₪349.90"
+      }
+    },
+    {
+      "id": "18cm",
+      "label": {
+        "he": "18 ס״מ",
+        "en": "18 cm"
+      },
+      "addPrice": 10,
+      "priceLabel": {
+        "he": "359.90 ₪",
+        "en": "₪359.90"
+      }
+    },
+    {
+      "id": "19cm",
+      "label": {
+        "he": "19 ס״מ",
+        "en": "19 cm"
+      },
+      "addPrice": 20,
+      "priceLabel": {
+        "he": "369.90 ₪",
+        "en": "₪369.90"
+      }
+    },
+    {
+      "id": "20cm",
+      "label": {
+        "he": "20 ס״מ",
+        "en": "20 cm"
+      },
+      "addPrice": 30,
+      "priceLabel": {
+        "he": "379.90 ₪",
+        "en": "₪379.90"
+      }
+    },
+    {
+      "id": "21cm",
+      "label": {
+        "he": "21 ס״מ",
+        "en": "21 cm"
+      },
+      "addPrice": 40,
+      "priceLabel": {
+        "he": "389.90 ₪",
+        "en": "₪389.90"
+      }
+    }
+  ],
+  "colorHeading": {
+    "he": "בחרו צבע",
+    "en": "Choose color"
+  },
+  "colorRequiredText": {
+    "he": "בחרו צבע צמיד",
+    "en": "Choose bracelet color"
+  },
+  "colorDisplay": "color-row",
+  "colors": [
+    {
+      "id": "silver",
+      "label": {
+        "he": "כסף",
+        "en": "Silver"
+      },
+      "swatch": "#ccd1d6",
+      "image": "images/products/product-292/product-292-1.png",
+      "addPrice": 0
+    },
+    {
+      "id": "gold",
+      "label": {
+        "he": "זהב",
+        "en": "Gold"
+      },
+      "swatch": "#d6ad4a",
+      "image": "images/products/product-293/product-293-1.png",
+      "addPrice": 0
+    }
+  ],
+  "defaultColorId": "silver",
+  "cardTitle": {
+    "he": "צמיד קיובן קלאסי 5 מ״מ - צבע כסף",
+    "en": "Classic 5mm Cuban Bracelet - Silver"
+  },
+  "cardMessage": {
+    "he": "צמיד קיובן קלאסי 5 מ״מ בגוון כסף",
+    "en": "Classic 5mm Cuban link bracelet in Silver"
+  },
+  "signature": {
+    "he": "",
+    "en": ""
+  },
+  "description": {
+    "he": "צמיד קיובן קלאסי ברוחב 5 מ״מ בצבע כסף, בעיצוב חוליות צפופות ומלוטשות. כסף סטרלינג S925. ניתן לבחור אורך של 17–21 ס״מ.",
+    "en": "A classic polished 5mm Cuban link bracelet in Silver. Crafted from S925 sterling silver. Available in lengths from 17 to 21 cm."
+  },
+  "details": {
+    "he": [
+      "סוג: צמיד חוליות קיובן קלאסי",
+      "רוחב: 5 מ״מ",
+      "חומר: כסף סטרלינג S925",
+      "צבע: כסף",
+      "אורכים לבחירה: 17, 18, 19, 20, 21 ס״מ",
+      "גימור: חוליות מלוטשות"
+    ],
+    "en": [
+      "Style: classic Cuban link bracelet",
+      "Width: 5 mm",
+      "Material: S925 sterling silver",
+      "Color: Silver",
+      "Available lengths: 17, 18, 19, 20, 21 cm",
+      "Finish: polished links"
+    ]
+  },
+  "afterText": {
+    "he": "צמיד קיובן 5 מ״מ בגוון כסף עם בחירת אורך לנוחות מרבית.",
+    "en": "Classic 5 mm Cuban link bracelet in Silver, with your choice of length."
+  },
+  "deliveryBusinessDays": {
+    "min": 9,
+    "max": 14
+  }
+},
+{
+  "id": "classic-cuban-5mm-bracelet-gold-293",
+  "slug": "product-293",
+  "urlSlug": "classic-cuban-5mm-bracelet-gold",
+  "sku": "VS-BR-293",
+  "category": "bracelets",
+  "categories": [
+    "bracelets",
+    "bracelets-men"
+  ],
+  "badge": null,
+  "cardMode": "view",
+  "hideMessageCard": true,
+  "showAllGalleryThumbs": true,
+  "cardImage": "images/products/product-293/product-293-1.png",
+  "hoverImage": "images/products/product-293/product-293-2.png",
+  "collectionMedia": {
+    "men": {
+      "image": "images/products/product-293/product-293-1.png",
+      "hoverImage": "images/products/product-293/product-293-2.png"
+    }
+  },
+  "images": [
+    "images/products/product-293/product-293-1.png",
+    "images/products/product-293/product-293-2.png",
+    "images/products/product-293/product-293-3.png",
+    "images/products/product-293/product-293-4.png"
+  ],
+  "price": 349.9,
+  "title": {
+    "he": "צמיד קיובן קלאסי 5 מ״מ - צבע זהב",
+    "en": "Classic 5mm Cuban Bracelet - Gold"
+  },
+  "subtitle": {
+    "he": "צמיד חוליות קיובן 5 מ״מ בגוון זהב · כסף סטרלינג S925 בציפוי זהב 18 קראט",
+    "en": "5mm Cuban link bracelet in Gold · 18K gold-plated S925 sterling silver"
+  },
+  "sizeHeading": {
+    "he": "בחרו אורך צמיד",
+    "en": "Choose bracelet length"
+  },
+  "sizeRequiredText": {
+    "he": "בחרו אורך צמיד",
+    "en": "Choose bracelet length"
+  },
+  "sizes": [
+    {
+      "id": "17cm",
+      "label": {
+        "he": "17 ס״מ",
+        "en": "17 cm"
+      },
+      "addPrice": 0,
+      "priceLabel": {
+        "he": "349.90 ₪",
+        "en": "₪349.90"
+      }
+    },
+    {
+      "id": "18cm",
+      "label": {
+        "he": "18 ס״מ",
+        "en": "18 cm"
+      },
+      "addPrice": 10,
+      "priceLabel": {
+        "he": "359.90 ₪",
+        "en": "₪359.90"
+      }
+    },
+    {
+      "id": "19cm",
+      "label": {
+        "he": "19 ס״מ",
+        "en": "19 cm"
+      },
+      "addPrice": 20,
+      "priceLabel": {
+        "he": "369.90 ₪",
+        "en": "₪369.90"
+      }
+    },
+    {
+      "id": "20cm",
+      "label": {
+        "he": "20 ס״מ",
+        "en": "20 cm"
+      },
+      "addPrice": 30,
+      "priceLabel": {
+        "he": "379.90 ₪",
+        "en": "₪379.90"
+      }
+    },
+    {
+      "id": "21cm",
+      "label": {
+        "he": "21 ס״מ",
+        "en": "21 cm"
+      },
+      "addPrice": 40,
+      "priceLabel": {
+        "he": "389.90 ₪",
+        "en": "₪389.90"
+      }
+    }
+  ],
+  "colorHeading": {
+    "he": "בחרו צבע",
+    "en": "Choose color"
+  },
+  "colorRequiredText": {
+    "he": "בחרו צבע צמיד",
+    "en": "Choose bracelet color"
+  },
+  "colorDisplay": "color-row",
+  "colors": [
+    {
+      "id": "silver",
+      "label": {
+        "he": "כסף",
+        "en": "Silver"
+      },
+      "swatch": "#ccd1d6",
+      "image": "images/products/product-292/product-292-1.png",
+      "addPrice": 0
+    },
+    {
+      "id": "gold",
+      "label": {
+        "he": "זהב",
+        "en": "Gold"
+      },
+      "swatch": "#d6ad4a",
+      "image": "images/products/product-293/product-293-1.png",
+      "addPrice": 0
+    }
+  ],
+  "defaultColorId": "gold",
+  "cardTitle": {
+    "he": "צמיד קיובן קלאסי 5 מ״מ - צבע זהב",
+    "en": "Classic 5mm Cuban Bracelet - Gold"
+  },
+  "cardMessage": {
+    "he": "צמיד קיובן קלאסי 5 מ״מ בגוון זהב",
+    "en": "Classic 5mm Cuban link bracelet in Gold"
+  },
+  "signature": {
+    "he": "",
+    "en": ""
+  },
+  "description": {
+    "he": "צמיד קיובן קלאסי ברוחב 5 מ״מ בצבע זהב, בעיצוב חוליות צפופות ומלוטשות. כסף סטרלינג S925 בציפוי זהב 18 קראט. ניתן לבחור אורך של 17–21 ס״מ.",
+    "en": "A classic polished 5mm Cuban link bracelet in Gold. Crafted from 18K gold-plated S925 sterling silver. Available in lengths from 17 to 21 cm."
+  },
+  "details": {
+    "he": [
+      "סוג: צמיד חוליות קיובן קלאסי",
+      "רוחב: 5 מ״מ",
+      "חומר: כסף סטרלינג S925 בציפוי זהב 18 קראט",
+      "צבע: זהב",
+      "אורכים לבחירה: 17, 18, 19, 20, 21 ס״מ",
+      "גימור: חוליות מלוטשות"
+    ],
+    "en": [
+      "Style: classic Cuban link bracelet",
+      "Width: 5 mm",
+      "Material: 18K gold-plated S925 sterling silver",
+      "Color: Gold",
+      "Available lengths: 17, 18, 19, 20, 21 cm",
+      "Finish: polished links"
+    ]
+  },
+  "afterText": {
+    "he": "צמיד קיובן 5 מ״מ בגוון זהב עם בחירת אורך לנוחות מרבית.",
+    "en": "Classic 5 mm Cuban link bracelet in Gold, with your choice of length."
+  },
+  "deliveryBusinessDays": {
+    "min": 9,
+    "max": 14
+  }
+},
+{
+  "category": "bracelets",
+  "categories": [
+    "bracelets",
+    "bracelets-men"
+  ],
+  "badge": null,
+  "cardMode": "view",
+  "hideMessageCard": true,
+  "showAllGalleryThumbs": true,
+  "price": 289.9,
+  "compareAt": 369.9,
+  "sourceUrl": "https://he.aliexpress.com/item/1005012254660010.html?spm=a2g0o.store_pc_home.promoteRecommendProducts_2009823112548.1005012254660010&gatewayAdapt=glo2isr",
+  "sizeHeading": {
+    "he": "בחרו אורך",
+    "en": "Choose length"
+  },
+  "sizeRequiredText": {
+    "he": "נא לבחור אורך",
+    "en": "Please choose a length"
+  },
+  "necklaceHeading": {
+    "he": "בחרו צבע",
+    "en": "Choose color"
+  },
+  "necklaceRequiredText": {
+    "he": "נא לבחור צבע",
+    "en": "Please choose a color"
+  },
+  "necklaceSummaryLabel": {
+    "he": "צבע",
+    "en": "Color"
+  },
+  "colorHeading": {
+    "he": "בחרו עובי",
+    "en": "Choose width"
+  },
+  "colorRequiredText": {
+    "he": "נא לבחור עובי",
+    "en": "Please choose a width"
+  },
+  "colorSummaryLabel": {
+    "he": "עובי",
+    "en": "Width"
+  },
+  "sizes": [
+    {
+      "id": "17cm",
+      "label": {
+        "he": "17 ס״מ",
+        "en": "17 cm"
+      },
+      "addPrice": 0,
+      "priceLabel": {
+        "he": "289.90 ₪",
+        "en": "₪289.90"
+      }
+    },
+    {
+      "id": "20cm",
+      "label": {
+        "he": "20 ס״מ",
+        "en": "20 cm"
+      },
+      "addPrice": 0,
+      "priceLabel": {
+        "he": "289.90 ₪",
+        "en": "₪289.90"
+      }
+    }
+  ],
+  "necklaces": [
+    {
+      "id": "silver",
+      "label": {
+        "he": "כסף",
+        "en": "Silver"
+      },
+      "image": "images/products/product-294/product-294-1.webp"
+    },
+    {
+      "id": "gold",
+      "label": {
+        "he": "זהב",
+        "en": "Gold"
+      },
+      "image": "images/products/product-295/product-295-1.webp"
+    }
+  ],
+  "colors": [
+    {
+      "id": "14mm",
+      "label": {
+        "he": "14 מ״מ",
+        "en": "14 mm"
+      },
+      "addPrice": 0
+    },
+    {
+      "id": "8mm",
+      "label": {
+        "he": "8 מ״מ",
+        "en": "8 mm"
+      },
+      "addPrice": 0
+    }
+  ],
+  "variantImages": {
+    "17cm|silver|14mm": "images/products/product-294/product-294-1.webp",
+    "17cm|silver|8mm": "images/products/product-294/product-294-2.webp",
+    "17cm|gold|14mm": "images/products/product-295/product-295-1.webp",
+    "17cm|gold|8mm": "images/products/product-295/product-295-2.webp",
+    "20cm|silver|14mm": "images/products/product-294/product-294-1.webp",
+    "20cm|silver|8mm": "images/products/product-294/product-294-2.webp",
+    "20cm|gold|14mm": "images/products/product-295/product-295-1.webp",
+    "20cm|gold|8mm": "images/products/product-295/product-295-2.webp"
+  },
+  "deliveryBusinessDays": {
+    "min": 9,
+    "max": 14
+  },
+  "id": "ice-new-york-cz-bracelet-silver-294",
+  "slug": "product-294",
+  "urlSlug": "ice-new-york-cz-bracelet-silver",
+  "sku": "VS-BR-294",
+  "defaultNecklaceId": "silver",
+  "defaultColorId": "14mm",
+  "cardImage": "images/products/product-294/product-294-1.webp",
+  "hoverImage": "images/products/product-294/product-294-2.webp",
+  "collectionMedia": {
+    "men": {
+      "image": "images/products/product-294/product-294-1.webp",
+      "hoverImage": "images/products/product-294/product-294-2.webp"
+    }
+  },
+  "images": [
+    "images/products/product-294/product-294-1.webp",
+    "images/products/product-294/product-294-2.webp",
+    "images/products/product-294/product-294-3.webp",
+    "images/products/product-295/product-295-1.webp",
+    "images/products/product-295/product-295-2.webp",
+    "images/products/product-295/product-295-3.webp"
+  ],
+  "title": {
+    "he": "צמיד ICE NEW YORK משובץ אבני CZ - צבע כסף",
+    "en": "ICE NEW YORK CZ Bracelet - Silver"
+  },
+  "subtitle": {
+    "he": "צמיד ICE NEW YORK משובץ אבני CZ בגוון כסף · לבחירה בצבע כסף או זהב · באורכים 17 או 20 ס״מ ובעובי 8 או 14 מ״מ",
+    "en": "ICE NEW YORK CZ bracelet in a silver-tone finish · choose silver or gold · available in 17 or 20 cm lengths and 8 or 14 mm widths."
+  },
+  "cardTitle": {
+    "he": "צמיד ICE NEW YORK משובץ אבני CZ - כסף",
+    "en": "ICE NEW YORK CZ Bracelet - Silver"
+  },
+  "cardMessage": {
+    "he": "צמיד ICE NEW YORK משובץ אבני CZ בגוון כסף, עם בחירה של צבע, אורך ועובי.",
+    "en": "Silver-tone ICE NEW YORK CZ bracelet with selectable color, length and width."
+  },
+  "description": {
+    "he": "צמיד ICE NEW YORK במראה אייס יוקרתי עם שיבוץ אבני CZ וחוליות בולטות. בעמוד המוצר ניתן לבחור בין צבע כסף או זהב, אורך 17 או 20 ס״מ, ועובי 8 או 14 מ״מ.",
+    "en": "ICE NEW YORK iced bracelet with CZ stones and bold links. On the product page you can choose silver or gold, a 17 or 20 cm length, and an 8 or 14 mm width."
+  },
+  "details": {
+    "he": [
+      "שם הדגם: צמיד ICE NEW YORK",
+      "שיבוץ: אבני CZ",
+      "צבעים לבחירה: כסף או זהב",
+      "אורכים לבחירה: 17 או 20 ס״מ",
+      "עוביים לבחירה: 8 מ״מ או 14 מ״מ",
+      "עיצוב חוליות אייס עם סוגר מרכזי משובץ"
+    ],
+    "en": [
+      "Model: ICE NEW YORK bracelet",
+      "Stones: CZ stones",
+      "Available colors: Silver or Gold",
+      "Available lengths: 17 or 20 cm",
+      "Available widths: 8 mm or 14 mm",
+      "Iced link design with a center box clasp"
+    ]
+  },
+  "afterText": {
+    "he": "צמיד ICE NEW YORK משובץ אבני CZ במראה יוקרתי, עם בחירה של צבע, אורך ועובי.",
+    "en": "ICE NEW YORK CZ bracelet with a premium iced look and selectable color, length and width."
+  }
+},
+{
+  "category": "bracelets",
+  "categories": [
+    "bracelets",
+    "bracelets-men"
+  ],
+  "badge": null,
+  "cardMode": "view",
+  "hideMessageCard": true,
+  "showAllGalleryThumbs": true,
+  "price": 289.9,
+  "compareAt": 369.9,
+  "sourceUrl": "https://he.aliexpress.com/item/1005012254660010.html?spm=a2g0o.store_pc_home.promoteRecommendProducts_2009823112548.1005012254660010&gatewayAdapt=glo2isr",
+  "sizeHeading": {
+    "he": "בחרו אורך",
+    "en": "Choose length"
+  },
+  "sizeRequiredText": {
+    "he": "נא לבחור אורך",
+    "en": "Please choose a length"
+  },
+  "necklaceHeading": {
+    "he": "בחרו צבע",
+    "en": "Choose color"
+  },
+  "necklaceRequiredText": {
+    "he": "נא לבחור צבע",
+    "en": "Please choose a color"
+  },
+  "necklaceSummaryLabel": {
+    "he": "צבע",
+    "en": "Color"
+  },
+  "colorHeading": {
+    "he": "בחרו עובי",
+    "en": "Choose width"
+  },
+  "colorRequiredText": {
+    "he": "נא לבחור עובי",
+    "en": "Please choose a width"
+  },
+  "colorSummaryLabel": {
+    "he": "עובי",
+    "en": "Width"
+  },
+  "sizes": [
+    {
+      "id": "17cm",
+      "label": {
+        "he": "17 ס״מ",
+        "en": "17 cm"
+      },
+      "addPrice": 0,
+      "priceLabel": {
+        "he": "289.90 ₪",
+        "en": "₪289.90"
+      }
+    },
+    {
+      "id": "20cm",
+      "label": {
+        "he": "20 ס״מ",
+        "en": "20 cm"
+      },
+      "addPrice": 0,
+      "priceLabel": {
+        "he": "289.90 ₪",
+        "en": "₪289.90"
+      }
+    }
+  ],
+  "necklaces": [
+    {
+      "id": "silver",
+      "label": {
+        "he": "כסף",
+        "en": "Silver"
+      },
+      "image": "images/products/product-294/product-294-1.webp"
+    },
+    {
+      "id": "gold",
+      "label": {
+        "he": "זהב",
+        "en": "Gold"
+      },
+      "image": "images/products/product-295/product-295-1.webp"
+    }
+  ],
+  "colors": [
+    {
+      "id": "14mm",
+      "label": {
+        "he": "14 מ״מ",
+        "en": "14 mm"
+      },
+      "addPrice": 0
+    },
+    {
+      "id": "8mm",
+      "label": {
+        "he": "8 מ״מ",
+        "en": "8 mm"
+      },
+      "addPrice": 0
+    }
+  ],
+  "variantImages": {
+    "17cm|silver|14mm": "images/products/product-294/product-294-1.webp",
+    "17cm|silver|8mm": "images/products/product-294/product-294-2.webp",
+    "17cm|gold|14mm": "images/products/product-295/product-295-1.webp",
+    "17cm|gold|8mm": "images/products/product-295/product-295-2.webp",
+    "20cm|silver|14mm": "images/products/product-294/product-294-1.webp",
+    "20cm|silver|8mm": "images/products/product-294/product-294-2.webp",
+    "20cm|gold|14mm": "images/products/product-295/product-295-1.webp",
+    "20cm|gold|8mm": "images/products/product-295/product-295-2.webp"
+  },
+  "deliveryBusinessDays": {
+    "min": 9,
+    "max": 14
+  },
+  "id": "ice-new-york-cz-bracelet-gold-295",
+  "slug": "product-295",
+  "urlSlug": "ice-new-york-cz-bracelet-gold",
+  "sku": "VS-BR-295",
+  "defaultNecklaceId": "gold",
+  "defaultColorId": "14mm",
+  "cardImage": "images/products/product-295/product-295-1.webp",
+  "hoverImage": "images/products/product-295/product-295-2.webp",
+  "collectionMedia": {
+    "men": {
+      "image": "images/products/product-295/product-295-1.webp",
+      "hoverImage": "images/products/product-295/product-295-2.webp"
+    }
+  },
+  "images": [
+    "images/products/product-295/product-295-1.webp",
+    "images/products/product-295/product-295-2.webp",
+    "images/products/product-295/product-295-3.webp",
+    "images/products/product-294/product-294-1.webp",
+    "images/products/product-294/product-294-2.webp",
+    "images/products/product-294/product-294-3.webp"
+  ],
+  "title": {
+    "he": "צמיד ICE NEW YORK משובץ אבני CZ - צבע זהב",
+    "en": "ICE NEW YORK CZ Bracelet - Gold"
+  },
+  "subtitle": {
+    "he": "צמיד ICE NEW YORK משובץ אבני CZ בגוון זהב · לבחירה בצבע כסף או זהב · באורכים 17 או 20 ס״מ ובעובי 8 או 14 מ״מ",
+    "en": "ICE NEW YORK CZ bracelet in a gold-tone finish · choose silver or gold · available in 17 or 20 cm lengths and 8 or 14 mm widths."
+  },
+  "cardTitle": {
+    "he": "צמיד ICE NEW YORK משובץ אבני CZ - זהב",
+    "en": "ICE NEW YORK CZ Bracelet - Gold"
+  },
+  "cardMessage": {
+    "he": "צמיד ICE NEW YORK משובץ אבני CZ בגוון זהב, עם בחירה של צבע, אורך ועובי.",
+    "en": "Gold-tone ICE NEW YORK CZ bracelet with selectable color, length and width."
+  },
+  "description": {
+    "he": "צמיד ICE NEW YORK במראה אייס יוקרתי עם שיבוץ אבני CZ וחוליות בולטות. בעמוד המוצר ניתן לבחור בין צבע כסף או זהב, אורך 17 או 20 ס״מ, ועובי 8 או 14 מ״מ.",
+    "en": "ICE NEW YORK iced bracelet with CZ stones and bold links. On the product page you can choose silver or gold, a 17 or 20 cm length, and an 8 or 14 mm width."
+  },
+  "details": {
+    "he": [
+      "שם הדגם: צמיד ICE NEW YORK",
+      "שיבוץ: אבני CZ",
+      "צבעים לבחירה: כסף או זהב",
+      "אורכים לבחירה: 17 או 20 ס״מ",
+      "עוביים לבחירה: 8 מ״מ או 14 מ״מ",
+      "עיצוב חוליות אייס עם סוגר מרכזי משובץ"
+    ],
+    "en": [
+      "Model: ICE NEW YORK bracelet",
+      "Stones: CZ stones",
+      "Available colors: Silver or Gold",
+      "Available lengths: 17 or 20 cm",
+      "Available widths: 8 mm or 14 mm",
+      "Iced link design with a center box clasp"
+    ]
+  },
+  "afterText": {
+    "he": "צמיד ICE NEW YORK משובץ אבני CZ במראה יוקרתי, עם בחירה של צבע, אורך ועובי.",
+    "en": "ICE NEW YORK CZ bracelet with a premium iced look and selectable color, length and width."
+  }
+}
 ];
 
 var CATEGORIES = [
