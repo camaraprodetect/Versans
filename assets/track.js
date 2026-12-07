@@ -31,7 +31,7 @@
     title.appendChild(el('span','track-status-card__eyebrow','סטטוס ההזמנה'));
     title.appendChild(el('h2','',data.statusLabel||'ההזמנה בהכנה'));
     top.appendChild(title);
-    top.appendChild(el('span','track-status-card__order',data.orderRef||orderInput.value.trim()));
+    top.appendChild(el('span','track-status-card__order',(/^VS-[0-9]+$/.test(data.parentOrderRef||'') ? data.parentOrderRef : data.orderRef)||orderInput.value.trim()));
     summary.appendChild(top);
     summary.appendChild(el('p','track-status-card__description',data.description||''));
 
@@ -141,7 +141,7 @@
         topRow.appendChild(name);
         var orderWrap=el('div','track-parcel__tracking');
         orderWrap.appendChild(el('span','','מספר הזמנה VerSans'));
-        orderWrap.appendChild(el('strong','',shipment.itemOrderRef||''));
+        orderWrap.appendChild(el('strong','',(/^VS-[0-9]+$/.test(data.parentOrderRef||'') ? data.parentOrderRef : shipment.itemOrderRef)||''));
         topRow.appendChild(orderWrap);
         card.appendChild(topRow);
         var statusBox=el('div','track-parcel__status');
@@ -265,12 +265,35 @@
     });
   }
 
+  function requestOrderPhone(order){
+    result.replaceChildren();result.hidden=false;
+    var box=el('section','track-pickup-verify');
+    var copy=el('div','track-pickup-verify__copy');
+    copy.appendChild(el('strong','','אימות הזמנה'));
+    copy.appendChild(el('span','','כדי להציג את סטטוס ההזמנה, הזינו את מספר הטלפון ששויך להזמנה.'));
+    var row=el('div','track-pickup-verify__form');
+    var input=el('input');input.type='tel';input.inputMode='tel';input.autocomplete='tel';input.placeholder='מספר טלפון';input.setAttribute('aria-label','מספר טלפון לאימות ההזמנה');
+    var button=el('button','track-pickup-verify__button','בדיקת סטטוס');button.type='button';
+    var error=el('p','track-pickup-verify__error','');error.hidden=true;
+    button.addEventListener('click',async function(){
+      var phone=input.value.trim();error.hidden=true;
+      if(!phone){error.textContent='הזינו את מספר הטלפון ששויך להזמנה.';error.hidden=false;input.focus();return;}
+      button.disabled=true;
+      try{var attempt=await fetchTracking(order,phone);if(!attempt.response.ok)throw new Error(trackingErrorMessage(attempt.response,attempt.body,true));if(orderInput.value.trim()!==order)return;render(attempt.body);history.replaceState(null,'','/track?order='+encodeURIComponent(order));}
+      catch(e){error.textContent=e.message||'לא ניתן לאמת את ההזמנה.';error.hidden=false;}
+      finally{button.disabled=false;}
+    });
+    input.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();button.click();}});
+    row.append(input,button);box.append(copy,row,error);result.append(box);input.focus();
+  }
+
   form.addEventListener('submit',async function(event){
     event.preventDefault();errorBox.hidden=true;result.hidden=true;submit.disabled=true;submit.textContent='בודק…';
     var order=orderInput.value.trim();
     try{
       var attempt=await fetchTracking(order);
       var response=attempt.response,body=attempt.body;
+      if(response.status===403&&body&&body.error==='order_phone_required'){requestOrderPhone(order);return;}
       if(!response.ok&&response.status===404){
         var parts=itemRefParts(order);
         if(parts){

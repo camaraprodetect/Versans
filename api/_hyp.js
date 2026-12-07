@@ -75,9 +75,6 @@ function priceOrder(items, lang, coupon = null, bundleRules = null, shippingMeth
     const product = PRODUCTS.find((p) => p.id === item.id);
     if (!product) { const err = new Error('product_not_available'); err.status = 409; throw err; }
     if (product.inStock === false) { const err = new Error('product_out_of_stock'); err.status = 409; throw err; }
-    const iceVariant = {'ice-new-york-cz-bracelet-silver-352':['silver','14mm'],'ice-new-york-cz-bracelet-gold-353':['gold','14mm'],'ice-new-york-cz-bracelet-silver-8mm-354':['silver','8mm'],'ice-new-york-cz-bracelet-gold-8mm-355':['gold','8mm']}[product.id];
-    if (iceVariant && (item.necklace !== iceVariant[0] || item.color !== iceVariant[1])) { const err = new Error('product_variant_mismatch'); err.status = 409; throw err; }
-
 
     const qty = Math.min(20, Math.max(1, parseInt(item.qty, 10) || 1));
     let unitPrice = Number(product.price);
@@ -269,8 +266,7 @@ function priceOrder(items, lang, coupon = null, bundleRules = null, shippingMeth
 
   const subtotal = Number(lines.reduce((sum, l) => sum + l.total, 0).toFixed(2));
   const delivery = SHIPPING.calculate(lines, shippingMethod);
-  // Only a server-validated 100% managed coupon can waive delivery.
-  const shipping = coupon && coupon.freeShipping === true && coupon.type === 'percent' && Number(coupon.percent) === 100 ? 0 : delivery.price;
+  const shipping = delivery.price;
   const couponPercent = coupon && Number(coupon.percent) > 0
     ? Math.min(100, Math.max(0, Number(coupon.percent)))
     : 0;
@@ -318,12 +314,12 @@ function invoiceRows(order) {
 
 /* יוצר קישור לדף התשלום המאובטח */
 async function createPaymentUrl(body, options = {}) {
+  const { Masof, KEY, PassP } = credentials();
   const lang = body.lang === 'en' ? 'en' : 'he';
   const customer = body.customer || {};
   const order = priceOrder(body.items, lang, options.coupon || null, options.bundleRules || null, body.shippingMethod);
-  if (order.total <= 0) throw Object.assign(new Error('zero_total_requires_free_checkout'), {status:409});
-  const { Masof, KEY, PassP } = credentials();
-  const orderId = newOrderId();
+  const orderId = options.orderRef === undefined ? newOrderId() : String(options.orderRef);
+  if (options.orderRef !== undefined && !/^VS-[0-9]+$/.test(orderId)) throw new Error('invalid_server_order_ref');
   const hyp = STORE_CONFIG.hyp;
 
   const params = {

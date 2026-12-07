@@ -1620,7 +1620,7 @@
       itemsSection.appendChild(make('h3', '', 'המוצרים בהזמנה'));
       (order.items || []).forEach(function (item) {
         var row = make('div', 'admin-order-detail-item');
-        var copy = make('div'); copy.appendChild(make('strong', '', text(item.name, item.id))); copy.appendChild(make('small', '', 'כמות: ' + numberFmt(item.qty || 1) + (item.itemOrderRef ? ' · ' + item.itemOrderRef : '')));
+        var copy = make('div'); copy.appendChild(make('strong', '', text(item.name, item.id))); copy.appendChild(make('small', '', 'כמות: ' + numberFmt(item.qty || 1) + (item.itemOrderRef ? ' · ' + String(item.itemOrderRef).replace(/^(VS-[0-9]+)-P[0-9]{2,3}$/i, '$1') : '')));
         var line = item.lineTotal != null ? Number(item.lineTotal) : (Number(item.unitPrice || 0) * Number(item.qty || 1));
         row.append(copy, make('strong', '', new Intl.NumberFormat('he-IL', { style: 'currency', currency: 'ILS', minimumFractionDigits: 2 }).format(Number(line || 0))));
         itemsSection.appendChild(row);
@@ -1755,7 +1755,7 @@
           productMeta.appendChild(productCopy);
           var itemRef = make('div', 'admin-product-order-ref');
           itemRef.appendChild(make('span', '', 'מספר הזמנה VerSans'));
-          itemRef.appendChild(make('strong', 'admin-table__mono', item.itemOrderRef));
+          itemRef.appendChild(make('strong', 'admin-table__mono', String(item.itemOrderRef || '').replace(/^(VS-[0-9]+)-P[0-9]{2,3}$/i, '$1')));
           itemHead.append(productMeta, itemRef); card.appendChild(itemHead);
 
           if (shipments.length) {
@@ -3492,7 +3492,7 @@
       if (selection) itemTitle.appendChild(make('small', 'vs-order-selection', selection));
 
       var itemOrderRef = item.itemOrderRef || '';
-      if (itemOrderRef) itemTitle.appendChild(make('small', 'admin-order-work-item__ref', itemOrderRef));
+      if (itemOrderRef) itemTitle.appendChild(make('small', 'admin-order-work-item__ref', String(itemOrderRef).replace(/^(VS-[0-9]+)-P[0-9]{2,3}$/i, '$1')));
 
       var productLinkTop = orderWorkLink(item.productLink || '', 'קישור מוצר ↗');
       if (productLinkTop.tagName !== 'A') productLinkTop.textContent = 'אין קישור';

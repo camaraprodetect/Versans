@@ -1051,7 +1051,7 @@ function versansBotImageDescriptorForProduct(product) {
 
 function versansBotOrderRefFromText(value) {
   const text = String(value || '').toUpperCase();
-  const match = text.match(/\b(?:VS-DEMO-[A-Z0-9]+-[A-Z0-9]+|KW-[A-Z0-9]+-[A-Z0-9]+)(?:-P\d{2,3})?\b/);
+  const match = text.match(/\b(?:VS-DEMO-[A-Z0-9]+-[A-Z0-9]+|KW-[A-Z0-9]+-[A-Z0-9]+|VS-[0-9]+)(?:-P\d{2,3})?\b/);
   if (!match) return '';
   const raw = match[0].slice(0, 180);
   const parsed = parseOrderItemRef(raw);
@@ -3739,7 +3739,8 @@ function shippingBotMessage({ customerName, orderRef = null, items, pickupMessag
         const qty = Number(item.qty || item.quantity || 1) > 1 ? ` × ${Number(item.qty || item.quantity || 1)}` : '';
         const productName = safeCustomerProductText(item.productName || 'מוצר', 'מוצר VerSans');
         const itemRef = String(item.itemOrderRef || '').trim();
-        const line = `• ${productName}${qty}${itemRef ? ` | מספר הזמנה: ${itemRef}` : ''}`;
+        const displayRef = /^VS-[0-9]+-P[0-9]{2,3}$/i.test(itemRef) ? parseOrderItemRef(itemRef).orderRef : itemRef;
+        const line = `• ${productName}${qty}${displayRef ? ` | מספר הזמנה: ${displayRef}` : ''}`;
         return index < linked.length - 1 ? [line, ''] : [line];
       })]
     : [];
@@ -4282,7 +4283,7 @@ async function notifyShipmentStatus(shipment, order) {
         const sent = await sendCustomerShippingWhatsApp({
           phone: order.customer_phone,
           firstName: customer.firstName || customer.name || 'לקוח/ה',
-          orderRef: customerOrderRef,
+          orderRef: /^VS-[0-9]+$/.test(order.order_ref) ? order.order_ref : customerOrderRef,
           statusLabel: `${customerProductName} - ${adminStatusLabel}`,
           trackingUrl
         });
@@ -4881,6 +4882,7 @@ async function publicTrackingApi(req, res, pathname, parsed) {
     const orderRef=String(body.orderRef||'').trim().slice(0,160);
     const phone=normalizePhone(body.phone);
     if(!orderRef||!phone){json(res,400,{ok:false,error:'missing_order_or_phone'});return true;}
+    if(/^VS-[0-9]+(?:-P[0-9]{2,3})?$/i.test(orderRef)&&rateLimited(req,'receipt-confirm-sequential',20,15*60000)){json(res,429,{ok:false,error:'too_many_attempts'});return true;}
     if(rateLimited(req,'receipt-confirm:'+orderRef.replace(/[^a-zA-Z0-9-]/g,'').slice(0,70),7,15*60000)){
       json(res,429,{ok:false,error:'too_many_attempts'});return true;
     }
@@ -4914,6 +4916,14 @@ async function publicTrackingApi(req, res, pathname, parsed) {
   }
   if (!requestedRef) { json(res, 400, { ok: false, error: 'missing_order_number' }); return true; }
 
+  // Sequential references are not secrets. Require verification before looking up
+  // or returning any new order (including item-specific references).
+  const sequential = /^VS-[0-9]+(?:-P[0-9]{2,3})?$/i.test(requestedRef);
+  if (sequential) {
+    requestedRef = requestedRef.toUpperCase();
+    if (!verifyPhone) { json(res, 403, { ok:false, error:'order_phone_required' }, {'Cache-Control':'no-store'}); return true; }
+    if (rateLimited(req, 'tracking-sequential-phone', 20, 15*60*1000)) { json(res,429,{ok:false,error:'too_many_attempts'}); return true; }
+  }
   let itemFilter = null;
   let order = await database.getOrderByRef(requestedRef);
   if (!order) {
@@ -4924,7 +4934,7 @@ async function publicTrackingApi(req, res, pathname, parsed) {
     }
   }
   if (!order || order.status !== 'paid') {
-    json(res, 404, { ok: false, error: 'tracking_not_found' });
+    json(res, sequential ? 403 : 404, { ok: false, error: sequential ? 'phone_verification_failed' : 'tracking_not_found' });
     return true;
   }
 
@@ -9785,8 +9795,8 @@ const server = http.createServer(async (req, res) => {
         if(amountToAgorot(priced.total)===0){
           if(!sameOriginAllowed(req)){json(res,403,{ok:false,error:'origin_not_allowed'});return;}
           const now=Date.now();
-          const orderRef='KW-FREE-'+crypto.randomBytes(16).toString('hex').toUpperCase();
-          await database.transaction(async tx=>{
+          const orderRef=await database.transaction(async tx=>{
+            const orderRef=await tx.allocateOrderRef();
             const reserved=await marketingManager.reserveFreeCoupon(tx,managedCoupon,currentUser,orderRef,now);
             const id=await tx.insertPendingOrder({
               orderRef,userId:currentUser?Number(currentUser.id):null,
@@ -9802,6 +9812,7 @@ const server = http.createServer(async (req, res) => {
             await tx.markOrderPaid(now,id);
             await marketingManager.redeem(tx,reserved.code,orderRef,now,reserved);
             if(currentUser)await tx.markUserVerified(now,Number(currentUser.id));
+            return orderRef;
           });
           const order=await database.getOrderByRef(orderRef);
           if(!order||order.status!=='paid')throw new Error('free_order_not_persisted');
@@ -9938,6 +9949,8 @@ const server = http.createServer(async (req, res) => {
         bundleRules:activeBundles
       };
       requireCurrentCheckoutTotal(paymentBody,paymentOptions.coupon,activeBundles);
+      // Reserve before signing: HYP must receive the same immutable reference as the local order.
+      paymentOptions.orderRef = await database.allocateOrderRef();
       const result = await createPaymentUrl(paymentBody, paymentOptions);
       const customerEmail = customer.email;
       const customerPhone = customer.phone || null;
@@ -9983,11 +9996,11 @@ const server = http.createServer(async (req, res) => {
       // Never send a coupon order to HYP verification or trust URL payment fields.
       if(query.versans_free==='1'||/^KW-FREE-/i.test(String(query.Order||''))){
         const ref=String(query.Order||'');
-        const order=/^KW-FREE-[A-F0-9]{32}$/.test(ref)&&parsed.searchParams.getAll('Order').length===1?await database.getOrderByRef(ref):null;
+        const order=/^(?:KW-FREE-[A-F0-9]{32}|VS-[0-9]+)$/.test(ref)&&parsed.searchParams.getAll('Order').length===1?await database.getOrderByRef(ref):null;
         const user=await getCurrentUser(req,res);
         const visitor=getVisitorId(req);
         const owns=order&&(order.user_id?user&&Number(user.id)===Number(order.user_id):visitor&&visitor===order.guest_visitor_id);
-        if(!owns||order.status!=='paid'||Number(order.amount_agorot)!==0||!order.coupon_code){json(res,404,{ok:false,error:'order_not_found'});return;}
+        if(!owns||order.status!=='paid'||Number(order.amount_agorot)!==0||!order.coupon_code||(/^VS-[0-9]+$/.test(ref)&&!parseStoredCustomer(order).noPaymentRequired)){json(res,404,{ok:false,error:'order_not_found'});return;}
         json(res,200,{ok:true,order:ref,amount:'0.00',noPaymentRequired:true,verifiedCustomer:!!order.user_id},{'Cache-Control':'no-store'});
         return;
       }
