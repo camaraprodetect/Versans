@@ -166,6 +166,8 @@ body:is([data-product-slug="product-285"],[data-product-slug="product-286"]) #si
 <link rel="stylesheet" href="/assets/theme-product.css?v=20261128-v1">
 <link rel="stylesheet" href="/assets/storefront-theme.css?v=20261128-v3">
 <style id="versans-neutral-product-options">
+/* Store-wide rule: no duplicate selection cards below the product gallery. */
+#productMain #productGallery > :is(.product-gallery__selection-summary, #selectionSummary) { display: none !important; }
 /* Only the product option UI; keep product swatches and photos unchanged. */
 .product-page-body {
   --vs-option-surface:transparent;
@@ -363,7 +365,7 @@ html[data-versans-theme="dark"]:not(.vs-a11y-high-contrast) body.product-page-bo
   --vs-product-dark-gold:#e5e7eb;
   --vs-product-dark-green:#a4baa9;
 }
-html[data-versans-theme="dark"]:not(.vs-a11y-high-contrast) body.product-page-body #productMain :is(.product-info__title,.product-info__price strong,.product-help-link__copy strong,.product-gallery__selection-summary strong,.product-details-summary,.product-details-chevron,.product-review-summary strong,.product-review-carousel__title strong,.product-review-carousel__average,.product-review-slide__reviewer,.product-review-detail__identity,.product-delivery,.product-delivery strong,.product-delivery svg,.product-assurance>div:nth-child(2),.product-assurance>div:nth-child(2) svg,.product-detail-row:nth-child(3n/**/+2) svg,.product-back-to-shop,.product-photo-preview button) {
+html[data-versans-theme="dark"]:not(.vs-a11y-high-contrast) body.product-page-body #productMain :is(.product-info__title,.product-info__price strong,.product-help-link__copy strong,.product-details-summary,.product-details-chevron,.product-review-summary strong,.product-review-carousel__title strong,.product-review-carousel__average,.product-review-slide__reviewer,.product-review-detail__identity,.product-delivery,.product-delivery strong,.product-delivery svg,.product-assurance>div:nth-child(2),.product-assurance>div:nth-child(2) svg,.product-detail-row:nth-child(3n/**/+2) svg,.product-back-to-shop,.product-photo-preview button) {
   color:var(--vs-product-dark-ink)!important;
 }
 html[data-versans-theme="dark"]:not(.vs-a11y-high-contrast) body.product-page-body #productMain .product-gallery__stage {
@@ -701,10 +703,6 @@ html:not(.vs-a11y-high-contrast) body.product-page-body #productMain #classicCur
           <div class="product-gallery__hint" id="galleryHint">בחרו שרשרת וקופסה</div>
         </div>
         <div class="product-gallery__thumbs" id="productThumbs" hidden></div>
-        <div class="product-gallery__selection-summary" id="selectionSummary">
-          <div id="summaryNecklaceRow"><span id="summaryNecklaceLabel">שרשרת</span><strong id="summaryNecklaceValue">טרם נבחרה</strong></div>
-          <div id="summaryBoxRow"><span id="summaryBoxLabel">קופסה</span><strong id="summaryBoxValue">טרם נבחרה</strong></div>
-        </div>
       </div>
 
       <div class="product-info">
@@ -1017,7 +1015,7 @@ html:not(.vs-a11y-high-contrast) body.product-page-body #productMain #classicCur
 <script src="/assets/product-editorial-v13-clover.js?v=20261205-shared-layout-v1"></script>
 <script src="/assets/catalog-order.js?v=20261204-category-colors-v1"></script>
 <script src="/assets/linked-product-colors.js?v=20261204-linked-colors-v1"></script>
-<script src="assets/product.js?v=20261207-ice-width-v3"></script>
+<script src="assets/product.js?v=20261207-no-gallery-summary-v1"></script>
 <script src="assets/product-gallery-progress.js?v=20261123-v3-autofit"></script>
 <link rel="stylesheet" href="/assets/product-editor.css?v=20261020-product-edit-v2">
 <script src="/assets/product-price-reauth.js?v=20261123-price-save-fix-v1"></script>

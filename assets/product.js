@@ -1992,15 +1992,6 @@ async function uploadProductPhoto(blob, meta) {
   function renderSelectionSummary() {
     var necklace = selectedNecklace();
     var box = selectedBox();
-    var nValue = $('#summaryNecklaceValue');
-    var bValue = $('#summaryBoxValue');
-    var nRow = $('#summaryNecklaceRow');
-    var bRow = $('#summaryBoxRow');
-    if (nRow) nRow.hidden = !hasNecklaceOptions();
-    if (bRow) bRow.hidden = !hasBoxOptions();
-    if (nValue) nValue.textContent = necklace ? L(necklace.label) : (lang === 'he' ? 'טרם נבחרה' : 'Not selected');
-    if (bValue) bValue.textContent = box ? L(box.label) : (lang === 'he' ? 'טרם נבחרה' : 'Not selected');
-
     var nStatus = $('#necklaceStatus');
     var bStatus = $('#boxStatus');
     if (nStatus) {
@@ -2215,7 +2206,6 @@ async function uploadProductPhoto(blob, meta) {
 
   function renderOptions() {
     var optionsSection = $('.product-options');
-    var summary = $('#selectionSummary');
     renderSizeOptions();
     renderColorOptions();
     arrangeProduct10CompactOptions();
@@ -2241,10 +2231,6 @@ async function uploadProductPhoto(blob, meta) {
         optionsSection.hidden = true;
         optionsSection.style.display = 'none';
       }
-      if (summary) {
-        summary.hidden = true;
-        summary.style.display = 'none';
-      }
       activeImageIndex = Math.max(0, Math.min(activeImageIndex, Math.max(0, galleryImages().length - 1)));
       var img = galleryImages()[activeImageIndex] || (product.images && product.images[0]);
       if (img) setMainImage(img, L(product.title));
@@ -2254,15 +2240,6 @@ async function uploadProductPhoto(blob, meta) {
     }
 
     if (optionsSection) optionsSection.style.display = '';
-    // The CLOVER bracelets and the five new necklace pairs already show
-    // their selections in the options area; omit the duplicate gallery summary.
-    if (summary) {
-      var hideGallerySummary = product.cloverBraceletFamily === 'clover-bracelets-v1' ||
-        /^product-34[0-9]$/.test(String(product.slug || ''));
-      summary.hidden = hideGallerySummary;
-      summary.style.display = hideGallerySummary ? 'none' : '';
-    }
-
     if (optionsSection) optionsSection.hidden = false;
     renderNecklaceOptions();
     renderBoxOptions();
@@ -2704,8 +2681,6 @@ async function uploadProductPhoto(blob, meta) {
     if (necklaceSizeGuideLink) necklaceSizeGuideLink.hidden = !(isNecklaceProduct && productHasLengthChoices(product));
     $('#necklaceHeading').textContent = L(product.necklaceHeading) || (isBraceletProduct ? (lang === 'he' ? 'בחרו צבע' : 'Choose color') : (lang === 'he' ? 'בחרו שרשרת' : 'Choose a necklace'));
     $('#boxHeading').textContent = L(product.boxHeading) || (lang === 'he' ? 'בחרו קופסה' : 'Choose a box');
-    $('#summaryNecklaceLabel').textContent = L(product.necklaceSummaryLabel) || (isBraceletProduct ? (lang === 'he' ? 'צמיד' : 'Bracelet') : (lang === 'he' ? 'שרשרת' : 'Necklace'));
-    $('#summaryBoxLabel').textContent = L(product.boxSummaryLabel) || (lang === 'he' ? 'קופסה' : 'Box');
     var sizeHeading = $('#sizeHeading'); if (sizeHeading) sizeHeading.textContent = L(product.sizeHeading) || (lang === 'he' ? 'בחרו אורך' : 'Choose a length');
     var colorHeading = $('#colorHeading'); if (colorHeading) colorHeading.textContent = L(product.colorHeading) || (lang === 'he' ? 'בחרו צבע' : 'Choose a color');
     var photoHeading = $('#customPhotoHeading'); if (photoHeading) photoHeading.textContent = (product.customPhoto && L(product.customPhoto.heading)) || (lang === 'he' ? 'העלו תמונה' : 'Upload a photo');
