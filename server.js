@@ -9418,7 +9418,8 @@ function serveStatic(req, res, pathname) {
     pathname === '/admin-manifest.webmanifest' ||
     pathname === '/assets/admin.js' ||
     pathname === '/assets/admin.css' ||
-    pathname === '/assets/versans-bot.js'
+    pathname === '/assets/versans-bot.js' ||
+    pathname === '/assets/store.js'
   ) {
     res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
   } else {
@@ -9674,7 +9675,7 @@ const server = http.createServer(async (req, res) => {
       if(managed){
         const rules=(await marketingManager.publicConfig()).bundles;
         const priced=priceOrder(Array.isArray(body.items)?body.items:[],body.lang==='en'?'en':'he',{
-          code:managed.code,percent:managed.type==='percent'?managed.value:0,type:managed.type,value:managed.value
+          code:managed.code,percent:managed.type==='percent'?managed.value:0,type:managed.type,value:managed.value,freeShipping:managed.type==='percent'&&Number(managed.value)===100
         },rules);
         json(res,200,{ok:true,coupon:{code:managed.code,percent:managed.type==='percent'?managed.value:0,kind:'managed',type:managed.type,amount:managed.type==='fixed'?managed.value:0,expiresAt:managed.endsAt,discount:priced.couponDiscount,total:priced.total}});return;
       }
@@ -9726,13 +9727,13 @@ const server = http.createServer(async (req, res) => {
       const guestIdentity = currentUser ? null : guestIdentityForRequest(req);
       const mode = checkoutMode();
       const requestedCouponCode = normalizeCouponCode(body && body.couponCode);
-      const creatorCoupon = requestedCouponCode ? await creatorProgram.getActiveCode(requestedCouponCode) : null;
-      const managedCoupon = requestedCouponCode&&!creatorCoupon?await marketingManager.getCoupon(requestedCouponCode,currentUser):null;
+      const managedCoupon = requestedCouponCode ? await marketingManager.getCoupon(requestedCouponCode,currentUser) : null;
+      const creatorCoupon = requestedCouponCode && !managedCoupon ? await creatorProgram.getActiveCode(requestedCouponCode) : null;
       const hasManagedCode=requestedCouponCode&&(await marketingManager.read()).coupons.some(x=>x.code===requestedCouponCode);
       if(hasManagedCode&&!managedCoupon){json(res,400,{ok:false,error:'invalid_coupon'});return;}
       const isPrizeCouponCode=/^VSW-[A-F0-9]{18}$/.test(requestedCouponCode);
       const activeBundles=(await marketingManager.publicConfig()).bundles;
-      const managedPaymentCoupon=managedCoupon?{code:managedCoupon.code,percent:managedCoupon.type==='percent'?managedCoupon.value:0,type:managedCoupon.type,value:managedCoupon.value}:null;
+      const managedPaymentCoupon=managedCoupon?{code:managedCoupon.code,percent:managedCoupon.type==='percent'?managedCoupon.value:0,type:managedCoupon.type,value:managedCoupon.value,freeShipping:managedCoupon.type==='percent'&&Number(managedCoupon.value)===100}:null;
 
       // Buying does not require an account. Personal welcome coupons still belong
       // to a specific account, so only coupon redemption requires authentication.

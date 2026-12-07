@@ -266,7 +266,8 @@ function priceOrder(items, lang, coupon = null, bundleRules = null, shippingMeth
 
   const subtotal = Number(lines.reduce((sum, l) => sum + l.total, 0).toFixed(2));
   const delivery = SHIPPING.calculate(lines, shippingMethod);
-  const shipping = delivery.price;
+  // Only a server-validated 100% managed coupon can waive delivery.
+  const shipping = coupon && coupon.freeShipping === true && coupon.type === 'percent' && Number(coupon.percent) === 100 ? 0 : delivery.price;
   const couponPercent = coupon && Number(coupon.percent) > 0
     ? Math.min(100, Math.max(0, Number(coupon.percent)))
     : 0;
@@ -314,10 +315,11 @@ function invoiceRows(order) {
 
 /* יוצר קישור לדף התשלום המאובטח */
 async function createPaymentUrl(body, options = {}) {
-  const { Masof, KEY, PassP } = credentials();
   const lang = body.lang === 'en' ? 'en' : 'he';
   const customer = body.customer || {};
   const order = priceOrder(body.items, lang, options.coupon || null, options.bundleRules || null, body.shippingMethod);
+  if (order.total <= 0) throw Object.assign(new Error('zero_total_requires_free_checkout'), {status:409});
+  const { Masof, KEY, PassP } = credentials();
   const orderId = newOrderId();
   const hyp = STORE_CONFIG.hyp;
 

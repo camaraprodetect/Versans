@@ -2267,9 +2267,11 @@
     return selected ? selected.value : null;
   }
   function shippingInfo() {
-    return window.VERSANS_SHIPPING
+    var info = window.VERSANS_SHIPPING
       ? window.VERSANS_SHIPPING.calculate(cartLines(), shippingSelection())
       : {method:null, jewelryCount:0, homeFree:false, price:0};
+    if (fullManagedCoupon()) { info.price = 0; info.homeFree = true; }
+    return info;
   }
   function shippingCost() { return shippingInfo().price; }
   function pricingSummary() {
@@ -2772,12 +2774,15 @@ function orderTotal() {
     var title = document.getElementById('versansHomeShippingTitle');
     var note = document.getElementById('versansHomeShippingNote');
     if (title) title.textContent = info.homeFree ? 'משלוח עד הבית - חינם' : 'משלוח עד הבית - 19.90 ₪';
-    if (note) note.textContent = info.homeFree
+    if (note) note.textContent = fullManagedCoupon() ? 'משלוח חינם במסגרת קופון 100% הנחה' : info.homeFree
       ? 'ההטבה פעילה: יש לפחות 2 תכשיטים בסל'
       : 'בקניית 2 תכשיטים ומעלה המשלוח עד הבית חינם';
   }
+  function fullManagedCoupon() {
+    return !!(state.coupon && state.coupon.kind==='managed' && Number(state.coupon.percent)===100);
+  }
   function freeCouponCheckout() {
-    return !!(state.coupon && state.coupon.kind==='managed' && Number(state.coupon.percent)===100 && shippingSelection() && pricingSummary().total===0);
+    return !!(fullManagedCoupon() && shippingSelection() && pricingSummary().total===0);
   }
   function checkoutButtonText(){return freeCouponCheckout()?(state.lang==='he'?'ביצוע הזמנה ללא תשלום':'Place order for free'):t('co.pay');}
   function renderSummary() {
@@ -3068,6 +3073,8 @@ function orderTotal() {
         errBox.textContent = couponErrorText(err.code);
       } else if (err && ['price_changed','product_not_available','product_out_of_stock','option_out_of_stock','combination_out_of_stock'].indexOf(err.code) !== -1) {
         errBox.textContent = 'המחיר או זמינות המוצר השתנו. רעננו את הדף כדי לראות את הסל והמחירים המעודכנים לפני התשלום.';
+      } else if (err && err.code === 'zero_total_requires_free_checkout') {
+        errBox.textContent = 'לא ניתן להשלים הזמנה ללא תשלום במסלול זה. יש לבדוק את הקופון ולנסות שוב.';
       } else {
         errBox.textContent = t('co.err.server');
       }
