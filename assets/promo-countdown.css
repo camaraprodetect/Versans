@@ -1,0 +1,16 @@
+.vs-promo-countdown{box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:clamp(12px,2.4vw,36px);min-height:54px;padding:8px 16px;background:linear-gradient(110deg,#171513 0%,#3e3029 49%,#171513 100%);color:#fff7ee;border-top:1px solid #766253;border-bottom:1px solid #524239;text-align:center;direction:rtl;font-size:14px;line-height:1.4;overflow:hidden}
+.vs-promo-countdown a{color:inherit;text-decoration:none}
+.vs-promo-countdown a:hover{text-decoration:underline;text-underline-offset:3px}
+.vs-promo-countdown a:focus-visible{outline:2px solid #f6d8ac;outline-offset:3px}
+.vs-promo-countdown [hidden]{display:none!important}
+.vs-promo-countdown__offer{display:flex;align-items:center;justify-content:center;gap:13px;min-width:0}
+.vs-promo-countdown__title{font-size:18px;font-weight:800;white-space:nowrap;letter-spacing:.02em;color:#fff7ee}
+.vs-promo-countdown__title bdi{color:#f5d5a7;font-size:1.18em}
+.vs-promo-countdown__timer{display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;font-size:12px}
+.vs-promo-countdown__unit{display:inline-flex;align-items:center;gap:4px;padding:5px 8px;background:rgba(255,255,255,.075);border:1px solid rgba(246,216,172,.26);border-radius:5px;color:#f6e8d8}
+.vs-promo-countdown__number{font-weight:800;font-size:15px;min-width:2ch;display:inline-block;font-variant-numeric:tabular-nums;direction:ltr;color:#fff}
+.vs-promo-countdown__shipping{font-size:13px;font-weight:600;color:#f3e8dc!important;max-width:100%}
+.vs-promo-countdown__shipping-icon{display:inline-block;vertical-align:-3px;width:17px;height:17px;margin-inline-end:5px;color:#e7c89e}
+.vs-promo-countdown:not(.vs-promo-countdown--active) .vs-promo-countdown__shipping{border:0;padding:0}
+.vs-promo-countdown--active .vs-promo-countdown__shipping{border-inline-start:1px solid rgba(246,216,172,.27);padding-inline-start:clamp(12px,2.4vw,36px)}
+@media(max-width:760px){.vs-promo-countdown{flex-direction:column;gap:5px;padding:7px 6px;min-height:0}.vs-promo-countdown__offer{gap:8px;flex-wrap:wrap}.vs-promo-countdown__title{font-size:15px}.vs-promo-countdown__timer{gap:4px;font-size:11px}.vs-promo-countdown__unit{padding:3px 5px;gap:3px}.vs-promo-countdown__number{font-size:13px}.vs-promo-countdown__shipping{font-size:11px;line-height:1.4}.vs-promo-countdown--active .vs-promo-countdown__shipping{border:0;padding:0}.vs-promo-countdown__shipping-icon{width:14px;height:14px;vertical-align:-2px}}

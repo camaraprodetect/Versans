@@ -36260,6 +36260,436 @@ var PRODUCTS = [
       "min": 9,
       "max": 14
     }
+  },
+  {
+    "category": "bracelets",
+    "categories": [
+      "bracelets",
+      "bracelets-men"
+    ],
+    "badge": null,
+    "cardMode": "view",
+    "hideMessageCard": true,
+    "showAllGalleryThumbs": true,
+    "sourceUrl": "https://he.aliexpress.com/item/1005006156604134.html?invitationCode=MVVValF0NytrQVhYa2Q1MXQ0WVZ0cTFWUUhSM280eEd3ZjliaTJtY2FqS2VQemFTZUJrNWVWT0s1MU1hdTAyWg&srcSns=sns_Copy&spreadType=socialShare&social_params=6000527320010&bizType=ProductDetail&spreadCode=MVVValF0NytrQVhYa2Q1MXQ0WVZ0cTFWUUhSM280eEd3ZjliaTJtY2FqS2VQemFTZUJrNWVWT0s1MU1hdTAyWg&aff_fcid=f9f70918321a4bc7a3935a0b32380b47-1796477494268-09939-_c4FbkDLb&tt=MG&aff_fsk=_c4FbkDLb&aff_platform=default&sk=_c4FbkDLb&aff_trace_key=f9f70918321a4bc7a3935a0b32380b47-1796477494268-09939-_c4FbkDLb&shareId=6000527320010&businessType=ProductDetail&platform=AE&terminal_id=11c284625c2a4368aae236cae79df5d9&afSmartRedirect=y&gatewayAdapt=glo2isr",
+    "price": 149.9,
+    "compareAt": 219.9,
+    "subtitle": {
+      "he": "צמיד גורמט קלאסי · Premium Stainless Steel · לבחירה באורך, רוחב וצבע",
+      "en": "Classic curb bracelet · Premium Stainless Steel · choose length, width and color"
+    },
+    "necklaceHeading": {
+      "he": "בחרו צבע",
+      "en": "Choose color"
+    },
+    "necklaceSummaryLabel": {
+      "he": "צבע",
+      "en": "Color"
+    },
+    "necklaceDisplay": "text-row",
+    "necklaces": [
+      {
+        "id": "silver",
+        "label": {
+          "he": "כסף",
+          "en": "Silver"
+        },
+        "swatch": "linear-gradient(135deg,#fbfbfb 0%,#cfd3d9 45%,#f9f9f9 70%,#9ea5ad 100%)",
+        "image": "images/products/product-350/product-350-3.webp"
+      },
+      {
+        "id": "gold",
+        "label": {
+          "he": "זהב",
+          "en": "Gold"
+        },
+        "swatch": "linear-gradient(135deg,#fff1a9 0%,#d7aa3a 45%,#ffe496 70%,#b77d18 100%)",
+        "image": "images/products/product-351/product-351-2.webp"
+      }
+    ],
+    "sizeHeading": {
+      "he": "בחרו אורך",
+      "en": "Choose length"
+    },
+    "sizes": [
+      {
+        "id": "17cm",
+        "addPrice": 0,
+        "label": {
+          "he": "17 ס״מ",
+          "en": "17 cm"
+        },
+        "priceLabel": {
+          "he": "149.90 ₪",
+          "en": "₪149.90"
+        }
+      },
+      {
+        "id": "21cm",
+        "addPrice": 0,
+        "label": {
+          "he": "21 ס״מ",
+          "en": "21 cm"
+        },
+        "priceLabel": {
+          "he": "149.90 ₪",
+          "en": "₪149.90"
+        }
+      }
+    ],
+    "colorHeading": {
+      "he": "בחרו רוחב",
+      "en": "Choose width"
+    },
+    "colorRequiredText": {
+      "he": "בחרו רוחב צמיד",
+      "en": "Choose bracelet width"
+    },
+    "colors": [
+      {
+        "id": "3mm",
+        "addPrice": 0,
+        "label": {
+          "he": "3 מ״מ",
+          "en": "3 mm"
+        },
+        "priceLabel": {
+          "he": "ללא תוספת",
+          "en": "Included"
+        }
+      },
+      {
+        "id": "5mm",
+        "addPrice": 0,
+        "label": {
+          "he": "5 מ״מ",
+          "en": "5 mm"
+        },
+        "priceLabel": {
+          "he": "ללא תוספת",
+          "en": "Included"
+        }
+      },
+      {
+        "id": "7mm",
+        "addPrice": 0,
+        "label": {
+          "he": "7 מ״מ",
+          "en": "7 mm"
+        },
+        "priceLabel": {
+          "he": "ללא תוספת",
+          "en": "Included"
+        }
+      }
+    ],
+    "variantImages": {
+      "silver|3mm": "images/products/product-350/product-350-3.webp",
+      "silver|5mm": "images/products/product-350/product-350-4.webp",
+      "silver|7mm": "images/products/product-350/product-350-5.webp",
+      "gold|3mm": "images/products/product-351/product-351-2.webp",
+      "gold|5mm": "images/products/product-351/product-351-3.webp",
+      "gold|7mm": "images/products/product-351/product-351-4.webp",
+      "silver": "images/products/product-350/product-350-3.webp",
+      "gold": "images/products/product-351/product-351-2.webp",
+      "3mm": "images/products/product-350/product-350-3.webp",
+      "5mm": "images/products/product-350/product-350-4.webp",
+      "7mm": "images/products/product-350/product-350-5.webp"
+    },
+    "afterText": {
+      "he": "בחרו את הצבע, האורך והרוחב שמתאימים לכם. בחירת הרוחב תעביר אוטומטית לתמונה המתאימה לצבע שבחרתם.",
+      "en": "Choose the color, length and width that suit you. Selecting a width automatically switches to the matching image for the chosen color."
+    },
+    "deliveryBusinessDays": {
+      "min": 9,
+      "max": 14
+    },
+    "id": "classic-curb-bracelet-silver-350",
+    "slug": "product-350",
+    "urlSlug": "classic-curb-bracelet-silver",
+    "sku": "VS-BR-350",
+    "defaultNecklaceId": "silver",
+    "defaultColorId": "3mm",
+    "cardImage": "images/products/product-350/product-350-1.webp",
+    "hoverImage": "images/products/product-350/product-350-2.webp",
+    "collectionMedia": {
+      "men": {
+        "image": "images/products/product-350/product-350-1.webp",
+        "hoverImage": "images/products/product-350/product-350-2.webp"
+      },
+      "women": {
+        "image": "images/products/product-350/product-350-1.webp",
+        "hoverImage": "images/products/product-350/product-350-2.webp"
+      }
+    },
+    "images": [
+      "images/products/product-350/product-350-1.webp",
+      "images/products/product-350/product-350-2.webp",
+      "images/products/product-350/product-350-3.webp",
+      "images/products/product-350/product-350-4.webp",
+      "images/products/product-350/product-350-5.webp",
+      "images/products/product-351/product-351-1.webp",
+      "images/products/product-351/product-351-2.webp",
+      "images/products/product-351/product-351-3.webp",
+      "images/products/product-351/product-351-4.webp"
+    ],
+    "title": {
+      "he": "צמיד גורמט קלאסי - צבע כסף",
+      "en": "Classic Curb Bracelet - Silver"
+    },
+    "cardTitle": {
+      "he": "צמיד גורמט קלאסי - צבע כסף",
+      "en": "Classic Curb Bracelet - Silver"
+    },
+    "cardMessage": {
+      "he": "צמיד גורמט קלאסי בגוון כסף עם בחירה של אורך, רוחב וצבע.",
+      "en": "Classic curb bracelet in silver with selectable length, width and color."
+    },
+    "signature": {
+      "he": "",
+      "en": ""
+    },
+    "description": {
+      "he": "צמיד גורמט קלאסי בגוון כסף, עם חוליות מלוטשות למראה נקי ויומיומי. מגיע עם כל התמונות של הדגם בכסף ובזהב, עם בחירה באורך 17 או 21 ס״מ וברוחב 3, 5 או 7 מ״מ. עשוי Premium Stainless Steel.",
+      "en": "Classic curb bracelet in silver with polished links for a clean everyday look. Includes the full gallery for both silver and gold, with 17 or 21 cm lengths and 3, 5 or 7 mm widths. Made from Premium Stainless Steel."
+    },
+    "details": {
+      "he": [
+        "צמיד גורמט קלאסי במראה נקי ויומיומי",
+        "גוון: כסף",
+        "חומר: Premium Stainless Steel",
+        "לבחירה בצבע כסף או זהב",
+        "רוחבים לבחירה: 3, 5 או 7 מ״מ",
+        "אורכים לבחירה: 17 או 21 ס״מ",
+        "כולל את כל תמונות הדגם בשני הצבעים",
+        "בחירת רוחב מעבירה לתמונה המתאימה לצבע שנבחר"
+      ],
+      "en": [
+        "Classic curb bracelet with a clean everyday look",
+        "Color: Silver",
+        "Material: Premium Stainless Steel",
+        "Available in silver or gold",
+        "Available widths: 3, 5 or 7 mm",
+        "Available lengths: 17 or 21 cm",
+        "Includes the full gallery for both colors",
+        "Selecting a width switches to the matching image for the chosen color"
+      ]
+    }
+  },
+  {
+    "category": "bracelets",
+    "categories": [
+      "bracelets",
+      "bracelets-men"
+    ],
+    "badge": null,
+    "cardMode": "view",
+    "hideMessageCard": true,
+    "showAllGalleryThumbs": true,
+    "sourceUrl": "https://he.aliexpress.com/item/1005006156604134.html?invitationCode=MVVValF0NytrQVhYa2Q1MXQ0WVZ0cTFWUUhSM280eEd3ZjliaTJtY2FqS2VQemFTZUJrNWVWT0s1MU1hdTAyWg&srcSns=sns_Copy&spreadType=socialShare&social_params=6000527320010&bizType=ProductDetail&spreadCode=MVVValF0NytrQVhYa2Q1MXQ0WVZ0cTFWUUhSM280eEd3ZjliaTJtY2FqS2VQemFTZUJrNWVWT0s1MU1hdTAyWg&aff_fcid=f9f70918321a4bc7a3935a0b32380b47-1796477494268-09939-_c4FbkDLb&tt=MG&aff_fsk=_c4FbkDLb&aff_platform=default&sk=_c4FbkDLb&aff_trace_key=f9f70918321a4bc7a3935a0b32380b47-1796477494268-09939-_c4FbkDLb&shareId=6000527320010&businessType=ProductDetail&platform=AE&terminal_id=11c284625c2a4368aae236cae79df5d9&afSmartRedirect=y&gatewayAdapt=glo2isr",
+    "price": 149.9,
+    "compareAt": 219.9,
+    "subtitle": {
+      "he": "צמיד גורמט קלאסי · Premium Stainless Steel · לבחירה באורך, רוחב וצבע",
+      "en": "Classic curb bracelet · Premium Stainless Steel · choose length, width and color"
+    },
+    "necklaceHeading": {
+      "he": "בחרו צבע",
+      "en": "Choose color"
+    },
+    "necklaceSummaryLabel": {
+      "he": "צבע",
+      "en": "Color"
+    },
+    "necklaceDisplay": "text-row",
+    "necklaces": [
+      {
+        "id": "silver",
+        "label": {
+          "he": "כסף",
+          "en": "Silver"
+        },
+        "swatch": "linear-gradient(135deg,#fbfbfb 0%,#cfd3d9 45%,#f9f9f9 70%,#9ea5ad 100%)",
+        "image": "images/products/product-350/product-350-3.webp"
+      },
+      {
+        "id": "gold",
+        "label": {
+          "he": "זהב",
+          "en": "Gold"
+        },
+        "swatch": "linear-gradient(135deg,#fff1a9 0%,#d7aa3a 45%,#ffe496 70%,#b77d18 100%)",
+        "image": "images/products/product-351/product-351-2.webp"
+      }
+    ],
+    "sizeHeading": {
+      "he": "בחרו אורך",
+      "en": "Choose length"
+    },
+    "sizes": [
+      {
+        "id": "17cm",
+        "addPrice": 0,
+        "label": {
+          "he": "17 ס״מ",
+          "en": "17 cm"
+        },
+        "priceLabel": {
+          "he": "149.90 ₪",
+          "en": "₪149.90"
+        }
+      },
+      {
+        "id": "21cm",
+        "addPrice": 0,
+        "label": {
+          "he": "21 ס״מ",
+          "en": "21 cm"
+        },
+        "priceLabel": {
+          "he": "149.90 ₪",
+          "en": "₪149.90"
+        }
+      }
+    ],
+    "colorHeading": {
+      "he": "בחרו רוחב",
+      "en": "Choose width"
+    },
+    "colorRequiredText": {
+      "he": "בחרו רוחב צמיד",
+      "en": "Choose bracelet width"
+    },
+    "colors": [
+      {
+        "id": "3mm",
+        "addPrice": 0,
+        "label": {
+          "he": "3 מ״מ",
+          "en": "3 mm"
+        },
+        "priceLabel": {
+          "he": "ללא תוספת",
+          "en": "Included"
+        }
+      },
+      {
+        "id": "5mm",
+        "addPrice": 0,
+        "label": {
+          "he": "5 מ״מ",
+          "en": "5 mm"
+        },
+        "priceLabel": {
+          "he": "ללא תוספת",
+          "en": "Included"
+        }
+      },
+      {
+        "id": "7mm",
+        "addPrice": 0,
+        "label": {
+          "he": "7 מ״מ",
+          "en": "7 mm"
+        },
+        "priceLabel": {
+          "he": "ללא תוספת",
+          "en": "Included"
+        }
+      }
+    ],
+    "variantImages": {
+      "silver|3mm": "images/products/product-350/product-350-3.webp",
+      "silver|5mm": "images/products/product-350/product-350-4.webp",
+      "silver|7mm": "images/products/product-350/product-350-5.webp",
+      "gold|3mm": "images/products/product-351/product-351-2.webp",
+      "gold|5mm": "images/products/product-351/product-351-3.webp",
+      "gold|7mm": "images/products/product-351/product-351-4.webp",
+      "silver": "images/products/product-350/product-350-3.webp",
+      "gold": "images/products/product-351/product-351-2.webp",
+      "3mm": "images/products/product-350/product-350-3.webp",
+      "5mm": "images/products/product-350/product-350-4.webp",
+      "7mm": "images/products/product-350/product-350-5.webp"
+    },
+    "afterText": {
+      "he": "בחרו את הצבע, האורך והרוחב שמתאימים לכם. בחירת הרוחב תעביר אוטומטית לתמונה המתאימה לצבע שבחרתם.",
+      "en": "Choose the color, length and width that suit you. Selecting a width automatically switches to the matching image for the chosen color."
+    },
+    "deliveryBusinessDays": {
+      "min": 9,
+      "max": 14
+    },
+    "id": "classic-curb-bracelet-gold-351",
+    "slug": "product-351",
+    "urlSlug": "classic-curb-bracelet-gold",
+    "sku": "VS-BR-351",
+    "defaultNecklaceId": "gold",
+    "defaultColorId": "3mm",
+    "cardImage": "images/products/product-351/product-351-2.webp",
+    "hoverImage": "images/products/product-351/product-351-1.webp",
+    "collectionMedia": {
+      "men": {
+        "image": "images/products/product-351/product-351-2.webp",
+        "hoverImage": "images/products/product-351/product-351-1.webp"
+      },
+      "women": {
+        "image": "images/products/product-351/product-351-2.webp",
+        "hoverImage": "images/products/product-351/product-351-1.webp"
+      }
+    },
+    "images": [
+      "images/products/product-351/product-351-1.webp",
+      "images/products/product-351/product-351-2.webp",
+      "images/products/product-351/product-351-3.webp",
+      "images/products/product-351/product-351-4.webp",
+      "images/products/product-350/product-350-1.webp",
+      "images/products/product-350/product-350-2.webp",
+      "images/products/product-350/product-350-3.webp",
+      "images/products/product-350/product-350-4.webp",
+      "images/products/product-350/product-350-5.webp"
+    ],
+    "title": {
+      "he": "צמיד גורמט קלאסי - צבע זהב",
+      "en": "Classic Curb Bracelet - Gold"
+    },
+    "cardTitle": {
+      "he": "צמיד גורמט קלאסי - צבע זהב",
+      "en": "Classic Curb Bracelet - Gold"
+    },
+    "cardMessage": {
+      "he": "צמיד גורמט קלאסי בגוון זהב עם בחירה של אורך, רוחב וצבע.",
+      "en": "Classic curb bracelet in gold with selectable length, width and color."
+    },
+    "signature": {
+      "he": "",
+      "en": ""
+    },
+    "description": {
+      "he": "צמיד גורמט קלאסי בגוון זהב, עם חוליות מלוטשות למראה נקי ויומיומי. מגיע עם כל התמונות של הדגם בכסף ובזהב, עם בחירה באורך 17 או 21 ס״מ וברוחב 3, 5 או 7 מ״מ. עשוי Premium Stainless Steel.",
+      "en": "Classic curb bracelet in gold with polished links for a clean everyday look. Includes the full gallery for both silver and gold, with 17 or 21 cm lengths and 3, 5 or 7 mm widths. Made from Premium Stainless Steel."
+    },
+    "details": {
+      "he": [
+        "צמיד גורמט קלאסי במראה נקי ויומיומי",
+        "גוון: זהב",
+        "חומר: Premium Stainless Steel",
+        "לבחירה בצבע כסף או זהב",
+        "רוחבים לבחירה: 3, 5 או 7 מ״מ",
+        "אורכים לבחירה: 17 או 21 ס״מ",
+        "כולל את כל תמונות הדגם בשני הצבעים",
+        "בחירת רוחב מעבירה לתמונה המתאימה לצבע שנבחר"
+      ],
+      "en": [
+        "Classic curb bracelet with a clean everyday look",
+        "Color: Gold",
+        "Material: Premium Stainless Steel",
+        "Available in silver or gold",
+        "Available widths: 3, 5 or 7 mm",
+        "Available lengths: 17 or 21 cm",
+        "Includes the full gallery for both colors",
+        "Selecting a width switches to the matching image for the chosen color"
+      ]
+    }
   }
 ];
 

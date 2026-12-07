@@ -556,8 +556,40 @@
     try { return new URL(String(src || ''), document.baseURI).href; }
     catch (e) { return String(src || ''); }
   }
+  // Public TENNIS clover bracelet gallery: selected colour, lifestyle/detail
+  // photos, then the remaining colour photos. Keep the saved admin gallery
+  // untouched, including any additional photos and their relative order.
+  function isTennisCloverBraceletGallery(p) {
+    return isTennisBracelet(p) || (!!p && p.category === 'bracelets' &&
+      /^צמיד(?:י)?\s+(?:TENNIS|טניס)\s+תלתן(?:\s|[-–—:]|$)/i.test(L(p.title)));
+  }
+  function orderTennisCloverBraceletGallery(p, images, colorId) {
+    if (!images.length) return images;
+    var options = Array.isArray(p.colors) ? p.colors : [];
+    var colorImages = new Set(options.filter(function(o) { return o && o.image; }).map(function(o) { return galleryImageKey(o.image); }));
+    var chosen = options.find(function(o) { return o && o.id === colorId; });
+    var primary = images[0];
+    if (chosen && chosen.image && colorId !== p.defaultColorId) {
+      var chosenKey = galleryImageKey(chosen.image);
+      primary = images.find(function(src) { return galleryImageKey(src) === chosenKey; }) || primary;
+    }
+    function isColorPhoto(src) {
+      if (colorImages.has(galleryImageKey(src))) return true;
+      // Older galleries contain local copies of the colour photographs:
+      // slots 1–6 and 11–16. Slots 7–10 are the four shared detail photos.
+      var path = String(src || '').split(/[?#]/)[0];
+      return /(?:^|\/)product-(9[4-9]|29[4-9])\/product-\1-(?:[1-6]|1[1-6])\.(?:png|webp|jpe?g)$/i.test(path) ||
+        /(?:^|\/)product-(31[89]|32[0-3])\/product-\1-1\.(?:png|webp|jpe?g)$/i.test(path);
+    }
+    var remaining = images.filter(function(src) { return src !== primary; });
+    return [primary].concat(remaining.filter(function(src) { return !isColorPhoto(src); }),
+      remaining.filter(isColorPhoto));
+  }
   function galleryImages() {
     var images = Array.isArray(product.images) ? product.images.slice() : [];
+    if (isTennisCloverBraceletGallery(product) && params.get('edit') !== '1') {
+      images = orderTennisCloverBraceletGallery(product, images, selectedColorId);
+    }
     if (product.cloverFamily === 'clover-tennis-necklaces-v1') {
       var isDetail = function(src) { return /\/clover-gallery-v3\/black-detail-\d+\.png$/.test(src); };
       images = images.filter(isDetail).concat(images.filter(function(src) { return !isDetail(src); }));
@@ -2288,7 +2320,11 @@ async function uploadProductPhoto(blob, meta) {
       }
     }
     updateVariantImageFromSelections();
-    if (isClassicCubanBracelet(product) && galleryImages().length) {
+    if (isTennisCloverBraceletGallery(product) && params.get('edit') !== '1') {
+      activeImageIndex = 0;
+      renderStaticGallery();
+      showGalleryImage(0);
+    } else if (isClassicCubanBracelet(product) && galleryImages().length) {
       showGalleryImage(0);
     } else if (!product.variantImages && option.image) {
       var colorImageIndex = galleryImages().indexOf(option.image);
@@ -2640,7 +2676,7 @@ async function uploadProductPhoto(blob, meta) {
     // legacy color-option image may still point at a replaced admin photo.
     if ((isClassicCubanBracelet(product) || linkedFamily(product)) && galleryImages().length) {
       showGalleryImage(0);
-    } else if (isTennisBracelet(product)) {
+    } else if (isTennisCloverBraceletGallery(product) && params.get('edit') !== '1') {
       showGalleryImage(0);
     } else if (product.cloverFamily === 'clover-tennis-necklaces-v1') {
       var primaryIndex = galleryImages().indexOf(product.cardImage || initialImage);

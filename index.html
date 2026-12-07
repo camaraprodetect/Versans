@@ -888,44 +888,23 @@ html, body {
 <link rel="stylesheet" href="/assets/theme-index.css?v=20261128-v1">
 <link rel="stylesheet" href="/assets/storefront-theme.css?v=20261128-v3">
 <link rel="stylesheet" href="/assets/catalog-sale-badge.css?v=20261129-v1">
+<link rel="stylesheet" href="/assets/promo-countdown.css?v=20261207-1">
+<script defer src="/assets/promo-countdown.js?v=20261207-1"></script>
 </head>
 <body class="home-page">
 <a class="skip" href="#main">דילוג לתוכן</a>
 
 <!-- סרגל הודעה -->
-<div class="bar promo-marquee" aria-label="הטבות VerSans">
-  <div class="promo-marquee__viewport">
-    <div class="promo-marquee__track">
-      <div class="promo-marquee__group">
-        <a class="promo-marquee__item promo-marquee__item--sale" href="/#shop"><span class="promo-marquee__icon">✶</span><span class="promo-he">מבצע 2+1</span></a>
-        <span class="promo-marquee__sep" aria-hidden="true">•</span>
-        <a class="promo-marquee__item promo-marquee__item--bundle" href="/policies"><span class="promo-marquee__icon">✓</span><span class="promo-he">תשלום מאובטח</span></a>
-        <span class="promo-marquee__sep" aria-hidden="true">•</span>
-        <a class="promo-marquee__item promo-marquee__item--greeting" href="/#shop"><span class="promo-marquee__icon">✉</span><span class="promo-he">תכשיט עם ברכה מעוצבת</span></a>
-        <span class="promo-marquee__sep" aria-hidden="true">•</span>
-        <a class="promo-marquee__item promo-marquee__item--shipping" href="/policies#shipping"><span class="promo-marquee__icon">✈</span><span class="promo-he">משלוח לנקודת איסוף חינם</span></a>
-        <span class="promo-marquee__sep" aria-hidden="true">•</span>
-        <a class="promo-marquee__item promo-marquee__item--projection" href="/photo-projection-bracelet"><span class="promo-marquee__icon">◎</span><span class="promo-he">תכשיטים עם הקרנת תמונה אישית</span></a>
-        <span class="promo-marquee__sep" aria-hidden="true">•</span>
-        <a class="promo-marquee__item promo-marquee__item--reviews" href="/#shop"><span class="promo-marquee__icon">✦</span><span class="promo-he">תכשיטים בהתאמה אישית</span></a>
-        <span class="promo-marquee__sep" aria-hidden="true">•</span>
-      </div>
-      <div class="promo-marquee__group" aria-hidden="true">
-        <a class="promo-marquee__item promo-marquee__item--sale" href="/#shop" tabindex="-1"><span class="promo-marquee__icon">✶</span><span class="promo-he">מבצע 2+1</span></a>
-        <span class="promo-marquee__sep" aria-hidden="true">•</span>
-        <a class="promo-marquee__item promo-marquee__item--bundle" href="/policies" tabindex="-1"><span class="promo-marquee__icon">✓</span><span class="promo-he">תשלום מאובטח</span></a>
-        <span class="promo-marquee__sep" aria-hidden="true">•</span>
-        <a class="promo-marquee__item promo-marquee__item--greeting" href="/#shop" tabindex="-1"><span class="promo-marquee__icon">✉</span><span class="promo-he">תכשיט עם ברכה מעוצבת</span></a>
-        <span class="promo-marquee__sep" aria-hidden="true">•</span>
-        <a class="promo-marquee__item promo-marquee__item--shipping" href="/policies#shipping" tabindex="-1"><span class="promo-marquee__icon">✈</span><span class="promo-he">משלוח לנקודת איסוף חינם</span></a>
-        <span class="promo-marquee__sep" aria-hidden="true">•</span>
-        <a class="promo-marquee__item promo-marquee__item--projection" href="/photo-projection-bracelet" tabindex="-1"><span class="promo-marquee__icon">◎</span><span class="promo-he">תכשיטים עם הקרנת תמונה אישית</span></a>
-        <span class="promo-marquee__sep" aria-hidden="true">•</span>
-        <a class="promo-marquee__item promo-marquee__item--reviews" href="/#shop" tabindex="-1"><span class="promo-marquee__icon">✦</span><span class="promo-he">תכשיטים בהתאמה אישית</span></a>
-        <span class="promo-marquee__sep" aria-hidden="true">•</span>
-      </div>
+<div class="bar vs-promo-countdown" data-vs-promo-countdown aria-label="הטבות VerSans">
+  <div class="vs-promo-countdown__offer" data-vs-promo-offer hidden>
+    <a class="vs-promo-countdown__title" href="/#shop" title="המבצע עד חצות בסוף 6.1.2027">מבצע <bdi>2+1</bdi></a>
+    <div class="vs-promo-countdown__timer" role="timer" aria-live="off" aria-label="הזמן שנותר עד סיום המבצע">
+      <span class="vs-promo-countdown__unit">ימים: <span class="vs-promo-countdown__number" data-vs-count="days">00</span></span>
+      <span class="vs-promo-countdown__unit">שעות: <span class="vs-promo-countdown__number" data-vs-count="hours">00</span></span>
+      <span class="vs-promo-countdown__unit">דקות: <span class="vs-promo-countdown__number" data-vs-count="minutes">00</span></span>
     </div>
   </div>
+  <a class="vs-promo-countdown__shipping" href="/policies#shipping"><svg class="vs-promo-countdown__shipping-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1 5h14v12H1zM15 9h4l3 4v4h-7"/><circle cx="5.5" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>משלוח חינם עד הבית בקנייה של 2 תכשיטים ומעלה</a>
 </div>
 
 <!-- ניווט -->
