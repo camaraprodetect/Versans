@@ -2771,6 +2771,10 @@ function orderTotal() {
       ? 'ההטבה פעילה: יש לפחות 2 תכשיטים בסל'
       : 'בקניית 2 תכשיטים ומעלה המשלוח עד הבית חינם';
   }
+  function freeCouponCheckout() {
+    return !!(state.coupon && state.coupon.kind==='managed' && Number(state.coupon.percent)===100 && shippingSelection() && pricingSummary().total===0);
+  }
+  function checkoutButtonText(){return freeCouponCheckout()?(state.lang==='he'?'ביצוע הזמנה ללא תשלום':'Place order for free'):t('co.pay');}
   function renderSummary() {
     updateShippingChoiceUi();
     var summary = pricingSummary();
@@ -2789,6 +2793,7 @@ function orderTotal() {
       return '<div class="sum"><span>' + esc(combinedTitle + (meta.length ? ' - ' + meta.join(' · ') : '')) + ' × ' + l.qty + '</span><span>' + money(l.unitPrice * l.qty) + '</span></div>';
     }).join('') +
     pricingCardHtml(summary, true);
+    var payButton=$('#payBtn');if(payButton&&!payButton.disabled)payButton.textContent=checkoutButtonText();
   }
 
   function couponMessage(message, type) {
@@ -2833,7 +2838,7 @@ function orderTotal() {
 
   function couponErrorText(code) {
     if (code === 'login_required') return state.lang === 'he' ? 'כדי להשתמש בקופון האישי צריך להתחבר לחשבון.' : 'Sign in to use your personal coupon.';
-    if (code === 'coupon_used') return state.lang === 'he' ? 'הקופון הזה כבר מומש.' : 'This coupon has already been used.';
+    if (code === 'coupon_used' || code === 'coupon_limit_reached') return state.lang === 'he' ? 'הקופון הזה כבר מומש.' : 'This coupon has already been used.';
     if (code === 'coupon_expired') return state.lang === 'he' ? 'תוקף הקופון הסתיים.' : 'This coupon has expired.';
     if (code === 'invalid_coupon') return state.lang === 'he' ? 'קוד הקופון לא תקין או לא שייך לחשבון הזה.' : 'This coupon is invalid or does not belong to this account.';
     return state.lang === 'he' ? 'לא הצלחנו לבדוק את הקופון. נסו שוב.' : 'We could not validate the coupon. Please try again.';
@@ -2992,7 +2997,7 @@ function orderTotal() {
     fd.forEach(function (v, k) { customer[k] = String(v).trim(); });
 
     btn.disabled = true;
-    btn.textContent = t('co.paying');
+    btn.textContent = freeCouponCheckout()?(state.lang==='he'?'מבצעים הזמנה…':'Placing order…'):t('co.paying');
 
     Promise.resolve(checkoutItemsPayloadWithAssets())
     .then(function (itemsPayload) {
@@ -3039,12 +3044,12 @@ function orderTotal() {
     })
     .catch(function (err) {
       btn.disabled = false;
-      btn.textContent = t('co.pay');
+      btn.textContent = checkoutButtonText();
       if (err && err.code === 'login_required') {
         location.href = '/login?next=' + encodeURIComponent(location.pathname + location.search + '#cart');
         return;
       }
-      if (err && ['coupon_used','coupon_expired','invalid_coupon'].indexOf(err.code) !== -1) {
+      if (err && ['coupon_used','coupon_expired','invalid_coupon','coupon_limit_reached'].indexOf(err.code) !== -1) {
         state.coupon = null;
         renderCouponUi();
         renderSummary();

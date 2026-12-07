@@ -165,6 +165,11 @@
       var form=el('form','vs-mkt-form'),title=el('h3','',editing.id?'עריכת רשומה':'יצירת רשומה');form.appendChild(title);
       var grid=el('div','vs-mkt-fields');
       SCHEMAS[current].forEach(function(f){grid.appendChild(createInput(f[0],f[1],f[2],f[3],editing));});form.appendChild(grid);
+      if(current==='coupons'){
+        var limitDiscount=function(){form.elements.value.max=form.elements.type.value==='percent'?'100':'50000';};
+        form.elements.type.addEventListener('change',limitDiscount);limitDiscount();
+        form.appendChild(el('p','vs-mkt-note','קופון 100% מאפשר הזמנה ללא סליקה כאשר הסכום הסופי כולל משלוח הוא 0 ₪. מומלץ להגדיר מגבלת מימושים או לקוחות מורשים.'));
+      }
       var foot=el('div','vs-mkt-form__foot'),save=el('button','vs-mkt-primary','שמור');save.type='submit';
       var cancel=el('button','vs-mkt-btn','ביטול');cancel.type='button';cancel.onclick=function(){editing=null;paint();};foot.append(save,cancel);form.appendChild(foot);
       form.onsubmit=async function(event){

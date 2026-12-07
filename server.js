@@ -9748,6 +9748,43 @@ const server = http.createServer(async (req, res) => {
       if(isPrizeCouponCode&&!prizeCoupon){json(res,400,{ok:false,error:'invalid_prize_coupon_or_email'});return;}
       const paymentBody = { ...body, customer, shippingMethod:customer.shippingMethod };
 
+      // A valid admin 100% coupon can complete a zero-total order without a gateway.
+      // Always calculate from server catalog and shipping rules, never browser totals.
+      if(managedCoupon && managedCoupon.type==='percent' && Number(managedCoupon.value)===100){
+        const priced=priceOrder(paymentBody.items,paymentBody.lang==='en'?'en':'he',managedPaymentCoupon,activeBundles,paymentBody.shippingMethod);
+        requireCurrentCheckoutTotal(paymentBody,managedPaymentCoupon,activeBundles);
+        if(amountToAgorot(priced.total)===0){
+          if(!sameOriginAllowed(req)){json(res,403,{ok:false,error:'origin_not_allowed'});return;}
+          const now=Date.now();
+          const orderRef='KW-FREE-'+crypto.randomBytes(16).toString('hex').toUpperCase();
+          await database.transaction(async tx=>{
+            const reserved=await marketingManager.reserveFreeCoupon(tx,managedCoupon,currentUser,orderRef,now);
+            const id=await tx.insertPendingOrder({
+              orderRef,userId:currentUser?Number(currentUser.id):null,
+              customerEmail:customer.email,customerPhone:customer.phone||null,
+              customerJson:JSON.stringify({...customer,paymentMethod:'coupon',noPaymentRequired:true}),
+              guestVisitorId:guestIdentity?guestIdentity.visitorId:null,
+              guestUsername:guestIdentity?guestIdentity.username:null,
+              amountAgorot:0,currency:'ILS',
+              itemsJson:siteOrderDetails.serializeCheckoutItems(body.items,orderRef,buildPaidOrderPayload),
+              couponId:null,couponCode:reserved.code,couponDiscountAgorot:amountToAgorot(priced.couponDiscount)||0,
+              createdAt:now,updatedAt:now
+            });
+            await tx.markOrderPaid(now,id);
+            await marketingManager.redeem(tx,reserved.code,orderRef,now,reserved);
+            if(currentUser)await tx.markUserVerified(now,Number(currentUser.id));
+          });
+          const order=await database.getOrderByRef(orderRef);
+          if(!order||order.status!=='paid')throw new Error('free_order_not_persisted');
+          try{await adminSalesAdvanced.capture(orderRef,priced);}catch(error){console.error('Free order analytics:',error.message);}
+          try{await queueNewOrderNotification(order);}catch(error){console.error('Free order notification:',error.message);}
+          try{await sendOrderConfirmationForOrder(order);}catch(error){console.error('Free order confirmation:',error.message);}
+          const params=new URLSearchParams({Order:orderRef,versans_free:'1'});
+          json(res,200,{url:'/thank-you?'+params.toString(),order:orderRef,total:0,currency:'ILS',couponCode:managedCoupon.code,couponDiscount:priced.couponDiscount,noPaymentRequired:true,guest:guestIdentity?{name:guestIdentity.username,isVerifiedCustomer:true}:null},guestIdentity&&guestIdentity.setCookie?{'Set-Cookie':guestIdentity.setCookie}:{});
+          return;
+        }
+      }
+
       // Demo checkout must never wait for HYP or the orders database. Its purpose is
       // to exercise the real storefront -> thank-you -> Google Sheet flow without a
       // real charge. A slow/locked database previously left the checkout button
@@ -9913,6 +9950,18 @@ const server = http.createServer(async (req, res) => {
     if (pathname === '/api/verify-payment' && req.method === 'GET') {
       const query = Object.fromEntries(parsed.searchParams.entries());
       const mode = checkoutMode();
+      // Free checkout confirmation is read-only and requires the original order owner.
+      // Never send a coupon order to HYP verification or trust URL payment fields.
+      if(query.versans_free==='1'||/^KW-FREE-/i.test(String(query.Order||''))){
+        const ref=String(query.Order||'');
+        const order=/^KW-FREE-[A-F0-9]{32}$/.test(ref)&&parsed.searchParams.getAll('Order').length===1?await database.getOrderByRef(ref):null;
+        const user=await getCurrentUser(req,res);
+        const visitor=getVisitorId(req);
+        const owns=order&&(order.user_id?user&&Number(user.id)===Number(order.user_id):visitor&&visitor===order.guest_visitor_id);
+        if(!owns||order.status!=='paid'||Number(order.amount_agorot)!==0||!order.coupon_code){json(res,404,{ok:false,error:'order_not_found'});return;}
+        json(res,200,{ok:true,order:ref,amount:'0.00',noPaymentRequired:true,verifiedCustomer:!!order.user_id},{'Cache-Control':'no-store'});
+        return;
+      }
       // Demo callback URLs are not evidence of payment in LIVE mode.
       if (mode === 'live' && (query.versans_demo === '1' || /^VS-DEMO-/i.test(String(query.Order || '')))) {
         json(res, 400, { ok: false, error: 'demo_order_not_valid_in_live' });
