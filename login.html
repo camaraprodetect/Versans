@@ -69,16 +69,14 @@
       <form class="auth-form" id="authForm" novalidate>
         <div class="auth-field"><label for="email">אימייל</label><input class="auth-input" id="email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="254"></div>
         <div class="auth-field"><label for="password">סיסמה</label><div class="auth-password-wrap"><input class="auth-input" id="password" name="password" type="password" autocomplete="current-password" required minlength="8" maxlength="128"><button class="auth-password-toggle" type="button" data-password-toggle="password">הצג</button></div><div class="auth-field__actions"><a class="auth-forgot-link" id="forgotPasswordLink" href="/forgot-password">שכחתי סיסמה</a></div></div>
-        <div class="auth-field" id="mfaField" hidden style="display:none"><div id="mfaSetup" hidden><p>הוסיפו חשבון VerSans באפליקציית Authenticator באמצעות המפתח הבא (מבוסס זמן), ואז הזינו את הקוד בן שש הספרות.</p><code id="mfaSetupKey" dir="ltr" style="display:block;word-break:break-all;user-select:all"></code></div><label for="mfaCode" id="mfaCodeLabel">קוד אימות מהאימייל</label><input class="auth-input" id="mfaCode" type="text" dir="ltr" autocomplete="one-time-code" maxlength="32" spellcheck="false"><button type="button" class="auth-forgot-link" id="mfaRestart">חזרה להתחברות / שליחת קוד חדש</button></div>
         <div class="auth-message" id="authMessage" role="status" aria-live="polite"></div>
         <button class="btn btn--primary auth-submit" id="authSubmit" type="submit"><span id="authSubmitText">התחברות</span></button>
       </form>
-      <section id="mfaRecovery" hidden><p>שמרו את קודי הגיבוי הבאים במקום פרטי ומאובטח. כל קוד ניתן לשימוש פעם אחת בלבד. לא ניתן להציג אותם מחדש.</p><pre id="mfaRecoveryCodes" dir="ltr" style="white-space:pre-wrap;user-select:all"></pre><button type="button" class="btn btn--primary" id="mfaContinue">שמרתי את הקודים - כניסה</button></section>
       <p class="auth-switch"><span id="switchPrefix">עדיין אין לכם חשבון?</span> <a id="switchLink" href="/register">צרו חשבון</a></p>
     </div>
   </section>
 </main>
-<script src="assets/auth.js?v=20261208-simple-signup-v2"></script>
+<script src="assets/auth.js?v=20261208-password-only-v3"></script>
   <script src="/assets/presence.js?v=20260915-presence-v1"></script>
 <script src="assets/accessibility.js?v=20261005-a11y-textfacts-v8"></script>
 

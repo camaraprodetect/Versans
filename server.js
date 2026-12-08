@@ -77,7 +77,6 @@ const HOST = process.env.HOST || '0.0.0.0';
 const SESSION_COOKIE = 'versans_session';
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 const ADMIN_SESSION_TTL_MS = 8 * 60 * 60 * 1000; // Absolute lifetime; cannot be renewed.
-const ADMIN_SESSION_IDLE_MS = 30 * 60 * 1000; // Only explicit admin activity renews this window.
 const SESSION_RENEW_WINDOW_MS = 15 * 24 * 60 * 60 * 1000; // Renew active logins when less than 15 days remain.
 const VISITOR_COOKIE = 'versans_visitor';
 const VISITOR_TTL_MS = 365 * 24 * 60 * 60 * 1000;
@@ -127,8 +126,6 @@ const marketingMedia=createMarketingMedia(database);
 const requestRateLimit=require('./lib/request-rate-limit').createRequestRateLimit(database);
 const {LIMITS:checkoutLimits,validateCartEnvelope,createCheckoutProtection}=require('./lib/checkout-protection');
 const checkoutProtection=createCheckoutProtection(requestRateLimit);
-const adminMfa=require('./lib/admin-mfa').createAdminMfa(database,{sendEmail,isEmailConfigured});
-const adminTotp=require('./lib/admin-totp').createAdminTotp(database,adminMfa);
 const prizeWheel=createPrizeWheel(database,{sendEmail,isEmailConfigured,ownerEmail:ADMIN_EMAIL});
 const cancellationAccess=require('./lib/cancellation-access').createCancellationAccess(database,{sendEmail,isEmailConfigured});
 const creatorProgram = createCreatorProgram(database);
@@ -705,16 +702,15 @@ async function getCurrentUser(req, res) {
     await database.deleteSession(hash);
     return null;
   }
-  // Admin sessions have independent absolute and idle deadlines. Existing
-  // long-lived staff sessions are rejected, even if already MFA-verified.
-  // Polling, storefront requests and device telemetry must never extend them.
+  // Staff sessions expire at most eight hours after password login.
+  // Polling and activity never extend the absolute deadline.
   if (isStaffAccount(user)) {
     const created = Number(user.session_created_at);
     const expires = Number(user.session_expires_at);
     const validAt = (at) => Number.isSafeInteger(created) && Number.isSafeInteger(expires) &&
       created > 0 && created <= at && expires > at &&
-      expires <= created + ADMIN_SESSION_TTL_MS && expires <= at + ADMIN_SESSION_IDLE_MS;
-    if (!validAt(Date.now()) || !await adminMfa.hasSession(hash,user) || !validAt(Date.now())) {
+      expires <= created + ADMIN_SESSION_TTL_MS;
+    if (!validAt(Date.now())) {
       await database.deleteSession(hash);
       if(res)appendSessionCookie(res,clearSessionCookie(req));
       return null;
@@ -733,33 +729,29 @@ async function getCurrentUser(req, res) {
   return user;
 }
 
-async function finishPasswordLogin(req,res,user,verifiedAdmin=null,recoveryCodes=null){
+async function finishPasswordLogin(req,res,user){
     const oldToken = getSessionToken(req);
     if (oldToken) await database.deleteSession(tokenHash(oldToken));
-    const cookie = await createSession(user.id, req, verifiedAdmin);
+    const cookie = await createSession(user.id, req);
     await inheritVerifiedGuestForUser(req, user.id);
     const refreshedUser = await database.findUserByEmail(user.email);
     const verifiedUser = await ensureVerifiedCustomer(refreshedUser && Number(refreshedUser.id)===Number(user.id) ? refreshedUser : user);
     let loginDevice={cookie:null,suspicious:false};
     try{loginDevice=await registerAdminLoginDevice(req,verifiedUser);}catch(error){console.error('Device tracking failed:',error.message);}
-    json(res, 200, { ok: true, user: safeUser(verifiedUser), ...(recoveryCodes?{recoveryCodes}:{} ) }, { 'Set-Cookie': loginDevice.cookie?[cookie,loginDevice.cookie]:cookie,'Cache-Control':'no-store' });
+    json(res, 200, { ok: true, user: safeUser(verifiedUser) }, { 'Set-Cookie': loginDevice.cookie?[cookie,loginDevice.cookie]:cookie,'Cache-Control':'no-store' });
     if(loginDevice.suspicious)alertSuspiciousAdminLogin(verifiedUser,req);
     if (String(verifiedUser.terms_version || '') !== TERMS_VERSION) {
       setImmediate(() => sendTermsUpdateNoticeForUser(verifiedUser).catch((err) => console.error(`Terms update email failed for user ${verifiedUser.id}:`, err && err.message ? err.message : err)));
     }
 }
 
-async function createSession(userId, req, verifiedAdmin = null) {
+async function createSession(userId, req) {
   const token = crypto.randomBytes(32).toString('base64url');
   const now = Date.now();
   const user = typeof database.findUserById === 'function' ? await database.findUserById(userId) : null;
   const privileged = isStaffAccount(user);
   const ttl = privileged ? ADMIN_SESSION_TTL_MS : SESSION_TTL_MS;
-  await database.insertSession(userId, tokenHash(token), now, now + (privileged ? ADMIN_SESSION_IDLE_MS : ttl));
-  if(privileged){
-    if(!verifiedAdmin || Number(verifiedAdmin.id)!==Number(userId)){await database.deleteSession(tokenHash(token));throw Object.assign(new Error('mfa_required'),{status:401});}
-    try{await adminMfa.markSession(tokenHash(token),verifiedAdmin);}catch(error){await database.deleteSession(tokenHash(token));throw error;}
-  }
+  await database.insertSession(userId, tokenHash(token), now, now + ttl);
   req._newLoginSessionToken=token;
   return sessionCookie(token, req, ttl);
 }
@@ -5174,8 +5166,8 @@ async function adminApi(req, res, pathname, parsed) {
     json(res, 403, { ok: false, error: 'admin_required' });
     return true;
   }
-  // All authenticated staff, including restricted staff, may check or renew
-  // their own session. This route is deliberately outside resource permissions.
+  // All authenticated staff may check their own fixed session deadline.
+  // Legacy activity POSTs remain compatible but never renew the session.
   if (pathname === '/api/admin/session/activity') {
     const headers = {'Cache-Control':'no-store'};
     if (!admin) { json(res,403,{ok:false,error:'admin_required'},headers);return true; }
@@ -5183,11 +5175,7 @@ async function adminApi(req, res, pathname, parsed) {
     if (req.method === 'POST' && (!req.headers.origin || !sameOriginAllowed(req) || req.headers['x-versans-activity'] !== '1')) {
       json(res,403,{ok:false,error:'origin_not_allowed'},headers);return true;
     }
-    const now = Date.now();
-    const hash = tokenHash(getSessionToken(req));
-    const expiry = req.method === 'POST'
-      ? await database.touchAdminSession(hash,Number(admin.id),now,ADMIN_SESSION_IDLE_MS,ADMIN_SESSION_TTL_MS)
-      : Number(admin.session_expires_at);
+    const expiry = Number(admin.session_expires_at);
     if (!expiry || expiry <= Date.now()) { json(res,403,{ok:false,error:'admin_required'},headers);return true; }
     json(res,200,{ok:true,remainingMs:Math.max(0,expiry-Date.now()),expiresAt:expiry},headers);return true;
   }
@@ -8677,24 +8665,12 @@ async function authApi(req, res, pathname, parsed) {
       return true;
     }
 
-    if(isStaffAccount(user)){
-      try{
-        const pending=await adminTotp.begin(user);
-        json(res,202,{ok:true,mfaRequired:true,...pending},{'Cache-Control':'no-store'});
-      }catch(error){json(res,error.status||503,{ok:false,error:error.status?error.message:'mfa_unavailable'},{'Cache-Control':'no-store'});}
-      return true;
-    }
     await finishPasswordLogin(req,res,user);
     return true;
   }
   if(pathname==='/api/auth/login/verify' && req.method==='POST'){
-    if(!sameOriginAllowed(req)){json(res,403,{ok:false,error:'origin_not_allowed'});return true;}
-    if(await rateLimited(req,'admin-mfa-verify',30)){json(res,429,{ok:false,error:'too_many_attempts'});return true;}
-    const body=await readJsonBody(req,4096);
-    let result;
-    try{result=await adminTotp.verify(body.challenge,body.code);}catch(error){json(res,error.status||503,{ok:false,error:error.status?error.message:'mfa_unavailable'},{'Cache-Control':'no-store'});return true;}
-    if(result.pending){json(res,202,{ok:true,mfaRequired:true,...result.pending},{'Cache-Control':'no-store'});return true;}
-    await finishPasswordLogin(req,res,result.user,result.user,result.recoveryCodes);
+    // Retired second-factor endpoint: old challenges cannot create sessions.
+    json(res,410,{ok:false,error:'invalid_credentials'},{'Cache-Control':'no-store'});
     return true;
   }
 

@@ -1,47 +1,37 @@
 (function () {
   'use strict';
   var endpoint = '/api/admin/session/activity';
-  var lastActivityRequest = -Infinity, deadline = performance.now() + 30 * 60 * 1000, locked = false;
-  var activityPending = false, statusPending = false;
+  var deadline = null, locked = false, pending = false, timer = null;
   function lock() {
     if (locked) return;
     locked = true;
-    // Remove private information from the visible page while redirecting.
+    clearTimeout(timer);
     document.documentElement.style.visibility = 'hidden';
     window.location.replace('/login?next=' + encodeURIComponent(window.location.pathname + window.location.search));
   }
-  async function check(activity) {
-    if (locked || (activity ? activityPending : statusPending)) return;
-    if (activity) activityPending = true; else statusPending = true;
+  function checkDeadline() {
+    if (deadline !== null && performance.now() >= deadline) { lock(); return true; }
+    return false;
+  }
+  async function check() {
+    if (locked || checkDeadline() || pending) return;
+    pending = true;
     try {
       var started = performance.now();
-      var options = {credentials:'same-origin',cache:'no-store',method:activity?'POST':'GET',headers:{Accept:'application/json'}};
-      if (activity) options.headers['X-VerSans-Activity'] = '1';
-      var res = await fetch(endpoint, options);
+      var res = await fetch(endpoint, {credentials:'same-origin',cache:'no-store',method:'GET',headers:{Accept:'application/json'}});
       if (res.status === 401 || res.status === 403) { lock(); return; }
       if (!res.ok) return;
       var data = await res.json();
-      if (data.ok && Number.isFinite(data.remainingMs)) {
+      if (data.ok && Number.isFinite(data.remainingMs) && !locked) {
         deadline = started + Math.max(0,data.remainingMs);
-        if (deadline > performance.now() && !locked) document.documentElement.style.visibility = '';
-        if (data.remainingMs <= 0) lock();
+        clearTimeout(timer);
+        if (!checkDeadline()) timer = window.setTimeout(lock, Math.max(0,deadline-performance.now()));
       }
-    } catch (_) { /* A temporary network failure does not extend the deadline. */ }
-    finally { if (activity) activityPending=false; else statusPending=false; }
+    } catch (_) { /* Network errors never extend an already known deadline. */ }
+    finally { pending = false; }
   }
-  function onActivity(event) {
-    if (!event.isTrusted || document.hidden || locked) return;
-    var now = performance.now();
-    if (now - lastActivityRequest < 60000) return;
-    lastActivityRequest = now;
-    check(true);
-  }
-  ['pointerdown','keydown','input','wheel','touchstart'].forEach(function(type){
-    document.addEventListener(type,onActivity,{capture:true,passive:true});
-  });
-  // Checking session status is intentionally read-only, including background polls.
-  window.addEventListener('pageshow',function(){check(false);});
-  document.addEventListener('visibilitychange',function(){if(!document.hidden)check(false);});
-  window.setInterval(function(){if(performance.now()>=deadline){document.documentElement.style.visibility='hidden';check(false); if(!navigator.onLine)lock();}else if(!document.hidden)check(false);},15000);
-  check(false);
+  window.addEventListener('pageshow',check);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)check();});
+  window.setInterval(function(){if(!checkDeadline()&&!document.hidden)check();},15000);
+  check();
 })();
