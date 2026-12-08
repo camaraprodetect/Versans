@@ -84,6 +84,12 @@
   function matchesStyleCollection(p,key) {
     if (!p || p.hidden === true || !isStyleCollection(key) || !productType(p)) return false;
     var type = productType(p);
+    // Royal TENNIS necklaces must stay out of Clovers, even when a full
+    // product snapshot from the admin or an older cached catalog says otherwise.
+    if (key === 'clovers' && (
+      p.slug === 'product-356' || p.slug === 'product-357' ||
+      p.id === 'royal-tennis-necklace-silver-356' || p.id === 'royal-tennis-necklace-gold-357'
+    )) return false;
     var override = p.styleCollectionOverrides && p.styleCollectionOverrides[key];
     if (typeof override === 'boolean') return override;
     var name = [p.title,p.cardTitle].map(searchable).join(' ').toLowerCase();
