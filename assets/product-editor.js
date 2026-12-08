@@ -114,7 +114,7 @@
     entry(fold,'מק״ט',draft.sku||'',function(v){draft.sku=v;});
     entry(fold,'תגית מוצר',localized(draft.badge),function(v){draft.badge={...(draft.badge&&typeof draft.badge==='object'?draft.badge:{}),he:v,en:v};});
     var styles=block('קטגוריות סגנון','סיווג אוטומטי לפי הדגם, או שיוך ידני. אינו משנה את הקטגוריה הראשית.','general');
-    [['ice','אייסים'],['curbs','גורמטים'],['clovers','תלתנים']].forEach(function(pair){
+    [['ice','אייסים'],['curbs','גורמטים'],['clovers','תלתנים'],['tennis','TENNIS']].forEach(function(pair){
       var wrap=el('label','versans-editor__field');wrap.appendChild(el('span','',pair[1]));
       var select=el('select');[['auto','אוטומטי'],['yes','כלול בקטגוריה'],['no','אל תכלול בקטגוריה']].forEach(function(item){var o=el('option','',item[1]);o.value=item[0];select.appendChild(o);});
       var current=(draft.styleCollectionOverrides||{})[pair[0]];select.value=current===true?'yes':current===false?'no':'auto';

@@ -34,9 +34,9 @@ test('admin can order, hide, add, remove and reset style memberships; persistent
 });
 test('new category links and mobile picker occur after all existing categories',()=>{
  for(const file of ['index.html','product.html','hot.html','hats-index.html']){
-  const s=fs.readFileSync(path.join(__dirname,'..',file),'utf8');const keys=[...s.matchAll(/<a[^>]+data-nav-cat="([^"]+)"/g)].map(m=>m[1]);assert.deepEqual(keys.slice(-3),['ice','curbs','clovers'],file);
+  const s=fs.readFileSync(path.join(__dirname,'..',file),'utf8');const keys=[...s.matchAll(/<a[^>]+data-nav-cat="([^"]+)"/g)].map(m=>m[1]);assert.deepEqual(keys.slice(-4),['ice','curbs','clovers','tennis'],file);
  }
- const s=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');const keys=[...s.matchAll(/<a class="mobile-collection-picker__item"[^>]+data-cat="([^"]+)"/g)].map(m=>m[1]);assert.deepEqual(keys.slice(-3),['ice','curbs','clovers']);
+ const s=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');const keys=[...s.matchAll(/<a class="mobile-collection-picker__item"[^>]+data-cat="([^"]+)"/g)].map(m=>m[1]);assert.deepEqual(keys.slice(-4),['ice','curbs','clovers','tennis']);
 });
 
 test('source-rank upgrade resets only old style orders, follows original positions and persists subsequent manual moves',async()=>{

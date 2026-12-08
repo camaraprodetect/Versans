@@ -30,7 +30,8 @@
     hats: '/hats',
     ice: '/ice',
     curbs: '/curbs',
-    clovers: '/clovers'
+    clovers: '/clovers',
+    tennis: '/tennis'
   };
 
   var PAGE_FILES = {
@@ -63,7 +64,7 @@
 
   // Style collections are derived from the current public catalog, not copies
   // of products or primary categories. Admin edits therefore appear immediately.
-  var STYLE_COLLECTIONS = {ice:'אייסים', curbs:'גורמטים', clovers:'תלתנים'};
+  var STYLE_COLLECTIONS = {ice:'אייסים', curbs:'גורמטים', clovers:'תלתנים', tennis:'TENNIS'};
   function isStyleCollection(key) { return Object.prototype.hasOwnProperty.call(STYLE_COLLECTIONS,key); }
   function productType(p) {
     var cats = [p.category].concat(Array.isArray(p.categories) ? p.categories : []);
@@ -86,6 +87,9 @@
     var override = p.styleCollectionOverrides && p.styleCollectionOverrides[key];
     if (typeof override === 'boolean') return override;
     var name = [p.title,p.cardTitle].map(searchable).join(' ').toLowerCase();
+    // Automatically group tennis necklaces and bracelets; explicit admin
+    // overrides follow the same rules as the other style collections.
+    if (key === 'tennis') return (type === 'necklaces' || type === 'bracelets') && /טניס|\btennis\b/.test(name);
     var details = [p.subtitle,p.description,p.details,p.material,p.materials].map(searchable).join(' ').toLowerCase();
     var text = name + ' ' + details;
     // Watches qualify only by an actual iced/stone-set design, not by

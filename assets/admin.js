@@ -3865,9 +3865,9 @@
     ['necklaces','שרשראות'],['bracelets','צמידים'],['bracelets-men','צמידים לגברים'],['bracelets-women','צמידים לנשים'],['bracelets-fashion','צמידי אופנה'],
     ['rings','טבעות'],['photo-bracelets','תכשיט עם תמונה'],['watches','שעונים'],['watches-men','שעוני גברים'],['watches-women','שעוני נשים'],
     ['glasses','משקפיים'],['glasses-men','משקפי גברים'],['glasses-women','משקפי נשים'],['glasses-unisex','משקפי יוניסקס'],['hats','כובעים'],
-    ['custom','עיצוב אישי'],['women','נשים'],['men','גברים'],['unisex','יוניסקס'],['ice','אייסים'],['curbs','גורמטים'],['clovers','תלתנים']
+    ['custom','עיצוב אישי'],['women','נשים'],['men','גברים'],['unisex','יוניסקס'],['ice','אייסים'],['curbs','גורמטים'],['clovers','תלתנים'],['tennis','TENNIS']
   ];
-  function isStyleCategory(key){return ['ice','curbs','clovers'].includes(key);}
+  function isStyleCategory(key){return ['ice','curbs','clovers','tennis'].includes(key);}
   function catalogBelongs(p,key){return isStyleCategory(key)?(p.styleCollectionMembership||[]).includes(key):(p.categories||[p.category]).includes(key);}
   function catalogTitle(product) { return String((product.title && (product.title.he || product.title.en)) || product.name || product.id || ''); }
   function catalogPicture(value) {
@@ -4184,7 +4184,7 @@
         var ss=p.scheduled.sale, now=Date.now();
         meta.appendChild(make('small','catalog-sale-status',now<ss.startAt?'מבצע יתחיל: '+new Date(ss.startAt).toLocaleString('he-IL',{timeZone:'Asia/Jerusalem'}):now<ss.endAt?'מבצע פעיל – '+ss.price+' ₪':'מבצע הסתיים'));
       }
-      if(p.styleCollectionMembership && p.styleCollectionMembership.length) meta.appendChild(make('small','',p.styleCollectionMembership.map(function(key){return ({ice:'אייסים',curbs:'גורמטים',clovers:'תלתנים'})[key];}).join(' · ')));
+      if(p.styleCollectionMembership && p.styleCollectionMembership.length) meta.appendChild(make('small','',p.styleCollectionMembership.map(function(key){return ({ice:'אייסים',curbs:'גורמטים',clovers:'תלתנים',tennis:'TENNIS'})[key];}).join(' · ')));
       var insight=catalogInsights[p.slug]||{};
       var stats=make('div','catalog-insights');
       [ ['צפיות',insight.views||0],['הוספות לסל',insight.cartAdds||0],['הזמנות',insight.orders||0],['הכנסות',moneyAgorot(insight.revenueAgorot||0)],['רווח גולמי משוער',insight.grossProfitEstimateAgorot==null?'יש להגדיר עלות':moneyAgorot(insight.grossProfitEstimateAgorot)]].forEach(function(pair){
@@ -4261,7 +4261,7 @@
       return ['greeting','greeting-mom','greeting-partner','greeting-daughter','greeting-sister',
         'necklaces','bracelets','bracelets-men','bracelets-women','bracelets-fashion',
         'rings','photo-bracelets','watches','watches-men','watches-women',
-        'glasses','glasses-men','glasses-women','glasses-unisex','hats','ice','curbs','clovers'].indexOf(pair[0])>=0;
+        'glasses','glasses-men','glasses-women','glasses-unisex','hats','ice','curbs','clovers','tennis'].indexOf(pair[0])>=0;
     });
     var parents={
       'greeting-mom':'greeting','greeting-partner':'greeting','greeting-daughter':'greeting','greeting-sister':'greeting',
@@ -4382,7 +4382,7 @@
       ['','בחר פעולה...'],['price_delta','הוסף / הפחת סכום מהמחיר'],['price_set','קבע מחיר אחיד'],
       ['stock_yes','סמן את כולם במלאי'],['stock_no','סמן את כולם כלא במלאי'],
       ['description_set','החלף תיאור בעברית'],['subtitle_set','החלף כותרת משנה'],['details_set','החלף פרטי מוצר (שורה לכל פרט)'],['features_set','החלף מאפיינים מתקדמים'],['materials_set','שנה חומר מוצר'],
-      ['category_add','הוסף לקטגוריה'],['category_remove','הסר מקטגוריה'],['category_replace','החלף את כל הקטגוריות'],['category_auto','החזר סיווג אוטומטי (אייסים / גורמטים / תלתנים)'],
+      ['category_add','הוסף לקטגוריה'],['category_remove','הסר מקטגוריה'],['category_replace','החלף את כל הקטגוריות'],['category_auto','החזר סיווג אוטומטי (אייסים / גורמטים / תלתנים / TENNIS)'],
       ['visibility_hide','הסתר מהחנות'],['visibility_show','הצג בחנות']
     ].forEach(function(pair){var o=make('option','',pair[1]);o.value=pair[0];actionSelect.appendChild(o)});
     actionField.appendChild(actionSelect);

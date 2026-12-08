@@ -37579,7 +37579,7 @@ var PRODUCTS = [
     },
     "inStock": true,
     "styleCollectionOverrides": {
-      "clovers": true
+      "clovers": false
     }
   },
   {
@@ -37759,7 +37759,7 @@ var PRODUCTS = [
     },
     "inStock": true,
     "styleCollectionOverrides": {
-      "clovers": true
+      "clovers": false
     }
   }
 ];

@@ -621,7 +621,7 @@ html body.product-page-body #productMain .product-info > #productSubtitle {
       <a href="/ice#shop" data-cat="ice" data-nav-cat="ice">אייסים</a>
       <a href="/curbs#shop" data-cat="curbs" data-nav-cat="curbs">גורמטים</a>
       <a href="/clovers#shop" data-cat="clovers" data-nav-cat="clovers">תלתנים</a>
-      <a class="nav__feature-link nav__feature-link--hot" href="/hot.html">הכי נמכרים</a>
+      <a href="/tennis#shop" data-cat="tennis" data-nav-cat="tennis">TENNIS</a>
       <a class="nav__feature-link nav__feature-link--reviews" href="/shop#reviews">ביקורות</a>
       <a class="nav__track-link" href="/track" aria-label="מעקב הזמנה">מעקב הזמנה</a>
     </nav>
@@ -633,7 +633,7 @@ html body.product-page-body #productMain .product-info > #productSubtitle {
         return node.hasAttribute('data-nav-cat') && node.getAttribute('data-nav-cat') !== 'all';
       });
       if (!original.length) return;
-      var order = ['necklaces', 'bracelets', 'watches', 'greeting', 'glasses', 'rings', 'photo-bracelets', 'hats', 'ice', 'curbs', 'clovers'];
+      var order = ['necklaces', 'bracelets', 'watches', 'greeting', 'glasses', 'rings', 'photo-bracelets', 'hats', 'ice', 'curbs', 'clovers', 'tennis'];
       var mobile = original.slice().sort(function (a, b) {
         return order.indexOf(a.getAttribute('data-nav-cat')) - order.indexOf(b.getAttribute('data-nav-cat'));
       });
@@ -1019,7 +1019,7 @@ html body.product-page-body #productMain .product-info > #productSubtitle {
 <script src="assets/products.js?v=20261207-ice-width-v3"></script>
 <script src="/api/catalog/overrides.js?v=20261014-admin-catalog-v1"></script>
 <script src="/assets/cart-state.js?v=20261204-tennis-clover-colors-v2"></script>
-<script src="assets/routes.js?v=20261207-style-audit-v5"></script>
+<script src="assets/routes.js?v=20261209-tennis-v1"></script>
 <script src="assets/site-header.js?v=20261129-clover-favorites-v2"></script>
 <script src="assets/glasses-pricing.js?v=20260912-glasses-v9"></script>
 <script src="/assets/pricing.js?v=20261023-marketing-v1"></script>
@@ -1033,7 +1033,7 @@ html body.product-page-body #productMain .product-info > #productSubtitle {
 <script src="assets/product-gallery-progress.js?v=20261123-v3-autofit"></script>
 <link rel="stylesheet" href="/assets/product-editor.css?v=20261020-product-edit-v2">
 <script src="/assets/product-price-reauth.js?v=20261123-price-save-fix-v1"></script>
-<script src="/assets/product-editor.js?v=20261207-style-editor-v2"></script>
+<script src="/assets/product-editor.js?v=20261209-tennis-v1"></script>
 <script src="assets/product-reviews.js?v=20261129-clover-reviews-v2"></script>
 <script src="assets/auth-nav.js?v=20260914-pretty-urls-v1"></script>
   <script src="/assets/presence.js?v=20260915-presence-v1"></script>

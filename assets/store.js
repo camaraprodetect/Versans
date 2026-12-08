@@ -43,7 +43,7 @@
         'all', 'greeting', 'greeting-mom', 'greeting-partner', 'greeting-daughter', 'greeting-sister',
         'necklaces', 'bracelets', 'bracelets-men', 'bracelets-women', 'bracelets-fashion', 'rings', 'photo-bracelets', 'watches', 'watches-men', 'watches-women',
         'glasses', 'glasses-men', 'glasses-women', 'glasses-unisex',
-        'hats', 'ice', 'curbs', 'clovers'
+        'hats', 'ice', 'curbs', 'clovers', 'tennis'
       ];
       if (requestedCategory && validCategories.indexOf(requestedCategory) !== -1 && !isCategoryHidden(requestedCategory)) {
         state.filter = requestedCategory;
@@ -1211,7 +1211,8 @@
     { key: 'hats', title: 'כובעים', allLabel: 'לכל הכובעים' },
     { key: 'ice', title: 'אייסים', allLabel: 'לכל האייסים' },
     { key: 'curbs', title: 'גורמטים', allLabel: 'לכל הגורמטים' },
-    { key: 'clovers', title: 'תלתנים', allLabel: 'לכל התלתנים' }
+    { key: 'clovers', title: 'תלתנים', allLabel: 'לכל התלתנים' },
+    { key: 'tennis', title: 'TENNIS', allLabel: 'לכל מוצרי TENNIS' }
   ];
 
 

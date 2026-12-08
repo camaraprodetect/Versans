@@ -938,7 +938,7 @@ html, body {
       <a href="/ice#shop" data-cat="ice" data-nav-cat="ice">אייסים</a>
       <a href="/curbs#shop" data-cat="curbs" data-nav-cat="curbs">גורמטים</a>
       <a href="/clovers#shop" data-cat="clovers" data-nav-cat="clovers">תלתנים</a>
-      <a class="nav__feature-link nav__feature-link--hot" href="/hot.html">הכי נמכרים</a>
+      <a href="/tennis#shop" data-cat="tennis" data-nav-cat="tennis">TENNIS</a>
       <a class="nav__feature-link nav__feature-link--reviews" href="/shop#reviews">ביקורות</a>
       <a class="nav__track-link" href="/track" aria-label="מעקב הזמנה">מעקב הזמנה</a>
     </nav>
@@ -950,7 +950,7 @@ html, body {
         return node.hasAttribute('data-nav-cat') && node.getAttribute('data-nav-cat') !== 'all';
       });
       if (!original.length) return;
-      var order = ['necklaces', 'bracelets', 'watches', 'greeting', 'glasses', 'rings', 'photo-bracelets', 'hats', 'ice', 'curbs', 'clovers'];
+      var order = ['necklaces', 'bracelets', 'watches', 'greeting', 'glasses', 'rings', 'photo-bracelets', 'hats', 'ice', 'curbs', 'clovers', 'tennis'];
       var mobile = original.slice().sort(function (a, b) {
         return order.indexOf(a.getAttribute('data-nav-cat')) - order.indexOf(b.getAttribute('data-nav-cat'));
       });
@@ -1097,6 +1097,10 @@ html, body {
         <a class="mobile-collection-picker__item" href="/clovers#shop" data-cat="clovers">
           <span class="mobile-collection-picker__image"><img src="/images/products/product-98/product-98-1.png" alt="תלתנים" loading="lazy" decoding="async"></span>
           <span class="mobile-collection-picker__label">תלתנים</span>
+        </a>
+        <a class="mobile-collection-picker__item" href="/tennis#shop" data-cat="tennis">
+          <span class="mobile-collection-picker__image"><img src="/images/products/product-10/product-10-1.png" alt="TENNIS" loading="lazy" decoding="async"></span>
+          <span class="mobile-collection-picker__label">TENNIS</span>
         </a>
       </div>
     </nav>
@@ -1519,7 +1523,7 @@ html, body {
 <script src="assets/config.js?v=20260922-support-email-v2"></script>
 <script src="assets/products.js?v=20261003-delete-tachymeter-black-v35"></script>
 <script src="/assets/cart-state.js?v=20260928-buy2get1-meter-v1"></script>
-<script src="assets/routes.js?v=20261207-style-audit-v5"></script>
+<script src="assets/routes.js?v=20261209-tennis-v1"></script>
 <script src="assets/site-header.js?v=20260922-hide-zero-favorites-v1"></script>
 <script src="assets/glasses-pricing.js?v=20260912-glasses-v9"></script>
 <script src="assets/pricing.js?v=20261023-marketing-v1"></script>
@@ -1528,7 +1532,7 @@ html, body {
 <script src="assets/home.js?v=20261126-shipping-meta-v1"></script>
 <script src="assets/shipping-rates.js?v=20261126-v1"></script>
 <script src="/assets/catalog-order.js?v=20261208-ice-watch-mix-v7"></script>
-<script src="assets/store.js?v=20261207-source-rank-full-grid-v4"></script>
+<script src="assets/store.js?v=20261209-tennis-v1"></script>
 <script src="assets/auth-nav.js?v=20260914-pretty-urls-v1"></script>
   <script src="/assets/presence.js?v=20260915-presence-v1"></script>
   <script src="/assets/customer-service.js?v=20260926-support-label-v3"></script>
