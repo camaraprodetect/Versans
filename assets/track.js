@@ -96,7 +96,7 @@
         var verifyBox=el('section','track-pickup-verify');
         var verifyCopy=el('div','track-pickup-verify__copy');
         verifyCopy.appendChild(el('strong','','אימות לפני הצגת פרטי האיסוף'));
-        verifyCopy.appendChild(el('span','','כדי לראות את כתובת האיסוף, הקוד או מספר החבילה, הזינו את מספר הטלפון ששויך להזמנה.'));
+        verifyCopy.appendChild(el('span','','כדי לראות את כתובת האיסוף, הקוד או מספר החבילה, הזינו את מספר הטלפון המקורי שהוזן בהזמנה.'));
         verifyBox.appendChild(verifyCopy);
         var verifyForm=el('div','track-pickup-verify__form');
         var phoneInput=document.createElement('input');
@@ -112,7 +112,7 @@
         verifyButton.addEventListener('click',async function(){
           var phone=String(phoneInput.value||'').trim();
           verifyError.hidden=true;
-          if(!phone){verifyError.textContent='הזינו את מספר הטלפון ששויך להזמנה.';verifyError.hidden=false;phoneInput.focus();return}
+          if(!phone){verifyError.textContent='הזינו את מספר הטלפון המקורי שהוזן בהזמנה.';verifyError.hidden=false;phoneInput.focus();return}
           verifyButton.disabled=true;verifyButton.textContent='מאמת…';
           try{
             var requestedOrder=String(data.orderRef||orderInput.value||'').trim();
@@ -213,19 +213,10 @@
     }
   }
 
-  function itemRefParts(value){
-    var match=/^(.*)-P(\d{2,3})$/i.exec(String(value||'').trim());
-    if(!match||!match[1])return null;
-    var oneBased=Number(match[2]);
-    if(!Number.isInteger(oneBased)||oneBased<1)return null;
-    return {parent:match[1],index:oneBased-1};
-  }
-
   async function fetchTracking(order,phone){
     var options={headers:{Accept:'application/json'},credentials:'same-origin'};
-    var url='/api/tracking?order='+encodeURIComponent(order);
-    if(phone){
-      url='/api/tracking';
+    var url='/api/tracking';
+    {
       options.method='POST';
       options.headers={'Accept':'application/json','Content-Type':'application/json'};
       options.body=JSON.stringify({order:order,phone:phone});
@@ -238,31 +229,10 @@
   function trackingErrorMessage(response,body,verifying){
     var code=String(body&&body.error||'');
     if(response&&response.status===429)return 'בוצעו יותר מדי ניסיונות. המתינו כמה דקות ונסו שוב.';
-    if(verifying&&(response&&response.status===403||code==='phone_verification_failed'))return 'מספר הטלפון לא תואם להזמנה.';
+    if(verifying&&(response&&response.status===403||code==='phone_verification_failed'))return 'מספר ההזמנה או הטלפון אינם תואמים. בדקו את הפרטים או פנו לשירות הלקוחות.';
     if(code==='invalid_phone')return 'הזינו מספר טלפון תקין.';
     if(response&&response.status===404)return 'לא מצאנו הזמנה עם המספר הזה. בדקו שהמספר הוזן בדיוק כפי שקיבלתם אותו.';
     return 'לא ניתן לבדוק את ההזמנה כרגע. נסו שוב בעוד רגע.';
-  }
-
-  // Compatibility fallback: if an older backend deployment does not yet resolve
-  // product order numbers (…-P01), retry the parent order and isolate the exact
-  // product in the browser. This keeps the number the customer received usable.
-  function isolateRequestedProduct(body,requested,parts){
-    if(!body||!parts||!Array.isArray(body.shipments))return body;
-    var shipment=body.shipments[parts.index];
-    if(!shipment)return null;
-    return Object.assign({},body,{
-      orderRef:requested,
-      parentOrderRef:body.parentOrderRef||parts.parent,
-      itemSpecific:true,
-      status:shipment.status||body.status,
-      statusLabel:shipment.statusLabel||body.statusLabel,
-      description:shipment.description||body.description,
-      detail:null,
-      location:shipment.location||null,
-      updatedAt:shipment.updatedAt||null,
-      shipments:[shipment]
-    });
   }
 
   function requestOrderPhone(order){
@@ -270,14 +240,14 @@
     var box=el('section','track-pickup-verify');
     var copy=el('div','track-pickup-verify__copy');
     copy.appendChild(el('strong','','אימות הזמנה'));
-    copy.appendChild(el('span','','כדי להציג את סטטוס ההזמנה, הזינו את מספר הטלפון ששויך להזמנה.'));
+    copy.appendChild(el('span','','כדי להציג את סטטוס ההזמנה, הזינו את מספר הטלפון המקורי שהוזן בהזמנה.'));
     var row=el('div','track-pickup-verify__form');
     var input=el('input');input.type='tel';input.inputMode='tel';input.autocomplete='tel';input.placeholder='מספר טלפון';input.setAttribute('aria-label','מספר טלפון לאימות ההזמנה');
     var button=el('button','track-pickup-verify__button','בדיקת סטטוס');button.type='button';
     var error=el('p','track-pickup-verify__error','');error.hidden=true;
     button.addEventListener('click',async function(){
       var phone=input.value.trim();error.hidden=true;
-      if(!phone){error.textContent='הזינו את מספר הטלפון ששויך להזמנה.';error.hidden=false;input.focus();return;}
+      if(!phone){error.textContent='הזינו את מספר הטלפון המקורי שהוזן בהזמנה.';error.hidden=false;input.focus();return;}
       button.disabled=true;
       try{var attempt=await fetchTracking(order,phone);if(!attempt.response.ok)throw new Error(trackingErrorMessage(attempt.response,attempt.body,true));if(orderInput.value.trim()!==order)return;render(attempt.body);history.replaceState(null,'','/track?order='+encodeURIComponent(order));}
       catch(e){error.textContent=e.message||'לא ניתן לאמת את ההזמנה.';error.hidden=false;}
@@ -291,27 +261,12 @@
     event.preventDefault();errorBox.hidden=true;result.hidden=true;submit.disabled=true;submit.textContent='בודק…';
     var order=orderInput.value.trim();
     try{
-      var attempt=await fetchTracking(order);
-      var response=attempt.response,body=attempt.body;
-      if(response.status===403&&body&&body.error==='order_phone_required'){requestOrderPhone(order);return;}
-      if(!response.ok&&response.status===404){
-        var parts=itemRefParts(order);
-        if(parts){
-          var parentAttempt=await fetchTracking(parts.parent);
-          if(parentAttempt.response.ok){
-            var isolated=isolateRequestedProduct(parentAttempt.body,order,parts);
-            if(isolated){response=parentAttempt.response;body=isolated}
-          }
-        }
-      }
-      if(!response.ok)throw new Error(trackingErrorMessage(response,body,false));
-      render(body);history.replaceState(null,'','/track?order='+encodeURIComponent(order));
-    }catch(err){errorBox.textContent=err.message||'אירעה שגיאה';errorBox.hidden=false}
-    finally{submit.disabled=false;submit.textContent='בדיקת סטטוס'}
+      if(!order){errorBox.textContent='הזינו את מספר ההזמנה.';errorBox.hidden=false;return;}
+      requestOrderPhone(order);
+    }finally{submit.disabled=false;submit.textContent='בדיקת סטטוס'}
   });
 
-  // A personalized /track?order=... link from WhatsApp should open the
-  // customer's tracking result immediately, without another manual click.
+  // Personalized tracking links prefill the reference and open verification.
   if(initialOrder){
     setTimeout(function(){
       if(typeof form.requestSubmit==='function') form.requestSubmit();

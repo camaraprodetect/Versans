@@ -79,7 +79,9 @@ test('17TRACK Instant refresh is explicit and sends Instant', async () => {
 
 test('tracking number normalization follows 17TRACK 50 character maximum', () => {
   assert.equal(normalizeTrackingNumber(' A B-C '), 'AB-C');
-  assert.equal(normalizeTrackingNumber('A'.repeat(70)).length, 50);
+  assert.equal(normalizeTrackingNumber('A'.repeat(50)).length, 50);
+  assert.equal(normalizeTrackingNumber('A'.repeat(51)), '', 'Do not truncate an invalid ID into another parcel ID');
+  assert.equal(normalizeTrackingNumber('A'.repeat(70)), '');
 });
 
 test('raw 17TRACK diagnostics expose provider sync and last-mile information', () => {

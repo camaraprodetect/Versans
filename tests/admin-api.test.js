@@ -39,10 +39,10 @@ async function makeAdminFixture() {
   const sqlitePath = path.join(dir, 'test.sqlite');
   const db = createDatabase({ sqlitePath, databaseUrl: '' });
   await db.init();
-  const adminId = await db.insertUser('Admin', 'camaraprodetect@gmail.com', 'hash', Date.now());
+  const adminId = await db.insertUser('Admin', 'camaraprodetect@gmail.com', 'hash', 1700000000000);
   const token = 'test-admin-token-0123456789abcdef';
   const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
-  await db.insertSession(adminId, tokenHash, Date.now(), Date.now() + 60 * 60 * 1000);
+  await require('./helpers/mfa-fixture').seedSession(db,adminId, tokenHash, Date.now(), Date.now() + 60 * 60 * 1000);
   await db.close();
   return { dir, sqlitePath, token };
 }
@@ -51,7 +51,7 @@ async function runServer(fixture) {
   const port = await freePort();
   const child = spawn(process.execPath, ['server.js'], {
     cwd: path.join(__dirname, '..'),
-    env: { ...process.env, DATABASE_URL: '', VERSANS_DB_PATH: fixture.sqlitePath, VERSANS_17TRACK_API_KEY: '', PORT: String(port), HOST: '127.0.0.1', NODE_ENV: 'test' },
+    env: { ...process.env,VERSANS_OWNER_USER_ID:'1',VERSANS_OWNER_CREATED_AT:'1700000000000', DATABASE_URL: '', VERSANS_DB_PATH: fixture.sqlitePath, VERSANS_17TRACK_API_KEY: '', PORT: String(port), HOST: '127.0.0.1', NODE_ENV: 'test' },
     stdio: ['ignore', 'pipe', 'pipe']
   });
   let stderr = '';
@@ -205,7 +205,7 @@ test('tracking is attached per product and every product gets its own VerSans or
     assert.equal(data.items[1].shipment.trackingNumber, 'TESTTRACK12345');
     assert.equal(data.items[2].shipment, null);
 
-    response = await fetch(running.baseUrl + '/api/tracking?order=' + encodeURIComponent('VS-THREE-PRODUCTS-P02'));
+    response = await fetch(running.baseUrl + '/api/tracking', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({order:'VS-THREE-PRODUCTS-P02',phone:'0500000001'})});
     assert.equal(response.status, 200);
     data = await response.json();
     assert.equal(data.itemSpecific, true);
@@ -214,7 +214,7 @@ test('tracking is attached per product and every product gets its own VerSans or
     assert.equal(data.shipments[0].itemOrderRef, 'VS-THREE-PRODUCTS-P02');
     assert.equal(Object.prototype.hasOwnProperty.call(data.shipments[0], 'trackingNumber'), false, 'customer tracking API must not expose external tracking IDs');
 
-    response = await fetch(running.baseUrl + '/api/tracking?order=' + encodeURIComponent('VS-THREE-PRODUCTS'));
+    response = await fetch(running.baseUrl + '/api/tracking', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({order:'VS-THREE-PRODUCTS',phone:'0500000001'})});
     data = await response.json();
     assert.equal(data.shipments.length, 3);
     assert.equal(data.shipments[0].productName, 'כובע');

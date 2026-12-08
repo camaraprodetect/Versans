@@ -11,16 +11,16 @@ test('creator CRM HTTP permissions, candidate, documents, payout and references'
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'vs-creator-http-')),dbpath=path.join(dir,'db.sqlite');let proc,stderr='';
  try{
   const db=createDatabase({sqlitePath:dbpath,databaseUrl:''});await db.init();
-  const owner=await db.insertUser('Owner','camaraprodetect@gmail.com','hash',Date.now(),null,{role:'admin'});
+  const owner=await db.insertUser('Owner','camaraprodetect@gmail.com','hash',1700000000000,null,{role:'admin'});
   const staff=await db.insertUser('Read only','creator-reader@test.net','hash',Date.now(),null,{role:'staff'});
   await db.insertUser('Influencer','influencer@creator.test','hash',Date.now(),null,{role:'customer'});
   const cr=createCreatorProgram(db);await cr.init();await createCreatorVideos(db,cr).init();await cr.grantByEmail('influencer@creator.test','INFLUENCER',0,10,'influencer.tiktok',300);
   const now=Date.now();db.db.prepare("INSERT INTO orders(order_ref,amount_agorot,status,created_at,updated_at,paid_at,coupon_code) VALUES('VS-CRM-HTTP',100000,'paid',?,?,?,?)").run(now,now,now,'INFLUENCER');
   db.db.exec('CREATE TABLE IF NOT EXISTS admin_employee_permissions(user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,permissions_json TEXT NOT NULL DEFAULT "[]",updated_at BIGINT NOT NULL DEFAULT 0)');
   db.db.prepare('INSERT INTO admin_employee_permissions(user_id,permissions_json,updated_at) VALUES(?,?,?)').run(staff,JSON.stringify(['creators.view']),now);
-  const tokens=[makeSession(),makeSession()];for(const [id,token] of [[owner,tokens[0]],[staff,tokens[1]]])await db.insertSession(id,crypto.createHash('sha256').update(token).digest('hex'),now,now+3600000);
+  const tokens=[makeSession(),makeSession()];for(const [id,token] of [[owner,tokens[0]],[staff,tokens[1]]])await require('./helpers/mfa-fixture').seedSession(db,id,crypto.createHash('sha256').update(token).digest('hex'),now,now+3600000);
   await db.close();const port=35500+crypto.randomInt(450);const base='http://127.0.0.1:'+port;
-  proc=spawn(process.execPath,['server.js'],{cwd:root,env:{...process.env,NODE_ENV:'test',HOST:'127.0.0.1',PORT:String(port),DATABASE_URL:'',VERSANS_DB_PATH:dbpath,RESEND_API_KEY:''},stdio:['ignore','pipe','pipe']});proc.stderr.on('data',b=>stderr+=b);
+  proc=spawn(process.execPath,['server.js'],{cwd:root,env:{...process.env,VERSANS_OWNER_USER_ID:'1',VERSANS_OWNER_CREATED_AT:'1700000000000',NODE_ENV:'test',HOST:'127.0.0.1',PORT:String(port),DATABASE_URL:'',VERSANS_DB_PATH:dbpath,RESEND_API_KEY:''},stdio:['ignore','pipe','pipe']});proc.stderr.on('data',b=>stderr+=b);
   await wait(base,proc);
   async function api(p,who=0,method='GET',body){const r=await fetch(base+'/api/admin/'+p,{method,headers:{...(who===null?{}:{Cookie:'versans_session='+tokens[who]}),...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});const j=await r.json().catch(()=>null);return {status:r.status,json:j};}
   assert.equal((await api('creators/profiles',null)).status,403);

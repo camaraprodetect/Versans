@@ -7,17 +7,17 @@ test('anomaly API rules, classification, assignment, audit and staff restriction
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'vs-anomalies-api-')),sqlitePath=path.join(dir,'db.sqlite');let child,logs='';
  try{
   const db=createDatabase({sqlitePath,databaseUrl:''});await db.init();
-  const owner=await db.insertUser('Owner','camaraprodetect@gmail.com','pw',Date.now(),null,{role:'admin'});
+  const owner=await db.insertUser('Owner','camaraprodetect@gmail.com','pw',1700000000000,null,{role:'admin'});
   const staff=await db.insertUser('Worker','anomalies-worker@testing.invalid','pw',Date.now(),null,{role:'staff'});
   db.db.exec('CREATE TABLE IF NOT EXISTS admin_employee_permissions(user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,permissions_json TEXT NOT NULL DEFAULT "[]",updated_at BIGINT NOT NULL DEFAULT 0)');
   db.db.prepare('INSERT INTO admin_employee_permissions(user_id,permissions_json,updated_at) VALUES(?,?,?)').run(staff,JSON.stringify(['anomalies.view','anomalies.edit']),Date.now());
-  const sessions=[];for(const id of [owner,staff]){const token=crypto.randomBytes(25).toString('hex');sessions.push(token);await db.insertSession(id,crypto.createHash('sha256').update(token).digest('hex'),Date.now(),Date.now()+7200000);}
+  const sessions=[];for(const id of [owner,staff]){const token=crypto.randomBytes(25).toString('hex');sessions.push(token);await require('./helpers/mfa-fixture').seedSession(db,id,crypto.createHash('sha256').update(token).digest('hex'),Date.now(),Date.now()+7200000);}
   const now=Date.now();
   await db.insertPendingOrder({orderRef:'ANOM-ORDER-1',userId:null,customerEmail:'order@testing.invalid',customerPhone:'0501234567',customerJson:JSON.stringify({country:'ישראל',city:'תל אביב',street:'רוטשילד',houseNumber:'10'}),amountAgorot:150000,currency:'ILS',itemsJson:JSON.stringify([{id:'product-10',qty:1,unitPrice:1500,lineTotal:1500}]),createdAt:now,updatedAt:now});
   await db.markOrderPaid(now,(await db.getOrderByRef('ANOM-ORDER-1')).id);
   await db.close();
   const port=39000+crypto.randomInt(1000),base='http://127.0.0.1:'+port;
-  child=spawn(process.execPath,['server.js'],{cwd:root,env:{...process.env,NODE_ENV:'test',PORT:String(port),HOST:'127.0.0.1',DATABASE_URL:'',VERSANS_DB_PATH:sqlitePath,RESEND_API_KEY:''},stdio:['ignore','pipe','pipe']});child.stderr.on('data',b=>logs+=b);
+  child=spawn(process.execPath,['server.js'],{cwd:root,env:{...process.env,VERSANS_OWNER_USER_ID:'1',VERSANS_OWNER_CREATED_AT:'1700000000000',NODE_ENV:'test',PORT:String(port),HOST:'127.0.0.1',DATABASE_URL:'',VERSANS_DB_PATH:sqlitePath,RESEND_API_KEY:''},stdio:['ignore','pipe','pipe']});child.stderr.on('data',b=>logs+=b);
   await wait(base,child);
   async function api(endpoint,who,method='GET',data){const response=await fetch(base+'/api/admin/'+endpoint,{method,headers:{...(who==null?{}:{Cookie:'versans_session='+sessions[who]}),...(data?{'Content-Type':'application/json'}:{})},body:data?JSON.stringify(data):undefined});return {status:response.status,body:await response.json().catch(()=>({}))};}
   assert.equal((await api('order-anomalies/settings',null)).status,403);

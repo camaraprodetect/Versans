@@ -26,7 +26,9 @@ test('sitemap contains home, collections, policies, and every product', () => {
 
 test('server serves robots and sitemap', () => {
   const server = read('server.js');
-  assert.match(server, /pathname === '\/robots\.txt'/);
+  const { resolvePublicFile } = require('../lib/public-static');
+  assert.ok(resolvePublicFile(root, 'robots.txt'), 'robots.txt is explicitly public');
+  assert.match(server, /publicStaticFile\(rel\)/);
   assert.match(server, /pathname === '\/sitemap\.xml'/);
   assert.match(server, /'\.xml': 'application\/xml; charset=utf-8'/);
 });

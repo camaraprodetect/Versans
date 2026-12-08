@@ -59,6 +59,7 @@
           <input id="marketingSmsOptIn" name="marketingSmsOptIn" type="checkbox" hidden tabindex="-1" aria-hidden="true">
           <input id="marketingWhatsappOptIn" name="marketingWhatsappOptIn" type="checkbox" hidden tabindex="-1" aria-hidden="true">
         </div>
+        <div class="auth-field" id="registrationCodeField" hidden style="display:none"><label for="registrationCode">קוד אימות מהמייל</label><input class="auth-input" id="registrationCode" autocomplete="one-time-code" maxlength="32" autocapitalize="characters" spellcheck="false"><button class="auth-back" type="button" id="registrationResend">שליחת קוד חדש</button> <button class="auth-back" type="button" id="registrationChangeEmail">שינוי אימייל</button></div>
         <div class="auth-message" id="authMessage" role="status" aria-live="polite"></div>
         <button class="btn btn--primary auth-submit" id="authSubmit" type="submit"><span id="authSubmitText">יצירת חשבון</span></button>
       </form>
@@ -89,7 +90,7 @@
 })();
 </script>
 
-<script src="assets/auth.js?v=20261003-auth-account-fix-v42"></script>
+<script src="assets/auth.js?v=20261208-email-privacy-v1"></script>
   <script src="/assets/presence.js?v=20260915-presence-v1"></script>
   <script src="/assets/config.js?v=20260924-whatsapp-restore-v1"></script>
   <script src="/assets/customer-service.js?v=20260923-tracking-v1"></script>

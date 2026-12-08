@@ -8,18 +8,18 @@ async function request(port,url,method='GET',body,cookie){const opts={method,hea
 test('admin security API, login cookies, maintenance owner preview and backup are end-to-end safe',async()=>{
  const root=mkdtempSync(path.join(os.tmpdir(),'vs-sec-http-'));const port=30000+crypto.randomInt(3000);
  const db=createDatabase({root,sqlitePath:path.join(root,'versans.sqlite')});await db.init();
- db.db.prepare("INSERT INTO users(name,email,password_hash,role,created_at) VALUES (?,?,?,?,?)").run('Owner','camaraprodetect@gmail.com',hashPassword('security-123-AB'),'admin',Date.now());
+ db.db.prepare("INSERT INTO users(name,email,password_hash,role,created_at) VALUES (?,?,?,?,?)").run('Owner','camaraprodetect@gmail.com',hashPassword('security-123-AB'),'admin',1700000000000);
  db.db.prepare("INSERT INTO users(name,email,password_hash,role,created_at) VALUES (?,?,?,?,?)").run('Employee','staff@example.com',hashPassword('staff-sec-123'),'staff',Date.now());
  const staff=db.db.prepare("SELECT id FROM users WHERE email='staff@example.com'").get();
  db.db.exec("CREATE TABLE IF NOT EXISTS admin_employee_permissions (user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,permissions_json TEXT NOT NULL DEFAULT '[]',updated_at BIGINT NOT NULL DEFAULT 0)");
  db.db.prepare('INSERT INTO admin_employee_permissions(user_id,permissions_json,updated_at) VALUES (?,?,?)').run(staff.id,JSON.stringify(['security.view']),Date.now());
  await db.close();
- const child=spawn(process.execPath,['server.js'],{cwd:path.join(__dirname,'..'),env:{...process.env,NODE_ENV:'test',PORT:String(port),HOST:hostname,VERSANS_DATA_DIR:root,VERSANS_BACKUP_DIR:path.join(root,'persistent-backups'),RESEND_API_KEY:'',EMAIL_FROM:''},stdio:['ignore','pipe','pipe']});
+ const child=spawn(process.execPath,['--require',require('./helpers/mfa-fixture').mockPath,'server.js'],{cwd:path.join(__dirname,'..'),env:{...process.env,VERSANS_OWNER_USER_ID:'1',VERSANS_OWNER_CREATED_AT:'1700000000000',NODE_ENV:'test',PORT:String(port),HOST:hostname,VERSANS_DATA_DIR:root,VERSANS_BACKUP_DIR:path.join(root,'persistent-backups'),VERSANS_MFA_ENCRYPTION_KEY:require('./helpers/mfa-fixture').encryptionKey,RESEND_API_KEY:'synthetic-test-key',EMAIL_FROM:'test@example.invalid'},stdio:['ignore','pipe','pipe']});
  let logs='';child.stderr.on('data',x=>logs+=x.toString());
  try{
   await ready(port,child);
   let r=await request(port,'/api/admin/security/overview');assert.equal(r.status,403);
-  r=await request(port,'/api/auth/login','POST',{email:'camaraprodetect@gmail.com',password:'security-123-AB'});
+  r=await request(port,'/api/auth/login','POST',{email:'camaraprodetect@gmail.com',password:'security-123-AB'});assert.equal(r.status,202);r=await request(port,'/api/auth/login/verify','POST',{challenge:(await r.json()).challenge,code:require('./helpers/mfa-fixture').mailCode(root,'camaraprodetect@gmail.com')});assert.equal(r.status,202);{const setup=await r.json();r=await request(port,'/api/auth/login/verify','POST',{challenge:setup.challenge,code:require('./helpers/mfa-fixture').totpCode(setup.setupKey)});}
   assert.equal(r.status,200,await r.text());
   const cookies=r.headers.getSetCookie().map(c=>c.split(';')[0]).join('; ');
   assert.match(cookies,/versans_session=/);assert.match(cookies,/versans_security_device=/);
@@ -49,7 +49,7 @@ test('admin security API, login cookies, maintenance owner preview and backup ar
   // Server-side customer search without loading the full database.
   r=await request(port,'/api/admin/customers?limit=10&offset=0&q=no-matching-client','GET',undefined,cookies);const customers=await r.json();assert.equal(customers.count,0);
   // Read-only staff sees only their own sessions, not shop backups or other accounts.
-  r=await request(port,'/api/auth/login','POST',{email:'staff@example.com',password:'staff-sec-123'});
+  r=await request(port,'/api/auth/login','POST',{email:'staff@example.com',password:'staff-sec-123'});assert.equal(r.status,202);r=await request(port,'/api/auth/login/verify','POST',{challenge:(await r.json()).challenge,code:require('./helpers/mfa-fixture').mailCode(root,'staff@example.com')});assert.equal(r.status,202);{const setup=await r.json();r=await request(port,'/api/auth/login/verify','POST',{challenge:setup.challenge,code:require('./helpers/mfa-fixture').totpCode(setup.setupKey)});}
   assert.equal(r.status,200);const staffCookie=r.headers.getSetCookie().map(x=>x.split(';')[0]).join('; ');
   r=await request(port,'/api/admin/security/overview','GET',undefined,staffCookie);const staffOverview=await r.json();
   assert.equal(r.status,200);assert.equal(staffOverview.owner,false);assert.equal(staffOverview.trash.length,0);

@@ -1,9 +1,19 @@
 'use strict';
 const test=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const os=require('node:os');const path=require('node:path');
 const {createDatabase}=require('../lib/database');
-const {createPrizeWheel,PRIZES,orderRef}=require('../lib/prize-wheel');
+const {createPrizeWheel:realPrizeWheel,PRIZES,orderRef}=require('../lib/prize-wheel');
 async function fixture(fn){const dir=fs.mkdtempSync(path.join(os.tmpdir(),'vs-prize-'));const db=createDatabase({sqlitePath:path.join(dir,'data.sqlite'),databaseUrl:''});await db.init();try{return await fn(db);}finally{await db.close();fs.rmSync(dir,{recursive:true,force:true});}}
 async function paidOrder(db,ref='KW-TEST-123'){const now=Date.now();return db.upsertPaidOrder({orderRef:ref,userId:null,customerEmail:'buyer@example.test',customerPhone:'+972501234567',amountAgorot:25990,currency:'ILS',itemsJson:'[]',createdAt:now,paidAt:now,updatedAt:now});}
+// Test helper uses the real email challenge before exercising legacy draw expectations.
+function createPrizeWheel(db,options={}){
+  const tokens=new Map();const w=realPrizeWheel(db,{...options,isEmailConfigured:()=>true,sendEmail:async info=>{
+    if(info.subject.includes('קוד אימות')){const token=info.text.match(/[A-F0-9]{32}/)[0];tokens.set(info.to,token);return {id:'challenge'};}
+    if(options.isEmailConfigured&&options.isEmailConfigured()&&options.sendEmail)return options.sendEmail(info);
+    throw Error('simulated unconfigured prize delivery');
+  }});
+  const cache=new Map();async function token(ref,phone){const key=orderRef(ref);if(phone!=='4567')return 'invalid';if(!cache.has(key)){await w.requestAccess(key,'0501234567');cache.set(key,tokens.get('buyer@example.test'));}return cache.get(key);}
+  return {...w,status:async(ref,phone)=>w.status(ref,await token(ref,phone)),draw:async(ref,phone)=>w.draw(ref,await token(ref,phone))};
+}
 test('seven advertised probabilities sum to 100%',()=>{assert.equal(PRIZES.reduce((n,x)=>n+x.weight,0),10000);assert.equal(PRIZES.find(x=>x.key==='OFF15').weight,7000);assert.ok(PRIZES.filter(x=>!x.percent).every(x=>x.weight>0));});
 test('gift awards exactly match published prizes and their odds',()=>{
   assert.deepEqual(PRIZES.filter(x=>!x.percent).map(({key,label,weight})=>({key,label,weight})),[

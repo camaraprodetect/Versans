@@ -12,14 +12,23 @@ const TABLES = [
   {
     name: 'users',
     key: 'id',
-    columns: ['id','name','email','phone','password_hash','is_verified_customer','verified_customer_at','created_at'],
-    numeric: ['id','is_verified_customer','verified_customer_at','created_at']
+    columns: ['id','name','email','phone','password_hash','is_verified_customer','verified_customer_at','created_at','role','is_blocked','blocked_at','blocked_reason'],
+    numeric: ['id','is_verified_customer','verified_customer_at','created_at','is_blocked','blocked_at']
   },
   {
     name: 'sessions',
     key: 'id',
     columns: ['id','user_id','token_hash','created_at','expires_at'],
     numeric: ['id','user_id','created_at','expires_at']
+  },
+  {
+    name: 'admin_totp_factors', key: 'user_id',
+    columns: ['user_id','secret_encrypted','last_counter','recovery_hashes','created_at'],
+    numeric: ['user_id','last_counter','created_at']
+  },
+  {
+    name: 'admin_totp_attempts', key: 'user_id',
+    columns: ['user_id','count','reset_at'], numeric: ['user_id','count','reset_at']
   },
   {
     name: 'orders',
@@ -101,7 +110,7 @@ function snapshotSqlite(sqlitePath) {
       }
       const order = descriptor.key === 'key' ? 'key' : `${descriptor.key}`;
       const availableColumns = new Set(db.prepare(`PRAGMA table_info(${descriptor.name})`).all().map((column) => column.name));
-      const selectColumns = descriptor.columns.map((column) => availableColumns.has(column) ? column : `NULL AS ${column}`);
+      const selectColumns = descriptor.columns.map((column) => availableColumns.has(column) ? column : descriptor.name==='users' && column==='role' ? "'customer' AS role" : descriptor.name==='users' && column==='is_blocked' ? '0 AS is_blocked' : `NULL AS ${column}`);
       snapshot[descriptor.name] = db.prepare(`SELECT ${selectColumns.join(', ')} FROM ${descriptor.name} ORDER BY ${order}`).all();
     }
     return snapshot;

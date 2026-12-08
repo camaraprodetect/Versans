@@ -213,7 +213,7 @@
       '.print-toolbar button{background:#142333;color:#fff;padding:10px 16px;border:0;border-radius:8px;font-size:14px;cursor:pointer}'+
       '@media print{body{max-width:initial;margin:0}.print-toolbar{display:none}thead{display:table-header-group}'+
       'th,td{-webkit-print-color-adjust:exact;print-color-adjust:exact}.entry{break-inside:avoid}}'+
-      '</style></head><body><div class="print-toolbar"><button type="button" onclick="window.print()">הדפס</button></div>'+ 
+      '</style></head><body><div class="print-toolbar"><button type="button" id="vsPrintReport">הדפס</button></div>'+ 
       '<header><strong>VERSANS</strong><small>דוח ניהול פנימי · לעיון מורשים בלבד</small></header>'+ 
       '<h1>'+escapeHtml(data.title)+'</h1><p class="meta">'+escapeHtml(range)+' · '+data.rows.length+' רשומות · הופק: '+
       escapeHtml(new Date(data.generatedAt).toLocaleString('he-IL',{timeZone:'Asia/Jerusalem'}))+'</p>'+ 
@@ -261,7 +261,7 @@
         }else{
           var result=await get('export-data?'+new URLSearchParams(options));
           if(mode==='print'){
-            popup.document.open();popup.document.write(reportPage(result,cols,options));popup.document.close();setTimeout(function(){if(!popup.closed){popup.focus();popup.print();}},350);
+            popup.document.open();popup.document.write(reportPage(result,cols,options));popup.document.close();var printButton=popup.document.getElementById('vsPrintReport');if(printButton)printButton.addEventListener('click',function(){popup.print();});setTimeout(function(){if(!popup.closed){popup.focus();popup.print();}},350);
             showMessage(view,'הדוח נפתח להדפסה.',true);
           }else{
             if(!window.VersansReportPDF||typeof window.VersansReportPDF.download!=='function')throw Error('מנוע ה-PDF אינו זמין.');

@@ -1396,7 +1396,10 @@
   function shippingErrorMessage(error) {
     var code = error && (error.code || error.message);
     var map = {
-      invalid_tracking_number: 'מספר המעקב לא תקין.',
+      invalid_tracking_number: 'מספר המעקב לא תקין. יש להזין 5–50 אותיות באנגלית, ספרות או מקפים.',
+      tracking_lookup_rate_limited: 'בוצעו יותר מדי בדיקות מעקב. נסו שוב מאוחר יותר.',
+      tracking_lookup_not_found: 'לא התקבל מידע על מספר המעקב.',
+      tracking_lookup_failed: '17TRACK לא הצליח להשלים את הבדיקה. נסו שוב מאוחר יותר.',
       invalid_order_item: 'לא ניתן לזהות את המוצר בהזמנה.',
       tracking_already_exists: 'מספר המעקב כבר מחובר להזמנה אחרת במערכת.',
       order_not_paid: 'אפשר להוסיף משלוח רק להזמנה ששולמה.',
@@ -1819,6 +1822,7 @@
             var etaBox = make('div'); etaBox.appendChild(make('span', '', 'הערכת מסירה')); etaBox.appendChild(make('strong', '', shipmentEtaLabel(shipment.estimatedDeliveryFrom, shipment.estimatedDeliveryTo)));
             var syncBox = make('div'); syncBox.appendChild(make('span', '', 'סנכרון')); syncBox.appendChild(make('strong', '', text(shipment.syncStatus, shipment.registeredAt ? 'מחובר ל-17TRACK' : 'ממתין לרישום')));
             details.append(providerBox, locationBox, updatedBox, etaBox, syncBox); detailsPanel.appendChild(details);
+            detailsPanel.appendChild(trackingDiagnosticsPanel(shipment.trackingDiagnostics));
 
             if (Array.isArray(shipment.providerTips) && shipment.providerTips.length) {
               var tips = make('div', 'admin-shipping-note');
@@ -2972,6 +2976,7 @@
     toolbar.appendChild(make('span', 'admin-toolbar-note', 'אדום = לא חובר מעקב · צהוב = חובר רק חלק מההזמנה · ירוק = כל המוצרים מחוברים'));
     frag.appendChild(toolbar);
     frag.appendChild(shippingProcessingPanel());
+    if (hasCapability('orders.edit')) frag.appendChild(standaloneTrackingLookupPanel());
     frag.appendChild(renderKpis([
       { label: 'הזמנות בתצוגה', value: numberFmt(data.count), hint: status === 'all' ? 'כל הסטטוסים' : status, primary: status === 'paid', tone: status === 'paid' ? 'green' : 'amber' },
       { label: 'עמוד', value: numberFmt(Math.floor(data.offset / data.limit) + 1), hint: numberFmt(data.limit) + ' רשומות בעמוד' }
@@ -3308,6 +3313,51 @@
       catch(error){feedback(message(error),true);}
     });
     return wrap;
+  }
+
+  function trackingDiagnosticsPanel(diagnostics) {
+    var d = diagnostics || {};
+    var wrap = make('div', 'admin-tracking-details');
+    [['חברת שילוח', d.providerName], ['שירות שילוח', d.serviceType], ['מצב סנכרון', d.syncStatus],
+     ['סנכרון אחרון', d.syncTime ? dateTime(d.syncTime) : null], ['מספר מעקב מקומי', d.localTrackingNumber],
+     ['חברת שילוח מקומית', d.localProvider], ['קוד חברת שילוח מקומית', d.localCarrierCode]].forEach(function (pair) {
+      if (!pair[1]) return;
+      var item = make('div'); item.append(make('span', '', pair[0]), make('strong', '', String(pair[1]))); wrap.appendChild(item);
+    });
+    wrap.hidden = !wrap.childNodes.length;
+    return wrap;
+  }
+
+  function standaloneTrackingLookupPanel() {
+    var section = make('section', 'admin-order-work-message-panel');
+    section.appendChild(make('h3', '', 'בדיקת 17TRACK ללא הזמנה'));
+    section.appendChild(make('p', 'admin-table__muted', 'בדיקה חד-פעמית שלא שומרת חבילה ולא מחברת אותה ללקוח. 17TRACK עשויה לחייב מכסת בדיקות.'));
+    var form = make('form', 'admin-product-tracking-form');
+    var label = make('label'); label.appendChild(make('span', '', 'מספר מעקב'));
+    var input = document.createElement('input'); input.type = 'text'; input.required = true; input.dir = 'ltr'; input.autocomplete = 'off'; input.placeholder = 'Tracking ID'; label.appendChild(input);
+    var carrierLabel = make('label'); carrierLabel.appendChild(make('span', '', 'קוד חברת שילוח (אופציונלי)'));
+    var carrier = document.createElement('input'); carrier.type = 'number'; carrier.min = '1'; carrier.step = '1'; carrier.dir = 'ltr'; carrierLabel.appendChild(carrier);
+    var submit = make('button', 'admin-shipment-submit', 'בדוק מעקב'); submit.type = 'submit';
+    var result = make('div'); result.setAttribute('aria-live', 'polite');
+    form.append(label, carrierLabel, submit); section.append(form, result);
+    form.addEventListener('submit', async function(event) {
+      event.preventDefault();
+      var number = input.value.trim().replace(/\s+/g, '');
+      if (!/^[A-Za-z0-9-]{5,50}$/.test(number)) { result.textContent = shippingErrorMessage({code:'invalid_tracking_number'}); return; }
+      submit.disabled = true; result.textContent = 'בודק…';
+      try {
+        var data = await apiAction('/api/admin/tracking/lookup', 'POST', {trackingNumber:number, carrierCode:carrier.value || null});
+        var shipment = data.shipment; result.replaceChildren();
+        result.append(make('strong', '', shipment.trackingNumber + ' · ' + shipment.statusLabel),
+          make('p', '', text(shipment.latestEvent, 'לא התקבל אירוע מפורט') + (shipment.latestLocation ? ' · ' + shipment.latestLocation : '')),
+          trackingDiagnosticsPanel(shipment.trackingDiagnostics));
+        if (shipment.latestEventAt) result.appendChild(make('p', '', 'עדכון אחרון: ' + dateTime(shipment.latestEventAt)));
+        (shipment.providerTips || []).forEach(function(tip){ result.appendChild(make('p', '', translateTrackingText(tip))); });
+        (shipment.history || []).slice(0, 20).forEach(function(item){ result.appendChild(make('p', '', [item.time ? dateTime(item.time) : '', translateTrackingText(text(item.description, item.stage)), item.location].filter(Boolean).join(' · '))); });
+      } catch(error) { result.textContent = shippingErrorMessage(error); }
+      finally { submit.disabled = false; }
+    });
+    return section;
   }
 
   function shippingProcessingPanel() {
@@ -3768,6 +3818,7 @@
     frag.appendChild(filtersCard);
     frag.appendChild(advancedOrderFiltersPanel());
     frag.appendChild(orderWorkMessagePanel());
+    if (hasCapability('orders.edit')) frag.appendChild(standaloneTrackingLookupPanel());
 
     var topTools = make('div', 'admin-order-work-top-tools');
 

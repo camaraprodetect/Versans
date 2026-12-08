@@ -11,3 +11,5 @@
 .prize-disclosure-content ul{margin:0 0 13px;padding-right:22px;columns:2}
 .prize-disclosure-content li{break-inside:avoid;margin:0 0 5px}
 @media(max-width:780px){.prize-disclosure-content ul{columns:1}}
+
+#codeForm[hidden]{display:none}#codeForm{margin-top:18px}

@@ -2,10 +2,10 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),crypto=require('node:crypto'),net=require('node:net');
 const {spawn}=require('node:child_process');const {createDatabase}=require('../lib/database.js');
 async function port(){return new Promise(r=>{let s=net.createServer();s.listen(0,'127.0.0.1',()=>{let p=s.address().port;s.close(()=>r(p));});});}
-async function fixture(){const dir=fs.mkdtempSync(path.join(os.tmpdir(),'versans-productapi-')),sqlitePath=path.join(dir,'test.sqlite'),db=createDatabase({sqlitePath,databaseUrl:''});await db.init();let id=await db.insertUser('Owner','camaraprodetect@gmail.com','hash',Date.now()),token=crypto.randomUUID();await db.insertSession(id,crypto.createHash('sha256').update(token).digest('hex'),Date.now(),Date.now()+3600000);await db.close();return {dir,sqlitePath,token};}
+async function fixture(){const dir=fs.mkdtempSync(path.join(os.tmpdir(),'versans-productapi-')),sqlitePath=path.join(dir,'test.sqlite'),db=createDatabase({sqlitePath,databaseUrl:''});await db.init();let id=await db.insertUser('Owner','camaraprodetect@gmail.com','hash',1700000000000),token=crypto.randomUUID();await require('./helpers/mfa-fixture').seedSession(db,id,crypto.createHash('sha256').update(token).digest('hex'),Date.now(),Date.now()+3600000);await db.close();return {dir,sqlitePath,token};}
 test('catalog APIs integrate view/cart counters, sale controls and cloning; deny anonymous access',async()=>{
  const f=await fixture(),p=await port(),base=`http://127.0.0.1:${p}`;
- const child=spawn(process.execPath,['server.js'],{cwd:path.join(__dirname,'..'),env:{...process.env,PORT:String(p),HOST:'127.0.0.1',DATABASE_URL:'',VERSANS_DB_PATH:f.sqlitePath,NODE_ENV:'test'},stdio:['ignore','pipe','pipe']});
+ const child=spawn(process.execPath,['server.js'],{cwd:path.join(__dirname,'..'),env:{...process.env,VERSANS_OWNER_USER_ID:'1',VERSANS_OWNER_CREATED_AT:'1700000000000',PORT:String(p),HOST:'127.0.0.1',DATABASE_URL:'',VERSANS_DB_PATH:f.sqlitePath,NODE_ENV:'test'},stdio:['ignore','pipe','pipe']});
  let err='';child.stderr.on('data',b=>err+=b);
  const fetchJson=async(url,method='GET',body,auth=true)=>{const res=await fetch(base+url,{method,headers:{Origin:base,Accept:'application/json',Cookie:'versans_cookie_consent_v1=v1-10'+(auth?'; versans_session='+encodeURIComponent(f.token):''),...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});return {status:res.status,body:await res.json()};};
  try{

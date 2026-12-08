@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#111111"><meta name="robots" content="noindex,follow">
 <title>גלגל ההפתעות | VerSans</title><meta name="description" content="רכשתם ב-VerSans? הכניסו מספר הזמנה וסובבו את גלגל ההפתעות שלכם.">
-<link rel="stylesheet" href="/assets/prizes.css?v=20261029-compact-disclosure">
+<link rel="stylesheet" href="/assets/prizes.css?v=20261208-vs07-email-verification">
 </head>
 <body>
 <header><a class="brand" href="/">VerSans<span>®</span></a><a class="back" href="/">חזרה לחנות ‹</a></header>
@@ -16,14 +16,19 @@
     <section class="panel details" id="accessPanel">
       <div class="pill">מתנה אחת לכל הזמנה מאומתת</div>
       <h2>כניסה לגלגל המזל</h2>
-      <p class="dim">מספר ההזמנה הוא המספר הראשי. לדוגמה, אם על החבילה כתוב <strong>VS12345-P01</strong> או <strong>VS12345-P02</strong>, יש להזין <strong>VS12345</strong> בלי הסיומת.</p>
+      <p class="dim">מספר ההזמנה הוא המספר הראשי. לדוגמה, אם על החבילה כתוב <strong>VS-2358-P01</strong> או <strong>VS-2358-P02</strong>, יש להזין <strong>VS-2358</strong> בלי הסיומת.</p>
       <form id="verifyForm" autocomplete="off">
         <label for="orderRef">מספר הזמנה</label>
         <input id="orderRef" name="orderRef" placeholder="מספר ההזמנה ללא P01 / P02" maxlength="90" required dir="ltr" inputmode="text">
-        <label for="phone4">4 הספרות האחרונות בטלפון מההזמנה</label>
-        <input id="phone4" name="phone4" placeholder="1234" maxlength="4" minlength="4" pattern="[0-9]{4}" required dir="ltr" inputmode="numeric" autocomplete="off">
+        <label for="phone">מספר הטלפון המלא מההזמנה</label>
+        <input id="phone" name="phone" placeholder="0501234567" maxlength="25" required dir="ltr" inputmode="tel" autocomplete="tel">
         <small>האימות נועד למנוע מאדם אחר להשתמש במספר ההזמנה שלך. לא נציג כאן את פרטיך האישיים.</small>
-        <button id="verifyButton" type="submit">אימות ההזמנה והמשך</button>
+        <button id="verifyButton" type="submit">שליחת קוד אימות למייל</button>
+      </form>
+      <form id="codeForm" hidden autocomplete="off">
+        <label for="accessCode">קוד האימות שנשלח למייל ההזמנה</label>
+        <input id="accessCode" name="accessCode" maxlength="32" minlength="32" pattern="[A-Fa-f0-9]{32}" required dir="ltr" autocomplete="one-time-code" spellcheck="false">
+        <button id="codeButton" type="submit">אימות הקוד והמשך</button>
       </form>
       <div id="accessMessage" role="status" aria-live="polite"></div>
     </section>
@@ -37,11 +42,11 @@
   <details class="prize-disclosure">
     <summary>תנאי השתתפות</summary>
     <div class="prize-disclosure-content">
-      <p>ההשתתפות מחייבת הזמנה זכאית ואימות ארבע הספרות האחרונות של הטלפון. סיבוב אחד להזמנה, גם אם התקבלו כמה חבילות. קופונים אישיים תקפים ל־30 יום, חד־פעמיים, ולשימוש עם המייל של ההזמנה המקורית, ללא כפל קופונים. פרסים פיזיים ניתנים ללא רכישה נוספת וצוות VerSans יתאם מסירה. הזכייה אינה מותנית בביקורת או בדירוג.</p>
+      <p>ההשתתפות מחייבת הזמנה זכאית ואימות הטלפון המלא וקוד שנשלח למייל המקורי של ההזמנה. סיבוב אחד להזמנה, גם אם התקבלו כמה חבילות. קופונים אישיים תקפים ל־30 יום, חד־פעמיים, ולשימוש עם המייל של ההזמנה המקורית, ללא כפל קופונים. פרסים פיזיים ניתנים ללא רכישה נוספת וצוות VerSans יתאם מסירה. הזכייה אינה מותנית בביקורת או בדירוג.</p>
     </div>
   </details>
 </main>
 <footer>VerSans — MORE THAN STYLE <span>© VerSans</span></footer>
-<script defer src="/assets/prizes.js?v=20261029-demo-real"></script>
+<script defer src="/assets/prizes.js?v=20261208-vs07-email-verification"></script>
 </body>
 </html>

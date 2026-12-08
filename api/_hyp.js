@@ -72,11 +72,17 @@ function priceOrder(items, lang, coupon = null, bundleRules = null, shippingMeth
   const lines = [];
   const itemIds = new Set(items.map((item) => item && item.id).filter(Boolean));
   items.forEach((item) => {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) { const err = new Error('invalid_cart_item'); err.status = 400; throw err; }
     const product = PRODUCTS.find((p) => p.id === item.id);
     if (!product) { const err = new Error('product_not_available'); err.status = 409; throw err; }
     if (product.inStock === false) { const err = new Error('product_out_of_stock'); err.status = 409; throw err; }
 
-    const qty = Math.min(20, Math.max(1, parseInt(item.qty, 10) || 1));
+    // Reject invalid quantities; never silently charge for fewer units than requested.
+    const rawQty = item.qty;
+    const qty = typeof rawQty === 'string' && /^(?:[1-9]|1[0-9]|20)$/.test(rawQty) ? Number(rawQty) : rawQty;
+    if (!Number.isSafeInteger(qty) || qty < 1 || qty > 20) {
+      const err = new Error('invalid_cart_quantity'); err.status = 400; throw err;
+    }
     let unitPrice = Number(product.price);
     const nameParts = [localText(product.title, lang) || product.id];
     if (product.id === 'love-forever-rose-gift-box-01') {
@@ -317,7 +323,7 @@ async function createPaymentUrl(body, options = {}) {
   const { Masof, KEY, PassP } = credentials();
   const lang = body.lang === 'en' ? 'en' : 'he';
   const customer = body.customer || {};
-  const order = priceOrder(body.items, lang, options.coupon || null, options.bundleRules || null, body.shippingMethod);
+  const order = options.pricedOrder || priceOrder(body.items, lang, options.coupon || null, options.bundleRules || null, body.shippingMethod);
   const orderId = options.orderRef === undefined ? newOrderId() : String(options.orderRef);
   if (options.orderRef !== undefined && !/^VS-[0-9]+$/.test(orderId)) throw new Error('invalid_server_order_ref');
   const hyp = STORE_CONFIG.hyp;
@@ -361,7 +367,7 @@ async function createPaymentUrl(body, options = {}) {
   }
 
   const signUrl = HYP_ENDPOINT + '?' + new URLSearchParams(params).toString();
-  const response = await fetch(signUrl, { method: 'GET' });
+  const response = await fetch(signUrl, { method: 'GET', signal: AbortSignal.timeout(20000) });
   const text = (await response.text()).trim();
 
   if (!text || text.indexOf('signature=') === -1) {

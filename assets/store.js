@@ -2755,6 +2755,7 @@ function orderTotal() {
   }
 
   function couponErrorText(code) {
+    if (code === 'invalid_cart_quantity') return state.lang === 'he' ? 'יש לבחור כמות של 1 עד 20 יחידות בכל שורת מוצר.' : 'Choose 1 to 20 units per cart line.';
     if (code === 'login_required') return state.lang === 'he' ? 'כדי להשתמש בקופון האישי צריך להתחבר לחשבון.' : 'Sign in to use your personal coupon.';
     if (code === 'coupon_used' || code === 'coupon_limit_reached') return state.lang === 'he' ? 'הקופון הזה כבר מומש.' : 'This coupon has already been used.';
     if (code === 'coupon_expired') return state.lang === 'he' ? 'תוקף הקופון הסתיים.' : 'This coupon has expired.';
@@ -2993,6 +2994,14 @@ function orderTotal() {
         errBox.textContent = couponErrorText(err.code);
       } else if (err && ['price_changed','product_not_available','product_out_of_stock','option_out_of_stock','combination_out_of_stock'].indexOf(err.code) !== -1) {
         errBox.textContent = 'המחיר או זמינות המוצר השתנו. רעננו את הדף כדי לראות את הסל והמחירים המעודכנים לפני התשלום.';
+      } else if (err && err.code === 'checkout_rate_limited') {
+        errBox.textContent = state.lang === 'he' ? 'בוצעו ניסיונות תשלום רבים. המתינו כמה דקות ונסו שוב.' : 'Too many checkout attempts. Wait a few minutes and try again.';
+      } else if (err && err.code === 'checkout_duplicate') {
+        errBox.textContent = state.lang === 'he' ? 'כבר נפתח ניסיון תשלום לסל זה. בדקו אם נפתח דף התשלום או התקבל אישור. אם לא, נסו שוב בעוד שתי דקות.' : 'A checkout attempt already exists. Check for the payment page or confirmation; otherwise retry in two minutes.';
+      } else if (err && err.code === 'checkout_cart_limit') {
+        errBox.textContent = state.lang === 'he' ? 'ניתן לרכוש עד 50 שורות מוצר ועד 100 יחידות בהזמנה. פנו אלינו להזמנה גדולה יותר.' : 'Orders are limited to 50 cart lines and 100 units. Contact us for larger orders.';
+      } else if (err && err.code === 'invalid_cart_quantity') {
+        errBox.textContent = couponErrorText(err.code);
       } else if (err && err.code === 'zero_total_requires_free_checkout') {
         errBox.textContent = 'לא ניתן להשלים הזמנה ללא תשלום במסלול זה. יש לבדוק את הקופון ולנסות שוב.';
       } else {

@@ -16,13 +16,13 @@ test('physical arrivals view uses scanned per-unit records, filters and permissi
   let proc;let stderr='';
   try{
     const db=createDatabase({sqlitePath:dbPath,databaseUrl:''});await db.init();
-    const owner=await db.insertUser('Owner','camaraprodetect@gmail.com','hash',Date.now());
+    const owner=await db.insertUser('Owner','camaraprodetect@gmail.com','hash',1700000000000);
     const staff=await db.insertUser('Read only','arrivals-staff@example.com','hash',Date.now());
     db.db.prepare("UPDATE users SET role='staff' WHERE id=?").run(staff);
     db.db.exec("CREATE TABLE IF NOT EXISTS admin_employee_permissions (user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,permissions_json TEXT NOT NULL DEFAULT '[]',updated_at BIGINT NOT NULL DEFAULT 0)");
     db.db.prepare('INSERT INTO admin_employee_permissions(user_id,permissions_json,updated_at) VALUES(?,?,?)').run(staff,JSON.stringify(['orders.view']),Date.now());
     const own=session(owner), readonly=session(staff);
-    for(const x of [own,readonly])await db.insertSession(x.id,x.hash,Date.now(),Date.now()+3600000);
+    for(const x of [own,readonly])await require('./helpers/mfa-fixture').seedSession(db,x.id,x.hash,Date.now(),Date.now()+3600000);
     const now=Date.now();
     async function add(ref,qtyList){
       const id=await db.insertPendingOrder({orderRef:ref,userId:null,customerEmail:ref+'@example.org',customerPhone:'0500000000',amountAgorot:20000,currency:'ILS',itemsJson:JSON.stringify(qtyList.map((qty,i)=>({id:i===0?'product-10':'product-18',name:i===0?'שרשרת כסף':'שרשרת זהב',qty,unitPrice:150,lineTotal:150*qty}))),createdAt:now,updatedAt:now});
@@ -34,7 +34,7 @@ test('physical arrivals view uses scanned per-unit records, filters and permissi
     await db.markPackagingUnit(ready,0,1,true,null,now);
     await db.close();
     const port=32800+crypto.randomInt(500);const base='http://127.0.0.1:'+port;
-    proc=spawn(process.execPath,['server.js'],{cwd:rootDir,env:{...process.env,NODE_ENV:'test',PORT:String(port),HOST:'127.0.0.1',DATABASE_URL:'',VERSANS_DB_PATH:dbPath,RESEND_API_KEY:''},stdio:['ignore','pipe','pipe']});proc.stderr.on('data',d=>stderr+=d);
+    proc=spawn(process.execPath,['server.js'],{cwd:rootDir,env:{...process.env,VERSANS_OWNER_USER_ID:'1',VERSANS_OWNER_CREATED_AT:'1700000000000',NODE_ENV:'test',PORT:String(port),HOST:'127.0.0.1',DATABASE_URL:'',VERSANS_DB_PATH:dbPath,RESEND_API_KEY:''},stdio:['ignore','pipe','pipe']});proc.stderr.on('data',d=>stderr+=d);
     await waitReady(base,proc);
     async function get(url,s){return fetch(base+url,{headers:s?{Cookie:'versans_session='+s.token}:{}});}
     assert.equal((await get('/api/admin/packaging/overview')).status,403);

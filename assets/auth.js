@@ -13,7 +13,7 @@
       invalidCredentials: 'האימייל או הסיסמה אינם נכונים.', invalidEmail: 'יש להזין כתובת אימייל תקינה.', invalidPhone: 'יש להזין מספר טלפון תקין.', termsRequired: 'כדי ליצור חשבון צריך לאשר את תנאי השימוש ומדיניות הפרטיות.',
       invalidName: 'יש להזין שם של לפחות 2 תווים.', invalidPassword: 'הסיסמה חייבת להכיל לפחות 8 תווים.',
       invalidReset: 'הקישור לאיפוס הסיסמה אינו תקף או שפג תוקפו. בקשו קישור חדש.',
-      resetSent: 'שלחנו קישור לאיפוס הסיסמה למייל. פתחו את ההודעה ולחצו על הקישור כדי לבחור סיסמה חדשה.',
+      resetSent: 'אם קיימת כתובת רשומה, יישלח אליה קישור לאיפוס הסיסמה. בדקו גם את תיקיית הספאם.',
       passwordChanged: 'הסיסמה שונתה בהצלחה. מעבירים אתכם לעמוד ההתחברות…',
       passwordChangedLogin: 'הסיסמה שונתה בהצלחה. אפשר להתחבר עם הסיסמה החדשה.',
       mismatch: 'הסיסמאות אינן תואמות.', exists: 'כבר קיים חשבון עם האימייל הזה.', tooMany: 'בוצעו יותר מדי ניסיונות. נסו שוב מאוחר יותר.',
@@ -71,11 +71,11 @@
     return ({
       invalid_credentials: t('invalidCredentials'), invalid_email: t('invalidEmail'), invalid_phone: t('invalidPhone'), invalid_name: t('invalidName'), invalid_password: t('invalidPassword'),
       invalid_or_expired_reset: t('invalidReset'), terms_required: t('termsRequired'), email_exists: t('exists'), too_many_attempts: t('tooMany'),
-      email_not_found: 'לא נמצא חשבון עם כתובת האימייל הזו.',
+      email_not_found: t('resetSent'), registration_code_invalid: 'קוד האימות אינו תקף או שפג תוקפו. אפשר לבקש קוד חדש.',
       email_unavailable: 'לא ניתן לשלוח כרגע מייל לאיפוס הסיסמה. נסו שוב בעוד כמה דקות.',
       email_send_failed: 'שליחת המייל נכשלה. נסו שוב בעוד כמה דקות.',
       account_blocked: 'הגישה לחשבון נחסמה. אפשר לפנות לשירות הלקוחות.',
-      reauth_failed: 'הסיסמה לאימות אינה נכונה.'
+      reauth_failed: 'הסיסמה לאימות אינה נכונה.', mfa_invalid: 'קוד האימות שגוי או שפג תוקפו. אפשר להתחיל מחדש.', mfa_cooldown: 'יש להמתין דקה בין שליחות קוד.', mfa_unavailable: 'שירות האימות אינו זמין כרגע.', mfa_configuration_required: 'מערכת אימות הניהול עדיין לא הוגדרה. פנו למנהל האתר.'
     })[code] || t('generic');
   }
 
@@ -177,22 +177,57 @@
 
   function bindForm() {
     var form = qs('#authForm'); if (!form) return;
+    var mfaChallenge = '', mfaMode = '', registrationPending = false, resendRegistration = false;
+    var resendButton = qs('#registrationResend');
+    if (resendButton) resendButton.addEventListener('click', function () { if (qs('#authSubmit').disabled) return; resendRegistration = true; form.requestSubmit(); resendRegistration = false; });
+    function showMfa(data){
+      mfaChallenge=data.challenge;mfaMode=data.mfaMode||'email';
+      qs('#password').value='';qs('#password').disabled=true;qs('#email').disabled=true;
+      var field=qs('#mfaField');field.hidden=false;field.style.display='';
+      qs('#mfaSetup').hidden=mfaMode!=='setup';qs('#mfaSetupKey').textContent=data.setupKey||'';
+      qs('#mfaCodeLabel').textContent=mfaMode==='email'?'קוד אימות מהאימייל':mfaMode==='setup'?'קוד בן 6 ספרות מהאפליקציה':'קוד Authenticator או קוד גיבוי';
+      qs('#mfaCode').value='';qs('#mfaCode').focus();setMessage(mfaMode==='email'?'קוד אימות נשלח לאימייל החשבון.':mfaMode==='setup'?'הגדירו את האימות באפליקציה.':'הזינו קוד מהאפליקציה או קוד גיבוי.',true);
+    }
+    function finishMfa(data){
+      var next=safeNext();clearLoginNextCookie();
+      if(Array.isArray(data.recoveryCodes)&&data.recoveryCodes.length){form.hidden=true;form.style.display='none';qs('#mfaRecovery').hidden=false;qs('#mfaRecoveryCodes').textContent=data.recoveryCodes.join('\n');qs('#mfaContinue').onclick=function(){location.replace(next);};return;}
+      location.replace(next);
+    }
+    var restart=qs('#mfaRestart'); if(restart)restart.addEventListener('click',function(){location.reload();});
+    var changeEmailButton = qs('#registrationChangeEmail');
+    if (changeEmailButton) changeEmailButton.addEventListener('click', function () {
+      if (qs('#authSubmit').disabled) return;
+      registrationPending = false; qs('#email').readOnly = false; qs('#registrationCode').value = '';
+      qs('#registrationCodeField').hidden = true; qs('#registrationCodeField').style.display = 'none';
+      qs('#authSubmitText').textContent = t('register'); setMessage(''); qs('#email').focus();
+    });
     form.addEventListener('submit', function (event) {
       event.preventDefault(); setMessage('');
       var page = document.body.getAttribute('data-auth-page');
       var submit = qs('#authSubmit'); var submitText = qs('#authSubmitText');
 
+      if(page==='login' && mfaChallenge){
+        var code=String((qs('#mfaCode')||{}).value||'').trim().toUpperCase();
+        if(!(mfaMode==='setup'?/^\d{6}$/.test(code):mfaMode==='email'?/^[A-F0-9]{32}$/.test(code):/^(?:\d{6}|[A-F0-9]{32})$/.test(code))){setMessage(errorText('mfa_invalid'));return;}
+        setSubmitLoading(submit,submitText,true,'login');
+        post('/api/auth/login/verify',{challenge:mfaChallenge,code:code}).then(function(result){
+          if(!result.response.ok||!result.data.ok)throw result.data;
+          if(result.data.mfaRequired){showMfa(result.data);setSubmitLoading(submit,submitText,false,'login');submitText.textContent='אימות וכניסה';return;}
+          if(!result.data.user)throw result.data;finishMfa(result.data);
+        }).catch(function(err){setMessage(errorText(err&&err.error));setSubmitLoading(submit,submitText,false,'login');submitText.textContent='אימות וכניסה';});
+        return;
+      }
       if (page === 'forgot-password') {
         var forgotEmail = String((qs('#email') || {}).value || '').trim();
         if (!validEmail(forgotEmail)) { setMessage(t('invalidEmail')); return; }
         setSubmitLoading(submit, submitText, true, 'sendReset');
         post('/api/auth/forgot-password', { email: forgotEmail }).then(function (result) {
           if (!result.response.ok || !result.data.ok) throw result.data;
-          setMessage('שלחנו קישור לאיפוס הסיסמה אל ' + forgotEmail + '. פתחו את המייל ולחצו על הקישור כדי לעבור לעמוד שינוי הסיסמה.', true);
+          setMessage(t('resetSent'), true);
           var emailInput = qs('#email');
           if (emailInput) emailInput.disabled = true;
           if (submit) submit.disabled = true;
-          if (submitText) submitText.textContent = 'הקישור נשלח למייל';
+          if (submitText) submitText.textContent = 'הבקשה התקבלה';
         }).catch(function (err) {
           setMessage(errorText(err && err.error));
           setSubmitLoading(submit, submitText, false, 'sendReset');
@@ -235,11 +270,26 @@
         if (!validPhone) { setMessage(t('invalidPhone')); return; }
         if (password !== String((qs('#confirmPassword') || {}).value || '')) { setMessage(t('mismatch')); return; }
         if (!body.termsAccepted) { setMessage(t('termsRequired')); return; }
+        if (registrationPending && !resendRegistration) {
+          body.verificationCode = String(qs('#registrationCode').value || '').trim().toUpperCase();
+          if (!/^[A-F0-9]{32}$/.test(body.verificationCode)) { setMessage(errorText('registration_code_invalid')); return; }
+        }
       }
       var labelKey = page === 'register' ? 'register' : 'login';
       setSubmitLoading(submit, submitText, true, labelKey);
       post(page === 'register' ? '/api/auth/register' : '/api/auth/login', body).then(function (result) {
         if (!result.response.ok || !result.data.ok) throw result.data;
+        if (page === 'register' && result.data.verificationRequired) {
+          registrationPending = true; qs('#email').readOnly = true;
+          var field = qs('#registrationCodeField'); field.hidden = false; field.style.display = '';
+          qs('#registrationCode').value = ''; qs('#registrationCode').focus();
+          setMessage('בדקו את המייל והזינו את קוד האימות. בדקו גם את תיקיית הספאם.', true);
+          setSubmitLoading(submit, submitText, false, 'register'); submitText.textContent = 'אימות ויצירת חשבון'; return;
+        }
+        if(page==='login' && result.data.mfaRequired && result.data.challenge){
+          showMfa(result.data);setSubmitLoading(submit,submitText,false,'login');submitText.textContent='אימות וכניסה';return;
+        }
+        if(!result.data.user)throw {error:'mfa_invalid'};
         var next = safeNext();
         clearLoginNextCookie();
         location.replace(next);

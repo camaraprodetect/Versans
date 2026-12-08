@@ -101,7 +101,7 @@
   function existingCouponRow(row,type){
     var card=el('article','vs-mkt-row vs-mkt-existing-row'),main=el('div','vs-mkt-row__main'),top=el('div','vs-mkt-row__top');
     var status=type==='creator'?(row.active?'פעיל':'לא פעיל'):
-      ({available:'בתוקף',used:'מומש',expired:'פג תוקף',disabled:'מבוטל'}[row.status]||'לא ידוע');
+      ({available:'בתוקף',used:'מומש',reserved:'שמור להזמנה',expired:'פג תוקף',disabled:'מבוטל'}[row.status]||'לא ידוע');
     top.append(el('strong','',row.code),el('span','vs-mkt-pill '+(status==='פעיל'||status==='בתוקף'?'is-on':''),status));
     var text=type==='creator'?'קופון יוצר תוכן':('קופון '+(row.kind==='welcome'?'הרשמה':'אישי'));
     text+=' · '+row.discountPercent+'%';
@@ -111,6 +111,7 @@
     if(type!=='creator'){
       main.append(el('small','', 'נוצר: '+datetime(row.createdAt)+' · תוקף: '+datetime(row.expiresAt)));
       if(row.usedAt)main.append(el('small','', 'מומש: '+datetime(row.usedAt)+(row.usedOrderRef?' · הזמנה '+row.usedOrderRef:'')));
+      else if(row.usedOrderRef)main.append(el('small','', 'שמור להזמנה '+row.usedOrderRef));
     }
     card.appendChild(main);return card;
   }
