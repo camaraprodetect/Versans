@@ -75,7 +75,7 @@
       email_unavailable: 'לא ניתן לשלוח כרגע מייל לאיפוס הסיסמה. נסו שוב בעוד כמה דקות.',
       email_send_failed: 'שליחת המייל נכשלה. נסו שוב בעוד כמה דקות.',
       account_blocked: 'הגישה לחשבון נחסמה. אפשר לפנות לשירות הלקוחות.',
-      reauth_failed: 'הסיסמה לאימות אינה נכונה.', mfa_invalid: 'קוד האימות שגוי או שפג תוקפו. אפשר להתחיל מחדש.', mfa_cooldown: 'יש להמתין דקה בין שליחות קוד.', mfa_unavailable: 'שירות האימות אינו זמין כרגע.', mfa_configuration_required: 'מערכת אימות הניהול עדיין לא הוגדרה. פנו למנהל האתר.'
+      reauth_failed: 'הסיסמה לאימות אינה נכונה.', mfa_invalid: 'קוד האימות שגוי או שפג תוקפו. אפשר להתחיל מחדש.', mfa_cooldown: 'יש להמתין דקה בין שליחות קוד.', mfa_unavailable: 'שירות האימות אינו זמין כרגע.', mfa_configuration_required: 'אימות הניהול אינו מוגדר בשרת. מנהל האתר צריך להגדיר את מפתח ההצפנה של האימות הדו-שלבי.'
     })[code] || t('generic');
   }
 
@@ -177,9 +177,7 @@
 
   function bindForm() {
     var form = qs('#authForm'); if (!form) return;
-    var mfaChallenge = '', mfaMode = '', registrationPending = false, resendRegistration = false;
-    var resendButton = qs('#registrationResend');
-    if (resendButton) resendButton.addEventListener('click', function () { if (qs('#authSubmit').disabled) return; resendRegistration = true; form.requestSubmit(); resendRegistration = false; });
+    var mfaChallenge = '', mfaMode = '';
     function showMfa(data){
       mfaChallenge=data.challenge;mfaMode=data.mfaMode||'email';
       qs('#password').value='';qs('#password').disabled=true;qs('#email').disabled=true;
@@ -194,13 +192,6 @@
       location.replace(next);
     }
     var restart=qs('#mfaRestart'); if(restart)restart.addEventListener('click',function(){location.reload();});
-    var changeEmailButton = qs('#registrationChangeEmail');
-    if (changeEmailButton) changeEmailButton.addEventListener('click', function () {
-      if (qs('#authSubmit').disabled) return;
-      registrationPending = false; qs('#email').readOnly = false; qs('#registrationCode').value = '';
-      qs('#registrationCodeField').hidden = true; qs('#registrationCodeField').style.display = 'none';
-      qs('#authSubmitText').textContent = t('register'); setMessage(''); qs('#email').focus();
-    });
     form.addEventListener('submit', function (event) {
       event.preventDefault(); setMessage('');
       var page = document.body.getAttribute('data-auth-page');
@@ -270,22 +261,12 @@
         if (!validPhone) { setMessage(t('invalidPhone')); return; }
         if (password !== String((qs('#confirmPassword') || {}).value || '')) { setMessage(t('mismatch')); return; }
         if (!body.termsAccepted) { setMessage(t('termsRequired')); return; }
-        if (registrationPending && !resendRegistration) {
-          body.verificationCode = String(qs('#registrationCode').value || '').trim().toUpperCase();
-          if (!/^[A-F0-9]{32}$/.test(body.verificationCode)) { setMessage(errorText('registration_code_invalid')); return; }
-        }
+
       }
       var labelKey = page === 'register' ? 'register' : 'login';
       setSubmitLoading(submit, submitText, true, labelKey);
       post(page === 'register' ? '/api/auth/register' : '/api/auth/login', body).then(function (result) {
         if (!result.response.ok || !result.data.ok) throw result.data;
-        if (page === 'register' && result.data.verificationRequired) {
-          registrationPending = true; qs('#email').readOnly = true;
-          var field = qs('#registrationCodeField'); field.hidden = false; field.style.display = '';
-          qs('#registrationCode').value = ''; qs('#registrationCode').focus();
-          setMessage('בדקו את המייל והזינו את קוד האימות. בדקו גם את תיקיית הספאם.', true);
-          setSubmitLoading(submit, submitText, false, 'register'); submitText.textContent = 'אימות ויצירת חשבון'; return;
-        }
         if(page==='login' && result.data.mfaRequired && result.data.challenge){
           showMfa(result.data);setSubmitLoading(submit,submitText,false,'login');submitText.textContent='אימות וכניסה';return;
         }

@@ -130,7 +130,6 @@ const checkoutProtection=createCheckoutProtection(requestRateLimit);
 const adminMfa=require('./lib/admin-mfa').createAdminMfa(database,{sendEmail,isEmailConfigured});
 const adminTotp=require('./lib/admin-totp').createAdminTotp(database,adminMfa);
 const prizeWheel=createPrizeWheel(database,{sendEmail,isEmailConfigured,ownerEmail:ADMIN_EMAIL});
-const registrationVerification = require('./lib/registration-verification').createRegistrationVerification(database);
 const cancellationAccess=require('./lib/cancellation-access').createCancellationAccess(database,{sendEmail,isEmailConfigured});
 const creatorProgram = createCreatorProgram(database);
 const { createCreatorVideos } = require('./lib/creator-videos.js');
@@ -8390,7 +8389,7 @@ async function accountRateLimited(email,bucket,max,windowMs){
   return validEmail(email) && await requestRateLimit.limited('account:'+bucket,email,max,windowMs);
 }
 
-const pendingAuthMail = {reset:0, registration:0};
+const pendingAuthMail = {reset:0};
 function queueAuthMail(kind, job) {
   if (pendingAuthMail[kind] >= 32) return false;
   pendingAuthMail[kind]++;
@@ -8609,20 +8608,10 @@ async function authApi(req, res, pathname, parsed) {
       json(res, 400, { ok: false, error: 'invalid_password' });
       return true;
     }
-    // Both registered and unregistered addresses receive the same challenge flow.
-    // Never create an account or disclose existence before proving mailbox control.
-    if (!body.verificationCode) {
-      if (await accountRateLimited(email,'register-code',3,15*60000)) { json(res,429,{ok:false,error:'too_many_attempts'}); return true; }
-      if (!isEmailConfigured() || !queueAuthMail('registration', async () => {
-        const code = await registrationVerification.issue(email);
-        await sendEmail({to:email,subject:'VerSans | אימות כתובת אימייל',text:`קוד אימות לבקשת הרשמה: ${code}\nהקוד תקף ל-15 דקות, לשימוש חד-פעמי. אין להעביר אותו לאחר. אם לא ביקשת להירשם, התעלם מההודעה.`});
-      })) { json(res,503,{ok:false,error:'email_unavailable'}); return true; }
-      json(res,202,{ok:true,verificationRequired:true});
-      return true;
-    }
-    if (await accountRateLimited(email,'register-verify',8,15*60000)) { json(res,429,{ok:false,error:'too_many_attempts'}); return true; }
-    if (!await registrationVerification.consume(email,body.verificationCode)) {
-      json(res,400,{ok:false,error:'registration_code_invalid'});return true;
+    // Customer signup is intentionally one step. Keep address and network quotas,
+    // owner reservation and the unique email constraint; never grant staff access.
+    if (await accountRateLimited(email,'register',3,15*60000)) {
+      json(res,429,{ok:false,error:'too_many_attempts'}); return true;
     }
     if (reservedOwnerEmail(email) || await database.findUserByEmail(email)) {
       json(res, 409, { ok: false, error: 'email_exists' });
