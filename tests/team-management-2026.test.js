@@ -34,14 +34,14 @@ test('employee management HTTP: password step-up, role templates, scoped edits, 
  const child=spawn(process.execPath,['--require',require('./helpers/mfa-fixture').mockPath,'server.js'],{cwd:path.join(__dirname,'..'),env:{...process.env,VERSANS_OWNER_USER_ID:'1',VERSANS_OWNER_CREATED_AT:'1700000000000',NODE_ENV:'test',PORT:String(port),HOST:'127.0.0.1',VERSANS_DATA_DIR:root,VERSANS_MFA_ENCRYPTION_KEY:require('./helpers/mfa-fixture').encryptionKey,RESEND_API_KEY:'synthetic-test-key',EMAIL_FROM:'test@example.invalid'},stdio:['ignore','pipe','pipe']});let logs='';child.stderr.on('data',b=>logs+=b.toString());
  try{
   await ready(port,child);
-  const lPending=await request(port,'/api/auth/login','POST',{email:'camaraprodetect@gmail.com',password:'Owner-pass-2026'});assert.equal(lPending.status,202);const lSetup=await request(port,'/api/auth/login/verify','POST',{challenge:lPending.data.challenge,code:require('./helpers/mfa-fixture').mailCode(root,'camaraprodetect@gmail.com')});assert.equal(lSetup.status,202);const l=await request(port,'/api/auth/login/verify','POST',{challenge:lSetup.data.challenge,code:require('./helpers/mfa-fixture').totpCode(lSetup.data.setupKey)});assert.equal(l.status,200,logs);const owner=cookie(l);
+  const l=await request(port,'/api/auth/login','POST',{email:'camaraprodetect@gmail.com',password:'Owner-pass-2026'});assert.equal(l.status,200,logs);const owner=cookie(l);
   let r=await request(port,'/api/admin/employees/catalog','GET',undefined,owner);assert.equal(r.status,200);assert(r.data.presets.marketing);assert(r.data.groups.some(x=>x.actions.some(a=>a.key==='products.description')));
   r=await request(port,'/api/admin/employees/'+staff.id,'PATCH',{permissions:['products.description','products.view'],preset:'marketing'},owner);assert.equal(r.status,428,'must require password reauth for permission changes');
   r=await request(port,'/api/admin/employees/reauth','POST',{password:'WRONG'},owner);assert.equal(r.status,401);
   r=await request(port,'/api/admin/employees/reauth','POST',{password:'Owner-pass-2026'},owner);assert.equal(r.status,200);
   r=await request(port,'/api/admin/employees/'+staff.id,'PATCH',{permissions:['products.description','products.view'],preset:'marketing',expiresAt:Date.now()+86400000},owner);assert.equal(r.status,200,JSON.stringify(r.data));
   r=await request(port,'/api/admin/employees/overview','GET',undefined,owner);assert.equal(r.status,200,JSON.stringify(r.data));assert.equal(r.data.employees[0].preset,'marketing');
-  const loginPending=await request(port,'/api/auth/login','POST',{email:'team@example.invalid',password:'Worker-pass-2026'});assert.equal(loginPending.status,202);const loginSetup=await request(port,'/api/auth/login/verify','POST',{challenge:loginPending.data.challenge,code:require('./helpers/mfa-fixture').mailCode(root,'team@example.invalid')});assert.equal(loginSetup.status,202);const login=await request(port,'/api/auth/login/verify','POST',{challenge:loginSetup.data.challenge,code:require('./helpers/mfa-fixture').totpCode(loginSetup.data.setupKey)});assert.equal(login.status,200);const worker=cookie(login);
+  const login=await request(port,'/api/auth/login','POST',{email:'team@example.invalid',password:'Worker-pass-2026'});assert.equal(login.status,200);const worker=cookie(login);
   r=await request(port,'/api/admin/catalog/product-10','GET',undefined,worker);assert.equal(r.status,200,JSON.stringify(r.data));
   r=await request(port,'/api/admin/catalog/product-10','PUT',{product:{price:1}},worker);assert.equal(r.status,403,'descriptions cannot modify price');
   r=await request(port,'/api/admin/catalog/product-10','PUT',{product:{description:{he:'תיאור חדש לבדיקת צוות'}}},worker);assert.equal(r.status,200,JSON.stringify(r.data));
@@ -51,5 +51,10 @@ test('employee management HTTP: password step-up, role templates, scoped edits, 
   r=await request(port,'/api/admin/employees/'+staff.id,'PATCH',{blocked:false},owner);assert.equal(r.status,200);
   r=await request(port,'/api/admin/employees/overview','GET',undefined,owner);assert.equal(r.data.employees[0].permissions.includes('products.description'),true,'saved permissions remain');
   r=await request(port,'/api/admin/employees/audit','GET',undefined,owner);assert.equal(r.status,200);assert(r.data.items.some(x=>x.action==='update'));
+  // VS24 exercises password hashing for a newly created employee, not just old credentials.
+  r=await request(port,'/api/admin/employees','POST',{name:'New Test Worker',email:'new-worker@example.invalid',password:'New-worker-password-2026',permissions:['products.view']},owner);assert.equal(r.status,201,JSON.stringify(r.data));
+  const tooLong=await request(port,'/api/auth/login','POST',{email:'new-worker@example.invalid',password:'x'.repeat(129)});assert.equal(tooLong.status,401);assert.equal(tooLong.data.error,'invalid_credentials');
+  const createdLogin=await request(port,'/api/auth/login','POST',{email:'new-worker@example.invalid',password:'New-worker-password-2026'});assert.equal(createdLogin.status,200,JSON.stringify(createdLogin.data));assert.match(cookie(createdLogin),/versans_session=/);
+  r=await request(port,'/api/admin/catalog/product-10','GET',undefined,cookie(createdLogin));assert.equal(r.status,200);
  }finally{child.kill('SIGTERM');await new Promise(r=>child.once('exit',r));fs.rmSync(root,{recursive:true,force:true});}
 });

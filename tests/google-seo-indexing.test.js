@@ -14,14 +14,28 @@ test('robots.txt exposes sitemap and allows storefront crawling', () => {
   assert.match(robots, /Sitemap: https:\/\/versans\.com\/sitemap\.xml/);
 });
 
-test('sitemap contains home, collections, policies, and every product', () => {
-  const sitemap = read('sitemap.xml');
-  assert.match(sitemap, /<loc>https:\/\/versans\.com\/<\/loc>/);
-  assert.match(sitemap, /<loc>https:\/\/versans\.com\/watches<\/loc>/);
-  assert.match(sitemap, /<loc>https:\/\/versans\.com\/policies<\/loc>/);
-  for (const product of PRODUCTS) {
-    assert.ok(sitemap.includes(`https://versans.com${ROUTES.productPath(product)}`), `missing ${product.id}`);
+test('sitemap index points to dynamic children covering home, visible collections, policies and products', () => {
+  const seo = require('../lib/seo');
+  const index = seo.renderSitemap(PRODUCTS, ROUTES, {});
+  assert.match(index, /<sitemapindex\b/);
+  const sections = ['products','collections','pages'];
+  for (const section of sections) {
+    const route = `/sitemap_${section}_1.xml`;
+    assert.ok(index.includes('https://versans.com'+route));
+    assert.ok(read('sitemap.xml').includes('https://versans.com'+route));
   }
+  const products = seo.renderSitemapSection(PRODUCTS,ROUTES,{},'/sitemap_products_1.xml');
+  const pages = seo.renderSitemapSection(PRODUCTS,ROUTES,{},'/sitemap_pages_1.xml');
+  const collections = seo.renderSitemapSection(PRODUCTS,ROUTES,{},'/sitemap_collections_1.xml');
+  assert.match(pages, /<loc>https:\/\/versans\.com\/<\/loc>/);
+  assert.match(pages, /<loc>https:\/\/versans\.com\/policies<\/loc>/);
+  assert.match(collections, /<loc>https:\/\/versans\.com\/watches<\/loc>/);
+  for (const product of PRODUCTS.filter(p=>!p.hidden)) {
+    assert.ok(products.includes(`<loc>https://versans.com${ROUTES.productPath(product)}</loc>`), `missing ${product.id}`);
+  }
+  assert.equal((products.match(/<loc>/g)||[]).length,PRODUCTS.filter(p=>!p.hidden).length);
+  const hidden = seo.renderSitemapSection(PRODUCTS,ROUTES,{watches:true},'/sitemap_collections_1.xml');
+  assert.doesNotMatch(hidden, /<loc>https:\/\/versans\.com\/watches<\/loc>/);
 });
 
 test('server serves robots and sitemap', () => {

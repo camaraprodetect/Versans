@@ -272,7 +272,8 @@ function priceOrder(items, lang, coupon = null, bundleRules = null, shippingMeth
 
   const subtotal = Number(lines.reduce((sum, l) => sum + l.total, 0).toFixed(2));
   const delivery = SHIPPING.calculate(lines, shippingMethod);
-  const shipping = delivery.price;
+  // Only the server-resolved managed 100% coupon grants free shipping.
+  const shipping = coupon && coupon.freeShipping === true && coupon.type === 'percent' && Number(coupon.value) === 100 && Number(coupon.percent) === 100 ? 0 : delivery.price;
   const couponPercent = coupon && Number(coupon.percent) > 0
     ? Math.min(100, Math.max(0, Number(coupon.percent)))
     : 0;

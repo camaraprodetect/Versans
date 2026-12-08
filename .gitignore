@@ -7,3 +7,18 @@ npm-debug.log*
 .DS_Store
 data/backups/
 data/exports/
+
+# Runtime data is not source code. Keep only the empty directory marker.
+/data/*
+!/data/.gitkeep
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-*
+*.wal
+*.shm
+/.netlify/
+/.vercel/
+/disabled-static-deploy/

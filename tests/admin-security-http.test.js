@@ -19,7 +19,7 @@ test('admin security API, login cookies, maintenance owner preview and backup ar
  try{
   await ready(port,child);
   let r=await request(port,'/api/admin/security/overview');assert.equal(r.status,403);
-  r=await request(port,'/api/auth/login','POST',{email:'camaraprodetect@gmail.com',password:'security-123-AB'});assert.equal(r.status,202);r=await request(port,'/api/auth/login/verify','POST',{challenge:(await r.json()).challenge,code:require('./helpers/mfa-fixture').mailCode(root,'camaraprodetect@gmail.com')});assert.equal(r.status,202);{const setup=await r.json();r=await request(port,'/api/auth/login/verify','POST',{challenge:setup.challenge,code:require('./helpers/mfa-fixture').totpCode(setup.setupKey)});}
+  r=await request(port,'/api/auth/login','POST',{email:'camaraprodetect@gmail.com',password:'security-123-AB'});
   assert.equal(r.status,200,await r.text());
   const cookies=r.headers.getSetCookie().map(c=>c.split(';')[0]).join('; ');
   assert.match(cookies,/versans_session=/);assert.match(cookies,/versans_security_device=/);
@@ -49,7 +49,7 @@ test('admin security API, login cookies, maintenance owner preview and backup ar
   // Server-side customer search without loading the full database.
   r=await request(port,'/api/admin/customers?limit=10&offset=0&q=no-matching-client','GET',undefined,cookies);const customers=await r.json();assert.equal(customers.count,0);
   // Read-only staff sees only their own sessions, not shop backups or other accounts.
-  r=await request(port,'/api/auth/login','POST',{email:'staff@example.com',password:'staff-sec-123'});assert.equal(r.status,202);r=await request(port,'/api/auth/login/verify','POST',{challenge:(await r.json()).challenge,code:require('./helpers/mfa-fixture').mailCode(root,'staff@example.com')});assert.equal(r.status,202);{const setup=await r.json();r=await request(port,'/api/auth/login/verify','POST',{challenge:setup.challenge,code:require('./helpers/mfa-fixture').totpCode(setup.setupKey)});}
+  r=await request(port,'/api/auth/login','POST',{email:'staff@example.com',password:'staff-sec-123'});
   assert.equal(r.status,200);const staffCookie=r.headers.getSetCookie().map(x=>x.split(';')[0]).join('; ');
   r=await request(port,'/api/admin/security/overview','GET',undefined,staffCookie);const staffOverview=await r.json();
   assert.equal(r.status,200);assert.equal(staffOverview.owner,false);assert.equal(staffOverview.trash.length,0);

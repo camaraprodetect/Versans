@@ -1,0 +1,14 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+const {repairAliases,repairPublicPhotos,PLACEHOLDER}=require('../lib/catalog-display-repair');
+test('legacy alias repairs preserve stable identities and are idempotent',()=>{
+ const products=[{slug:'product-340',id:'id-340',sku:'sku-340',urlSlug:'leandro-necklace-silver',price:149.9},{slug:'product-316',id:'id-316',urlSlug:'leandro-necklace-silver',price:319.9},{slug:'product-294',urlSlug:'flora-tennis-bracelet-gold-pink'},{slug:'product-318',urlSlug:'flora-tennis-bracelet-gold-pink'}];
+ const before=structuredClone(products);repairAliases(products);assert.equal(products[0].urlSlug,'verona-necklace-silver');assert.equal(products[1].urlSlug,'leandro-necklace-silver');assert.equal(products[2].urlSlug,'flora-tennis-bracelet-gold-pink-294');assert.equal(products[3].urlSlug,before[3].urlSlug);assert.equal(new Set(products.map(p=>p.urlSlug)).size,4);for(let i=0;i<products.length;i++){const {urlSlug,...rest}=products[i];const {urlSlug:old,...expected}=before[i];assert.deepEqual(rest,expected);}const fixed=structuredClone(products);repairAliases(products);assert.deepEqual(products,fixed);
+});
+test('missing photos are repaired only from the same color; unavailable Flora gets a neutral placeholder',t=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'vs-catalog-photos-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const present=['images/products/product-294/kept.png','images/products/product-318/pink.webp','images/products/product-318/green.webp'];for(const file of present){const full=path.join(root,file);fs.mkdirSync(path.dirname(full),{recursive:true});fs.writeFileSync(full,'test');}
+ const [kept,pink,green]=present;const missing='images/products/product-294/missing.png',missingGreen='images/products/product-294/missing-green.png';
+ const old={slug:'product-294',price:219.9,images:[missing,kept,missingGreen,'images/products/product-294/other.png'],colors:[{id:'pink',image:missing},{id:'green',image:missingGreen}],hoverImage:'images/products/product-294/hover.png',collectionMedia:{men:{image:missing,hoverImage:'images/products/product-294/hover.png'}}};
+ const sibling={slug:'product-318',images:[pink,green],colors:[{id:'pink',image:pink},{id:'green',image:green}]};const flora={slug:'product-15',images:['images/products/product-15/no.png'],inStock:true};repairPublicPhotos([old,sibling,flora],root);assert.deepEqual(old.images,[pink,kept,green]);assert.equal(old.colors[1].image,green);assert.equal(old.cardImage,pink);assert.equal(old.collectionMedia.men.image,pink);assert.equal(old.hoverImage,pink);assert.equal(old.price,219.9);assert.deepEqual(flora.images,[PLACEHOLDER]);assert.equal(flora.inStock,true);
+});

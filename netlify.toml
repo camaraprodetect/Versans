@@ -1,10 +1,7 @@
+# VerSans is a stateful Node.js application deployed on Render.
+# Keep an explicit fail-closed configuration: deleting this file alone may
+# allow a legacy Netlify project's dashboard settings to publish the repo root.
 [build]
-  publish = "."
-  functions = "netlify/functions"
-
-[[redirects]]
-  from = "/api/*"
-  to = "/.netlify/functions/:splat"
-  status = 200
-
-# Legacy serverless payment routing only. SQLite auth requires running server.js on a host with persistent storage.
+  command = "node -e \"console.error('VerSans: deploy server.js on Render, not Netlify'); process.exit(1)\""
+  publish = "disabled-static-deploy"
+  functions = "disabled-static-deploy/functions"

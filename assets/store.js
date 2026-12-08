@@ -2789,7 +2789,7 @@ function orderTotal() {
         response = await fetch('/api/coupons/validate', {
           method:'POST', credentials:'same-origin', cache:'no-store',
           headers:{'Content-Type':'application/json','Accept':'application/json'},
-          body:JSON.stringify({code:code,items:items,lang:state.lang,shippingMethod:shippingSelection()})
+          body:JSON.stringify({code:code,items:items,lang:state.lang,shippingMethod:shippingSelection(),customerEmail:(document.querySelector('#coForm input[name="email"]') || {}).value || ''})
         });
       } catch (_) { throw {error:'network_error'}; }
       var data = await response.json().catch(function(){return null;});

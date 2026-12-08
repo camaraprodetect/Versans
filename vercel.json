@@ -1,0 +1,5 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "node -e \"console.error('VerSans: deploy server.js on Render, not Vercel'); process.exit(1)\"",
+  "outputDirectory": "disabled-static-deploy"
+}

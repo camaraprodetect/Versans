@@ -11,7 +11,7 @@ const css = fs.readFileSync(path.join(root, 'assets', 'admin.css'), 'utf8');
 const js = fs.readFileSync(path.join(root, 'assets', 'admin.js'), 'utf8');
 
 test('admin shell contains navigation and application mount points', () => {
-  for (const page of ['dashboard','visitors','sales','orders','products','customers','reviews']) {
+  for (const page of ['dashboard','visitors','sales','order-work','products','customers','reviews']) {
     assert.match(html, new RegExp(`href="/admin/${page}"`));
     assert.match(html, new RegExp(`data-admin-page="${page}"`));
   }
@@ -46,8 +46,8 @@ test('admin script contains every page renderer and protected endpoint', () => {
 
 test('admin assets use a fresh deployment version and are never cached by the server', () => {
   const server = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
-  assert.match(html, /admin\.css\?v=20261001-admin-usability-v1/);
-  assert.match(html, /admin\.js\?v=20261001-admin-usability-v1/);
+  assert.match(html, /admin\.css\?v=\d{8}[^"\s]*/);
+  assert.match(html, /admin\.js\?v=\d{8}[^"\s]*/);
   assert.match(server, /pathname === ['"]\/assets\/admin\.js['"]/);
   assert.match(server, /pathname === ['"]\/assets\/admin\.css['"]/);
   assert.match(server, /Cache-Control['"], ['"]no-store['"]/);

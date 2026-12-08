@@ -37,3 +37,25 @@ test('HTTP live mock: concurrent checkout only returns one signed URL, late call
 test('HTTP live mock: existing competing legacy attempt is not marked paid; requires manual reconciliation', {timeout:25000},async t=>{const f=await fixture(t);const a=await f.db.insertPendingOrder(f.order('VS-9040')),b=await f.db.insertPendingOrder(f.order('VS-9041'));const {req,checkout}=await start(t,f,'live');assert.equal((await checkout()).status,400);const cb=ref=>'/api/verify-payment?'+new URLSearchParams({Order:ref,Amount:'145.40',CCode:'0',signature:'synthetic'});const r=await req(cb('VS-9041'));assert.equal(r.status,409,await r.clone().text());assert.equal((await r.json()).error,'payment_confirmation_requires_review');assert.equal((await f.db.getOrderByRef('VS-9041')).status,'pending');assert.equal((await req(cb('VS-9040'))).status,200);assert.equal((await f.db.getOrderByRef('VS-9040')).status,'paid');});
 test('HTTP demo: personal coupon persists and redeems atomically; subsequent attempt denied', {timeout:25000},async t=>{const f=await fixture(t);const {checkout}=await start(t,f,'demo');const r=await checkout();assert.equal(r.status,200,await r.clone().text());const body=await r.json();const order=await f.db.getOrderByRef(body.order);assert.equal(order.status,'paid');assert.equal(order.coupon_id,f.id);assert.equal((await f.db.getCouponForUserByCode(f.user,'PERSONAL03')).used_order_ref,body.order);assert((await f.db.getCouponForUserByCode(f.user,'PERSONAL03')).used_at);assert.equal((await checkout()).status,400);});
 test('HTTP live mock: no-coupon checkout and existing managed 100% coupon flow still work', {timeout:25000},async t=>{const f=await fixture(t);await createMarketingManager(f.db).edit('coupons','create',{code:'FREE100VS04',type:'percent',value:100,maxUses:1,active:true});const {checkout}=await start(t,f,'live');const normal=await checkout('');assert.equal(normal.status,200,await normal.clone().text());const free=await checkout('FREE100VS04',f.token,0);assert.equal(free.status,200,await free.clone().text());const data=await free.json();assert.equal(data.total,0);assert.equal(data.noPaymentRequired,true);assert.equal((await f.db.getOrderByRef(data.order)).status,'paid');assert.equal((await checkout('FREE100VS04',f.token,0)).status,400);});
+
+test('coupon validation and checkout agree for welcome, creator and prize with custom promotions and home delivery', {timeout:25000},async t=>{
+ const f=await fixture(t);
+ const marketing=createMarketingManager(f.db);
+ await marketing.edit('bundles','update',{id:'standard-jewelry',name:'Disabled standard bundle',kind:'buy2get1',category:'jewelry',active:false});
+ await marketing.edit('bundles','create',{name:'Synthetic two item offer',kind:'fixed',category:'jewelry',quantity:2,price:50,active:true});
+ const creator=require('../lib/creator-program').createCreatorProgram(f.db);await creator.init();await require('../lib/creator-videos').createCreatorVideos(f.db,creator).init();await creator.grantByEmail('other@example.test','CREATOR10',10,0,'synthetic_creator',0);
+ const wheel=require('../lib/prize-wheel').createPrizeWheel(f.db);await wheel.init();
+ const prize='VSW-ABCDEF0123456789AB';f.db.db.prepare('INSERT INTO prize_wheel_claims(order_ref,prize_key,coupon_code,email,created_at,expires_at) VALUES(?,?,?,?,?,?)').run('VS-987654','OFF15',prize,customer.email,f.now,f.now+3600000);
+ const {req}=await start(t,f,'live');
+ const me=await req('/api/auth/me',undefined,f.token+'; broken=%E0%A4%A');assert.equal(me.status,200);assert.equal((await me.json()).user.id,f.user);
+ for(const code of ['PERSONAL03','CREATOR10',prize]){
+  // Single item verifies home shipping, two items verifies the configured bundle.
+  for(const qty of (code==='PERSONAL03'?[2]:[1,2])){
+   const selected=[{...items[0],qty}];const r=await req('/api/coupons/validate',{code,items:selected,lang:'he',shippingMethod:'home',customerEmail:customer.email});assert.equal(r.status,200,await r.clone().text());const quote=(await r.json()).coupon;
+   const percent=code==='PERSONAL03'?3:code==='CREATOR10'?10:15;
+   const rules=(await marketing.publicConfig()).bundles;assert.equal(quote.total,priceOrder(selected,'he',{code,percent},rules,'home').total);
+   // Limited coupons are reserved at the first checkout. Validate the single-item quote but only pay the bundle.
+   if(qty===2){const p=await req('/api/create-payment',{items:selected,customer:{...customer,shippingMethod:'home'},lang:'he',couponCode:code,expectedTotal:quote.total});assert.equal(p.status,200,await p.clone().text());assert.equal((await p.json()).total,quote.total);}
+  }
+ }
+});

@@ -15,21 +15,19 @@ test('admin and product page HTML templates are present and nonempty', () => {
 });
 
 test('canonical ICE NEW YORK URL uses the shared product page', () => {
-  assert.equal(routes.productPath(necklace), '/ice-new-york-cz-necklace');
+  assert.equal(routes.productPath(necklace), '/product.html?id=product-294');
   assert.equal(routes.productPath({slug:'product-291',urlSlug:'other-necklace'}), '/product.html?id=product-291');
   assert.equal(necklace.slug, 'product-294');
   assert.equal(necklace.category, 'necklaces');
 });
 
-test('server resolves product by id, slug, and urlSlug', () => {
-  const source = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
-  const match = /function productById\(id\) \{[\s\S]*?\n\}/.exec(source);
-  assert.ok(match, 'Product lookup missing');
-  const productById = new Function('PRODUCTS', `${match[0]}; return productById;`)([necklace]);
-  assert.equal(productById('product-294'), necklace);
-  assert.equal(productById(necklace.id), necklace);
-  assert.equal(productById('ice-new-york-cz-necklace'), necklace);
-  assert.equal(productById('unknown'), null);
+test('public SEO routing resolves ICE NEW YORK by id, slug and urlSlug', () => {
+  const {productFromPath}=require('../lib/seo');
+  for(const ref of [necklace.slug,necklace.id,necklace.urlSlug]) {
+    assert.equal(productFromPath('/product.html','?id='+encodeURIComponent(ref),[necklace],routes),necklace);
+  }
+  assert.equal(productFromPath('/'+necklace.urlSlug,'',[necklace],routes),necklace);
+  assert.equal(productFromPath('/product.html','?id=unknown',[necklace],routes),null);
 });
 
 test('ICE NEW YORK prices, lengths, widths and four photographs are intact', () => {

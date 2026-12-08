@@ -33,7 +33,7 @@ const TABLES = [
   {
     name: 'orders',
     key: 'id',
-    columns: ['id','order_ref','user_id','customer_email','customer_phone','amount_agorot','currency','items_json','status','created_at','paid_at','updated_at'],
+    columns: ['id','order_ref','user_id','customer_email','customer_phone','guest_visitor_id','guest_username','guest_access_hash','amount_agorot','currency','items_json','status','created_at','paid_at','updated_at'],
     numeric: ['id','user_id','amount_agorot','created_at','paid_at','updated_at']
   },
   {

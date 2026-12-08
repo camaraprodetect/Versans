@@ -13,3 +13,5 @@
 @media(max-width:780px){.prize-disclosure-content ul{columns:1}}
 
 #codeForm[hidden]{display:none}#codeForm{margin-top:18px}
+
+.prize-disclosure-content li b{margin-inline-start:.45em;white-space:nowrap}

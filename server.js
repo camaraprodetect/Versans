@@ -1,11 +1,14 @@
 // VS_ORDER_DIRECT_V2
 // VS_SITE_ONLY_V1
 'use strict';
+const guestOrderAccess = require('./lib/guest-order-access.js');
 
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const { hashPassword, verifyPassword, validPasswordInput, MAX_PASSWORD_LENGTH } = require('./lib/password-work');
+const pendingAdminPasswordChecks = new Set();
 const { URL } = require('node:url');
 const { decodeRequestPath, resolvePublicFile } = require('./lib/public-static');
 const { createDatabase, importOpeningExpenseLedger } = require('./lib/database');
@@ -24,12 +27,14 @@ const liveProductLinks = require('./lib/live-product-links.js');
 const orderAnomalies = require('./lib/admin-order-anomalies.js');
 const { createPaymentUrl, verifyPayment, priceOrder } = require('./api/_hyp.js');
 const { assessVerifiedPayment, hasUniquePaymentReturnFields } = require('./lib/payment-verification.js');
+const { checkoutMode, requestedDemo, hasDemoReturn } = require('./lib/checkout-mode.js');
 const { PRODUCTS, CATEGORIES } = require('./assets/products.js');
 const { publicCatalogValue } = require('./lib/catalog-privacy');
 const { createCatalogManager } = require('./lib/catalog-manager.js');
 const { createMarketingManager } = require('./lib/marketing-manager.js');
 const { createMarketingMedia } = require('./lib/marketing-media.js');
 const { createPrizeWheel } = require('./lib/prize-wheel.js');
+const { savedOrderPhone } = require('./lib/order-contact-security.js');
 const { mediaInventory, couponInventory } = require('./lib/marketing-legacy-inventory.js');
 const { createCreatorProgram } = require('./lib/creator-program.js');
 const ROUTES = require('./assets/routes.js');
@@ -255,41 +260,21 @@ function securityHeaders(req, res) {
 }
 
 function parseCookies(header) {
-  const out = {};
+  const out = Object.create(null);
   String(header || '').split(';').forEach((part) => {
     const idx = part.indexOf('=');
     if (idx < 0) return;
     const key = part.slice(0, idx).trim();
     const value = part.slice(idx + 1).trim();
-    if (key) out[key] = decodeURIComponent(value);
+    if (key) {
+      try { out[key] = decodeURIComponent(value); } catch (_) { /* Ignore only the malformed cookie. */ }
+    }
   });
   return out;
 }
 
 function tokenHash(token) {
   return crypto.createHash('sha256').update(token).digest('hex');
-}
-
-function hashPassword(password) {
-  const salt = crypto.randomBytes(16);
-  const derived = crypto.scryptSync(password, salt, 64, { N: 16384, r: 8, p: 1 });
-  return `scrypt$16384$8$1$${salt.toString('base64')}$${derived.toString('base64')}`;
-}
-
-function verifyPassword(password, encoded) {
-  try {
-    const parts = String(encoded || '').split('$');
-    if (parts.length !== 6 || parts[0] !== 'scrypt') return false;
-    const N = Number(parts[1]);
-    const r = Number(parts[2]);
-    const p = Number(parts[3]);
-    const salt = Buffer.from(parts[4], 'base64');
-    const expected = Buffer.from(parts[5], 'base64');
-    const actual = crypto.scryptSync(password, salt, expected.length, { N, r, p });
-    return expected.length === actual.length && crypto.timingSafeEqual(expected, actual);
-  } catch (_) {
-    return false;
-  }
 }
 
 function normalizeEmail(value) {
@@ -359,16 +344,6 @@ function amountToAgorot(value) {
   return Math.round(amount * 100);
 }
 
-function checkoutMode() {
-  const raw = String(process.env.VERSANS_CHECKOUT_MODE || '')
-    .trim()
-    .toLowerCase()
-    .replace(/^[\"']|[\"']$/g, '');
-  // Live is the safe default. An absent/misspelled mode must never mark
-  // simulated orders as paid. Demo is only permitted outside production.
-  return raw === 'demo' && process.env.NODE_ENV !== 'production' ? 'demo' : 'live';
-}
-
 function newDemoOrderRef() {
   return 'VS-DEMO-' + Date.now().toString(36).toUpperCase() + '-' + crypto.randomBytes(3).toString('hex').toUpperCase();
 }
@@ -382,6 +357,7 @@ function requireCurrentCheckoutTotal(body,coupon,bundles,priced){
   if(Math.abs(expected-actual)>0.011)throw Object.assign(new Error('price_changed'),{status:409});
 }
 function createDemoPaymentResult(body, options = {}) {
+  if (checkoutMode() !== 'demo') throw Object.assign(new Error('demo_checkout_disabled'), {status: 503});
   const lang = body && body.lang === 'en' ? 'en' : 'he';
   const priced = options.pricedOrder || priceOrder(body && Array.isArray(body.items) ? body.items : [], lang, options.coupon || null, options.bundleRules || null, body && body.shippingMethod);
   const orderRef = newDemoOrderRef();
@@ -733,12 +709,12 @@ async function finishPasswordLogin(req,res,user){
     const oldToken = getSessionToken(req);
     if (oldToken) await database.deleteSession(tokenHash(oldToken));
     const cookie = await createSession(user.id, req);
-    await inheritVerifiedGuestForUser(req, user.id);
+    const rotatedGuestCookie = await inheritVerifiedGuestForUser(req, user.id);
     const refreshedUser = await database.findUserByEmail(user.email);
     const verifiedUser = await ensureVerifiedCustomer(refreshedUser && Number(refreshedUser.id)===Number(user.id) ? refreshedUser : user);
     let loginDevice={cookie:null,suspicious:false};
     try{loginDevice=await registerAdminLoginDevice(req,verifiedUser);}catch(error){console.error('Device tracking failed:',error.message);}
-    json(res, 200, { ok: true, user: safeUser(verifiedUser) }, { 'Set-Cookie': loginDevice.cookie?[cookie,loginDevice.cookie]:cookie,'Cache-Control':'no-store' });
+    json(res, 200, { ok: true, user: safeUser(verifiedUser) }, { 'Set-Cookie': [cookie,loginDevice.cookie,rotatedGuestCookie].filter(Boolean),'Cache-Control':'no-store' });
     if(loginDevice.suspicious)alertSuspiciousAdminLogin(verifiedUser,req);
     if (String(verifiedUser.terms_version || '') !== TERMS_VERSION) {
       setImmediate(() => sendTermsUpdateNoticeForUser(verifiedUser).catch((err) => console.error(`Terms update email failed for user ${verifiedUser.id}:`, err && err.message ? err.message : err)));
@@ -2278,30 +2254,35 @@ function guestUsernameForVisitor(visitorId) {
   return `Guest_${digits}`;
 }
 
-function guestIdentityForRequest(req) {
+// Visitor identity is analytics only. Checkout ownership is a separate secret.
+async function guestIdentityForRequest(req) {
   const existingVisitorId = getVisitorId(req);
-  const visitorId = existingVisitorId || crypto.randomUUID();
-  return {
-    visitorId,
-    username: guestUsernameForVisitor(visitorId),
-    setCookie: existingVisitorId ? null : visitorCookie(visitorId, req)
-  };
+  const accessHash=guestOrderAccess.readHash(req);
+  const existingOrder=!existingVisitorId&&accessHash?await database.latestGuestIdentity(accessHash):null;
+  const visitorId = existingVisitorId || (existingOrder&&existingOrder.guest_visitor_id) || crypto.randomUUID();
+  const cookies = !existingVisitorId && analyticsConsent(req) ? [visitorCookie(visitorId,req)] : [];
+  return {visitorId,username:guestUsernameForVisitor(visitorId),accessHash,setCookie:cookies};
 }
 
-async function guestAccountPayload(req) {
-  const visitorId = getVisitorId(req);
-  if (!visitorId) return null;
-  const row = typeof database.latestGuestIdentity === 'function' ? await database.latestGuestIdentity(visitorId) : null;
-  return {
-    name: (row && row.guest_username) || guestUsernameForVisitor(visitorId),
-    isVerifiedCustomer: typeof database.hasPaidGuestOrder === 'function' ? await database.hasPaidGuestOrder(visitorId) : false
-  };
+// Called inside the same transaction as order persistence; an unknown or rotated
+// token must never be adopted. PostgreSQL serializes writes/claims for the token.
+async function prepareGuestOrderAccess(tx, identity, req) {
+  if(!identity)return;
+  if(identity.accessHash){
+    await tx.lockGuestAccess(identity.accessHash);
+    if(await tx.latestGuestIdentity(identity.accessHash))return;
+  }
+  const issued=guestOrderAccess.issue(req);
+  identity.accessHash=issued.accessHash;
+  identity.setCookie.push(issued.cookie);
 }
 
 async function inheritVerifiedGuestForUser(req, userId) {
-  const visitorId = getVisitorId(req);
-  if (!visitorId || !userId || typeof database.claimPaidGuestOrdersForUser !== 'function') return false;
-  return database.claimPaidGuestOrdersForUser(visitorId, Number(userId), Date.now());
+  const accessHash=guestOrderAccess.readHash(req);
+  if(!accessHash||!userId)return null;
+  const replacement=guestOrderAccess.issue(req);
+  const claimed=await database.claimPaidGuestOrdersForUser(accessHash,Number(userId),Date.now(),replacement.accessHash);
+  return claimed?replacement.cookie:null;
 }
 
 function timeZoneParts(date, timeZone) {
@@ -4811,19 +4792,6 @@ async function retryPendingNewOrderWebhooks() {
   return { processed, failed };
 }
 
-// Only the phone captured on the order may unlock tracking. Account profile
-// changes must not change the verification credential for historical orders.
-function trackingVerificationPhones(order) {
-  const phones = new Set();
-  if (!order) return phones;
-  const storedCustomer = parseStoredCustomer(order);
-  for (const value of [order.customer_phone, storedCustomer && storedCustomer.phone]) {
-    const normalized = normalizePhone(value);
-    if (normalized) phones.add(normalized);
-  }
-  return phones;
-}
-
 function trackingAttemptRef(ref) {
   const raw=String(ref||'').trim().toUpperCase().slice(0,160);
   const parsed=parseOrderItemRef(raw);
@@ -4847,7 +4815,7 @@ async function publicTrackingApi(req, res, pathname, parsed) {
     }
     let order=await database.getOrderByRef(orderRef);
     if(!order){const part=parseOrderItemRef(orderRef);if(part)order=await database.getOrderByRef(part.orderRef);}
-    if(!order||order.status!=='paid'||!trackingVerificationPhones(order).has(phone)){
+    if(!order||order.status!=='paid'||savedOrderPhone(order)!==phone){
       json(res,403,{ok:false,error:'phone_verification_failed'});return true;
     }
     const confirmedAt=await reviewWorkflow.receipt(order);
@@ -4882,7 +4850,7 @@ async function publicTrackingApi(req, res, pathname, parsed) {
       if (order) itemFilter = parsedItemRef.itemIndex;
     }
   }
-  if (!order || order.status !== 'paid' || !trackingVerificationPhones(order).has(submittedPhone)) {
+  if (!order || order.status !== 'paid' || savedOrderPhone(order)!==submittedPhone) {
     json(res,403,{ok:false,error:'phone_verification_failed'}); return true;
   }
   const orderItems = normalizeStoredOrderItems(order.items_json, PRODUCTS);
@@ -5204,14 +5172,23 @@ async function adminApi(req, res, pathname, parsed) {
     if(!sameOriginAllowed(req)){json(res,403,{ok:false,error:'origin_not_allowed'});return true;}
     const body=await readJsonBody(req,4096);
     const currentSessionHash=tokenHash(getSessionToken(req));
-    if(await employeeAccess.reauthLimited(currentSessionHash,Number(admin.id))){json(res,429,{ok:false,error:'reauth_rate_limited'});return true;}
-    const stored=await database.findUserById(Number(admin.id));
-    if(!stored||typeof body.password!=='string'||!verifyPassword(body.password,stored.password_hash)){
-      await employeeAccess.reauthFailure(currentSessionHash,Number(admin.id));
-      json(res,401,{ok:false,error:'reauth_failed'});return true;
-    }
-    await employeeAccess.grantReauth(currentSessionHash,Number(admin.id));
-    json(res,200,{ok:true,validForSeconds:300});return true;
+    if(pendingAdminPasswordChecks.has(currentSessionHash)){json(res,429,{ok:false,error:'reauth_rate_limited'});return true;}
+    pendingAdminPasswordChecks.add(currentSessionHash);
+    try {
+      if(await employeeAccess.reauthLimited(currentSessionHash,Number(admin.id))){json(res,429,{ok:false,error:'reauth_rate_limited'});return true;}
+      const stored=await database.findUserById(Number(admin.id));
+      if(!stored||!validPasswordInput(body.password)||!await verifyPassword(body.password,stored.password_hash)){
+        await employeeAccess.reauthFailure(currentSessionHash,Number(admin.id));
+        json(res,401,{ok:false,error:'reauth_failed'});return true;
+      }
+      const current=await database.findUserById(Number(admin.id));
+      const currentAdmin=await getAdminUser(req);
+      if(!current||current.password_hash!==stored.password_hash||!currentAdmin||Number(currentAdmin.id)!==Number(admin.id)){
+        json(res,401,{ok:false,error:'reauth_failed'});return true;
+      }
+      await employeeAccess.grantReauth(currentSessionHash,Number(admin.id));
+      json(res,200,{ok:true,validForSeconds:300});return true;
+    } finally {pendingAdminPasswordChecks.delete(currentSessionHash);}
   }
   const moneyChange=/^\/api\/admin\/finance\/(expenses|recurring|refunds)(?:\/\d+)?$/.test(pathname);
   const employeeChange=/^\/api\/admin\/employees(?:\/\d+)?$/.test(pathname);
@@ -5487,7 +5464,7 @@ async function adminApi(req, res, pathname, parsed) {
   if (pathname === '/api/admin/employees' && req.method === 'POST') {
     if(!sameOriginAllowed(req)){json(res,403,{ok:false,error:'origin_not_allowed'});return true;}
     const body=await readJsonBody(req,32768);
-    const email=normalizeEmail(body.email), name=String(body.name||'').trim().slice(0,120),password=String(body.password||'');
+    const email=normalizeEmail(body.email), name=String(body.name||'').trim().slice(0,120),password=typeof body.password==='string'?body.password:'';
     const keys=employeePolicy.withPagePermissions(body.permissions);
     const preset=String(body.preset||'');
     const expiresAt=body.expiresAt==null?null:Number(body.expiresAt);
@@ -5502,10 +5479,11 @@ async function adminApi(req, res, pathname, parsed) {
     if(target && (protectedOwnerAccount(target) || target.role!=='customer' || Number(target.is_blocked)===1)){
       json(res,409,{ok:false,error:'account_not_eligible'});return true;
     }
-    if(!target && (password.length<8||password.length>128)){
+    if(!target && (password.length<8||password.length>MAX_PASSWORD_LENGTH)){
       json(res,400,{ok:false,error:'password_min_8'});return true;
     }
     try {
+      const newPasswordHash = target ? null : await hashPassword(password);
       // Create the permission/profile tables before entering the transaction.
       // An employee is either fully created or not created at all.
       await employeeAccess.init();
@@ -5518,7 +5496,8 @@ async function adminApi(req, res, pathname, parsed) {
           throw Object.assign(new Error('account_not_eligible'),{status:409});
         }
         if(!account){
-          const id = await tx.insertUser(name,email,hashPassword(password),Date.now(),null,{role:'staff'});
+          if (!newPasswordHash) throw Object.assign(new Error('account_not_eligible'),{status:409});
+          const id = await tx.insertUser(name,email,newPasswordHash,Date.now(),null,{role:'staff'});
           account = await tx.findUserById(id);
         } else {
           await tx.setUserAccess(Number(account.id),'staff',false,'',Date.now());
@@ -5533,6 +5512,7 @@ async function adminApi(req, res, pathname, parsed) {
       });
       json(res,201,{ok:true,employee:{id:Number(target.id),name:target.name,email:target.email,permissions:keys}});
     } catch(e) {
+      if(e.passwordWorkBusy) throw e;
       if(e.code==='23505' || /UNIQUE/i.test(String(e.message||''))) {
         json(res,409,{ok:false,error:'email_exists'});
       } else if(e.status===409 && e.message==='account_not_eligible') {
@@ -8442,36 +8422,16 @@ async function authApi(req, res, pathname, parsed) {
       return true;
     }
 
-    /*
-     * Anonymous visitors also have a stable identity on this device/browser.
-     * Creating it here means the header can immediately show Guest_#### even
-     * before the visitor reaches checkout. The same visitor id is later used
-     * by paid guest orders, so verified-customer status is preserved.
-     */
-    // Do not create a visitor identifier just by opening the shop without consent.
-    // Existing guest orders and checkout keep their essential identity.
-    if (!getVisitorId(req) && !analyticsConsent(req)) {
-      json(res, 200, { ok: true, user: null, guest: null });
-      return true;
+    const accessHash=guestOrderAccess.readHash(req);
+    const row=accessHash?await database.latestGuestIdentity(accessHash):null;
+    const visitorId=getVisitorId(req);
+    if(!row&&!visitorId&&!analyticsConsent(req)){
+      json(res,200,{ok:true,user:null,guest:null});return true;
     }
-    const identity = guestIdentityForRequest(req);
-    const row = typeof database.latestGuestIdentity === 'function'
-      ? await database.latestGuestIdentity(identity.visitorId)
-      : null;
-    const guest = {
-      name: (row && row.guest_username) || identity.username,
-      hasOrders: !!row,
-      isVerifiedCustomer: typeof database.hasPaidGuestOrder === 'function'
-        ? await database.hasPaidGuestOrder(identity.visitorId)
-        : false
-    };
-
-    json(
-      res,
-      200,
-      { ok: true, user: null, guest },
-      identity.setCookie ? { 'Set-Cookie': identity.setCookie } : {}
-    );
+    const identity=await guestIdentityForRequest(req);
+    const guest={name:(row&&row.guest_username)||identity.username,hasOrders:!!row,
+      isVerifiedCustomer:!!row&&await database.hasPaidGuestOrder(accessHash)};
+    json(res,200,{ok:true,user:null,guest},identity.setCookie.length?{'Set-Cookie':identity.setCookie}:{});
     return true;
   }
 
@@ -8542,17 +8502,17 @@ async function authApi(req, res, pathname, parsed) {
     }
     const body = await readJsonBody(req);
     const token = getPasswordResetToken(req);
-    const password = String(body.password || '');
+    const password = typeof body.password==='string'?body.password:'';
     if (!/^[a-f0-9]{64}$/.test(token)) {
       json(res, 400, { ok: false, error: 'invalid_or_expired_reset' }, { 'Set-Cookie': clearPasswordResetCookie(req) });
       return true;
     }
-    if (password.length < 8 || password.length > 128) {
+    if (password.length < 8 || password.length > MAX_PASSWORD_LENGTH) {
       json(res, 400, { ok: false, error: 'invalid_password' });
       return true;
     }
 
-    const result = await database.resetPasswordWithToken(tokenHash(token), hashPassword(password), Date.now());
+    const result = await database.resetPasswordWithToken(tokenHash(token), await hashPassword(password), Date.now());
     if (!result || !result.ok) {
       json(res, 400, { ok: false, error: 'invalid_or_expired_reset' }, { 'Set-Cookie': clearPasswordResetCookie(req) });
       return true;
@@ -8570,7 +8530,7 @@ async function authApi(req, res, pathname, parsed) {
     const name = cleanName(body.name);
     const email = normalizeEmail(body.email);
     const phone = normalizePhone(body.phone);
-    const password = String(body.password || '');
+    const password = typeof body.password==='string'?body.password:'';
     const termsAccepted = body.termsAccepted === true;
     const marketingEmailOptIn = body.marketingEmailOptIn === true;
     const marketingSmsOptIn = body.marketingSmsOptIn === true;
@@ -8592,7 +8552,7 @@ async function authApi(req, res, pathname, parsed) {
       json(res, 400, { ok: false, error: 'terms_required' });
       return true;
     }
-    if (password.length < 8 || password.length > 128) {
+    if (password.length < 8 || password.length > MAX_PASSWORD_LENGTH) {
       json(res, 400, { ok: false, error: 'invalid_password' });
       return true;
     }
@@ -8609,8 +8569,9 @@ async function authApi(req, res, pathname, parsed) {
     const createdAt = Date.now();
     let userId;
     try {
+      const newPasswordHash = await hashPassword(password);
       userId = await database.transaction(async (tx) => {
-        const insertedUserId = await tx.insertUser(name, email, hashPassword(password), createdAt, phone, {
+        const insertedUserId = await tx.insertUser(name, email, newPasswordHash, createdAt, phone, {
           termsAcceptedAt: createdAt,
           termsVersion: TERMS_VERSION,
           marketingEmailOptIn,
@@ -8632,9 +8593,9 @@ async function authApi(req, res, pathname, parsed) {
     }
 
     const cookie = await createSession(userId, req);
-    await inheritVerifiedGuestForUser(req, userId);
+    const rotatedGuestCookie = await inheritVerifiedGuestForUser(req, userId);
     const user = await ensureVerifiedCustomer(await database.findUserByEmail(email));
-    json(res, 201, { ok: true, user: safeUser(user) }, { 'Set-Cookie': cookie });
+    json(res, 201, { ok: true, user: safeUser(user) }, { 'Set-Cookie': [cookie,rotatedGuestCookie].filter(Boolean) });
     setImmediate(() => {
       sendWelcomeForUser(user).catch((err) => console.error(`Welcome email failed for user ${userId}:`, err && err.message ? err.message : err));
     });
@@ -8649,23 +8610,29 @@ async function authApi(req, res, pathname, parsed) {
     }
     const body = await readJsonBody(req);
     const email = normalizeEmail(body.email);
-    const password = String(body.password || '');
+    const password = typeof body.password==='string'?body.password:'';
     if(await accountRateLimited(email,'login',12,10*60000)){json(res,429,{ok:false,error:'too_many_attempts'});return true;}
+    if (!validPasswordInput(body.password)) { json(res,401,{ok:false,error:'invalid_credentials'});return true; }
     const user = validEmail(email) ? await database.findUserByEmail(email) : null;
 
     const eligibleUser = user && !invalidOwnerAccount(user);
     const dummyHash = 'scrypt$16384$8$1$AAAAAAAAAAAAAAAAAAAAAA==$' + Buffer.alloc(64).toString('base64');
-    const passwordMatches = verifyPassword(password.length <= 128 ? password : '', eligibleUser ? user.password_hash : dummyHash);
-    if (!eligibleUser || password.length > 128 || !passwordMatches) {
+    const passwordMatches = await verifyPassword(password, eligibleUser ? user.password_hash : dummyHash);
+    if (!eligibleUser || password.length > MAX_PASSWORD_LENGTH || !passwordMatches) {
       json(res, 401, { ok: false, error: 'invalid_credentials' });
       return true;
     }
-    if (Number(user.is_blocked || 0) === 1) {
+    // A password reset, deletion or access change may occur during queued work.
+    const currentUser = await database.findUserByEmail(email);
+    if (!currentUser || Number(currentUser.id)!==Number(user.id) || currentUser.password_hash!==user.password_hash || invalidOwnerAccount(currentUser)) {
+      json(res,401,{ok:false,error:'invalid_credentials'});return true;
+    }
+    if (Number(currentUser.is_blocked || 0) === 1) {
       json(res, 403, { ok: false, error: 'account_blocked' });
       return true;
     }
 
-    await finishPasswordLogin(req,res,user);
+    await finishPasswordLogin(req,res,currentUser);
     return true;
   }
   if(pathname==='/api/auth/login/verify' && req.method==='POST'){
@@ -8679,6 +8646,8 @@ async function authApi(req, res, pathname, parsed) {
     const user=await getCurrentUser(req, res); if(!user){json(res,401,{ok:false,error:'login_required'});return true;}
     const body=await readJsonBody(req), name=cleanName(body.name), phone=normalizePhone(body.phone);
     if(name.length<2||name.length>70){json(res,400,{ok:false,error:'invalid_name'});return true;} if(!phone){json(res,400,{ok:false,error:'invalid_phone'});return true;}
+    // Profile contact details are editable, not proof of ownership of any order.
+    // Never copy this number to historical orders or use it for order verification.
     await database.updateAccount(user.id,name,phone); const refreshed=await database.findUserById(user.id); json(res,200,{ok:true,user:safeUser({...user,...refreshed})}); return true;
   }
   if (pathname === '/api/auth/marketing-preferences' && req.method === 'PATCH') {
@@ -8699,21 +8668,23 @@ async function authApi(req, res, pathname, parsed) {
     if (!sameOriginAllowed(req)) { json(res,403,{ok:false,error:'origin_not_allowed'}); return true; }
     const sessionUser=await getCurrentUser(req, res); if(!sessionUser){json(res,401,{ok:false,error:'login_required'});return true;}
     if(protectedOwnerAccount(sessionUser)){json(res,403,{ok:false,error:'cannot_change_owner'});return true;}
-    const body=await readJsonBody(req), password=String(body.password||''); const full=await database.findUserById(sessionUser.id);
-    if(!full||!verifyPassword(password,full.password_hash)){json(res,401,{ok:false,error:'reauth_failed'});return true;}
-    if(protectedOwnerAccount(full)||!await database.deleteUserPreservingReviews(sessionUser.id)){json(res,403,{ok:false,error:'cannot_change_owner'});return true;} json(res,200,{ok:true},{'Set-Cookie':clearSessionCookie(req)}); return true;
+    const body=await readJsonBody(req), password=typeof body.password==='string'?body.password:''; const full=await database.findUserById(sessionUser.id);
+    if(!full||!validPasswordInput(body.password)||!await verifyPassword(password,full.password_hash)){json(res,401,{ok:false,error:'reauth_failed'});return true;}
+    const current=await database.findUserById(sessionUser.id), currentSession=await getCurrentUser(req,res);
+    if(!current||current.password_hash!==full.password_hash||!currentSession||Number(currentSession.id)!==Number(sessionUser.id)){json(res,401,{ok:false,error:'reauth_failed'});return true;}
+    if(protectedOwnerAccount(current)||!await database.deleteUserPreservingReviews(sessionUser.id)){json(res,403,{ok:false,error:'cannot_change_owner'});return true;} json(res,200,{ok:true},{'Set-Cookie':clearSessionCookie(req)}); return true;
   }
   // Only the current account's (or current browser guest's) purchased IDs.
   // Never return customer data or accept a user/visitor identifier from the client.
   if (pathname === '/api/account/purchased-product-ids' && req.method === 'GET') {
     const user = await getCurrentUser(req, res);
-    const visitorId = getVisitorId(req);
+    const accessHash = guestOrderAccess.readHash(req);
     // Existing database adapters accept a numeric LIMIT. Use the full history,
     // not the 500-order display limit of the account page.
     const limit = 2147483647;
     const rows = user ? await database.listAccountOrders(user.id, limit) : [];
-    if (!user && visitorId && typeof database.listGuestOrders === 'function') {
-      for (const row of await database.listGuestOrders(visitorId, limit)) rows.push(row);
+    if (!user && accessHash && typeof database.listGuestOrders === 'function') {
+      for (const row of await database.listGuestOrders(accessHash, limit)) rows.push(row);
     }
     const ids = new Set();
     for (const row of rows) {
@@ -8736,20 +8707,20 @@ async function authApi(req, res, pathname, parsed) {
     if(user){
       rows=await database.listAccountOrders(user.id,500);
     }else{
-      const visitorId=getVisitorId(req);
-      if(!visitorId || typeof database.listGuestOrders!=='function'){
+      const accessHash=guestOrderAccess.readHash(req);
+      if(!accessHash || typeof database.listGuestOrders!=='function'){
         json(res,401,{ok:false,error:'login_required'});
         return true;
       }
 
-      rows=await database.listGuestOrders(visitorId,500);
+      rows=await database.listGuestOrders(accessHash,500);
       if(!rows.length){
         json(res,401,{ok:false,error:'login_required'});
         return true;
       }
 
       ownerType='guest';
-      ownerName=rows[0].guest_username || guestUsernameForVisitor(visitorId);
+      ownerName=rows[0].guest_username || 'אורח';
     }
 
     const orders=rows.map((row)=>({
@@ -9430,8 +9401,8 @@ function serveStatic(req, res, pathname) {
   return true;
 }
 
-const productActivityThrottle = new Map();
-const ACTIVITY_TTL=10*60*1000;
+const { createActivityThrottle } = require('./lib/activity-throttle');
+const productActivityThrottle = createActivityThrottle();
 async function catalogActivityApi(req,res,pathname){
   if(pathname!=='/api/catalog/activity')return false;
   if(req.method!=='POST'){json(res,405,{ok:false,error:'method_not_allowed'});return true;}
@@ -9451,12 +9422,11 @@ async function catalogActivityApi(req,res,pathname){
   const fingerprint=cookieId||String(req.socket.remoteAddress||'anonymous')+':'+String(req.headers['user-agent']||'').slice(0,80);
   const key=crypto.createHash('sha256').update(fingerprint+'|'+slug+'|'+kind).digest('hex');
   const now=Date.now(),windowMs=kind==='view'?10*60*1000:5000;
-  if((productActivityThrottle.get(key)||0)+windowMs<=now){
+  if(!productActivityThrottle.isRecent(key,now)){
     const day=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jerusalem',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(now));
     await database.recordCatalogProductActivity(slug,kind,day);
-    productActivityThrottle.set(key,now);
+    productActivityThrottle.record(key,now,windowMs);
   }
-  if(productActivityThrottle.size>25000){for(const [k,at] of productActivityThrottle)if(now-at>ACTIVITY_TTL)productActivityThrottle.delete(k);}
   json(res,200,{ok:true});return true;
 }
 const server = http.createServer({headersTimeout:15000,requestTimeout:150000,connectionsCheckingInterval:1000,keepAliveTimeout:5000,maxHeaderSize:16384},async (req, res) => {
@@ -9566,8 +9536,9 @@ const server = http.createServer({headersTimeout:15000,requestTimeout:150000,con
       const isQuery = pathname === '/product.html';
       const reference = isQuery ? parsed.searchParams.get('id') : pathname.replace(/^\/|\/$/g, '');
       const knownCollection = ROUTES.categoryFromPath(pathname);
-      const item = reference && !knownCollection && catalogManager.list().find(p =>
-        isQuery ? [p.slug,p.id,p.urlSlug].some(v => String(v || '') === reference) : p.urlSlug === reference || p.slug === reference);
+      const candidates = reference && !knownCollection ? catalogManager.list() : [];
+      const item = candidates.find(p => p.slug === reference || (isQuery && p.id === reference)) ||
+        candidates.find(p => p.urlSlug === reference);
       if (item && (item.hidden || isProductInHiddenCategory(item, catalogManager.hiddenCategories()))) {
         const admin = isQuery && parsed.searchParams.get('admin_preview') === '1' ? await getAdminUser(req) : null;
         if (admin && adminCanAccess(admin, '/api/admin/catalog', 'GET')) {
@@ -9696,9 +9667,9 @@ const server = http.createServer({headersTimeout:15000,requestTimeout:150000,con
       const code = normalizeCouponCode(body && body.code);
       if (!code) { json(res,400,{ok:false,error:'invalid_coupon'}); return; }
       const managed=await marketingManager.getCoupon(code,currentUser);
+      const rules=(await marketingManager.publicConfig()).bundles;
       if(managed){
         couponStage = 'pricing';
-        const rules=(await marketingManager.publicConfig()).bundles;
         const priced=priceOrder(Array.isArray(body.items)?body.items:[],body.lang==='en'?'en':'he',{
           code:managed.code,percent:managed.type==='percent'?managed.value:0,type:managed.type,value:managed.value,freeShipping:managed.type==='percent'&&Number(managed.value)===100
         },rules,body.shippingMethod);
@@ -9710,14 +9681,14 @@ const server = http.createServer({headersTimeout:15000,requestTimeout:150000,con
       }
       const creatorCode = await creatorProgram.getActiveCode(code);
       if (creatorCode) {
-        const priced=priceOrder(Array.isArray(body.items)?body.items:[],body.lang==='en'?'en':'he',{code:creatorCode.code,percent:Number(creatorCode.discount_percent)});
+        const priced=priceOrder(Array.isArray(body.items)?body.items:[],body.lang==='en'?'en':'he',{code:creatorCode.code,percent:Number(creatorCode.discount_percent)},rules,body.shippingMethod);
         json(res,200,{ok:true,coupon:{code:creatorCode.code,percent:Number(creatorCode.discount_percent),kind:'creator',discount:priced.couponDiscount,total:priced.total}});
         return;
       }
       if(/^VSW-[A-F0-9]{18}$/.test(code)){
         const prize=await prizeWheel.coupon(code,(body&&body.customerEmail)||(currentUser&&currentUser.email),Date.now(),true);
         if(!prize){json(res,400,{ok:false,error:'invalid_coupon'});return;}
-        const priced=priceOrder(Array.isArray(body.items)?body.items:[],body.lang==='en'?'en':'he',{code:prize.code,percent:prize.percent});
+        const priced=priceOrder(Array.isArray(body.items)?body.items:[],body.lang==='en'?'en':'he',{code:prize.code,percent:prize.percent},rules,body.shippingMethod);
         json(res,200,{ok:true,coupon:{code:prize.code,percent:prize.percent,kind:'prize',expiresAt:prize.expiresAt,discount:priced.couponDiscount,total:priced.total}});return;
       }
       if (!currentUser) { json(res,401,{ok:false,error:'login_required'}); return; }
@@ -9730,7 +9701,7 @@ const server = http.createServer({headersTimeout:15000,requestTimeout:150000,con
       const priced = priceOrder(Array.isArray(body.items) ? body.items : [], body.lang === 'en' ? 'en' : 'he', {
         code: coupon.code,
         percent: Number(coupon.discount_percent || WELCOME_COUPON_PERCENT)
-      });
+      },rules,body.shippingMethod);
       json(res, 200, {
         ok: true,
         coupon: {
@@ -9765,7 +9736,7 @@ const server = http.createServer({headersTimeout:15000,requestTimeout:150000,con
       if(await checkoutProtection.identity(currentUser,normalizedCustomer)){json(res,429,{ok:false,error:'checkout_rate_limited'},{'Retry-After':String(checkoutLimits.window/1000)});return;}
       // Always price against the latest database catalog, including edits by another worker.
       await catalogManager.refresh();
-      const guestIdentity = currentUser ? null : guestIdentityForRequest(req);
+      const guestIdentity = currentUser ? null : await guestIdentityForRequest(req);
       const mode = checkoutMode();
       const requestedCouponCode = normalizeCouponCode(body && body.couponCode);
       const managedCoupon = requestedCouponCode ? await marketingManager.getCoupon(requestedCouponCode,currentUser) : null;
@@ -9810,11 +9781,13 @@ const server = http.createServer({headersTimeout:15000,requestTimeout:150000,con
           const orderRef=await database.transaction(async tx=>{
             const orderRef=await tx.allocateOrderRef();
             const reserved=await marketingManager.reserveFreeCoupon(tx,managedCoupon,currentUser,orderRef,now);
+            await prepareGuestOrderAccess(tx,guestIdentity,req);
             const id=await tx.insertPendingOrder({
               orderRef,userId:currentUser?Number(currentUser.id):null,
               customerEmail:customer.email,customerPhone:customer.phone||null,
               customerJson:JSON.stringify({...customer,paymentMethod:'coupon',noPaymentRequired:true}),
               guestVisitorId:guestIdentity?guestIdentity.visitorId:null,
+              guestAccessHash:guestIdentity?guestIdentity.accessHash:null,
               guestUsername:guestIdentity?guestIdentity.username:null,
               amountAgorot:0,currency:'ILS',
               itemsJson:checkoutItemsJson,
@@ -9832,7 +9805,7 @@ const server = http.createServer({headersTimeout:15000,requestTimeout:150000,con
           try{await queueNewOrderNotification(order);}catch(error){console.error('Free order notification:',error.message);}
           try{await sendOrderConfirmationForOrder(order);}catch(error){console.error('Free order confirmation:',error.message);}
           const params=new URLSearchParams({Order:orderRef,versans_free:'1'});
-          json(res,200,{url:'/thank-you?'+params.toString(),order:orderRef,total:0,currency:'ILS',couponCode:managedCoupon.code,couponDiscount:priced.couponDiscount,noPaymentRequired:true,guest:guestIdentity?{name:guestIdentity.username,isVerifiedCustomer:true}:null},guestIdentity&&guestIdentity.setCookie?{'Set-Cookie':guestIdentity.setCookie}:{});
+          json(res,200,{url:'/thank-you?'+params.toString(),order:orderRef,total:0,currency:'ILS',couponCode:managedCoupon.code,couponDiscount:priced.couponDiscount,noPaymentRequired:true,guest:guestIdentity?{name:guestIdentity.username,isVerifiedCustomer:true}:null},guestIdentity&&guestIdentity.setCookie.length?{'Set-Cookie':guestIdentity.setCookie}:{});
           return;
         }
       }
@@ -9881,6 +9854,9 @@ const server = http.createServer({headersTimeout:15000,requestTimeout:150000,con
         try {
           await database.transaction(async tx=>{
             if(demoWelcomeCoupon && !await tx.reservePersonalCoupon(Number(demoWelcomeCoupon.id),Number(currentUser.id),demoOrder.order_ref,now,Number(demoWelcomeCoupon.discount_percent))) throw Object.assign(new Error('coupon_used'),{status:400});
+          if(managedCoupon)await marketingManager.reserve(tx,managedCoupon,demoOrder.order_ref,now);
+          if(prizeCoupon)await prizeWheel.reserve(tx,prizeCoupon.code,customer.email,demoOrder.order_ref,now);
+          await prepareGuestOrderAccess(tx,guestIdentity,req);
           await tx.upsertPaidOrder({
             orderRef: demoOrder.order_ref,
             userId: currentUser ? Number(currentUser.id) : null,
@@ -9888,6 +9864,7 @@ const server = http.createServer({headersTimeout:15000,requestTimeout:150000,con
             customerPhone: demoOrder.customer_phone,
             customerJson: demoOrder.customer_json,
             guestVisitorId: guestIdentity ? guestIdentity.visitorId : null,
+            guestAccessHash: guestIdentity ? guestIdentity.accessHash : null,
             guestUsername: guestIdentity ? guestIdentity.username : null,
             amountAgorot: demoOrder.amount_agorot,
             currency: demoOrder.currency,
@@ -9900,13 +9877,14 @@ const server = http.createServer({headersTimeout:15000,requestTimeout:150000,con
             updatedAt: demoOrder.updated_at
           });
             if(demoWelcomeCoupon && !await tx.markCouponUsed(Number(demoWelcomeCoupon.id),Number(currentUser.id),demoOrder.order_ref,now)) throw Object.assign(new Error('coupon_used'),{status:400});
+            if(managedCoupon)await marketingManager.redeem(tx,managedCoupon.code,demoOrder.order_ref,now,managedCoupon);
+            if(prizeCoupon)await prizeWheel.redeem(tx,prizeCoupon.code,demoOrder.order_ref,now);
           });
           persistedDemoOrder = await database.getOrderByRef(demoOrder.order_ref);
           if(persistedDemoOrder){
             try { await adminSalesAdvanced.capture(demoOrder.order_ref,priced); }
             catch(error){console.error('Sales promotion analytics capture failed:',error.message);}
           }
-          if(managedCoupon&&persistedDemoOrder)await database.transaction(async tx=>marketingManager.redeem(tx,managedCoupon.code,demoOrder.order_ref,now));
         } catch (dbErr) {
           if(!persistedDemoOrder || demoWelcomeCoupon)throw dbErr; // never report an order that failed to persist
           console.error(`Demo order database save failed for ${demoOrder.order_ref}:`, dbErr);
@@ -9950,7 +9928,7 @@ const server = http.createServer({headersTimeout:15000,requestTimeout:150000,con
             ...result,
             guest: guestIdentity ? { name: guestIdentity.username, isVerifiedCustomer: true } : null
           },
-          guestIdentity && guestIdentity.setCookie ? { 'Set-Cookie': guestIdentity.setCookie } : {}
+          guestIdentity && guestIdentity.setCookie.length ? { 'Set-Cookie': guestIdentity.setCookie } : {}
         );
         return;
       }
@@ -9990,6 +9968,7 @@ const server = http.createServer({headersTimeout:15000,requestTimeout:150000,con
         }
         if(managedCoupon)await marketingManager.reserve(tx,managedCoupon,String(result.order||''),now);
         if(prizeCoupon)await prizeWheel.reserve(tx,prizeCoupon.code,customer.email,String(result.order||''),now);
+        await prepareGuestOrderAccess(tx,guestIdentity,req);
         await tx.insertPendingOrder({
         orderRef: String(result.order || ''),
         userId: linkedUserId,
@@ -9997,7 +9976,8 @@ const server = http.createServer({headersTimeout:15000,requestTimeout:150000,con
         customerPhone,
         customerJson: JSON.stringify(customer),
         guestVisitorId: guestIdentity ? guestIdentity.visitorId : null,
-        guestUsername: guestIdentity ? guestIdentity.username : null,
+        guestAccessHash: guestIdentity ? guestIdentity.accessHash : null,
+            guestUsername: guestIdentity ? guestIdentity.username : null,
         amountAgorot,
         currency: String(result.currency || 'ILS'),
         itemsJson: checkoutItemsJson,
@@ -10012,7 +9992,7 @@ const server = http.createServer({headersTimeout:15000,requestTimeout:150000,con
       // touch payment status, and analytics failures never fail a checkout.
       try { await adminSalesAdvanced.capture(String(result.order || ''),priced); }
       catch(error){console.error('Sales promotion analytics capture failed:',error.message);}
-      json(res, 200, { ...result, guest: guestIdentity ? { name: guestIdentity.username, isVerifiedCustomer: false } : null }, guestIdentity && guestIdentity.setCookie ? { 'Set-Cookie': guestIdentity.setCookie } : {});
+      json(res, 200, { ...result, guest: guestIdentity ? { name: guestIdentity.username, isVerifiedCustomer: false } : null }, guestIdentity && guestIdentity.setCookie.length ? { 'Set-Cookie': guestIdentity.setCookie } : {});
       return;
       } finally { releaseCheckout(); }
     }
@@ -10020,21 +10000,20 @@ const server = http.createServer({headersTimeout:15000,requestTimeout:150000,con
     if (pathname === '/api/verify-payment' && req.method === 'GET') {
       const query = Object.fromEntries(parsed.searchParams.entries());
       const mode = checkoutMode();
+      // Reject all demo return markers in live mode, including ambiguous duplicate fields.
+      if (mode === 'live' && hasDemoReturn(parsed.searchParams)) {
+        json(res, 400, { ok: false, error: 'demo_order_not_valid_in_live' });
+        return;
+      }
       // Free checkout confirmation is read-only and requires the original order owner.
       // Never send a coupon order to HYP verification or trust URL payment fields.
       if(query.versans_free==='1'||/^KW-FREE-/i.test(String(query.Order||''))){
         const ref=String(query.Order||'');
         const order=/^(?:KW-FREE-[A-F0-9]{32}|VS-[0-9]+)$/.test(ref)&&parsed.searchParams.getAll('Order').length===1?await database.getOrderByRef(ref):null;
         const user=await getCurrentUser(req,res);
-        const visitor=getVisitorId(req);
-        const owns=order&&(order.user_id?user&&Number(user.id)===Number(order.user_id):visitor&&visitor===order.guest_visitor_id);
+        const owns=order&&(order.user_id?user&&Number(user.id)===Number(order.user_id):await database.hasGuestOrderAccess(order.order_ref,guestOrderAccess.readHash(req)));
         if(!owns||order.status!=='paid'||Number(order.amount_agorot)!==0||!order.coupon_code||(/^VS-[0-9]+$/.test(ref)&&!parseStoredCustomer(order).noPaymentRequired)){json(res,404,{ok:false,error:'order_not_found'});return;}
         json(res,200,{ok:true,order:ref,amount:'0.00',noPaymentRequired:true,verifiedCustomer:!!order.user_id},{'Cache-Control':'no-store'});
-        return;
-      }
-      // Demo callback URLs are not evidence of payment in LIVE mode.
-      if (mode === 'live' && (query.versans_demo === '1' || /^VS-DEMO-/i.test(String(query.Order || '')))) {
-        json(res, 400, { ok: false, error: 'demo_order_not_valid_in_live' });
         return;
       }
       let result;
@@ -10118,16 +10097,20 @@ const server = http.createServer({headersTimeout:15000,requestTimeout:150000,con
                   throw Object.assign(new Error('payment_confirmation_requires_review'),{status:409});
                 }
               }
+              // Never mark a newly paid order successful if its coupon cannot be
+              // settled. Repeated confirmations of already paid legacy orders stay read-only.
+              if(order.status !== 'paid' && !order.coupon_id && order.coupon_code){
+                if(/^VSW-[A-F0-9]{18}$/.test(String(order.coupon_code)))await prizeWheel.redeem(tx,String(order.coupon_code),order.order_ref,now);
+                else await marketingManager.redeem(tx,String(order.coupon_code),order.order_ref,now);
+              }
               await tx.markOrderPaid(now, order.id);
-              if(order.coupon_code)await marketingManager.redeem(tx,String(order.coupon_code),order.order_ref,now);
-              if(/^VSW-[A-F0-9]{18}$/.test(String(order.coupon_code||'')))await prizeWheel.redeem(tx,String(order.coupon_code),order.order_ref,now);
               if (order.user_id) {
                 await tx.markUserVerified(now, order.user_id);
                 verifiedCustomer = true;
               }
             });
             paymentAccepted = true;
-            if (!order.user_id && order.guest_visitor_id) {
+            if (await database.hasGuestOrderAccess(order.order_ref,guestOrderAccess.readHash(req))) {
               verifiedGuest = {
                 name: order.guest_username || guestUsernameForVisitor(order.guest_visitor_id),
                 isVerifiedCustomer: true
@@ -10268,14 +10251,23 @@ if (res.headersSent) return;
     if ((req.method === 'GET' || req.method === 'HEAD') && !pathname.startsWith('/api/') && wantsHtmlDocument(req) && !pathname.startsWith('/assets/') && !pathname.startsWith('/images/')) seoNotFound(req,res);
     else { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end(req.method === 'HEAD' ? undefined : '404 - Not found'); }
   } catch (err) {
-    if (!err.requestBodyError) {
+    if (!err.requestBodyError && !err.passwordWorkBusy) {
       if (/^\/(?:w|p)(?:\/|$)/i.test(pathname)) console.error('Private WhatsApp link request failed');
       else console.error(`${req.method} ${pathname} failed:`, err);
     }
-    if (!res.headersSent && !res.destroyed) json(res, err.status || 500, { ok: false, error: err.status ? err.message : 'internal_error' }, err.status===503&&err.requestBodyError?{'Retry-After':'5','Connection':'close'}:err.requestBodyError?{'Connection':'close'}:{});
+    if (!res.headersSent && !res.destroyed) json(res, err.status || 500, { ok: false, error: err.status ? err.message : 'internal_error' }, err.passwordWorkBusy?{'Retry-After':'5','Cache-Control':'no-store'}:err.status===503&&err.requestBodyError?{'Retry-After':'5','Connection':'close'}:err.requestBodyError?{'Connection':'close'}:{});
     else if(!res.writableEnded) res.end();
   } finally { releaseBody(); }
 });
+
+// VS-19: expire temporary counters even when no customers are browsing.
+// Never delete live quotas; the analytics cache is best-effort only.
+setInterval(() => {
+  productActivityThrottle.cleanup(Date.now());
+  requestRateLimit.cleanupExpired().then(count=>{
+    if(count===5000) console.warn('Rate-limit cleanup reached batch limit');
+  }).catch(err=>console.error('Rate-limit cleanup failed:',err.message));
+}, 60 * 1000).unref();
 
 setInterval(async () => {
   try {
@@ -10332,11 +10324,14 @@ setInterval(()=>{adminReporting.deliverScheduled(async(user,type,recipients)=>{
 }).catch(e=>console.error('Scheduled reports failed:',e));},30*1000).unref();
 
 async function start() {
+  if (requestedDemo() && checkoutMode() !== 'demo') console.warn('Demo checkout requested outside isolated local test configuration; using live checkout.');
   await database.init();
   await requestRateLimit.init();
   if(process.env.NODE_ENV==='production' && !String(process.env.VERSANS_TRUSTED_PROXY_CIDRS||'').trim()) console.warn('Rate limits use transport peer IP only; verify ingress and configure only trusted proxy CIDRs if required.');
   // Persist pre-upgrade coupon attempts before accepting new checkout traffic.
   await database.backfillPersonalCouponReservations();
+  await marketingManager.init();
+  await prizeWheel.init();
   const boundOwner = OWNER_ID === null || OWNER_CREATED_AT === null ? null : await database.findUserById(OWNER_ID);
   if (!isOwner(boundOwner)) console.warn('Owner binding not verified; owner-only access disabled until deployment configuration is corrected.');
   await adminSecurity.init();

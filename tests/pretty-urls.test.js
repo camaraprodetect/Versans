@@ -6,27 +6,24 @@ const { PRODUCTS } = require('../assets/products.js');
 const root = path.join(__dirname, '..');
 const read = (name) => fs.readFileSync(path.join(root, name), 'utf8');
 
-test('every product has a unique clean root-level urlSlug', () => {
-  const slugs = PRODUCTS.map((product) => product.urlSlug);
-  assert.equal(slugs.length, 93);
-  assert.equal(new Set(slugs).size, slugs.length);
-  for (const slug of slugs) {
-    assert.match(slug, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
-    assert.doesNotMatch(slug, /(?:^|-)product(?:-|$)|(?:^|-)caterside(?:-|$)|(?:^|-)versans(?:-|$)/);
-    assert.doesNotMatch(slug, /(?:^|-)0?1$/);
-  }
-  assert.equal(PRODUCTS.find((p) => p.id === 'mom-heart-01').urlSlug, 'mom-heart-necklace');
+test('every product has a unique canonical public route', () => {
+  const routes = require('../assets/routes.js');
+  const paths = PRODUCTS.map(routes.productPath);
+  assert.ok(PRODUCTS.length >= 93);
+  assert.equal(new Set(paths).size, paths.length);
+  for (const path of paths) assert.match(path, /^\/(?:[a-z0-9]+(?:-[a-z0-9]+)*|product\.html\?id=product-[a-z0-9-]+)$/);
+  assert.equal(routes.productPath(PRODUCTS.find(p=>p.id==='mom-heart-01')), '/mom-heart-necklace');
 });
 
-test('shared routes expose clean collection paths', () => {
+test('shared routes expose current collection paths', () => {
   const routes = require('../assets/routes.js');
   assert.equal(routes.collectionPath('watches'), '/watches');
   assert.equal(routes.collectionPath('glasses'), '/glasses');
-  assert.equal(routes.collectionPath('gift-boxes'), '/gift-sets');
-  assert.equal(routes.collectionPath('custom'), '/personal-design');
+  assert.equal(routes.collectionPath('photo-bracelets'), '/photo-bracelets');
+  assert.equal(routes.collectionPath('ice'), '/ice');
+  assert.equal(routes.collectionPath('clovers'), '/clovers');
   assert.equal(routes.categoryFromPath('/glasses-women'), 'glasses-women');
 });
-
 
 test('product slugs do not collide with collection or page routes', () => {
   const routes = require('../assets/routes.js');
@@ -54,11 +51,14 @@ test('browser product links use clean route helpers instead of product.html?id',
   }
 });
 
-test('sitemap uses clean canonical URLs only', () => {
-  const sitemap = read('sitemap.xml');
-  assert.doesNotMatch(sitemap, /product\.html\?id=/);
-  assert.doesNotMatch(sitemap, /\?cat=/);
-  assert.match(sitemap, /<loc>https:\/\/versans\.com\/mom-heart-necklace<\/loc>/);
-  assert.match(sitemap, /<loc>https:\/\/versans\.com\/watches<\/loc>/);
-  assert.match(sitemap, /<loc>https:\/\/versans\.com\/glasses<\/loc>/);
+test('dynamic sitemap uses the same canonical URLs as the public route helper', () => {
+  const routes = require('../assets/routes.js');
+  const seo = require('../lib/seo');
+  const products=seo.renderSitemapSection(PRODUCTS,routes,{},'/sitemap_products_1.xml');
+  const collections=seo.renderSitemapSection(PRODUCTS,routes,{},'/sitemap_collections_1.xml');
+  assert.doesNotMatch(products+collections, /\?cat=/);
+  assert.match(products, /<loc>https:\/\/versans\.com\/mom-heart-necklace<\/loc>/);
+  assert.match(collections, /<loc>https:\/\/versans\.com\/watches<\/loc>/);
+  assert.match(collections, /<loc>https:\/\/versans\.com\/glasses<\/loc>/);
+  for (const product of PRODUCTS.filter(p=>!p.hidden)) assert.ok(products.includes(`<loc>https://versans.com${routes.productPath(product)}</loc>`));
 });

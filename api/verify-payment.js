@@ -1,15 +1,7 @@
-/* פונקציית שרת (Vercel): מאמתת מול HYP שהתשלום שחזר לדף התודה אושר באמת */
 'use strict';
 
-const { verifyPayment } = require('./_hyp.js');
-
-module.exports = async function handler(req, res) {
-  try {
-    const query = req.query || {};
-    const result = await verifyPayment(query);
-    res.status(200).json(result);
-  } catch (err) {
-    console.error('verify-payment failed:', err);
-    res.status(err.status || 500).json({ ok: false, error: err.message });
-  }
+// Retired Vercel adapter. The supported checkout is handled by server.js.
+// Keep a fail-closed stub so ZIP overlays disable the old code as well.
+module.exports = async function handler(_req, res) {
+  res.status(410).json({ error: 'legacy_payment_endpoint_disabled' });
 };

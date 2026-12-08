@@ -2,7 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),crypto=require('node:crypto'),net=require('node:net');
 const {spawn}=require('node:child_process');const {createDatabase}=require('../lib/database.js');
 async function port(){return new Promise(r=>{let s=net.createServer();s.listen(0,'127.0.0.1',()=>{let p=s.address().port;s.close(()=>r(p));});});}
-async function fixture(){const dir=fs.mkdtempSync(path.join(os.tmpdir(),'versans-productapi-')),sqlitePath=path.join(dir,'test.sqlite'),db=createDatabase({sqlitePath,databaseUrl:''});await db.init();let id=await db.insertUser('Owner','camaraprodetect@gmail.com','hash',1700000000000),token=crypto.randomUUID();await require('./helpers/mfa-fixture').seedSession(db,id,crypto.createHash('sha256').update(token).digest('hex'),Date.now(),Date.now()+3600000);await db.close();return {dir,sqlitePath,token};}
+async function fixture(){const dir=fs.mkdtempSync(path.join(os.tmpdir(),'versans-productapi-')),sqlitePath=path.join(dir,'test.sqlite'),db=createDatabase({sqlitePath,databaseUrl:''});await db.init();let id=await db.insertUser('Owner','camaraprodetect@gmail.com',await require('../lib/password-work').hashPassword('Catalog-Test-Password-123'),1700000000000),token=crypto.randomUUID();await require('./helpers/mfa-fixture').seedSession(db,id,crypto.createHash('sha256').update(token).digest('hex'),Date.now(),Date.now()+3600000);await db.close();return {dir,sqlitePath,token};}
 test('catalog APIs integrate view/cart counters, sale controls and cloning; deny anonymous access',async()=>{
  const f=await fixture(),p=await port(),base=`http://127.0.0.1:${p}`;
  const child=spawn(process.execPath,['server.js'],{cwd:path.join(__dirname,'..'),env:{...process.env,VERSANS_OWNER_USER_ID:'1',VERSANS_OWNER_CREATED_AT:'1700000000000',PORT:String(p),HOST:'127.0.0.1',DATABASE_URL:'',VERSANS_DB_PATH:f.sqlitePath,NODE_ENV:'test'},stdio:['ignore','pipe','pipe']});
@@ -14,7 +14,10 @@ test('catalog APIs integrate view/cart counters, sale controls and cloning; deny
   let denied=await fetchJson('/api/admin/catalog/'+slug+'/controls','POST',{publishAt:null},false);assert.equal(denied.status,403);
   let event=await fetchJson('/api/catalog/activity','POST',{slug,kind:'view'},false);assert.equal(event.status,200,JSON.stringify(event.body));
   let stats=await fetchJson('/api/admin/catalog/insights');assert.equal(stats.status,200,JSON.stringify(stats.body));assert(stats.body.insights[slug].views>=1);
-  let controls=await fetchJson('/api/admin/catalog/'+slug+'/controls','POST',{publishAt:Date.now()+7200000,unitCost:20,sale:null});assert.equal(controls.status,200,JSON.stringify(controls.body));
+  const changes={publishAt:Date.now()+7200000,unitCost:20,sale:null};
+  let controls=await fetchJson('/api/admin/catalog/'+slug+'/controls','POST',changes);assert.equal(controls.status,428);
+  const verified=await fetchJson('/api/admin/employees/reauth','POST',{password:'Catalog-Test-Password-123'});assert.equal(verified.status,200,JSON.stringify(verified.body));
+  controls=await fetchJson('/api/admin/catalog/'+slug+'/controls','POST',changes);assert.equal(controls.status,200,JSON.stringify(controls.body));
   let publicCatalog=await fetch(base+'/api/catalog/overrides.js');let script=await publicCatalog.text();assert(script.includes('"'+slug+'":null'),'future product must be hidden in storefront overrides');
   const clone=await fetchJson('/api/admin/catalog/'+slug+'/duplicate','POST',{});assert.equal(clone.status,201,JSON.stringify(clone.body));
   let list=await fetchJson('/api/admin/catalog');assert(list.body.products.some(x=>x.slug===clone.body.slug&&x.hidden));

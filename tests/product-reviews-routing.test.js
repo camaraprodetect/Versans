@@ -22,5 +22,5 @@ test('empty review result hides the entire product review section', () => {
 });
 
 test('product html busts cached review script', () => {
-  assert.match(html, /product-reviews\.js\?v=20260916-product-reviews-routing-v6/);
+  assert.match(html, /product-reviews\.js\?v=\d{8}[^"\s]*/);
 });

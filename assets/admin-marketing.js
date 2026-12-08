@@ -38,7 +38,7 @@
     wrap.appendChild(input);return wrap;
   }
   function info(item,section){
-    if(section==='coupons')return (item.type==='fixed'?money(item.value):item.value+'%')+' · שימושים '+(item.used||0)+(item.maxUses?'/'+item.maxUses:'')+(item.allowedEmails&&item.allowedEmails.length?' · מוגבל ללקוחות':'');
+    if(section==='coupons')return (item.type==='fixed'?money(item.value):item.value+'%')+' · שימושים '+(item.used||0)+(item.maxUses?'/'+item.maxUses:'')+(item.reserved?' · שמורים להזמנות '+item.reserved:'')+(item.allowedEmails&&item.allowedEmails.length?' · מוגבל ללקוחות':'');
     if(section==='bundles')return (item.kind==='buy2get1'?'2+1':item.quantity+' יחידות ב-'+money(item.price))+' · '+({hats:'כובעים',glasses:'משקפיים',jewelry:'תכשיטים'}[item.category]||item.category);
     if(section==='popups')return (item.mediaType==='video'?'סרטון':'תמונה')+' · '+({delay:'אחרי השהיה',scroll:'בגלילה',exit:'כוונת יציאה'}[item.trigger]||'');
     if(section==='banners')return (item.location==='hero'?'Hero ראשי':'באנר עמוד הבית')+' · '+(item.mediaType==='video'?'סרטון':'תמונה');
