@@ -167,10 +167,12 @@
   function applyAdminCategoryOrder(list, category, rules) {
     rules = rules || {};
     var keys = Array.isArray(rules[category]) ? rules[category] : null;
-    if (!keys || !keys.length) return list;
+    if (!keys || !keys.length) return groupStyleTwins(list);
     var original = list.slice();
-    var selected = keys.map(function(slug){return original.find(function(p){return p.slug===slug})}).filter(Boolean);
-    return selected.concat(original.filter(function(p){return !keys.includes(p.slug)}));
+    var uniqueKeys = Array.from(new Set(keys));
+    var selected = uniqueKeys.map(function(slug){return original.find(function(p){return p.slug===slug})}).filter(Boolean);
+    // The first requested member sets the position of the whole family.
+    return groupStyleTwins(selected.concat(original.filter(function(p){return !uniqueKeys.includes(p.slug)})));
   }
 
   function orderGreetingCatalogProducts(list) {
@@ -238,6 +240,17 @@
     // Legacy IDs predate consistent color suffixes. Explicitly map the
     // known exceptions, checking identity rather than recycled product slugs.
     if (/^tennis-chain-(?:3mm-01|gold-18)$/.test(id)) return 'classic-tennis-necklace';
+    // Display adjacency only: the standalone rose-gold page retains its own sizes and selector.
+    if (/^classic-tennis-bracelet-(?:237|gold-358|rose-gold-359)$/.test(id)) return 'classic-tennis-bracelet';
+    if (/^fashion-h-bracelet-/.test(id)) return 'fashion-h-bracelet';
+    if (/^watch-royal-day-(?:(?:black|silver|gold)-)?01$/.test(id)) return 'watch-royal-day';
+    // Eyewear and hats have multi-token colour names. Use their exact model
+    // title, not a partial SKU suffix (which would split gradient finishes).
+    if (type==='glasses'||type==='hats') {
+      var model=typeof p.title==='string'?p.title:(p.title&&(p.title.he||p.title.en))||'';
+      var parts=String(model).trim().split(/\s+[-–—]\s+/);
+      if(parts.length>1&&parts[0])return type+':model:'+parts[0].toLowerCase().replace(/\s+/g,' ');
+    }
     if (/^flora-(?:cuban|gold|rose-gold)-chain-01$/.test(id)) return 'miami-necklace';
     if (/^ice-new-york-(?:gold-)?cz-necklace-\d+$/.test(id)) return 'ice-new-york-necklace';
     if (/^ice-new-york-cz-bracelet-(?:silver|gold)(?:-8mm|-14mm)?-\d+$/.test(id)) {

@@ -35,11 +35,11 @@ test('three collections keep twins contiguous even when manual order splits ever
     assert.deepEqual(slugs(order.orderStyleCollection(result,key,{[key]:slugs(result)},routes.productType,PRODUCTS)),slugs(result));
   }
 });
-test('group uses earliest requested position and does not change the ordinary categories',()=>{
+test('group uses earliest requested position in style and ordinary categories',()=>{
   const a=get(352),b=get(353),c=get(354),d=get(355),other=get(237);
   const list=[a,c,other,b,d];const rules={ice:slugs(list),bracelets:slugs(list)};
   assert.deepEqual(slugs(arrange(list,rules)),slugs([a,b,c,d,other]));
-  assert.deepEqual(slugs(order.orderCategory(list,'bracelets',rules)),slugs(list));
+  assert.deepEqual(slugs(order.orderCategory(list,'bracelets',rules)),slugs([a,b,c,d,other]));
 });
 test('admin moves keep each pair together, including when moving a singleton into a pair',()=>{
   const a=get(352),b=get(353),c=get(354),d=get(355),other=get(237);

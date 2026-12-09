@@ -7633,7 +7633,7 @@ async function adminApi(req, res, pathname, parsed) {
     json(res,200,{ok:true,...result,sheetSync});return true;
   }
   if (pathname === '/api/admin/catalog' && req.method === 'GET') {
-    json(res, 200, { ok: true, products: catalogManager.list(), categoryOrders:catalogManager.categoryOrders(), categoryHidden:catalogManager.hiddenCategories(), categoryHiddenFlags:catalogManager.categoryHiddenFlags(), pendingSheetIds: catalogManager.pendingSlugs(), sheetConfigured: false });
+    json(res, 200, { ok: true, products: catalogManager.list(), categoryOrders:catalogManager.categoryOrders(true), categoryHidden:catalogManager.hiddenCategories(), categoryHiddenFlags:catalogManager.categoryHiddenFlags(), pendingSheetIds: catalogManager.pendingSlugs(), sheetConfigured: false });
     return true;
   }
   if(pathname==='/api/admin/catalog/insights' && req.method==='GET'){
