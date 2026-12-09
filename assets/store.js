@@ -2671,8 +2671,8 @@ function orderTotal() {
     foot.innerHTML =
       pricingCardHtml(summary, false) +
       '<p class="cart-split-note">' + esc(state.lang === 'he'
-        ? 'בהזמנה הכוללת מספר פריטים, המוצרים עשויים להגיע בנפרד כדי לא לעכב את האספקה. ללא עלות נוספת.'
-        : 'Orders containing multiple items may arrive separately so delivery is not delayed. There is no additional charge.') + '</p>' +
+        ? 'כל המוצרים בהזמנה משויכים למספר הזמנה אחד.'
+        : 'All items in your order share one order number.') + '</p>' +
       '<button class="btn btn--primary btn--block cart-checkout-cta" id="goCheckout">' + esc(t('cart.checkout')) + '</button>';
   }
 

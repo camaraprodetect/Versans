@@ -37,7 +37,7 @@ test('live checkout creates real zero order, consumes coupon and verifies only o
  r=await req('/api/auth/me',undefined,'broken=%E0%A4%A; versans_session=invalid');assert.equal(r.status,200,await r.clone().text());assert.equal((await r.json()).user,null);
  r=await checkout('FREE100',{items:[]});assert.equal(r.status,400,await r.text());
  r=await checkout('FREE100',{customer:{...customer,zip:''}});assert.equal(r.status,400,await r.text());
- r=await checkout('FREE100',{customer:{...customer,shippingMethod:'home'}});assert.equal(r.status,200,await r.clone().text());const data=await r.json();assert.equal(data.total,0);assert.equal(data.noPaymentRequired,true);assert.match(data.order,/^VS-[0-9]+$/);assert.equal(data.url,'/thank-you?Order='+data.order+'&versans_free=1');
+ r=await checkout('FREE100',{customer:{...customer,shippingMethod:'home'}});assert.equal(r.status,200,await r.clone().text());const data=await r.json();assert.equal(data.total,0);assert.equal(data.noPaymentRequired,true);assert.match(data.order,/^VS-[1-9][0-9]{5}$/);assert.equal(data.url,'/thank-you?Order='+data.order+'&versans_free=1');
  const cookie=r.headers.getSetCookie().map(x=>x.split(';')[0]).join('; ');assert.match(cookie,/versans_guest=/);assert.doesNotMatch(cookie,/versans_visitor=/);
  const verify=data.url.replace('/thank-you','/api/verify-payment');r=await req(verify,undefined,cookie);assert.equal(r.status,200,await r.clone().text());assert.equal((await r.json()).ok,true);
  assert.equal((await req(verify)).status,404);

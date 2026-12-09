@@ -130,7 +130,7 @@ test('admin sales API counts paid orders only', async () => {
   }
 });
 
-test('tracking is attached per product and every product gets its own VerSans order number', async () => {
+test('tracking is attached per product internally but the order number is shared', async () => {
   const fixture = await makeAdminFixture();
   let running;
   try {
@@ -156,7 +156,7 @@ test('tracking is attached per product and every product gets its own VerSans or
     assert.equal(response.status, 200, running.getStderr());
     let data = await response.json();
     assert.deepEqual(data.items.map((item) => item.itemOrderRef), [
-      'VS-THREE-PRODUCTS-P01', 'VS-THREE-PRODUCTS-P02', 'VS-THREE-PRODUCTS-P03'
+      'VS-THREE-PRODUCTS', 'VS-THREE-PRODUCTS', 'VS-THREE-PRODUCTS'
     ]);
     assert.ok(data.items.every((item) => item.shipment === null));
 
@@ -211,7 +211,7 @@ test('tracking is attached per product and every product gets its own VerSans or
     assert.equal(data.itemSpecific, true);
     assert.equal(data.shipments.length, 1);
     assert.equal(data.shipments[0].productName, 'צמיד');
-    assert.equal(data.shipments[0].itemOrderRef, 'VS-THREE-PRODUCTS-P02');
+    assert.equal(data.shipments[0].itemOrderRef, 'VS-THREE-PRODUCTS');
     assert.equal(Object.prototype.hasOwnProperty.call(data.shipments[0], 'trackingNumber'), false, 'customer tracking API must not expose external tracking IDs');
 
     response = await fetch(running.baseUrl + '/api/tracking', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({order:'VS-THREE-PRODUCTS',phone:'0500000001'})});

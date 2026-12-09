@@ -46,6 +46,7 @@ const { normalizeAdminRange, normalizeStoredOrderItems, aggregatePaidOrders } = 
 const { classifyTrafficSource, visitorSource, buildAudienceSummary } = require('./lib/visitor-analytics.js');
 const { absoluteUrl, isEmailConfigured, orderConfirmationEmail, passwordResetEmail, productAnnouncementEmail, sendEmail, termsUpdateEmail, welcomeEmail } = require('./lib/email.js');
 const { buildPaidOrderPayload } = require('./lib/google-orders.js');
+const emailReceipt = require('./lib/email-receipt');
 const siteOrderDetails=require('./lib/site-order-details.js');
 const { orderItemRef, parseOrderItemRef } = require('./lib/order-item-refs.js');
 const {
@@ -845,7 +846,27 @@ async function sendOrderConfirmationForOrder(order) {
   const payload = buildPaidOrderPayload(order);
   const to = normalizeEmail(payload.customerEmail || (payload.customer && payload.customer.email));
   if (!validEmail(to)) return false;
-  const message = orderConfirmationEmail(payload);
+  // Receipt mapping is committed before this email is sent. A stable private
+  // link works even while HYP generates the PDF, without delaying confirmation.
+  let receiptUrl = '';
+  try {
+    if (order.status === 'paid' && Number(order.amount_agorot) > 0) {
+      const receipt = await database.getEmailOrderReceipt(payload.orderRef);
+      if (receipt && normalizeEmail(receipt.customer_email) === to) {
+        const receiptPath = emailReceipt.receiptEmailPath(receipt);
+        if (receiptPath) receiptUrl = absoluteUrl(receiptPath);
+      }
+    }
+  } catch (_) { console.error('Order receipt email link unavailable'); }
+  const storedCustomer = parseStoredCustomer(order);
+  const message = orderConfirmationEmail({
+    ...payload,
+    customer: {...payload.customer, shippingMethod: storedCustomer.shippingMethod},
+    pricing: siteOrderDetails.orderEmailPricing(order),
+    couponCode: order.coupon_code || '',
+    couponDiscount: Math.max(0, Number(order.coupon_discount_agorot) || 0) / 100,
+    receiptUrl
+  });
   return sendEmail({
     to,
     subject: message.subject,
@@ -940,6 +961,38 @@ async function syncMarketingCatalog() {
     const failures = await database.marketingDeliveryFailures(announcement.product_slug);
     if (failures === 0) await database.completeMarketingAnnouncement(announcement.product_slug, Date.now());
   }
+}
+
+// The original order email is the access credential for this receipt only.
+// No account session, visitor ID, payment credentials or analytics are used.
+async function emailReceiptPage(req, res, pathname, parsed) {
+  if (pathname !== '/email/receipt') return false;
+  res.setHeader('Cache-Control','private, no-store');
+  res.setHeader('Referrer-Policy','no-referrer');
+  res.setHeader('X-Robots-Tag','noindex, nofollow');
+  browserSecurity.documentHeaders(res,undefined,'private');
+  const page = (status, title, message, retry=false) => {
+    const body = `<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>הקבלה שלכם | VerSans</title></head><body style="margin:0;background:#f4f2ef;color:#142333;font-family:Arial,sans-serif"><main style="max-width:540px;margin:10vh auto;padding:20px"><section style="background:white;border:1px solid #e5dfd8;border-radius:16px;padding:32px;text-align:center"><p style="letter-spacing:3px;font-weight:700">VERSANS</p><h1>${title}</h1><p style="line-height:1.8">${message}</p>${retry ? '<a href="" style="display:inline-block;padding:12px 22px;background:#142333;color:white;border-radius:8px;text-decoration:none">בדיקה חוזרת</a>' : ''}<p><a href="/my-orders">ההזמנות שלי</a></p></section></main></body></html>`;
+    res.writeHead(status,{'Content-Type':'text/html; charset=utf-8','Content-Length':Buffer.byteLength(body)});
+    res.end(body);
+  };
+  if(req.method !== 'GET') { json(res,405,{ok:false,error:'method_not_allowed'},{Allow:'GET'}); return true; }
+  if(await rateLimited(req,'email-receipt',40,60000)) {page(429,'נסו שוב בעוד רגע','ניתן לצפות בקבלה גם דרך ההזמנות שלי.',true);return true;}
+  const refs=parsed.searchParams.getAll('order'), tokens=parsed.searchParams.getAll('token');
+  const receipt=refs.length===1 && tokens.length===1 && emailReceipt.REF.test(refs[0]) && emailReceipt.TOKEN.test(tokens[0])
+    ? await database.getEmailOrderReceipt(refs[0]) : null;
+  if(!receipt || !emailReceipt.validReceiptEmailToken(receipt,tokens[0])) {
+    page(404,'הקבלה אינה זמינה','הקישור אינו תקין או שפג תוקפו. ניתן לגשת לקבלה דרך ההזמנות שלי.');return true;
+  }
+  if(await requestRateLimit.limited('order:email-receipt',String(receipt.order_id),12,60000) || await requestRateLimit.limited('order:email-receipt-global','store',120,60000)) {
+    page(429,'נסו שוב בעוד רגע','ניתן לצפות בקבלה גם דרך ההזמנות שלי.',true);return true;
+  }
+  try {
+    const url=await receiptDownloadUrl(receipt.hyp_transaction_id,receipt.hyp_terminal);
+    if(await receiptDocumentReady(url)) { redirect(res,url,302);return true; }
+  } catch (_) { /* Do not log a signed URL or provider credentials. */ }
+  page(200,'הקבלה בהכנה','הקבלה עדיין בהכנה או אינה זמינה כרגע. נסו שוב בעוד מספר שניות; אין צורך לבצע תשלום נוסף.',true);
+  return true;
 }
 
 async function marketingUnsubscribePage(req, res, pathname, parsed) {
@@ -4223,7 +4276,7 @@ async function notifyShipmentStatus(shipment, order) {
   const staleBefore = now - 15 * 60 * 1000;
   const customer = parseStoredCustomer(order);
   const linkedItem = items[0] || null;
-  const customerOrderRef = linkedItem ? orderItemRef(order.order_ref, linkedItem.item_index) : order.order_ref;
+  const customerOrderRef = order.order_ref;
   const customerProductName = linkedItem && linkedItem.product_name ? String(linkedItem.product_name) : 'החבילה';
   const trackingUrl = `https://versans.com/track?order=${encodeURIComponent(customerOrderRef)}`;
 
@@ -4879,7 +4932,7 @@ async function publicTrackingApi(req, res, pathname, parsed) {
   const state = customerItemTrackingState(customerItems);
   json(res, 200, {
     ok: true,
-    orderRef: itemFilter === null ? order.order_ref : orderItemRef(order.order_ref, itemFilter),
+    orderRef: order.order_ref,
     parentOrderRef: order.order_ref,
     itemSpecific: itemFilter !== null,
     status: state.key,
@@ -9503,6 +9556,7 @@ const server = http.createServer({headersTimeout:15000,requestTimeout:150000,con
       res.end(req.method === 'HEAD' ? undefined : 'Not found');
       return;
     }
+    if (await emailReceiptPage(req,res,pathname,parsed)) return;
     if (await creatorRoutes(req,res,pathname,parsed.searchParams)) return;
     // A deployment may have multiple Node workers behind the same Render
     // service. Check PostgreSQL before serving any public catalog document
