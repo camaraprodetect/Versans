@@ -178,6 +178,9 @@ function priceOrder(items, lang, coupon = null, bundleRules = null, shippingMeth
       nameParts.push((lang === 'he' ? 'אריזה: ' : 'Packaging: ') + (localText(packaging.label, lang) || packaging.id));
     }
 
+    // Keep private personalization text and file identifiers off fiscal documents.
+    const receiptNameParts = nameParts.slice();
+
     if (needsCustomName) {
       const maxLength = Math.max(1, Number(product.customName.maxLength) || 20);
       let customName = clean(item.customName, maxLength).replace(/[|~\[\]]/g, ' ').trim();
@@ -196,6 +199,7 @@ function priceOrder(items, lang, coupon = null, bundleRules = null, shippingMeth
       }
       const customLabel = localText(product.customName.cartLabel, lang) || (lang === 'he' ? 'שם' : 'Name');
       nameParts.push(customLabel + ': ' + customName);
+      receiptNameParts.push(lang === 'he' ? 'התאמה אישית' : 'Personalized');
     }
 
     if (needsCustomPhoto) {
@@ -215,6 +219,7 @@ function priceOrder(items, lang, coupon = null, bundleRules = null, shippingMeth
       }
       const photoLabel = localText(product.customPhoto.cartLabel, lang) || (lang === 'he' ? 'תמונה אישית' : 'Custom photo');
       nameParts.push(photoLabel + ': ' + (fileName || assetId));
+      receiptNameParts.push(lang === 'he' ? 'תמונה אישית' : 'Custom photo');
     }
 
     if (/^product-[1-9]$/.test(String(product.slug || '')) && item.greeting && typeof item.greeting === 'object') {
@@ -240,6 +245,7 @@ function priceOrder(items, lang, coupon = null, bundleRules = null, shippingMeth
         const greetingUpgrade = greetingTemplate !== 'template-1' || hasCustomBackground;
         const greetingPrice = 20 + (greetingUpgrade ? 15 : 0);
         unitPrice += greetingPrice;
+        receiptNameParts.push(lang === 'he' ? 'ברכה אישית' : 'Custom greeting');
         nameParts.push((lang === 'he' ? 'ברכה אישית (+' + greetingPrice + ' ₪)' : 'Custom greeting (+₪' + greetingPrice + ')') + ': ' + greetingParts.join(' / '));
       }
     }
@@ -259,6 +265,7 @@ function priceOrder(items, lang, coupon = null, bundleRules = null, shippingMeth
     lines.push({
       id: product.id,
       name: nameParts.join(' - '),
+      receiptName: receiptNameParts.join(' - '),
       price: unitPrice,
       qty: qty,
       total: Number((unitPrice * qty).toFixed(2)),
@@ -302,21 +309,60 @@ function priceOrder(items, lang, coupon = null, bundleRules = null, shippingMeth
     shippingMethod: delivery.method,
     jewelryCount: delivery.jewelryCount,
     total: priced.total,
-    totalSavings: priced.totalSavings
+    totalSavings: priced.totalSavings,
+    effectiveUnitPrices: priced.effectiveUnitPrices
   };
 }
 
 
-/* בונה את רשימת הפריטים לחשבונית של HYP */
-function invoiceRows(order) {
-  const rows = order.lines.map((l, i) => `[${i}~${l.name.replace(/[~\[\]]/g, ' ')}~${l.qty}~${l.price}]`);
-  (order.discountRows || []).forEach((discountRow) => {
-    if (!discountRow || !(Number(discountRow.amount) > 0)) return;
-    rows.push(`[${rows.length}~${String(discountRow.label || 'Discount').replace(/[~\[\]]/g, ' ')}~1~-${Number(discountRow.amount).toFixed(2)}]`);
-  });
-  if (order.couponDiscount) rows.push(`[${rows.length}~Coupon ${String(order.couponCode || '').replace(/[~\[\]]/g, ' ')}~1~-${order.couponDiscount}]`);
-  if (order.shipping) rows.push(`[${rows.length}~Shipping~1~${order.shipping}]`);
-  return rows.join(';');
+/* HYP Pritim: adjacent [code~description~quantity~price] records, no separators.
+   Use the frozen server quote; never use browser-supplied prices or descriptions.
+   Preserve promotion allocations from pricing.js and allocate coupon cents across
+   the remaining units. Avoid undocumented negative-price discount rows. */
+function invoiceRows(order, lang) {
+  const invalid = () => Object.assign(new Error('invalid_receipt_total'), { status: 500 });
+  const cents = value => {
+    const result = strictAmountAgorot(value);
+    if (result === null) throw invalid();
+    return result;
+  };
+  const money = value => (value / 100).toFixed(2);
+  const description = value => String(value || (lang === 'en' ? 'Product' : 'מוצר'))
+    .replace(/[~\[\]\x00-\x1f\x7f]/g, ' ').replace(/\s+/g, ' ').trim() || (lang === 'en' ? 'Product' : 'מוצר');
+  const rows = [];
+  const effective = order.effectiveUnitPrices;
+  if (!Array.isArray(order.lines) || !order.lines.length || !Array.isArray(effective)) throw invalid();
+  const units = effective.map(cents);
+  const base = units.reduce((sum, amount) => sum + amount, 0);
+  const coupon = cents(order.couponDiscount);
+  const shipping = cents(order.shipping);
+  const total = cents(order.total);
+  if (coupon > base || base - coupon + shipping !== total ||
+      base !== cents(order.subtotal) - cents(order.discount)) throw invalid();
+  let offset = 0, cumulative = 0, allocated = 0, sum = 0;
+  const add = (label, qty, price) => {
+    rows.push(`[0~${description(label)}~${qty}~${money(price)}]`);
+    sum += qty * price;
+  };
+  for (const line of order.lines) {
+    if (!Number.isSafeInteger(line.qty) || line.qty < 1 || line.qty > 20) throw invalid();
+    const groups = new Map();
+    for (let i = 0; i < line.qty; i++) {
+      if (offset >= units.length) throw invalid();
+      const unit = units[offset++];
+      cumulative += unit;
+      // Cumulative integer division assigns every coupon agora exactly once.
+      const next = base ? Number(BigInt(cumulative) * BigInt(coupon) / BigInt(base)) : 0;
+      const net = unit - (next - allocated);
+      allocated = next;
+      if (net < 0) throw invalid();
+      groups.set(net, (groups.get(net) || 0) + 1);
+    }
+    for (const [price, qty] of groups) add(line.receiptName || line.name, qty, price);
+  }
+  if (shipping) add(lang === 'en' ? 'Home delivery' : 'משלוח עד הבית', 1, shipping);
+  if (offset !== units.length || allocated !== coupon || sum !== total) throw invalid();
+  return rows.join('');
 }
 
 /* יוצר קישור לדף התשלום המאובטח */
@@ -362,10 +408,20 @@ async function createPaymentUrl(body, options = {}) {
     UTF8out: 'True'
   };
 
-  if (hyp.sendInvoice) {
-    params.SendHesh = 'True';
-    params.heshDesc = invoiceRows(order);
+  // Automatic document generation is already enabled on the HYP terminal.
+  // SendHesh controls email delivery, not whether itemization is included.
+  params.Pritim = 'True';
+  params.heshDesc = invoiceRows(order, lang);
+  params['EZ.lang'] = lang;
+  const savings = strictAmountAgorot(order.totalSavings);
+  if (savings > 0) {
+    const promotion = Number(order.discount).toFixed(2);
+    const coupon = Number(order.couponDiscount).toFixed(2);
+    params['EZ.comment'] = lang === 'he'
+      ? `מחירי הפריטים לאחר הנחות. הנחת מבצעים: ${promotion} ₪; הנחת קופון: ${coupon} ₪.`
+      : `Item prices after discounts. Promotions: ILS ${promotion}; coupon discount: ILS ${coupon}.`;
   }
+  if (hyp.sendInvoice) params.SendHesh = 'True';
 
   const signUrl = HYP_ENDPOINT + '?' + new URLSearchParams(params).toString();
   const response = await fetch(signUrl, { method: 'GET', signal: AbortSignal.timeout(20000) });
@@ -451,4 +507,37 @@ async function receiptDownloadUrl(transactionId, terminal) {
   return endpoint + '?' + signed.toString();
 }
 
-module.exports = { createPaymentUrl, verifyPayment, priceOrder, receiptDownloadUrl };
+// Signing alone does not mean EasyCount has finished generating the document.
+// Probe the existing document (never create one) and confirm PDF bytes, not a
+// 200 HTML error page. Do not follow arbitrary redirect destinations.
+async function receiptDocumentReady(signedUrl) {
+  const signal = AbortSignal.timeout(8000);
+  let url = new URL(signedUrl);
+  for (let hop = 0; hop <= 4; hop++) {
+    const trusted = ['hyp.co.il','ezcount.co.il','yaad.net'].some(domain =>
+      url.hostname === domain || url.hostname.endsWith('.' + domain));
+    if (!trusted || url.protocol !== 'https:' || url.username || url.password || url.port) return false;
+    const response = await fetch(url.href, { method:'GET', redirect:'manual', signal, headers:{ Range:'bytes=0-4', Accept:'application/pdf, */*;q=0.1' } });
+    if ([301,302,303,307,308].includes(response.status)) {
+      const next = response.headers.get('location');
+      if (response.body) await response.body.cancel();
+      if (!next || hop === 4) return false;
+      url = new URL(next, url);
+      continue;
+    }
+    if (!response.ok || !response.body) { if (response.body) await response.body.cancel(); return false; }
+    const reader = response.body.getReader();
+    const prefix = [];
+    try {
+      while (prefix.length < 5) {
+        const {done,value} = await reader.read();
+        if (done) break;
+        for (let i=0; i<value.length && prefix.length<5; i++) prefix.push(value[i]);
+      }
+      return Buffer.from(prefix).toString('ascii') === '%PDF-';
+    } finally { await reader.cancel().catch(() => {}); }
+  }
+  return false;
+}
+
+module.exports = { createPaymentUrl, verifyPayment, priceOrder, receiptDownloadUrl, receiptDocumentReady };

@@ -25,7 +25,7 @@ const { createFinanceLedger } = require('./lib/finance-ledger.js');
 const employeePolicy = require('./lib/employee-access.js');
 const liveProductLinks = require('./lib/live-product-links.js');
 const orderAnomalies = require('./lib/admin-order-anomalies.js');
-const { createPaymentUrl, verifyPayment, priceOrder, receiptDownloadUrl } = require('./api/_hyp.js');
+const { createPaymentUrl, verifyPayment, priceOrder, receiptDownloadUrl, receiptDocumentReady } = require('./api/_hyp.js');
 const { assessVerifiedPayment, hasUniquePaymentReturnFields } = require('./lib/payment-verification.js');
 const { checkoutMode, requestedDemo, hasDemoReturn } = require('./lib/checkout-mode.js');
 const { PRODUCTS, CATEGORIES } = require('./assets/products.js');
@@ -8708,13 +8708,18 @@ async function authApi(req, res, pathname, parsed) {
     const receipt=refs.length===1 && /^[A-Za-z0-9-]{1,100}$/.test(refs[0])
       ? await database.getOwnedOrderReceipt(refs[0],user?Number(user.id):null,accessHash):null;
     if(!receipt){json(res,404,{ok:false,error:'receipt_not_found',message:'הקבלה אינה זמינה או שאינה שייכת לחשבון שלכם.'});return true;}
-    if(await rateLimited(req,'order-receipt',30,5*60000)){json(res,429,{ok:false,error:'too_many_attempts',message:'נסו שוב בעוד מספר דקות.'});return true;}
+    const checking=parsed.searchParams.get('check')==='1';
+    if(checking ? (await rateLimited(req,'order-receipt-check',40,60000) || await requestRateLimit.limited('order:receipt-check',String(refs[0]),12,60000)) : await rateLimited(req,'order-receipt',30,5*60000)){
+      json(res,429,{ok:false,error:'too_many_attempts',message:'נסו שוב בעוד מספר דקות.'});return true;
+    }
     try {
       const url=await receiptDownloadUrl(receipt.hyp_transaction_id,receipt.hyp_terminal);
-      redirect(res,url,302);
+      if(checking){json(res,200,{ok:true,ready:await receiptDocumentReady(url)});}
+      else redirect(res,url,302);
     }catch(_){
       // Provider problems do not affect the payment/order state. Never log a signed URL or secrets.
-      json(res,503,{ok:false,error:'receipt_unavailable',message:'הקבלה עדיין לא זמינה. נסו שוב דרך ההזמנות שלי בעוד מספר דקות.'});
+      if(checking) json(res,200,{ok:true,ready:false});
+      else json(res,503,{ok:false,error:'receipt_unavailable',message:'הקבלה עדיין לא זמינה. נסו שוב דרך ההזמנות שלי בעוד מספר דקות.'});
     }
     return true;
   }

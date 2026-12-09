@@ -93,12 +93,60 @@
       '<h1>' + (ok ? t('ty.ok.t') : t('ty.fail.t')) + '</h1>' +
       '<p>' + (ok ? t('ty.ok.d') : t('ty.fail.d')) + '</p>' +
       (ok && orderId ? itemOrdersHtml(orderId) : '') +
-      (ok && receiptAvailable && orderId ? '<p class="result__cta"><a class="btn btn--ghost" target="_blank" rel="noopener noreferrer" href="/api/account/order-receipt?order=' + encodeURIComponent(orderId) + '">צפייה / הורדת קבלה</a></p><p>הקבלה זמינה גם באזור ההזמנות שלי.</p>' : '') +
+      (ok && receiptAvailable && orderId ? '<div id="receiptStatus" class="result__cta" aria-live="polite"></div><p>הקבלה תהיה זמינה גם באזור ההזמנות שלי.</p>' : '') +
       '<p class="result__cta"><a class="btn btn--primary" href="/shop#shop">'  + t('ty.home') + '</a></p>';
     document.getElementById('result').innerHTML = html;
+    if (ok && receiptAvailable && orderId) waitForReceipt(orderId);
     if (ok) {
       try { localStorage.removeItem('kw_cart'); localStorage.removeItem('kw_pending'); } catch (e) {}
     }
+  }
+
+  function waitForReceipt(orderId) {
+    var root = document.getElementById('receiptStatus');
+    if (!root) return;
+    var url = '/api/account/order-receipt?order=' + encodeURIComponent(orderId);
+    var deadline = Date.now() + 35000;
+    var attempts = 0, timer = null, controller = null, stopped = false;
+    function stop() {
+      stopped = true;
+      if (timer !== null) clearTimeout(timer);
+      if (controller) controller.abort();
+      window.removeEventListener('pagehide', pageHide);
+    }
+    function showLink(ready) {
+      stop();
+      root.innerHTML = '<a class="btn btn--ghost" target="_blank" rel="noopener noreferrer" href="' + url + '">צפייה / הורדת קבלה</a>' +
+        (ready ? '' : '<p>הקבלה עשויה עדיין להיות בהכנה. אם אינה זמינה, ניתן לפתוח אותה בהמשך באזור ההזמנות שלי.</p>');
+    }
+    root.innerHTML = '<div class="spinner" aria-hidden="true"></div><p>הקבלה בהכנה...</p>';
+    function pageHide(event) { if (event && event.persisted) showLink(false); else stop(); }
+    window.addEventListener('pagehide', pageHide, { once:true });
+    function check() {
+      if (stopped) return;
+      if (attempts >= 10 || Date.now() >= deadline) { showLink(false); return; }
+      attempts++;
+      controller = new AbortController();
+      var timeout = setTimeout(function () { controller.abort(); }, Math.max(1, Math.min(19000, deadline-Date.now())));
+      fetch(url + '&check=1', { credentials:'same-origin', cache:'no-store', headers:{Accept:'application/json'}, signal:controller.signal })
+        .then(function (response) {
+          if (stopped) return null;
+          if (response.status === 404 || response.status === 429) { showLink(false); return null; }
+          if (!response.ok) return null;
+          return response.json();
+        })
+        .then(function (data) { if (!stopped && data && data.ok === true && data.ready === true) showLink(true); })
+        .catch(function () { /* Temporary provider/network delay: retry. */ })
+        .finally(function () {
+          clearTimeout(timeout);
+          controller = null;
+          if (!stopped) {
+            if (Date.now() >= deadline || attempts >= 10) showLink(false);
+            else timer = setTimeout(check, Math.min(3000, deadline-Date.now()));
+          }
+        });
+    }
+    check();
   }
 
   function showVerificationUnavailable() {
