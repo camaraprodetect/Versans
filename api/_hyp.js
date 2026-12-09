@@ -365,6 +365,66 @@ function invoiceRows(order, lang) {
   return rows.join('');
 }
 
+// HYP/EZcount can render the shekel glyph in comments as a question mark.
+// Use words for currency and report only discounts actually applied by pricing.
+function invoiceDiscountComment(order, lang) {
+  const he = lang === 'he';
+  const promotion = strictAmountAgorot(order.discount) || 0;
+  const coupon = strictAmountAgorot(order.couponDiscount) || 0;
+  if (!promotion && !coupon) return '';
+  const money = cents => he ? `${(cents / 100).toFixed(2)} שקלים` : `ILS ${(cents / 100).toFixed(2)}`;
+  const label = value => clean(String(value || '').replace(/₪/g, he ? 'שקלים' : 'ILS')
+    .replace(/[\x00-\x1f\x7f|;<>]/g, ' '), 100);
+  const grouped = new Map();
+  let described = 0;
+  for (const row of Array.isArray(order.discountRows) ? order.discountRows : []) {
+    if (!row) continue;
+    const amount = strictAmountAgorot(row.amount) || 0;
+    if (!amount) continue;
+    let name = label(row.label);
+    if (row.type === 'buy-2-get-1') {
+      const offer = he ? 'מבצע 2+1' : 'Buy 2 Get 1 (2+1)';
+      name = !name || name === 'מבצע 2+1' || name === offer ? offer : `${offer} (${name})`;
+    }
+    if (!name) name = he ? 'הנחת מבצע' : 'Promotion discount';
+    const previous = grouped.get(name) || { amount: 0, count: 0 };
+    previous.amount += amount;
+    previous.count++;
+    grouped.set(name, previous);
+    described += amount;
+  }
+  // A legacy or incomplete quote can still show the authoritative totals.
+  // Never print a contradictory breakdown if its rows do not reconcile.
+  // Keep this a plain-text block: the provider owns the PDF layout.
+  const parts = [he ? 'פירוט מבצעים והנחות:' : 'Promotions and discounts:',
+    (he ? 'מחיר המוצרים לפני הנחות: ' : 'Products before discounts: ') + money(strictAmountAgorot(order.subtotal))];
+  if (promotion) {
+    if (described <= promotion) {
+      for (const [name, entry] of grouped) {
+        const count = entry.count > 1 ? (he ? ` (${entry.count} מימושים)` : ` (${entry.count} applications)`) : '';
+        parts.push(`${name}${count}: ${money(entry.amount)}`);
+      }
+      if (promotion > described) parts.push((he ? 'הנחת מבצעים' : 'Promotion discount') + ': ' + money(promotion - described));
+    } else {
+      parts.push((he ? 'הנחת מבצעים' : 'Promotion discount') + ': ' + money(promotion));
+    }
+  }
+  if (coupon) {
+    const code = label(order.couponCode);
+    const percent = Number(order.couponPercent);
+    const rate = Number.isFinite(percent) && percent > 0 && percent <= 100 ? ` (${percent}%)` : '';
+    parts.push((he ? 'הנחת קופון' : 'Coupon discount') + (code ? ` ${code}` : '') + rate + ': ' + money(coupon));
+  }
+  parts.push((he ? 'סה"כ חיסכון' : 'Total savings') + ': ' + money(promotion + coupon));
+  parts.push((he ? 'משלוח' : 'Shipping') + ': ' + money(strictAmountAgorot(order.shipping)));
+  parts.push((he ? 'סה"כ שולם' : 'Total paid') + ': ' + money(strictAmountAgorot(order.total)));
+  parts.push(he ? 'מחירי הפריטים בטבלה כבר כוללים את ההנחות.'
+    : 'Item prices in the table already include the discounts.');
+  // Each row has a self-contained label and amount, even if line breaks are flattened.
+  // Never pass through user-supplied line breaks in labels.
+  return parts.join('\n');
+}
+
 /* יוצר קישור לדף התשלום המאובטח */
 async function createPaymentUrl(body, options = {}) {
   const { Masof, KEY, PassP } = credentials();
@@ -413,14 +473,8 @@ async function createPaymentUrl(body, options = {}) {
   params.Pritim = 'True';
   params.heshDesc = invoiceRows(order, lang);
   params['EZ.lang'] = lang;
-  const savings = strictAmountAgorot(order.totalSavings);
-  if (savings > 0) {
-    const promotion = Number(order.discount).toFixed(2);
-    const coupon = Number(order.couponDiscount).toFixed(2);
-    params['EZ.comment'] = lang === 'he'
-      ? `מחירי הפריטים לאחר הנחות. הנחת מבצעים: ${promotion} ₪; הנחת קופון: ${coupon} ₪.`
-      : `Item prices after discounts. Promotions: ILS ${promotion}; coupon discount: ILS ${coupon}.`;
-  }
+  const discountComment = invoiceDiscountComment(order, lang);
+  if (discountComment) params['EZ.comment'] = discountComment;
   if (hyp.sendInvoice) params.SendHesh = 'True';
 
   const signUrl = HYP_ENDPOINT + '?' + new URLSearchParams(params).toString();
