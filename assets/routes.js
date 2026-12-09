@@ -93,6 +93,9 @@
     var override = p.styleCollectionOverrides && p.styleCollectionOverrides[key];
     if (typeof override === 'boolean') return override;
     var name = [p.title,p.cardTitle].map(searchable).join(' ').toLowerCase();
+    // Star of David necklaces belong in Curbs, including stone-set variants.
+    // Match names (not descriptions of unrelated products); retain admin overrides.
+    if (key === 'curbs' && type === 'necklaces' && /מגן\s+דוד|\bstar[ -]+of[ -]+david\b|\bmagen[ -]+david\b/.test(name)) return true;
     // Automatically group tennis necklaces and bracelets; explicit admin
     // overrides follow the same rules as the other style collections.
     if (key === 'tennis') return (type === 'necklaces' || type === 'bracelets') && /טניס|\btennis\b/.test(name);
