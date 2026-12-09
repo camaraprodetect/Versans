@@ -28,10 +28,10 @@
     var summary=el('article','track-status-card is-'+data.status);
     var top=el('div','track-status-card__top');
     var title=el('div');
-    title.appendChild(el('span','track-status-card__eyebrow','סטטוס ההזמנה'));
+    title.appendChild(el('span','track-status-card__eyebrow',data.itemSpecific?'סטטוס המעקב':'סטטוס ההזמנה'));
     title.appendChild(el('h2','',data.statusLabel||'ההזמנה בהכנה'));
     top.appendChild(title);
-    top.appendChild(el('span','track-status-card__order',(/^VS-[0-9]+$/.test(data.parentOrderRef||'') ? data.parentOrderRef : data.orderRef)||orderInput.value.trim()));
+    top.appendChild(el('span','track-status-card__order',(data.itemSpecific ? data.orderRef : data.parentOrderRef)||data.orderRef||orderInput.value.trim()));
     summary.appendChild(top);
     summary.appendChild(el('p','track-status-card__description',data.description||''));
 
@@ -58,18 +58,18 @@
     // physical receipt, with the same order-phone check used for pickup details.
     if (!data.itemSpecific) {
       var receipt=el('section','track-receipt-confirm');
-      receipt.appendChild(el('h3','','קיבלת את כל הפריטים בהזמנה?'));
+      receipt.appendChild(el('h3','','קיבלתם את ההזמנה?'));
       if(data.receiptConfirmedAt){
         receipt.appendChild(el('p','','אישרת שקיבלת את ההזמנה בתאריך '+fmtDate(data.receiptConfirmedAt)+'. תודה!'));
       }else{
-        receipt.appendChild(el('p','','רק לאחר שהחבילה נמצאת בידיך, ניתן לאשר קבלה. לא לאשר רק כי המשלוח הגיע לנקודת איסוף.'));
+        receipt.appendChild(el('p','','לאחר שקיבלתם את ההזמנה בפועל, תוכלו לאשר את קבלתה.'));
         var box=el('div','track-receipt-confirm__row');
         var phone=el('input');phone.type='tel';phone.placeholder='מספר הטלפון של ההזמנה';phone.autocomplete='tel';phone.setAttribute('aria-label','טלפון לאימות קבלת המשלוח');
         var confirm=el('button','','אישור קבלת ההזמנה');confirm.type='button';
         var feedback=el('p','track-receipt-confirm__feedback','');feedback.hidden=true;
         confirm.addEventListener('click',async function(){
           if(!String(phone.value||'').trim()){feedback.hidden=false;feedback.textContent='צריך להזין מספר טלפון תואם להזמנה.';return;}
-          var approved=window.confirm('אני מאשר/ת שכל הפריטים בהזמנה נמצאים אצלי. האם להמשיך?');if(!approved)return;
+          var approved=window.confirm('אני מאשר/ת שקיבלתי את ההזמנה במלואה. האם להמשיך?');if(!approved)return;
           confirm.disabled=true;feedback.hidden=false;feedback.textContent='מאמתים את פרטי ההזמנה…';
           try{var response=await fetch('/api/tracking/confirm-receipt',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderRef:data.parentOrderRef||data.orderRef,phone:phone.value})});
             var body=await response.json();if(!response.ok||!body.ok)throw new Error(response.status===403?'מספר הטלפון אינו תואם להזמנה.':'לא ניתן לשמור את האישור כרגע.');
@@ -82,14 +82,14 @@
     }
 
     var shipments=Array.isArray(data.shipments)?data.shipments:[];
-    if(shipments.length){
+    var pickupRows=shipments.filter(function(shipment){return shipment && shipment.pickupReady;});
+    if(pickupRows.length || data.pickupVerificationRequired){
       var parcels=el('section','track-parcels');
       var parcelsHead=el('div','track-parcels__head');
       var parcelsTitle=el('div');
-      parcelsTitle.appendChild(el('span','track-status-card__eyebrow','מעקב לפי משלוח'));
-      parcelsTitle.appendChild(el('h3','',shipments.length===1?'משלוח אחד':'סה״כ '+shipments.length+' משלוחים'));
+      parcelsTitle.appendChild(el('h3','','פרטי איסוף'));
       parcelsHead.appendChild(parcelsTitle);
-      parcelsHead.appendChild(el('p','',data.itemSpecific?'אלה המשלוחים שמחוברים למוצר שבחרת.':'מוצר יכול להתחלק לכמה משלוחים, וכל משלוח מוצג בנפרד.'));
+      parcelsHead.appendChild(el('p','','יש לפעול לפי הודעת חברת השילוח והנחיות האיסוף שקיבלתם.'));
       parcels.appendChild(parcelsHead);
 
       if(data.pickupVerificationRequired){
@@ -131,24 +131,15 @@
       }
 
       var list=el('div','track-parcels__list');
-      shipments.forEach(function(shipment,index){
-        var card=el('article','track-parcel is-'+(shipment.status||'preparing')+(shipment.pickupReady?' is-pickup':''));
-        var topRow=el('div','track-parcel__top');
-        var name=el('div');
-        name.appendChild(el('span','track-parcel__number','משלוח '+(shipment.packageNumber||index+1)));
-        name.appendChild(el('strong','',shipment.productName||'מוצר'));
-        if(shipment.qty>1)name.appendChild(el('small','track-parcel__qty','כמות '+shipment.qty));
-        topRow.appendChild(name);
-        var orderWrap=el('div','track-parcel__tracking');
-        orderWrap.appendChild(el('span','','מספר הזמנה VerSans'));
-        orderWrap.appendChild(el('strong','',(/^VS-[0-9]+$/.test(data.parentOrderRef||'') ? data.parentOrderRef : shipment.itemOrderRef)||''));
-        topRow.appendChild(orderWrap);
-        card.appendChild(topRow);
-        var statusBox=el('div','track-parcel__status');
-        statusBox.appendChild(el('span','','סטטוס'));
-        statusBox.appendChild(el('strong','',shipment.statusLabel||'ההזמנה בהכנה'));
-        card.appendChild(statusBox);
-        if(shipment.description)card.appendChild(el('p','track-parcel__description',shipment.description));
+      // The API returns item allocations, so several rows can refer to one parcel.
+      // Keep distinct legacy pickup details, but never count allocations as parcels.
+      var seenPickup=new Set();
+      pickupRows.forEach(function(shipment){
+        var pickup=shipment.pickupDetails&&typeof shipment.pickupDetails==='object'?shipment.pickupDetails:null;
+        var signature=JSON.stringify([Boolean(shipment.pickupDetailsLocked),pickup?Object.keys(pickup).sort().map(function(key){return [key,String(pickup[key]||'').trim()]}):null]);
+        if(seenPickup.has(signature))return;
+        seenPickup.add(signature);
+        var card=el('article','track-parcel is-carrier is-pickup');
         if(shipment.pickupReady){
           var alert=el('div','track-pickup-alert');
           alert.appendChild(el('strong','','החבילה מחכה לך לאיסוף'));
@@ -159,7 +150,6 @@
             card.appendChild(el('p','track-pickup-locked-note','פרטי האיסוף יוצגו לאחר אימות מספר הטלפון של ההזמנה.'));
           }
 
-          var pickup=shipment.pickupDetails&&typeof shipment.pickupDetails==='object'?shipment.pickupDetails:null;
           if(pickup){
             var detailRows=[
               ['נקודת איסוף',pickup.pickupPoint],
@@ -199,12 +189,6 @@
               card.appendChild(details);
             }
           }
-        }
-        if(shipment.location||shipment.updatedAt){
-          var meta=el('div','track-parcel__meta');
-          if(shipment.location){var loc=el('span','');loc.textContent='מיקום: '+shipment.location;meta.appendChild(loc)}
-          if(shipment.updatedAt){var upd=el('span','');upd.textContent='עודכן: '+fmtDate(shipment.updatedAt);meta.appendChild(upd)}
-          card.appendChild(meta);
         }
         list.appendChild(card);
       });

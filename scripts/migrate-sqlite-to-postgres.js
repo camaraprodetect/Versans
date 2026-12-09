@@ -36,6 +36,7 @@ const TABLES = [
     columns: ['id','order_ref','user_id','customer_email','customer_phone','guest_visitor_id','guest_username','guest_access_hash','amount_agorot','currency','items_json','status','created_at','paid_at','updated_at'],
     numeric: ['id','user_id','amount_agorot','created_at','paid_at','updated_at']
   },
+  { name: 'order_receipts', key: 'order_id', columns: ['order_id','hyp_terminal','hyp_transaction_id'], numeric: ['order_id'] },
   {
     name: 'admin_expenses',
     key: 'id',

@@ -277,7 +277,7 @@
         var amount = new Intl.NumberFormat('he-IL', { style: 'currency', currency: order.currency || 'ILS' }).format(Number(order.amount || 0));
         var items = (order.items || []).map(function (item) { return '<li>' + escapeHtml(item.name || item.id || 'מוצר') + ' × ' + Number(item.qty || 1) + '</li>'; }).join('');
         var cancellation = order.cancellation ? '<span class="account-order__request">בקשת ביטול: ' + escapeHtml(order.cancellation.requestRef) + ' · ' + escapeHtml(order.cancellation.status || 'received') + '</span>' : '<a class="account-inline-link" href="/cancel-order?order=' + encodeURIComponent(order.orderRef) + '">בקשת ביטול / החזרה</a>';
-        return '<article class="account-order"><div class="account-order__top"><strong>' + escapeHtml(order.orderRef) + '</strong><span>' + escapeHtml(dateText) + '</span></div><div class="account-order__meta"><span>' + escapeHtml(amount) + '</span><span>סטטוס: ' + escapeHtml(order.status || '') + '</span></div><ul>' + items + '</ul>' + cancellation + '</article>';
+        return '<article class="account-order"><div class="account-order__top"><strong>' + escapeHtml(order.orderRef) + '</strong><span>' + escapeHtml(dateText) + '</span></div><div class="account-order__meta"><span>' + escapeHtml(amount) + '</span><span>סטטוס: ' + escapeHtml(order.status || '') + '</span></div><ul>' + items + '</ul>' + (order.receiptAvailable === true ? '<p><a class="account-inline-link" target="_blank" rel="noopener noreferrer" href="/api/account/order-receipt?order=' + encodeURIComponent(order.orderRef || '') + '">צפייה / הורדת קבלה</a></p>' : '') + cancellation + '</article>';
       }).join('');
     }
 

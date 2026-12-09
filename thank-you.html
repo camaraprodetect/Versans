@@ -88,12 +88,13 @@
     }).join('') + '<p>שמרו את המספר של כל מוצר. בעמוד המעקב תוכלו לבדוק כל מוצר בנפרד.</p></div>';
   }
 
-  function show(ok, orderId) {
+  function show(ok, orderId, receiptAvailable) {
     var html = (ok ? okIcon : noIcon) +
       '<h1>' + (ok ? t('ty.ok.t') : t('ty.fail.t')) + '</h1>' +
       '<p>' + (ok ? t('ty.ok.d') : t('ty.fail.d')) + '</p>' +
       (ok && orderId ? itemOrdersHtml(orderId) : '') +
-      '<p class="result__cta"><a class="btn btn--primary" href="/shop#shop">' + t('ty.home') + '</a></p>';
+      (ok && receiptAvailable && orderId ? '<p class="result__cta"><a class="btn btn--ghost" target="_blank" rel="noopener noreferrer" href="/api/account/order-receipt?order=' + encodeURIComponent(orderId) + '">צפייה / הורדת קבלה</a></p><p>הקבלה זמינה גם באזור ההזמנות שלי.</p>' : '') +
+      '<p class="result__cta"><a class="btn btn--primary" href="/shop#shop">'  + t('ty.home') + '</a></p>';
     document.getElementById('result').innerHTML = html;
     if (ok) {
       try { localStorage.removeItem('kw_cart'); localStorage.removeItem('kw_pending'); } catch (e) {}
@@ -118,7 +119,7 @@
     .then(function (r) { if (!r.ok) throw new Error('verification_unavailable'); return r.json(); })
     .then(function (data) {
       if (!data || typeof data.ok !== 'boolean') throw new Error('invalid_verification_response');
-      show(data.ok, orderId);
+      show(data.ok, data.order || orderId, data.receiptAvailable === true);
     })
     .catch(function () {
       showVerificationUnavailable();

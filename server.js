@@ -25,7 +25,7 @@ const { createFinanceLedger } = require('./lib/finance-ledger.js');
 const employeePolicy = require('./lib/employee-access.js');
 const liveProductLinks = require('./lib/live-product-links.js');
 const orderAnomalies = require('./lib/admin-order-anomalies.js');
-const { createPaymentUrl, verifyPayment, priceOrder } = require('./api/_hyp.js');
+const { createPaymentUrl, verifyPayment, priceOrder, receiptDownloadUrl } = require('./api/_hyp.js');
 const { assessVerifiedPayment, hasUniquePaymentReturnFields } = require('./lib/payment-verification.js');
 const { checkoutMode, requestedDemo, hasDemoReturn } = require('./lib/checkout-mode.js');
 const { PRODUCTS, CATEGORIES } = require('./assets/products.js');
@@ -129,7 +129,7 @@ async function syncProductWithAlert(){return {ok:true,disabled:true,reason:'site
 const marketingManager=createMarketingManager(database);
 const marketingMedia=createMarketingMedia(database);
 const requestRateLimit=require('./lib/request-rate-limit').createRequestRateLimit(database);
-const {LIMITS:checkoutLimits,validateCartEnvelope,createCheckoutProtection}=require('./lib/checkout-protection');
+const {LIMITS:checkoutLimits,validateCartEnvelope,createCheckoutProtection,fingerprint:checkoutFingerprint}=require('./lib/checkout-protection');
 const checkoutProtection=createCheckoutProtection(requestRateLimit);
 const prizeWheel=createPrizeWheel(database,{sendEmail,isEmailConfigured,ownerEmail:ADMIN_EMAIL});
 const cancellationAccess=require('./lib/cancellation-access').createCancellationAccess(database,{sendEmail,isEmailConfigured});
@@ -8698,6 +8698,26 @@ async function authApi(req, res, pathname, parsed) {
     json(res, 200, { ok: true, ids: [...ids] }, {'Cache-Control':'no-store'});
     return true;
   }
+  if (pathname === '/api/account/order-receipt' && req.method === 'GET') {
+    res.setHeader('Cache-Control','no-store');
+    res.setHeader('Referrer-Policy','no-referrer');
+    res.setHeader('X-Robots-Tag','noindex, nofollow');
+    const refs=parsed.searchParams.getAll('order');
+    const user=await getCurrentUser(req,res);
+    const accessHash=guestOrderAccess.readHash(req);
+    const receipt=refs.length===1 && /^[A-Za-z0-9-]{1,100}$/.test(refs[0])
+      ? await database.getOwnedOrderReceipt(refs[0],user?Number(user.id):null,accessHash):null;
+    if(!receipt){json(res,404,{ok:false,error:'receipt_not_found',message:'הקבלה אינה זמינה או שאינה שייכת לחשבון שלכם.'});return true;}
+    if(await rateLimited(req,'order-receipt',30,5*60000)){json(res,429,{ok:false,error:'too_many_attempts',message:'נסו שוב בעוד מספר דקות.'});return true;}
+    try {
+      const url=await receiptDownloadUrl(receipt.hyp_transaction_id,receipt.hyp_terminal);
+      redirect(res,url,302);
+    }catch(_){
+      // Provider problems do not affect the payment/order state. Never log a signed URL or secrets.
+      json(res,503,{ok:false,error:'receipt_unavailable',message:'הקבלה עדיין לא זמינה. נסו שוב דרך ההזמנות שלי בעוד מספר דקות.'});
+    }
+    return true;
+  }
   if (pathname === '/api/account/orders' && req.method === 'GET') {
     const user=await getCurrentUser(req, res);
     let rows=[];
@@ -8730,6 +8750,7 @@ async function authApi(req, res, pathname, parsed) {
       currency:row.currency||'ILS',
       createdAt:Number(row.created_at||0),
       paidAt:row.paid_at==null?null:Number(row.paid_at),
+      receiptAvailable:row.status==='paid' && Number(row.amount_agorot)>0 && !!row.receipt_available,
       items:normalizeStoredOrderItems(row.items_json,PRODUCTS).map((item)=>({
         id:item.id||null,
         name:item.name||'מוצר',
@@ -9314,7 +9335,7 @@ function serveStorefrontHtml(req, res, filePath, bootRoute, previewProduct) {
       body = body.replace(/<body(?:\s[^>]*)?>/i, match => match + '<!-- Google Tag Manager (noscript) --><noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WXGXV32G" height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager"></iframe></noscript><!-- End Google Tag Manager (noscript) -->');
     }
     body = body.replace(/(\/?assets\/(?:presence|product|store|promo-popups|marketing-storefront)\.js)(?:\?v=[^"\s'>]+)?/g, '$1?v=20261206-cookie-consent-v1');
-    body = body.replace(/(\/?assets\/store\.js)(?:\?v=[^"\s'>]+)?/g, '$1?v=20261208-checkout-protection-v1');
+    body = body.replace(/(\/?assets\/store\.js)(?:\?v=[^"\s'>]+)?/g, '$1?v=20261209-coupon-retry-v1');
   }
   const query = new URL(bootRoute || htmlBootRoute(req, '/'), 'https://versans.com').searchParams;
   if (previewProduct || query.get('edit') === '1' || query.get('admin_preview') === '1') res.setHeader('X-Robots-Tag', 'noindex, nofollow');
@@ -9666,7 +9687,7 @@ const server = http.createServer({headersTimeout:15000,requestTimeout:150000,con
       couponStage = 'coupon_lookup';
       const code = normalizeCouponCode(body && body.code);
       if (!code) { json(res,400,{ok:false,error:'invalid_coupon'}); return; }
-      const managed=await marketingManager.getCoupon(code,currentUser);
+      const managed=await marketingManager.getCoupon(code,currentUser,undefined,Date.now(),checkoutMode()==='live'?{userId:currentUser?.id,guestHash:guestOrderAccess.readHash(req)}:null);
       const rules=(await marketingManager.publicConfig()).bundles;
       if(managed){
         couponStage = 'pricing';
@@ -9739,7 +9760,7 @@ const server = http.createServer({headersTimeout:15000,requestTimeout:150000,con
       const guestIdentity = currentUser ? null : await guestIdentityForRequest(req);
       const mode = checkoutMode();
       const requestedCouponCode = normalizeCouponCode(body && body.couponCode);
-      const managedCoupon = requestedCouponCode ? await marketingManager.getCoupon(requestedCouponCode,currentUser) : null;
+      const managedCoupon = requestedCouponCode ? await marketingManager.getCoupon(requestedCouponCode,currentUser,undefined,Date.now(),mode==='live'?{userId:currentUser?.id,guestHash:guestOrderAccess.readHash(req)}:null) : null;
       const creatorCoupon = requestedCouponCode && !managedCoupon ? await creatorProgram.getActiveCode(requestedCouponCode) : null;
       const hasManagedCode=requestedCouponCode&&(await marketingManager.read()).coupons.some(x=>x.code===requestedCouponCode);
       if(hasManagedCode&&!managedCoupon){json(res,400,{ok:false,error:'invalid_coupon'});return;}
@@ -9766,6 +9787,32 @@ const server = http.createServer({headersTimeout:15000,requestTimeout:150000,con
         if(!await checkoutProtection.duplicate(currentUser,customer,paymentBody.items,requestedCouponCode))return true;
         json(res,409,{ok:false,error:'checkout_duplicate'},{'Retry-After':String(checkoutLimits.duplicateWindow/1000)});return false;
       };
+
+      // A limited coupon held by this shopper can resume the same unpaid order.
+      // Never move the hold or create a second order while the old HYP link may
+      // still be payable. Freeze price, selected items and shipping details.
+      if(managedCoupon?.retryOrderRef){
+        const ref=managedCoupon.retryOrderRef;
+        const existing=await database.getOrderByRef(ref);
+        const owns=existing&&(existing.user_id?currentUser&&Number(existing.user_id)===Number(currentUser.id):!currentUser&&await database.hasGuestOrderAccess(ref,guestOrderAccess.readHash(req)));
+        const priced=priceOrder(paymentBody.items,paymentBody.lang==='en'?'en':'he',managedPaymentCoupon,activeBundles,paymentBody.shippingMethod);
+        requireCurrentCheckoutTotal(paymentBody,managedPaymentCoupon,activeBundles,priced);
+        let previousItems;try{previousItems=JSON.parse(existing?.items_json||'[]');}catch{previousItems=[];}
+        const same=owns&&existing.status==='pending'&&existing.coupon_code===managedCoupon.code&&Array.isArray(previousItems)&&
+          Number(existing.amount_agorot)===amountToAgorot(priced.total)&&Number(existing.coupon_discount_agorot)===amountToAgorot(priced.couponDiscount)&&
+          checkoutFingerprint(currentUser,parseStoredCustomer(existing),previousItems,managedCoupon.code)===checkoutFingerprint(currentUser,customer,paymentBody.items,managedCoupon.code);
+        if(!same){json(res,409,{ok:false,error:'coupon_pending_checkout_changed'});return;}
+        let url=marketingManager.safePaymentLink(managedCoupon.retryPaymentUrl);
+        if(!url){
+          const result=await createPaymentUrl(paymentBody,{coupon:managedPaymentCoupon,bundleRules:activeBundles,orderRef:ref,pricedOrder:priced});
+          url=await marketingManager.rememberPaymentLink(managedCoupon.id,ref,result.url);
+        }
+        // Re-check after retrieving the link in case the old checkout was just paid.
+        const fresh=await database.getOrderByRef(ref);
+        const eligible=await marketingManager.getCoupon(requestedCouponCode,currentUser,undefined,Date.now(),{userId:currentUser?.id,guestHash:guestOrderAccess.readHash(req)});
+        if(!url||fresh?.status!=='pending'||eligible?.retryOrderRef!==ref){json(res,409,{ok:false,error:'payment_confirmation_requires_review'});return;}
+        json(res,200,{url,order:ref,total:priced.total,couponDiscount:priced.couponDiscount,couponCode:managedCoupon.code,currency:existing.currency,resumed:true,guest:guestIdentity?{name:guestIdentity.username,isVerifiedCustomer:false}:null},{'Cache-Control':'no-store'});return;
+      }
 
       // A valid admin 100% coupon can complete a zero-total order without a gateway.
       // Always calculate from server catalog and shipping rules, never browser totals.
@@ -9966,7 +10013,7 @@ const server = http.createServer({headersTimeout:15000,requestTimeout:150000,con
         if(coupon && !await tx.reservePersonalCoupon(Number(coupon.id),linkedUserId,String(result.order||''),now,Number(coupon.discount_percent))) {
           throw Object.assign(new Error('coupon_used'),{status:400});
         }
-        if(managedCoupon)await marketingManager.reserve(tx,managedCoupon,String(result.order||''),now);
+        if(managedCoupon)await marketingManager.reserve(tx,managedCoupon,String(result.order||''),now,result.url);
         if(prizeCoupon)await prizeWheel.reserve(tx,prizeCoupon.code,customer.email,String(result.order||''),now);
         await prepareGuestOrderAccess(tx,guestIdentity,req);
         await tx.insertPendingOrder({
@@ -10104,6 +10151,10 @@ const server = http.createServer({headersTimeout:15000,requestTimeout:150000,con
                 else await marketingManager.redeem(tx,String(order.coupon_code),order.order_ref,now);
               }
               await tx.markOrderPaid(now, order.id);
+              if (result.transactionId && Number(order.amount_agorot)>0 &&
+                  [...parsed.searchParams.keys()].filter(k=>k.toLowerCase()==='id').length===1) {
+                await tx.bindOrderReceipt(order.id,String(process.env.HYP_MASOF),result.transactionId);
+              }
               if (order.user_id) {
                 await tx.markUserVerified(now, order.user_id);
                 verifiedCustomer = true;
@@ -10153,7 +10204,10 @@ const server = http.createServer({headersTimeout:15000,requestTimeout:150000,con
 
       // Never tell the storefront a payment was confirmed if there is no
       // matching local order or the signed payment amount does not match.
-      json(res, 200, { ...result, ok: paymentAccepted, verifiedCustomer, guest: verifiedGuest });
+      const {transactionId: internalTransactionId, ...publicResult}=result;
+      const currentUser=paymentAccepted?await getCurrentUser(req,res):null;
+      const receiptAvailable=paymentAccepted && !!(await database.getOwnedOrderReceipt(orderRef,currentUser?Number(currentUser.id):null,guestOrderAccess.readHash(req)));
+      json(res, 200, { ...publicResult, ok: paymentAccepted, verifiedCustomer, guest: verifiedGuest, receiptAvailable }, {'Cache-Control':'no-store'});
       return;
     }
 

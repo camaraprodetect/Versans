@@ -1,5 +1,5 @@
 'use strict';
-const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),net=require('node:net');
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),net=require('node:net'),crypto=require('node:crypto');
 const {spawn}=require('node:child_process');
 const {createDatabase}=require('../lib/database');
 const {createMarketingManager}=require('../lib/marketing-manager');
@@ -66,11 +66,11 @@ test('VS21 prize coupon cannot transfer after one hour; expiry after checkout do
 });
 async function start(t,f,mode='live'){
  const sock=net.createServer();await new Promise(r=>sock.listen(0,'127.0.0.1',r));const port=sock.address().port;await new Promise(r=>sock.close(r));const base='http://127.0.0.1:'+port;
- const preload=path.join(f.dir,'fake-hyp.js');fs.writeFileSync(preload,`const original=global.fetch;global.fetch=async (input,opts)=>{const u=new URL(String(input));if(u.hostname==='icom.yaad.net'){const p=u.searchParams;if(p.get('What')==='SIGN')return new Response('signature=synthetic&Order='+p.get('Order'));if(p.get('What')==='VERIFY')return new Response(p.get('signature')==='synthetic'?'CCode=0&Order='+p.get('Order')+'&Amount='+p.get('Amount'):'CCode=1');}if(u.hostname==='127.0.0.1')return original(input,opts);throw Error('external fetch disabled');};`);
+ const preload=path.join(f.dir,'fake-hyp.js');fs.writeFileSync(preload,`let signs=0;const original=global.fetch;global.fetch=async (input,opts)=>{const u=new URL(String(input));if(u.hostname==='icom.yaad.net'){const p=u.searchParams;if(p.get('What')==='SIGN')return new Response('signature=synthetic&Order='+p.get('Order')+'&testSignSequence='+(++signs));if(p.get('What')==='VERIFY')return new Response(p.get('signature')==='synthetic'?'CCode=0&Order='+p.get('Order')+'&Amount='+p.get('Amount'):'CCode=1');}if(u.hostname==='127.0.0.1')return original(input,opts);throw Error('external fetch disabled');};`);
  const child=spawn(process.execPath,['--require',preload,'server.js'],{cwd:path.join(__dirname,'..'),env:{PATH:process.env.PATH,HOME:f.dir,NODE_ENV:'test',INDEXNOW_ENABLED:'false',DATABASE_URL:'',VERSANS_DATA_DIR:f.dir,VERSANS_DB_PATH:f.dbPath,VERSANS_BACKUP_DIR:path.join(f.dir,'backups'),HOST:'127.0.0.1',PORT:String(port),VERSANS_CHECKOUT_MODE:mode,HYP_MASOF:'test',HYP_API_KEY:'test',HYP_PASSP:'test',RESEND_API_KEY:'',EMAIL_FROM:''},stdio:['ignore','ignore','pipe']});let logs='';child.stderr.on('data',b=>logs=(logs+b).slice(-5000));t.after(async()=>{child.kill('SIGTERM');if(child.exitCode===null&&child.signalCode===null)await new Promise(r=>child.once('exit',r));});
  let ready=false;for(let i=0;i<100;i++){try{if((await fetch(base+'/')).ok){ready=true;break;}}catch{}await new Promise(r=>setTimeout(r,80));}assert(ready,logs);
- const req=(url,body)=>fetch(base+url,{method:body?'POST':'GET',headers:{Origin:base,Accept:'application/json',...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
- return {checkout:(code,extra={})=>req('/api/create-payment',{items,customer,lang:'he',couponCode:code,...extra}),cb:(ref,amount)=>req('/api/verify-payment?'+new URLSearchParams({Order:ref,Amount:Number(amount).toFixed(2),CCode:'0',signature:'synthetic'}))};
+ const req=(url,body,cookie='')=>fetch(base+url,{method:body?'POST':'GET',headers:{Origin:base,Accept:'application/json',...(cookie?{Cookie:cookie}:{}),...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
+ return {checkout:(code,extra={},cookie='')=>req('/api/create-payment',{items,customer,lang:'he',couponCode:code,...extra},cookie),validate:(code,cookie='')=>req('/api/coupons/validate',{code,items,lang:'he',shippingMethod:'pickup'},cookie),cb:(ref,amount,ccode='0',signature='synthetic')=>req('/api/verify-payment?'+new URLSearchParams({Order:ref,Amount:Number(amount).toFixed(2),CCode:ccode,signature}))};
 }
 test('VS21 HTTP mock: late original checkout succeeds, different customer blocked, repeated callback counts once', {timeout:25000},async t=>{
  const f=await fixture(t),c=await f.add();const api=await start(t,f);let r=await api.checkout(c.code);assert.equal(r.status,200,await r.clone().text());const data=await r.json();
@@ -92,4 +92,48 @@ test('VS21 upgrades the old reservation table without deleting existing records'
  db.db.exec('CREATE TABLE admin_marketing_coupon_reservations (order_ref TEXT PRIMARY KEY,coupon_id TEXT NOT NULL,created_at BIGINT NOT NULL)');
  db.db.prepare('INSERT INTO admin_marketing_coupon_reservations VALUES (?,?,?)').run('VS-4017','legacy-id',100);
  const m=createMarketingManager(db);await m.init();const row=db.db.prepare('SELECT * FROM admin_marketing_coupon_reservations').get();assert.equal(row.order_ref,'VS-4017');assert.equal(row.coupon_id,'legacy-id');assert.equal(Number(row.created_at),100);assert.equal(row.max_uses,null);await createMarketingManager(db).init();assert.equal(db.db.prepare('SELECT COUNT(*) n FROM admin_marketing_coupon_reservations').get().n,1);
+});
+
+
+test('Unpaid managed coupon: validate, decline, abandon, retry same owned order and redeem only after approval', {timeout:25000},async t=>{
+ const f=await fixture(t),c=await f.add('RETRY15',1),api=await start(t,f);
+ for(let i=0;i<2;i++){const r=await api.validate(c.code);assert.equal(r.status,200,await r.clone().text());}
+ assert.equal((await f.m.dashboard()).coupons[0].reserved,0);assert.equal(await f.m.usage(c.id),0);
+ const r=await api.checkout(c.code);assert.equal(r.status,200,await r.clone().text());const data=await r.json();
+ const cookie=r.headers.getSetCookie().find(v=>v.startsWith('versans_guest=')).split(';')[0];
+ assert.equal(await f.m.usage(c.id),0);
+ // A different browser, even with identical shipping data, cannot use the hold.
+ assert.equal((await api.validate(c.code)).status,400);
+ assert.equal((await api.checkout(c.code)).status,400);
+ assert.equal((await (await api.cb(data.order,data.total,'1')).json()).ok,false);
+ assert.equal((await (await api.cb(data.order,data.total,'0','bad')).json()).ok,false);
+ assert.equal((await f.db.getOrderByRef(data.order)).status,'pending');
+ assert.equal(await f.m.usage(c.id),0);
+ assert.equal((await api.validate(c.code,cookie)).status,200);
+ const changed=await api.checkout(c.code,{items:[{...items[0],qty:2}]},cookie);assert.equal(changed.status,409,await changed.clone().text());assert.equal((await changed.json()).error,'coupon_pending_checkout_changed');
+ const changedAddress=await api.checkout(c.code,{customer:{...customer,houseNumber:'2'}},cookie);assert.equal(changedAddress.status,409);
+ for(let i=0;i<2;i++){const retry=await api.checkout(c.code,{},cookie);assert.equal(retry.status,200,await retry.clone().text());const body=await retry.json();assert.equal(body.order,data.order);assert.equal(body.url,data.url);assert.equal(body.resumed,true);}
+ assert.equal(f.db.db.prepare('SELECT COUNT(*) n FROM orders WHERE coupon_code=?').get(c.code).n,1);
+ assert.equal((await f.m.dashboard()).coupons[0].reserved,1);assert.equal(await f.m.usage(c.id),0);
+ assert.equal((await (await api.cb(data.order,data.total)).json()).ok,true);assert.equal((await f.db.getOrderByRef(data.order)).status,'paid');
+ assert.equal((await api.validate(c.code,cookie)).status,400);assert.equal((await api.checkout(c.code,{},cookie)).status,400);
+ assert.equal((await (await api.cb(data.order,data.total)).json()).ok,true);assert.equal(await f.m.usage(c.id),1);
+});
+
+
+test('Existing hold from before the update: signed-in owner resumes, same order and durable link, another account denied', {timeout:25000},async t=>{
+ const f=await fixture(t),c=await f.add('LEGACYRETRY',1);
+ const user=await f.db.insertUser('Synthetic Buyer',customer.email,'unused',f.now,customer.phone);
+ const other=await f.db.insertUser('Other Buyer','other@example.test','unused',f.now,'0501234568');
+ async function session(id){const token=crypto.randomBytes(24).toString('hex');await f.db.insertSession(id,crypto.createHash('sha256').update(token).digest('hex'),f.now,f.now+HOUR);return 'versans_session='+token;}
+ const ownerCookie=await session(user),otherCookie=await session(other),api=await start(t,f);
+ const r=await api.checkout(c.code,{},ownerCookie);assert.equal(r.status,200,await r.clone().text());const data=await r.json();
+ // Simulate an existing reservation made by the old release, without saved URL.
+ f.db.db.prepare('UPDATE admin_marketing_coupon_reservations SET payment_url=NULL WHERE order_ref=?').run(data.order);
+ assert.equal((await api.validate(c.code,otherCookie)).status,400);assert.equal((await api.validate(c.code,ownerCookie)).status,200);
+ const retry=await api.checkout(c.code,{},ownerCookie);assert.equal(retry.status,200,await retry.clone().text());const next=await retry.json();assert.equal(next.order,data.order);assert.notEqual(next.url,data.url);
+ assert.equal(f.db.db.prepare('SELECT payment_url FROM admin_marketing_coupon_reservations WHERE order_ref=?').get(data.order).payment_url,next.url);
+ const again=await api.checkout(c.code,{},ownerCookie);assert.equal(again.status,200,await again.clone().text());assert.equal((await again.json()).url,next.url);
+ assert.equal(await f.m.usage(c.id),0);assert.equal(f.db.db.prepare('SELECT COUNT(*) n FROM orders WHERE coupon_code=?').get(c.code).n,1);
+ assert.equal((await (await api.cb(data.order,data.total)).json()).ok,true);assert.equal(await f.m.usage(c.id),1);assert.equal((await api.checkout(c.code,{},ownerCookie)).status,400);
 });

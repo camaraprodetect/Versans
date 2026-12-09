@@ -423,8 +423,32 @@ async function verifyPayment(query) {
     order: approved ? query.Order : null,
     amount: approved ? query.Amount : null,
     // Never return HYP's raw verification body to a public browser.
-    raw: approved ? 'verified' : 'not_verified'
+    raw: approved ? 'verified' : 'not_verified',
+    // Id is part of the HYP-signed payment return. Do not expose this
+    // internal identifier in the public payment response.
+    transactionId: approved && /^[0-9]{1,30}$/.test(String(query.Id || '')) &&
+      (!result.Id || result.Id === query.Id) ? String(query.Id) : null
   };
 }
 
-module.exports = { createPaymentUrl, verifyPayment, priceOrder };
+// Retrieve an existing document; never create a new invoice or charge here.
+async function receiptDownloadUrl(transactionId, terminal) {
+  const { Masof, KEY, PassP } = credentials();
+  if (!/^[0-9]{1,30}$/.test(String(transactionId)) || String(terminal) !== Masof) throw new Error('receipt_unavailable');
+  const endpoint = 'https://pay.hyp.co.il/p/';
+  const params = new URLSearchParams({ Masof, action:'APISign', KEY, What:'SIGN', PassP, TransId:String(transactionId), type:'EZCOUNT', ACTION:'PrintHesh' });
+  const response = await fetch(endpoint + '?' + params.toString(), { method:'GET', redirect:'error', signal:AbortSignal.timeout(10000) });
+  if (!response.ok) throw new Error('receipt_unavailable');
+  const raw = (await response.text()).trim();
+  if (raw.length > 4096) throw new Error('receipt_unavailable');
+  const signed = new URLSearchParams(raw);
+  const expected = { Masof, TransId:String(transactionId), action:'PrintHesh', type:'EZCOUNT' };
+  // Never redirect to an arbitrary URL or pass through credentials/extra fields.
+  const allowed = new Set([...Object.keys(expected), 'signature']);
+  if ([...signed.keys()].some(k => !allowed.has(k)) ||
+      Object.entries(expected).some(([k,v]) => signed.getAll(k).length !== 1 || signed.get(k) !== v) ||
+      signed.getAll('signature').length !== 1 || !/^[a-f0-9]{64}$/i.test(signed.get('signature') || '')) throw new Error('receipt_unavailable');
+  return endpoint + '?' + signed.toString();
+}
+
+module.exports = { createPaymentUrl, verifyPayment, priceOrder, receiptDownloadUrl };

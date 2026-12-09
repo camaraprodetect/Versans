@@ -2997,6 +2997,10 @@ function orderTotal() {
         errBox.textContent = 'המחיר או זמינות המוצר השתנו. רעננו את הדף כדי לראות את הסל והמחירים המעודכנים לפני התשלום.';
       } else if (err && err.code === 'checkout_rate_limited') {
         errBox.textContent = state.lang === 'he' ? 'בוצעו ניסיונות תשלום רבים. המתינו כמה דקות ונסו שוב.' : 'Too many checkout attempts. Wait a few minutes and try again.';
+      } else if (err && err.code === 'coupon_pending_checkout_changed') {
+        errBox.textContent = state.lang === 'he' ? 'הקופון עדיין שמור להזמנה שלא שולמה. כדי להמשיך איתו יש להחזיר את הסל ופרטי המשלוח הקודמים. לשינוי ההזמנה פנו לשירות הלקוחות.' : 'Your coupon is still reserved for an unpaid order. Restore the previous cart and shipping details to resume, or contact support to change the order.';
+      } else if (err && err.code === 'payment_confirmation_requires_review') {
+        errBox.textContent = state.lang === 'he' ? 'ייתכן שהתשלום הקודם כבר התקבל. בדקו אם חויבתם לפני ניסיון נוסף ופנו אלינו במידת הצורך.' : 'The previous payment may already have been received. Check whether you were charged before retrying and contact us if needed.';
       } else if (err && err.code === 'checkout_duplicate') {
         errBox.textContent = state.lang === 'he' ? 'כבר נפתח ניסיון תשלום לסל זה. בדקו אם נפתח דף התשלום או התקבל אישור. אם לא, נסו שוב בעוד שתי דקות.' : 'A checkout attempt already exists. Check for the payment page or confirmation; otherwise retry in two minutes.';
       } else if (err && err.code === 'checkout_cart_limit') {

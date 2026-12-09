@@ -96,6 +96,7 @@
           '</div>' +
           '<ul>' + items + '</ul>' +
           '<div class="orders-actions">' +
+            (order.receiptAvailable === true ? '<a class="account-inline-link" target="_blank" rel="noopener noreferrer" href="/api/account/order-receipt?order=' + encodeURIComponent(order.orderRef || '') + '">צפייה / הורדת קבלה</a>' : '') +
             cancellation +
           '</div>' +
         '</article>'
