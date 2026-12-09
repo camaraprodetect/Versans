@@ -988,10 +988,14 @@ async function emailReceiptPage(req, res, pathname, parsed) {
     page(429,'נסו שוב בעוד רגע','ניתן לצפות בקבלה גם דרך ההזמנות שלי.',true);return true;
   }
   try {
+    // Match the account's direct download flow. HYP/EasyCount may serve an
+    // HTML viewer, reject byte-range probes, or require browser navigation.
+    // A server-side PDF probe must not veto an authenticated download.
     const url=await receiptDownloadUrl(receipt.hyp_transaction_id,receipt.hyp_terminal);
-    if(await receiptDocumentReady(url)) { redirect(res,url,302);return true; }
+    redirect(res,url,302);
+    return true;
   } catch (_) { /* Do not log a signed URL or provider credentials. */ }
-  page(200,'הקבלה בהכנה','הקבלה עדיין בהכנה או אינה זמינה כרגע. נסו שוב בעוד מספר שניות; אין צורך לבצע תשלום נוסף.',true);
+  page(503,'לא ניתן לפתוח את הקבלה כרגע','לא הצלחנו לקבל קישור לצפייה בקבלה. נסו שוב בעוד מספר שניות או דרך ההזמנות שלי. אין צורך לבצע תשלום נוסף.',true);
   return true;
 }
 
