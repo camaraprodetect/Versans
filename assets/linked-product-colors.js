@@ -19,6 +19,9 @@
  function aliasBase(key,title){knownBases[base(title)]=key;}
  function register(key,entries){Object.keys(entries).forEach(function(n){known['product-'+n]={key:key,tone:entries[n]};});}
  register('classic-tennis-chain',{10:'silver',18:'gold'});
+ register('classic-tennis-bracelet',{237:'silver',358:'gold'});
+ register('ice-figaro-bracelet',{360:'silver',361:'gold'});
+ register('ice-figaro-necklace',{362:'silver',363:'gold'});
  register('ice-new-york',{294:'silver',295:'gold'});
  // Legacy URLs/titles are inconsistent; these identities are verified from the source catalog.
  register('flora',{15:'silver',16:'gold',17:'rose-gold'});
@@ -30,6 +33,8 @@
  aliasBase('classic-tennis-chain','שרשרת טניס קלאסית');aliasBase('ice-new-york','שרשרת - ICE NEW YORK - משובץ אבני CZ');aliasBase('flora','שרשרת פלורה');aliasBase('ice-watch','שעון אייס');aliasBase('ice-supra','שעון אייס סופרה');aliasBase('aurora-bracelet','צמיד טניס אורורה');aliasBase('miami-double-bracelet','צמיד מיאמי דאבל משובץ');aliasBase('iced-cuban-bracelet','צמיד קובני אייס 24 מ״מ');
  // The unqualified classic curb chain is explicitly silver in its seed.
  function identify(p){
+  // Rose-gold classic TENNIS is a standalone SKU, not a finish option of the other two.
+  if(p&&(p.slug==='product-359'||p.id==='classic-tennis-bracelet-rose-gold-359'))return null;
   if(!p||!category(p)||p.cloverFamily||p.cloverBraceletFamily||p.tennisCloverBraceletFamily)return null;
   var title=txt(p.title), fixed=known[p.slug];
   // Exclude families with their own specialized, already-linked logic.
