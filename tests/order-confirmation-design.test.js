@@ -45,3 +45,11 @@ test('order email shows the supplied PNG wordmark centered with readable alt tex
  assert.deepEqual([...fs.readFileSync(file.filePath).subarray(0,8)],[137,80,78,71,13,10,26,10]);
  assert.match(m.html,/צפייה \/ הורדת קבלה/);assert.match(m.text,/270\.00 ₪/);
 });
+
+
+test('order email centers the entire responsive card explicitly in an LTR wrapper for Gmail',()=>{
+ const m=orderConfirmationEmail(payload);
+ assert.match(m.html,/<td[^>]*dir="ltr" align="center"[^>]*style="direction:ltr;text-align:center;[^>]*padding:18px 10px;[^>]*><table role="presentation" align="center" width="600"[^>]*dir="ltr"[^>]*style="width:100%;max-width:600px;margin:0 auto;/);
+ assert.match(m.html,/<td[^>]*dir="rtl" align="right"[^>]*>[^<]*פרטי ההזמנה|<td[^>]*dir="rtl" align="right"[^>]*><strong[^>]*>פרטי ההזמנה/);
+ assert.match(m.html,/צפייה \/ הורדת קבלה/);
+});
