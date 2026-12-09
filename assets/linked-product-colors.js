@@ -23,6 +23,8 @@
  register('ice-figaro-bracelet',{360:'silver',361:'gold'});
  register('ice-figaro-necklace',{362:'silver',363:'gold'});
  register('ice-vegas-bracelet',{364:'silver',365:'gold'});
+ register('ice-vegas-necklace',{366:'silver',367:'gold'});
+ register('ice-atlanta-necklace',{368:'silver',369:'gold'});
  register('ice-new-york',{294:'silver',295:'gold'});
  // Legacy URLs/titles are inconsistent; these identities are verified from the source catalog.
  register('flora',{15:'silver',16:'gold',17:'rose-gold'});
