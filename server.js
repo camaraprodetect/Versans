@@ -4455,7 +4455,7 @@ function trackingLookupOptions(order) {
   };
 }
 
-async function refreshShipmentFrom17Track(shipment, { realTime = false } = {}) {
+async function refreshShipmentFrom17Track(shipment, { realTime = false, instant = false } = {}) {
   if (!shipment || !is17TrackConfigured()) return null;
   const order = await database.getOrderById(shipment.order_id);
   const options = {
@@ -4465,9 +4465,10 @@ async function refreshShipmentFrom17Track(shipment, { realTime = false } = {}) {
   let info = null;
   if (realTime) {
     try {
-      info = await get17TrackRealTimeInfo(shipment.tracking_number, shipment.carrier_code, options);
+      info = await get17TrackRealTimeInfo(shipment.tracking_number, shipment.carrier_code, { ...options, instant });
     } catch (error) {
       console.error(`17TRACK real-time refresh failed for ${shipment.tracking_number}:`, error && error.message);
+      throw error;
     }
   }
   if (!info) info = await get17TrackInfo(shipment.tracking_number, shipment.carrier_code, options);
@@ -6985,10 +6986,17 @@ async function adminApi(req, res, pathname, parsed) {
       try { await ensureShipmentRegisteredWith17Track(shipment); shipment = await database.getShipmentById(shipment.id); }
       catch (error) { json(res, 400, { ok: false, error: 'tracking_registration_failed', message: String(error && error.message || '').slice(0, 500) }); return true; }
     }
-    const update = await refreshShipmentFrom17Track(shipment, { realTime: true });
-    if (!update) { json(res, 404, { ok: false, error: 'tracking_info_not_found' }); return true; }
+    const instant = parsed.searchParams.get('instant') === '1';
+    if (instant && (await requestRateLimit.limited('admin:tracking-instant', String(shipment.id), 1, 600000) ||
+        await requestRateLimit.limited('admin:tracking-instant-global', 'store', 10, 600000))) {
+      json(res, 429, { ok: false, error: 'tracking_lookup_rate_limited' }); return true;
+    }
+    let update;
+    try { update = await refreshShipmentFrom17Track(shipment, { realTime: true, instant }); }
+    catch (error) { json(res, 502, { ok: false, error: 'tracking_lookup_failed' }); return true; }
     const fresh = await shipmentWithItems(await database.getShipmentById(shipment.id));
-    json(res, 200, { ok: true, shipment: fresh });
+    const hasEvents = Boolean(update && (update.latestEvent || update.latestEventAt || (update.providerStatus && update.providerStatus !== 'NotFound')));
+    json(res, 200, { ok: true, shipment: fresh, hasEvents });
     return true;
   }
 

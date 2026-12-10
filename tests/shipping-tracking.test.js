@@ -132,3 +132,46 @@ test('admin includes standalone 17TRACK lookup that does not require an order', 
   assert.equal(admin.includes('בדיקת 17TRACK ללא הזמנה'), true);
   assert.equal(admin.includes('לא שומרת חבילה ולא מחברת אותה ללקוח'), true);
 });
+
+const { extractTrackingUpdate, lookup17TrackNumber, getCainiaoTrackingEntry } = require('../lib/shipping');
+function emptyResponse(number, carrier = 999) {
+  return {code:0,data:{accepted:[{number,carrier,track_info:{latest_status:{status:'NotFound'},latest_event:null,tracking:{providers:[{provider:{name:'SF Express(CN)',key:carrier},latest_sync_status:'Success',events:[]}]}}}],rejected:[]}};
+}
+async function mockedTracking(responder, run) {
+  const oldFetch=global.fetch, oldKey=process.env.VERSANS_17TRACK_API_KEY;
+  process.env.VERSANS_17TRACK_API_KEY='test-key';
+  const calls=[];
+  global.fetch=async(url,opts)=>{const call={url:String(url),body:opts.body?JSON.parse(opts.body):null};calls.push(call);return {ok:true,status:200,json:async()=>responder(call)};};
+  try {await run(calls);}finally{global.fetch=oldFetch;if(oldKey===undefined)delete process.env.VERSANS_17TRACK_API_KEY;else process.env.VERSANS_17TRACK_API_KEY=oldKey;}
+}
+test('accepted but empty realtime response falls back to registered tracking history',async()=>{
+  await mockedTracking(c=>c.url.endsWith('/gettrackinfo')?acceptedPayload(c.body[0].number,999):emptyResponse(c.body[0].number),async calls=>{
+    const entry=await get17TrackRealTimeInfo('SF123456789',999,{skipAutoCarrierFallback:true,skipCainiaoFallback:true});
+    assert.equal(extractTrackingUpdate(entry).latestEvent,'Shipment picked up');assert.equal(calls.length,2);
+  });
+});
+test('empty scoped response retries with no customer or address fields',async()=>{
+  await mockedTracking(c=>c.body[0].destination_country?emptyResponse(c.body[0].number):acceptedPayload(c.body[0].number,999),async calls=>{
+    const entry=await get17TrackRealTimeInfo('SF123456789',999,{destinationCountry:'IL',phoneNumberLast4:'1234',lang:'en',skipCainiaoFallback:true});
+    assert.equal(extractTrackingUpdate(entry).status,'in_transit');assert.equal(calls.length,2);assert.deepEqual(calls[1].body,[{number:'SF123456789',carrier:999,cacheLevel:'Standard'}]);
+  });
+});
+test('provider parameter rejection retries Standard with default cache',async()=>{
+  await mockedTracking(c=>c.body[0].cacheLevel?{code:0,data:{accepted:[],rejected:[{number:c.body[0].number,error:{code:-1,message:'Invalid cacheLevel parameter'}}]}}:acceptedPayload(c.body[0].number,999),async calls=>{
+    const entry=await lookup17TrackNumber('SF123456789',999);assert.equal(entry.number,'SF123456789');assert.equal(calls.length,2);assert.equal(calls[1].body[0].cacheLevel,undefined);
+  });
+});
+test('Instant on SF removes destination metadata and uses only one paid lookup when successful',async()=>{
+  await mockedTracking(c=>acceptedPayload(c.body[0].number,999),async calls=>{
+    const entry=await get17TrackRealTimeInfo('SF123456789',999,{instant:true,destinationCountry:'IL',phoneNumber:'12345'});
+    assert.equal(entry.number,'SF123456789');assert.deepEqual(calls[0].body,[{number:'SF123456789',carrier:999,cacheLevel:'Instant'}]);assert.equal(calls.length,1);
+  });
+});
+test('SF delivery to consolidation warehouse is not final customer delivery',()=>{
+  const entry=acceptedPayload('SF123456789',999).data.accepted[0];entry.track_info.latest_status.status='Delivered';entry.track_info.latest_event.description='您的快件已派送成功（菜鸟仓）';
+  const update=extractTrackingUpdate(entry);assert.equal(update.status,'in_transit');assert.equal(update.providerStatus,'Delivered');assert.equal(update.deliveredAt,null);
+  entry.track_info.latest_event.description='Delivered to recipient';assert.equal(extractTrackingUpdate(entry).status,'delivered');
+});
+test('Cainiao fallback never uses another tracking number',async()=>{
+  await mockedTracking(()=>({module:[{mailNo:'OTHER12345',detailList:[{desc:'Delivered'}]}]}),async()=>assert.equal(await getCainiaoTrackingEntry('SF123456789'),null));
+});

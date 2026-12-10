@@ -1779,7 +1779,7 @@
             var refresh = make('button', 'admin-small-button', 'רענון מעקב'); refresh.type = 'button'; refresh.disabled = !data.trackingConfigured;
             refresh.addEventListener('click', async function () {
               refresh.disabled = true;
-              try { await apiAction('/api/admin/shipments/' + shipment.id + '/refresh', 'POST'); showToast('המעקב עודכן'); await load(); }
+              try { var result = await apiAction('/api/admin/shipments/' + shipment.id + '/refresh', 'POST'); showToast(result.hasEvents ? 'התקבל מידע מחברת השילוח' : 'לא התקבלו אירועי מעקב. ניתן לנסות רענון ישיר.'); await load(); }
               catch (e) { showToast(shippingErrorMessage(e)); refresh.disabled = false; }
             });
             var remove = make('button', 'admin-small-button admin-small-button--danger', 'ניתוק'); remove.type = 'button';
@@ -1789,7 +1789,14 @@
               try { await apiAction('/api/admin/orders/' + encodeURIComponent(order.orderRef) + '/shipment-items/' + item.itemIndex + '?shipmentId=' + encodeURIComponent(shipment.id) + '&unitNumber=' + encodeURIComponent(item.unitNumber || 1), 'DELETE'); showToast('המשלוח נותק מהיחידה'); await load(); }
               catch (e) { showToast(shippingErrorMessage(e)); remove.disabled = false; }
             });
-            actions.append(detailsToggle, refresh, remove); top.append(meta, actions); row.appendChild(top);
+            var instant = make('button', 'admin-small-button', 'רענון ישיר'); instant.type = 'button'; instant.disabled = !data.trackingConfigured;
+            instant.addEventListener('click', async function () {
+              if (!window.confirm('בדיקה ישירה מול חברת השילוח צורכת 10 קרדיטים ב-17TRACK. להמשיך?')) return;
+              instant.disabled = true; refresh.disabled = true;
+              try { var result = await apiAction('/api/admin/shipments/' + shipment.id + '/refresh?instant=1', 'POST'); showToast(result.hasEvents ? 'התקבל מידע מחברת השילוח' : 'חברת השילוח עדיין לא החזירה אירועי מעקב דרך ה-API'); await load(); }
+              catch (e) { showToast(shippingErrorMessage(e)); instant.disabled = false; refresh.disabled = false; }
+            });
+            actions.append(detailsToggle, refresh, instant, remove); top.append(meta, actions); row.appendChild(top);
 
             var detailsPanel = make('div', 'admin-shipment-details-panel');
             detailsPanel.hidden = true;
