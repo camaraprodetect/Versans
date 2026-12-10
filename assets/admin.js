@@ -610,7 +610,11 @@
       if (scriptUrl.indexOf('/admin-sw.js') === -1) continue;
 
       var version = await readAdminWorkerVersion(registration.active);
-      if (version === '20261020-task-push-v66') return registration;
+      if (version === '20261020-task-push-v66') {
+        // Refresh the script in place; keep the existing subscription/cursor.
+        try { await registration.update(); } catch (_) {}
+        return registration;
+      }
 
       // An older VerSans Admin worker is still actually receiving pushes.
       // Remove its subscription and registration so iOS cannot keep using it.

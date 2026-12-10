@@ -89,8 +89,9 @@ const VISITOR_TTL_MS = 365 * 24 * 60 * 60 * 1000;
 const PRESENCE_RETENTION_MS = 90 * 24 * 60 * 60 * 1000;
 const ONLINE_WINDOW_MS = 75 * 1000;
 const { OWNER_EMAIL: ADMIN_EMAIL, OWNER_ID, OWNER_CREATED_AT, reservedOwnerEmail, isOwner, protectedOwnerAccount, invalidOwnerAccount, isAdminAccount, isStaffAccount } = require('./lib/owner-identity');
-const ADMIN_PUSH_DEVICE_COOKIE = 'versans_admin_push_device';
-const ADMIN_PUSH_DEVICE_TTL_MS = 365 * 24 * 60 * 60 * 1000;
+const ADMIN_PUSH_DEVICE_COOKIE = 'versans_admin_push_device_v2';
+const LEGACY_ADMIN_PUSH_DEVICE_COOKIE = 'versans_admin_push_device';
+const ADMIN_PUSH_DEVICE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 const ADMIN_PUSH_VAPID_PUBLIC_META_KEY = 'admin_push_vapid_public_v1';
 const ADMIN_PUSH_VAPID_PRIVATE_META_KEY = 'admin_push_vapid_private_jwk_v1';
 const ADMIN_PUSH_TIMEOUT_MS = 10 * 1000;
@@ -708,6 +709,11 @@ async function getCurrentUser(req, res) {
 
 async function finishPasswordLogin(req,res,user){
     const oldToken = getSessionToken(req);
+    const pushToken = getAdminPushDeviceToken(req);
+    if (pushToken) {
+      const sub = await database.getAdminPushSubscriptionByDeviceToken(pushToken);
+      if (sub && Number(sub.user_id) !== Number(user.id)) await database.deleteAdminPushSubscription(sub.endpoint);
+    }
     if (oldToken) await database.deleteSession(tokenHash(oldToken));
     const cookie = await createSession(user.id, req);
     const rotatedGuestCookie = await inheritVerifiedGuestForUser(req, user.id);
@@ -2464,17 +2470,41 @@ function hasAdminPermission(user, key) {
 
 function adminPushDeviceCookie(deviceToken, req) {
   const secure = process.env.NODE_ENV === 'production' || String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim() === 'https';
-  return `${ADMIN_PUSH_DEVICE_COOKIE}=${encodeURIComponent(deviceToken)}; Path=/api/admin/push/; HttpOnly; SameSite=Strict; Max-Age=${Math.floor(ADMIN_PUSH_DEVICE_TTL_MS / 1000)}${secure ? '; Secure' : ''}`;
+  return `${ADMIN_PUSH_DEVICE_COOKIE}=${encodeURIComponent(deviceToken)}; Path=/api/; HttpOnly; SameSite=Strict; Max-Age=${Math.floor(ADMIN_PUSH_DEVICE_TTL_MS / 1000)}${secure ? '; Secure' : ''}`;
 }
 
 function clearAdminPushDeviceCookie(req) {
   const secure = process.env.NODE_ENV === 'production' || String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim() === 'https';
-  return `${ADMIN_PUSH_DEVICE_COOKIE}=; Path=/api/admin/push/; HttpOnly; SameSite=Strict; Max-Age=0${secure ? '; Secure' : ''}`;
+  return `${ADMIN_PUSH_DEVICE_COOKIE}=; Path=/api/; HttpOnly; SameSite=Strict; Max-Age=0${secure ? '; Secure' : ''}`;
 }
 
-function getAdminPushDeviceToken(req) {
-  const token = String(parseCookies(req.headers.cookie)[ADMIN_PUSH_DEVICE_COOKIE] || '').trim();
+function getAdminPushDeviceToken(req, allowLegacy = false) {
+  const cookies = parseCookies(req.headers.cookie);
+  const token = String(cookies[ADMIN_PUSH_DEVICE_COOKIE] || (allowLegacy ? cookies[LEGACY_ADMIN_PUSH_DEVICE_COOKIE] : '') || '').trim();
   return /^[A-Za-z0-9_-]{32,128}$/.test(token) ? token : '';
+}
+function clearLegacyAdminPushDeviceCookie(req) {
+  return clearAdminPushDeviceCookie(req).replace(ADMIN_PUSH_DEVICE_COOKIE, LEGACY_ADMIN_PUSH_DEVICE_COOKIE).replace('Path=/api/;', 'Path=/api/admin/push/;');
+}
+function pushGrantKey(token) { return 'admin_push_grant_v2:' + tokenHash(token); }
+async function readPushDeviceAccess(req, subscription, deviceToken) {
+  const current = await getCurrentUser(req);
+  if (current && Number(current.id) !== Number(subscription.user_id)) return null;
+  const admin = current ? await getAdminUser(req) : null;
+  if (current && !admin) return null;
+  if (admin) return { user: admin, detailed: true };
+  // Only a device explicitly registered during a valid staff login may receive
+  // generic background alerts. This grant cannot authorize ANY other admin API.
+  if (getAdminPushDeviceToken(req) !== deviceToken) return null;
+  let grant;
+  try { grant = JSON.parse(await database.getSchemaMeta(pushGrantKey(deviceToken)) || 'null'); } catch (_) { return null; }
+  if (!grant || Number(grant.userId) !== Number(subscription.user_id) || !(Number(grant.expiresAt) > Date.now())) return null;
+  const user = await database.findUserById(Number(subscription.user_id));
+  if (!isStaffAccount(user) || tokenHash(String(user.password_hash || '')) !== grant.passwordFingerprint) return null;
+  if (!await adminSecurity.hasRegisteredSession(Number(user.id), grant.sessionHash)) return null;
+  if (isAdminAccount(user)) return { user: { ...user, role: 'admin', permissions: [] }, detailed: false };
+  if (await employeeAccess.isExpired(Number(user.id))) return null;
+  return { user: { ...user, permissions: await employeeAccess.readEffective(Number(user.id)) }, detailed: false };
 }
 
 function base64UrlJson(value) {
@@ -2634,19 +2664,18 @@ function adminPushOrderSummary(order) {
 async function adminPushDeviceApi(req, res, pathname) {
   if (!['/api/admin/push/pending','/api/admin/push/ack',
          '/api/admin/push/tasks/pending','/api/admin/push/tasks/ack'].includes(pathname)) return false;
-  const deviceToken = getAdminPushDeviceToken(req);
+  const deviceToken = getAdminPushDeviceToken(req, true);
   if (!deviceToken) { json(res, 401, { ok: false, error: 'push_device_required' }); return true; }
   const subscription = await database.getAdminPushSubscriptionByDeviceToken(deviceToken);
   if (!subscription) { json(res, 401, { ok: false, error: 'push_device_unknown' }, { 'Set-Cookie': clearAdminPushDeviceCookie(req) }); return true; }
-  const pushUser=await getAdminUser(req);
-  if(!pushUser || Number(pushUser.id)!==Number(subscription.user_id)) {
-    json(res,403,{ok:false,error:'push_account_mismatch'});return true;
-  }
+  const access = await readPushDeviceAccess(req, subscription, deviceToken);
+  if (!access) { json(res,403,{ok:false,error:'push_account_mismatch'}); return true; }
+  const pushUser = access.user;
   if(pathname==='/api/admin/push/tasks/pending') {
     if(!hasAdminPermission(pushUser,'tasks.view')){json(res,403,{ok:false,error:'permission_denied'});return true;}
     if(req.method!=='GET'){json(res,405,{ok:false,error:'method_not_allowed'});return true;}
     const tasks=await adminTools.pendingTaskPushes(deviceToken,Number(pushUser.id));
-    json(res,200,{ok:true,tasks});return true;
+    json(res,200,{ok:true,tasks:access.detailed ? tasks : tasks.map(t=>({id:t.id,slot:t.slot,generic:true}))});return true;
   }
   if(pathname==='/api/admin/push/tasks/ack') {
     if(!hasAdminPermission(pushUser,'tasks.view')){json(res,403,{ok:false,error:'permission_denied'});return true;}
@@ -2664,15 +2693,17 @@ async function adminPushDeviceApi(req, res, pathname) {
     if (req.method !== 'GET') { json(res, 405, { ok: false, error: 'method_not_allowed' }); return true; }
     const canSeeOrders=hasAdminPermission(pushUser,'orders.view');
     const rows = canSeeOrders ? await database.listPaidOrdersAfterId(Number(subscription.last_notified_order_id || 0), 20) : [];
-    json(res, 200, { ok: true, orders: rows.map(adminPushOrderSummary) });
+    json(res, 200, { ok: true, orders: access.detailed ? rows.map(adminPushOrderSummary) : rows.map(row=>({orderId:Number(row.id),generic:true})) });
     return true;
   }
 
   if (req.method !== 'POST') { json(res, 405, { ok: false, error: 'method_not_allowed' }); return true; }
-  if (String(req.headers['x-versans-admin-push'] || '') !== '1') { json(res, 403, { ok: false, error: 'push_header_required' }); return true; }
+  if (!hasAdminPermission(pushUser,'orders.view') || !sameOriginAllowed(req) || String(req.headers['x-versans-admin-push'] || '') !== '1') { json(res, 403, { ok: false, error: 'push_ack_forbidden' }); return true; }
   const body = await readJsonBody(req, 16 * 1024);
   const orderId = Number(body && body.orderId);
   if (!Number.isInteger(orderId) || orderId <= 0) { json(res, 400, { ok: false, error: 'invalid_order_id' }); return true; }
+  const pendingOrders = await database.listPaidOrdersAfterId(Number(subscription.last_notified_order_id || 0), 20);
+  if (!pendingOrders.some(row => Number(row.id) === orderId)) { json(res, 409, { ok: false, error: 'push_order_not_pending' }); return true; }
   await database.advanceAdminPushCursor(deviceToken, orderId, Date.now());
   json(res, 200, { ok: true, orderId });
   return true;
@@ -6280,25 +6311,39 @@ async function adminApi(req, res, pathname, parsed) {
       json(res, 400, { ok: false, error: 'invalid_push_subscription' });
       return true;
     }
-    let deviceToken = getAdminPushDeviceToken(req);
+    let deviceToken = getAdminPushDeviceToken(req, true);
     let cursor = null;
     if (deviceToken) {
       const existing = await database.getAdminPushSubscriptionByDeviceToken(deviceToken);
-      if (existing) cursor = Number(existing.last_notified_order_id || 0);
+      if (existing && Number(existing.user_id) === Number(admin.id) && existing.endpoint === endpoint) cursor = Number(existing.last_notified_order_id || 0);
+      else {
+        if (existing && existing.endpoint === endpoint) await database.deleteAdminPushSubscription(existing.endpoint);
+        deviceToken = '';
+      }
     }
     if (!deviceToken) deviceToken = crypto.randomBytes(32).toString('base64url');
     if (cursor === null) cursor = await database.maxPaidOrderId();
     await database.upsertAdminPushSubscription(Number(admin.id), deviceToken, subscription, String(req.headers['user-agent'] || ''), cursor, Date.now());
     await adminTools.initializeTaskPushCursor(deviceToken,Number(admin.id));
-    json(res, 200, { ok: true }, { 'Set-Cookie': adminPushDeviceCookie(deviceToken, req) });
+    const grantUser = await database.findUserById(Number(admin.id));
+    const sessionHash = tokenHash(getSessionToken(req));
+    if (isStaffAccount(grantUser) && await adminSecurity.hasRegisteredSession(Number(admin.id), sessionHash)) {
+      await database.setSchemaMeta(pushGrantKey(deviceToken), JSON.stringify({userId:Number(admin.id),sessionHash,passwordFingerprint:tokenHash(String(grantUser.password_hash || '')),expiresAt:Date.now()+ADMIN_PUSH_DEVICE_TTL_MS}));
+    }
+    json(res, 200, { ok: true }, { 'Set-Cookie': [adminPushDeviceCookie(deviceToken, req),clearLegacyAdminPushDeviceCookie(req)] });
     return true;
   }
   if (pathname === '/api/admin/push/unsubscribe' && req.method === 'POST') {
     if (!sameOriginAllowed(req)) { json(res, 403, { ok: false, error: 'origin_not_allowed' }); return true; }
     const body = await readJsonBody(req, 32 * 1024);
     const endpoint = String(body && body.endpoint || '').trim();
-    if (endpoint) await database.deleteAdminPushSubscription(endpoint);
-    json(res, 200, { ok: true }, { 'Set-Cookie': clearAdminPushDeviceCookie(req) });
+    const deviceToken = getAdminPushDeviceToken(req, true);
+    const existing = deviceToken ? await database.getAdminPushSubscriptionByDeviceToken(deviceToken) : null;
+    if (existing && Number(existing.user_id) === Number(admin.id) && existing.endpoint === endpoint) {
+      await database.setSchemaMeta(pushGrantKey(deviceToken), 'null');
+      await database.deleteAdminPushSubscription(endpoint);
+    }
+    json(res, 200, { ok: true }, { 'Set-Cookie': [clearAdminPushDeviceCookie(req),clearLegacyAdminPushDeviceCookie(req)] });
     return true;
   }
   if (pathname === '/api/admin/shipping/pickup-message' && req.method === 'POST') {
@@ -8830,7 +8875,13 @@ async function authApi(req, res, pathname, parsed) {
   if (pathname === '/api/auth/logout' && req.method === 'POST') {
     const token = getSessionToken(req);
     if (token) await database.deleteSession(tokenHash(token));
-    json(res, 200, { ok: true }, { 'Set-Cookie': clearSessionCookie(req) });
+    const deviceToken = getAdminPushDeviceToken(req);
+    if (deviceToken) {
+      const existing = await database.getAdminPushSubscriptionByDeviceToken(deviceToken);
+      await database.setSchemaMeta(pushGrantKey(deviceToken), 'null');
+      if (existing) await database.deleteAdminPushSubscription(existing.endpoint);
+    }
+    json(res, 200, { ok: true }, { 'Set-Cookie': [clearSessionCookie(req),clearAdminPushDeviceCookie(req),clearLegacyAdminPushDeviceCookie(req)] });
     return true;
   }
 

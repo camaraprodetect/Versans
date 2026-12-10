@@ -92,6 +92,17 @@ async function showPendingOrderNotifications() {
   let highestOrderId = 0;
   for (const order of orders) {
     const orderId = Number(order.orderId || 0);
+    if (!Number.isSafeInteger(orderId) || orderId < 1) continue;
+    if (order.generic === true) {
+      await self.registration.showNotification('הזמנה חדשה ב־VerSans', {
+        body:'התקבלה הזמנה חדשה. התחברו לאדמין לצפייה בפרטים.',
+        icon:NOTIFICATION_ICON,badge:NOTIFICATION_ICON,
+        tag:`versans-order-${orderId}`,renotify:false,requireInteraction:false,
+        data:{url:'/admin/order-work'}
+      });
+      highestOrderId = Math.max(highestOrderId, orderId);
+      continue;
+    }
     highestOrderId = Math.max(highestOrderId, orderId);
     const rawCustomerName = String(order.customerName || "").trim();
     const isHebrew = hasHebrewText(rawCustomerName);
@@ -151,7 +162,7 @@ async function showPendingTaskNotifications() {
     const manager=String(task.assignedByName||'מנהל').slice(0,100);
     try {
       await self.registration.showNotification(task.slot===0?'משימה חדשה ב־Versans':'תזכורת למשימה ב־Versans',{
-        body:task.slot===0?'יש לך משימה חדשה ששויכה על ידי '+manager:'יש לך משימה שעדיין צריך להשלים',
+        body:task.generic===true?'התחברו לאדמין לצפייה במשימה.':(task.slot===0?'יש לך משימה חדשה ששויכה על ידי '+manager:'יש לך משימה שעדיין צריך להשלים'),
         icon:NOTIFICATION_ICON,badge:NOTIFICATION_ICON,
         tag:'versans-task-'+id,renotify:false,requireInteraction:false,
         data:{url:'/admin/tasks'}
