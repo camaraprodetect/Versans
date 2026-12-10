@@ -1750,7 +1750,7 @@
     closeShippingModal();
     var modal = make('div', 'admin-shipping-modal');
     var backdrop = make('button', 'admin-shipping-backdrop'); backdrop.type = 'button'; backdrop.setAttribute('aria-label', 'סגירה');
-    var panel = make('section', 'admin-shipping-panel');
+    var panel = make('section', 'admin-shipping-panel vs-tracking-readable');
     var loading = make('div', 'admin-page-loading'); loading.appendChild(make('span')); loading.appendChild(make('p', '', 'טוען מעקב…'));
     panel.appendChild(loading); modal.append(backdrop, panel); document.body.appendChild(modal);
     backdrop.addEventListener('click', closeShippingModal);
@@ -3102,6 +3102,37 @@
     return wrap;
   }
 
+  // Use the chosen variant photo as the only thumbnail, with an accessible full-size preview.
+  function orderWorkMainImage(item) {
+    var url = item.selectionImageUrl || item.imageUrl || '';
+    var name = item.productName || 'מוצר';
+    var thumb = orderWorkImage(url, name, 'admin-order-work-item__main-image');
+    if (!url) return thumb;
+    var button = make('button', 'admin-order-work-item__main-image vs-order-image-button');
+    button.type = 'button';
+    button.setAttribute('aria-label', 'הגדלת תמונת מוצר: ' + name);
+    button.title = 'לחצו להגדלת התמונה';
+    button.appendChild(thumb.firstChild);
+    button.addEventListener('click', function (event) {
+      event.stopPropagation();
+      var dialog = make('dialog', 'vs-order-image-dialog');
+      dialog.setAttribute('aria-label', 'תמונת מוצר: ' + name);
+      var close = make('button', 'vs-order-image-close', '×');
+      close.type = 'button';
+      close.setAttribute('aria-label', 'סגירת תמונה');
+      var image = make('img');
+      image.src = String(url);
+      image.alt = name;
+      dialog.append(close, image);
+      close.addEventListener('click', function () { dialog.close(); });
+      dialog.addEventListener('click', function (e) { if (e.target === dialog) dialog.close(); });
+      dialog.addEventListener('close', function () { dialog.remove(); });
+      document.body.appendChild(dialog);
+      dialog.showModal();
+    });
+    return button;
+  }
+
   function orderWorkPersonalization(item) {
     if (item && item.personalizationText) return String(item.personalizationText);
     var parts = [];
@@ -3623,8 +3654,7 @@
       var checkText = make('span', 'vs-order-check-text', item.completed ? 'בוצע' : 'ממתין');
       checkWrap.appendChild(checkText);
 
-      var productImageUrl = item.imageUrl || '';
-      var thumb = orderWorkImage(productImageUrl, item.productName || 'מוצר', 'admin-order-work-item__main-image');
+      var thumb = orderWorkMainImage(item);
 
       var itemTitle = make('div', 'admin-order-work-item__title');
       itemTitle.appendChild(make('strong', '', item.productName || item.productId || 'מוצר'));
@@ -3660,20 +3690,10 @@
       row.append(top, details);
 
       /* Only product-specific fields that actually belong to this product. */
-      var selectionImageUrl = item.selectionImageUrl || '';
       var personalization = orderWorkPersonalization(item) || '';
 
-      if (selectionImageUrl || personalization || item.needsGreeting || item.needsCustomPhoto) {
+      if (personalization || item.needsGreeting || item.needsCustomPhoto) {
         var relevant = make('div', 'admin-order-work-relevant admin-order-work-relevant--sheetlike');
-
-        if (selectionImageUrl) {
-          relevant.appendChild(orderWorkAssetFull(
-            'תמונת בחירה',
-            selectionImageUrl,
-            selectionImageUrl,
-            item.selectionImageUrl || ''
-          ));
-        }
 
         if (personalization) {
           relevant.appendChild(orderWorkField('פרטי התאמה אישית', personalization));
