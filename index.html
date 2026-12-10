@@ -543,9 +543,9 @@ html, body {
 }
 @media (min-width: 768px) {
   .home-page .desktop-hero-actions {
-    top: 81.5% !important;
+    top: calc(81.5% - 4px) !important;
     left: 24.75% !important;
-    width: 34.3% !important;
+    width: calc(34.3% - 2px) !important;
     max-width: none !important;
     gap: 8px !important;
     transform: translate(-50%, -50%) !important;
@@ -728,8 +728,8 @@ html, body {
     filter: brightness(1.16) !important;
   }
   .home-page .desktop-hero-actions {
-    top: 72.5% !important;
-    left: 22.1% !important;
+    top: 71.6% !important;
+    left: 25.1% !important;
     width: 32.5% !important;
     gap: 7px !important;
   }
@@ -890,6 +890,38 @@ html, body {
 <link rel="stylesheet" href="/assets/catalog-sale-badge.css?v=20261129-v1">
 <link rel="stylesheet" href="/assets/promo-countdown.css?v=20261207-3">
 <script defer src="/assets/promo-countdown.js?v=20261207-2"></script>
+
+<style id="versans-mobile-hero-buttons-position-v2">
+/* Mobile only: raise both hero CTAs so they sit clear of the bottom trust strip. */
+@media (max-width: 767px) {
+  .home-page .mobile-entry-banner__actions {
+    position: absolute !important;
+    top: calc(76% + 32px) !important;
+    left: 50% !important;
+    right: auto !important;
+    width: min(72%, 370px) !important;
+    max-width: calc(100% - 28px) !important;
+    transform: translateX(-50%) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    gap: 6px !important;
+    z-index: 5 !important;
+  }
+  .home-page .mobile-entry-banner__cta {
+    box-sizing: border-box !important;
+    display: flex !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    padding: 0 .72rem !important;
+    font-size: .96rem !important;
+    line-height: 1.1 !important;
+  }
+}
+</style>
 </head>
 <body class="home-page">
 <a class="skip" href="#main">דילוג לתוכן</a>
