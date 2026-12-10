@@ -4479,7 +4479,13 @@ async function refreshShipmentFrom17Track(shipment, { realTime = false, instant 
     // (common with AliExpress/Cainiao -> DSV handoffs), but that should not
     // silently replace the subscribed last-mile carrier in our database.
     if (shipment.carrier_code) update.carrierCode = Number(shipment.carrier_code);
-    await applyTrackingUpdate(update);
+    const applied = await applyTrackingUpdate(update);
+    if (realTime) {
+      const diag = trackingDiagnosticsFromRaw(update.rawJson, shipment.carrier_code);
+      console.info('17TRACK refresh result', JSON.stringify({ shipmentId: shipment.id, mode: instant ? 'Instant' : 'Standard', carrierCode: diag.carrierCode, providerStatus: diag.providerMainStatus, providerEventCount: diag.providerEventCount, syncStatus: diag.syncStatus, applied: Boolean(applied?.ok), reason: applied?.reason || null }));
+    }
+  } else if (realTime) {
+    console.warn('17TRACK refresh returned no accepted entry', JSON.stringify({ shipmentId: shipment.id, mode: instant ? 'Instant' : 'Standard' }));
   }
   return update;
 }
@@ -6995,7 +7001,7 @@ async function adminApi(req, res, pathname, parsed) {
     try { update = await refreshShipmentFrom17Track(shipment, { realTime: true, instant }); }
     catch (error) { json(res, 502, { ok: false, error: 'tracking_lookup_failed' }); return true; }
     const fresh = await shipmentWithItems(await database.getShipmentById(shipment.id));
-    const hasEvents = Boolean(update && (update.latestEvent || update.latestEventAt || (update.providerStatus && update.providerStatus !== 'NotFound')));
+    const hasEvents = Boolean(update && (update.latestEvent || update.latestEventAt || trackingDiagnosticsFromRaw(update.rawJson).providerEventCount > 0));
     json(res, 200, { ok: true, shipment: fresh, hasEvents });
     return true;
   }

@@ -1779,7 +1779,7 @@
             var refresh = make('button', 'admin-small-button', 'רענון מעקב'); refresh.type = 'button'; refresh.disabled = !data.trackingConfigured;
             refresh.addEventListener('click', async function () {
               refresh.disabled = true;
-              try { var result = await apiAction('/api/admin/shipments/' + shipment.id + '/refresh', 'POST'); showToast(result.hasEvents ? 'התקבל מידע מחברת השילוח' : 'לא התקבלו אירועי מעקב. ניתן לנסות רענון ישיר.'); await load(); }
+              try { var result = await apiAction('/api/admin/shipments/' + shipment.id + '/refresh', 'POST'); showToast(result.hasEvents ? 'התקבל מידע מחברת השילוח' : '17TRACK לא החזיר אירועי מעקב. בדקו את הפרטים ואת חשבון ה-API לפני רענון נוסף.'); await load(); }
               catch (e) { showToast(shippingErrorMessage(e)); refresh.disabled = false; }
             });
             var remove = make('button', 'admin-small-button admin-small-button--danger', 'ניתוק'); remove.type = 'button';
@@ -1831,7 +1831,7 @@
             var locationBox = make('div'); locationBox.appendChild(make('span', '', 'אירוע אחרון')); locationBox.appendChild(make('strong', '', translateTrackingText(text(shipment.latestEvent, sourceLabel + ' עדיין לא החזיר אירוע מפורט'))));
             var updatedBox = make('div'); updatedBox.appendChild(make('span', '', 'עדכון אחרון')); updatedBox.appendChild(make('strong', '', shipment.latestEventAt ? dateTime(shipment.latestEventAt) : 'ממתין לעדכון'));
             var etaBox = make('div'); etaBox.appendChild(make('span', '', 'הערכת מסירה')); etaBox.appendChild(make('strong', '', shipmentEtaLabel(shipment.estimatedDeliveryFrom, shipment.estimatedDeliveryTo)));
-            var syncBox = make('div'); syncBox.appendChild(make('span', '', 'סנכרון')); syncBox.appendChild(make('strong', '', text(shipment.syncStatus, shipment.registeredAt ? 'מחובר ל-17TRACK' : 'ממתין לרישום')));
+            var syncBox = make('div'); syncBox.appendChild(make('span', '', 'סנכרון')); syncBox.appendChild(make('strong', '', shipment.syncStatus === 'Success' && !shipment.latestEvent && !(shipment.history || []).length ? 'סנכרון הצליח - אין אירועים' : text(shipment.syncStatus, shipment.registeredAt ? 'מחובר ל-17TRACK' : 'ממתין לרישום')));
             details.append(providerBox, locationBox, updatedBox, etaBox, syncBox); detailsPanel.appendChild(details);
             detailsPanel.appendChild(trackingDiagnosticsPanel(shipment.trackingDiagnostics));
 
@@ -3331,7 +3331,7 @@
     var wrap = make('div', 'admin-tracking-details');
     [['חברת שילוח', d.providerName], ['שירות שילוח', d.serviceType], ['מצב סנכרון', d.syncStatus],
      ['סנכרון אחרון', d.syncTime ? dateTime(d.syncTime) : null], ['מספר מעקב מקומי', d.localTrackingNumber],
-     ['חברת שילוח מקומית', d.localProvider], ['קוד חברת שילוח מקומית', d.localCarrierCode]].forEach(function (pair) {
+     ['חברת שילוח מקומית', d.localProvider], ['קוד חברת שילוח מקומית', d.localCarrierCode], ['קוד חברת שילוח ב-API', d.carrierCode], ['סטטוס מה-API', d.providerMainStatus], ['אירועי מעקב שהתקבלו', typeof d.providerEventCount === 'number' ? String(d.providerEventCount) : null]].forEach(function (pair) {
       if (!pair[1]) return;
       var item = make('div'); item.append(make('span', '', pair[0]), make('strong', '', String(pair[1]))); wrap.appendChild(item);
     });
