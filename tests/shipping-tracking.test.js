@@ -175,3 +175,37 @@ test('SF delivery to consolidation warehouse is not final customer delivery',()=
 test('Cainiao fallback never uses another tracking number',async()=>{
   await mockedTracking(()=>({module:[{mailNo:'OTHER12345',detailList:[{desc:'Delivered'}]}]}),async()=>assert.equal(await getCainiaoTrackingEntry('SF123456789'),null));
 });
+
+test('ALS registered lookup starts with number alone, not the saved carrier or buyer details',async()=>{
+  const {get17TrackInfo}=require('../lib/shipping');
+  await mockedTracking(c=>acceptedPayload(c.body[0].number,123),async calls=>{
+    const entry=await get17TrackInfo('ALS123456789',999,{destinationCountry:'IL',phoneNumber:'12345',lang:'en'});
+    assert.equal(entry.carrier,123);assert.deepEqual(calls[0].body,[{number:'ALS123456789'}]);assert.equal(calls.length,1);
+  });
+});
+test('ALS Standard refresh performs one genuine number-only provider query',async()=>{
+  await mockedTracking(c=>acceptedPayload(c.body[0].number,123),async calls=>{
+    const entry=await get17TrackRealTimeInfo('ALS123456789',999,{destinationCountry:'IL'});
+    assert.equal(entry.carrier,123);assert.equal(calls.length,1);assert.ok(calls[0].url.endsWith('/getRealTimeTrackInfo'));
+  });
+});
+test('ALS refresh with available provider events uses one paid query without customer data',async()=>{
+  await mockedTracking(c=>c.url.endsWith('/gettrackinfo')?emptyResponse(c.body[0].number):acceptedPayload(c.body[0].number,123),async calls=>{
+    const entry=await get17TrackRealTimeInfo('ALS123456789',999,{destinationCountry:'IL',phoneNumber:'12345',skipCainiaoFallback:true});
+    assert.equal(entry.carrier,123);
+    const paid=calls.filter(c=>c.url.endsWith('/getRealTimeTrackInfo'));
+    assert.equal(paid.length,1);assert.deepEqual(paid[0].body,[{number:'ALS123456789',cacheLevel:'Standard'}]);
+  });
+});
+test('ALS new registration avoids applying buyer contact filters',async()=>{
+  const {register17Track}=require('../lib/shipping');
+  await mockedTracking(c=>acceptedPayload(c.body[0].number,123),async calls=>{
+    await register17Track('ALS123456789',null,{destinationCountry:'IL',phoneNumber:'12345'});
+    assert.deepEqual(calls[0].body,[{number:'ALS123456789'}]);
+  });
+});
+test('empty latest event object does not hide real provider history',()=>{
+  const entry=acceptedPayload('ALS123456789',123).data.accepted[0];
+  entry.track_info.tracking.providers[0].events=[entry.track_info.latest_event]; entry.track_info.latest_event={};
+  assert.equal(extractTrackingUpdate(entry).latestEvent,'Shipment picked up');
+});

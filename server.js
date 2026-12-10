@@ -4467,7 +4467,7 @@ async function refreshShipmentFrom17Track(shipment, { realTime = false, instant 
     try {
       info = await get17TrackRealTimeInfo(shipment.tracking_number, shipment.carrier_code, { ...options, instant });
     } catch (error) {
-      console.error(`17TRACK real-time refresh failed for ${shipment.tracking_number}:`, error && error.message);
+      console.error('17TRACK real-time refresh failed:', { shipmentId: shipment.id, code: error?.code || null, httpStatus: error?.status || null, providerCode: error?.payload?.data?.rejected?.[0]?.error?.code || error?.payload?.code || null, message: error?.message || null });
       throw error;
     }
   }
