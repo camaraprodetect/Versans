@@ -25,13 +25,13 @@ test('migration and private admin links are durable, preserve existing links, ed
  const saved=JSON.parse(await db.getSchemaMeta('catalog_admin_overrides_v1'));saved[SILVER].price=349.9;saved[GOLD]=null;await db.setSchemaMeta('catalog_admin_overrides_v1',JSON.stringify(saved));await links.saveLink(SILVER,'https://supplier.example.test/figaro');assert.equal(await seed.ensureIceVegasNecklace(db,originals),false);await links.configure(db,manager);const after=JSON.parse(await db.getSchemaMeta('catalog_admin_overrides_v1'));assert.equal(after[SILVER].price,349.9);assert.equal(after[GOLD],null);assert.equal(JSON.parse(await db.getSchemaMeta('site_supplier_links_v1'))[SILVER],'https://supplier.example.test/figaro');
  }finally{await db.close();fs.rmSync(dir,{recursive:true,force:true});}
 });
-test('new Vegas twins stay adjacent in necklaces and ice even if manually separated',()=>{
+test('new Vegas twins respect manual ranks in necklaces and ice',()=>{
  const a=seed.make('silver'),b=seed.make('gold'); const pool=[a,...originals,b];
  for(const cat of ['necklaces','ice']){
   const list=pool.filter(p=>cat==='ice'?routes.matchesStyleCollection(p,cat):p.category===cat);
   const rules={[cat]:[a.slug,...list.filter(p=>p!==a&&p!==b).map(p=>p.slug),b.slug]};
   const ordered=cat==='ice'?order.orderStyleCollection(list,cat,rules,routes.productType,pool):order.orderCategory(list,cat,rules);
-  assert.equal(Math.abs(ordered.findIndex(p=>p.slug===a.slug)-ordered.findIndex(p=>p.slug===b.slug)),1);
+  assert.deepEqual(ordered.map(p=>p.slug),rules[cat]);
  }
 });
 

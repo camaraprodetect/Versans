@@ -31,13 +31,13 @@ test('migration and private admin links are durable, preserve existing links, ed
  }finally{await db.close();fs.rmSync(dir,{recursive:true,force:true});}
 });
 
-test('new Atlanta bracelet twins stay adjacent in bracelets and style collections even if manually separated',()=>{
+test('new Atlanta bracelet twins respect manual ranks in bracelets and style collections',()=>{
  const a=seed.make('silver'),b=seed.make('gold'); const pool=[a,...originals,b];
  for(const cat of ['bracelets','bracelets-men','ice','tennis']){
   const list=pool.filter(p=>cat!=='bracelets'&&cat!=='bracelets-men'?routes.matchesStyleCollection(p,cat):(Array.isArray(p.categories)?p.categories:[p.category]).includes(cat));
   const rules={[cat]:[a.slug,...list.filter(p=>p!==a&&p!==b).map(p=>p.slug),b.slug]};
   const ordered=(cat==='bracelets'||cat==='bracelets-men')?order.orderCategory(list,cat,rules):order.orderStyleCollection(list,cat,rules,routes.productType,pool);
-  assert.equal(Math.abs(ordered.findIndex(p=>p.slug===a.slug)-ordered.findIndex(p=>p.slug===b.slug)),1);
+  assert.deepEqual(ordered.map(p=>p.slug),rules[cat]);
  }
 });
 

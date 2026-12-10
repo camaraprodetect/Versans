@@ -171,8 +171,9 @@
     var original = list.slice();
     var uniqueKeys = Array.from(new Set(keys));
     var selected = uniqueKeys.map(function(slug){return original.find(function(p){return p.slug===slug})}).filter(Boolean);
-    // The first requested member sets the position of the whole family.
-    return groupStyleTwins(selected.concat(original.filter(function(p){return !uniqueKeys.includes(p.slug)})));
+    // Explicit admin ranks belong to individual product slugs. Only unranked
+    // products retain the automatic family grouping.
+    return selected.concat(groupStyleTwins(original.filter(function(p){return !uniqueKeys.includes(p.slug)})));
   }
 
   function orderGreetingCatalogProducts(list) {
@@ -287,31 +288,14 @@
   function groupStyleTwins(list) {
     return styleTwinGroups(list).reduce(function(out,group){return out.concat(group);},[]);
   }
-  // Position edits operate on whole blocks. Within a block, a selected
-  // color can still be reordered. Never insert a product between twins.
-  function moveStyleTwin(list,slug,position) {
-    var groups=styleTwinGroups(list), selected=groups.find(function(g){return g.some(function(p){return p.slug===slug;});});
-    if(!selected)return list.slice();
-    var index=selected.findIndex(function(p){return p.slug===slug;}), start=0;
-    for(var i=0;groups[i]!==selected;i++)start+=groups[i].length;
-    var wanted=position-1;
-    if(wanted>=start&&wanted<start+selected.length){
-      selected.splice(wanted-start,0,selected.splice(index,1)[0]);
-    } else {
-      groups=groups.filter(function(g){return g!==selected;});
-      var best=0, bestIndex=index, offset=0, distance=Infinity, change=Infinity;
-      function candidate(boundary) {
-        var slot=Math.max(0,Math.min(selected.length-1,wanted-offset));
-        var d=Math.abs(wanted-offset-slot), shift=Math.abs(slot-index);
-        if(d<distance||(d===distance&&(shift<change||(shift===change&&wanted>start)))) {
-          best=boundary;bestIndex=slot;distance=d;change=shift;
-        }
-      }
-      candidate(0);groups.forEach(function(g,i){offset+=g.length;candidate(i+1);});
-      selected.splice(bestIndex,0,selected.splice(index,1)[0]);
-      groups.splice(best,0,selected);
-    }
-    return groups.reduce(function(out,g){return out.concat(g);},[]);
+  // Move only the selected SKU to its exact 1-based position. All other
+  // products keep their relative order, including other colors of this model.
+  function moveProductPosition(list,slug,position) {
+    var result=list.slice();
+    var index=result.findIndex(function(p){return p.slug===slug;});
+    if(index<0||!Number.isInteger(position)||position<1||position>result.length)return result;
+    result.splice(position-1,0,result.splice(index,1)[0]);
+    return result;
   }
   // Distribute whole watch color families through the ICE collection. Use
   // visible card counts so hidden products cannot push the watches to the end.
@@ -366,7 +350,7 @@
       .sort(function(a,b){return a.rank.group-b.rank.group || a.rank.rank-b.rank.rank || a.rank.tie-b.rank.tie || a.index-b.index;})
       .map(function(entry){return entry.p;});
     if(category==='ice')merged=spreadIceWatches(groupStyleTwins(merged),type,new Set(source.filter(function(p){return p&&p.hidden!==true;}).map(function(p){return p.slug;})));
-    return groupStyleTwins(applyAdminCategoryOrder(merged,category,rules));
+    return applyAdminCategoryOrder(merged,category,rules);
   }
   function imageKey(path){return String(path||'').replace(/^\//,'').replace(/\?.*$/,'');}
   function orderColorOptions(options,product,products,rules,requested){
@@ -399,5 +383,5 @@
     var next=0;
     return mapped.map(function(x){return slots.has(x.index)?linked[next++].option:x.option;});
   }
-  return {styleTwinKey:styleTwinKey,moveStyleTwin:moveStyleTwin,orderStyleCollection:orderStyleCollection,priorityInfo:priorityInfo,orderCategory:orderCategory,applyAdminCategoryOrder:applyAdminCategoryOrder,orderColorOptions:orderColorOptions};
+  return {styleTwinKey:styleTwinKey,moveProductPosition:moveProductPosition,orderStyleCollection:orderStyleCollection,priorityInfo:priorityInfo,orderCategory:orderCategory,applyAdminCategoryOrder:applyAdminCategoryOrder,orderColorOptions:orderColorOptions};
 });
