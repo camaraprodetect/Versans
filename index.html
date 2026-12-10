@@ -933,12 +933,12 @@ html, body {
       <a href="/rings#shop" data-cat="rings" data-nav-cat="rings">טבעות</a>
       <a href="/photo-bracelets#shop" data-cat="photo-bracelets" data-nav-cat="photo-bracelets">תכשיטי תמונה</a>
       <a href="/watches#shop" data-cat="watches" data-nav-cat="watches">שעונים</a>
-      <a href="/glasses#shop" data-cat="glasses" data-nav-cat="glasses">משקפיים</a>
       <a href="/hats#shop" data-cat="hats" data-nav-cat="hats">כובעים</a>
       <a href="/ice#shop" data-cat="ice" data-nav-cat="ice">אייסים</a>
       <a href="/curbs#shop" data-cat="curbs" data-nav-cat="curbs">גורמטים</a>
       <a href="/clovers#shop" data-cat="clovers" data-nav-cat="clovers">תלתנים</a>
       <a href="/tennis#shop" data-cat="tennis" data-nav-cat="tennis">TENNIS</a>
+      <a href="/glasses#shop" data-cat="glasses" data-nav-cat="glasses">משקפיים</a>
       <a class="nav__feature-link nav__feature-link--reviews" href="/shop#reviews">ביקורות</a>
       <a class="nav__track-link" href="/track" aria-label="מעקב הזמנה">מעקב הזמנה</a>
     </nav>
@@ -950,7 +950,7 @@ html, body {
         return node.hasAttribute('data-nav-cat') && node.getAttribute('data-nav-cat') !== 'all';
       });
       if (!original.length) return;
-      var order = ['necklaces', 'bracelets', 'watches', 'greeting', 'glasses', 'rings', 'photo-bracelets', 'hats', 'ice', 'curbs', 'clovers', 'tennis'];
+      var order = ['necklaces', 'bracelets', 'watches', 'greeting', 'rings', 'photo-bracelets', 'hats', 'ice', 'curbs', 'clovers', 'tennis', 'glasses'];
       var mobile = original.slice().sort(function (a, b) {
         return order.indexOf(a.getAttribute('data-nav-cat')) - order.indexOf(b.getAttribute('data-nav-cat'));
       });
@@ -1070,10 +1070,6 @@ html, body {
           <span class="mobile-collection-picker__image"><img src="images/mobile-collections/greeting.png" alt="תכשיט עם ברכה" loading="lazy" decoding="async"></span>
           <span class="mobile-collection-picker__label">תכשיט עם ברכה</span>
         </a>
-        <a class="mobile-collection-picker__item" href="/glasses#shop" data-cat="glasses">
-          <span class="mobile-collection-picker__image"><img src="images/mobile-collections/glasses.png" alt="משקפיים" loading="lazy" decoding="async"></span>
-          <span class="mobile-collection-picker__label">משקפיים</span>
-        </a>
         <a class="mobile-collection-picker__item" href="/rings#shop" data-cat="rings">
           <span class="mobile-collection-picker__image"><img src="images/mobile-collections/rings.png" alt="טבעות" loading="lazy" decoding="async"></span>
           <span class="mobile-collection-picker__label">טבעות</span>
@@ -1101,6 +1097,10 @@ html, body {
         <a class="mobile-collection-picker__item" href="/tennis#shop" data-cat="tennis">
           <span class="mobile-collection-picker__image"><img src="/images/mobile-collections/tennis-circle-v2.webp" alt="TENNIS" loading="lazy" decoding="async"></span>
           <span class="mobile-collection-picker__label">TENNIS</span>
+        </a>
+        <a class="mobile-collection-picker__item" href="/glasses#shop" data-cat="glasses">
+          <span class="mobile-collection-picker__image"><img src="images/mobile-collections/glasses.png" alt="משקפיים" loading="lazy" decoding="async"></span>
+          <span class="mobile-collection-picker__label">משקפיים</span>
         </a>
       </div>
     </nav>
@@ -1532,7 +1532,7 @@ html, body {
 <script src="assets/home.js?v=20261126-shipping-meta-v1"></script>
 <script src="assets/shipping-rates.js?v=20261126-v1"></script>
 <script src="/assets/catalog-order.js?v=20261209-twin-order-v1"></script>
-<script src="assets/store.js?v=20261209-order-ref-v1"></script>
+<script src="assets/store.js?v=20261210-glasses-home-last-v1"></script>
 <script src="assets/auth-nav.js?v=20260914-pretty-urls-v1"></script>
   <script src="/assets/presence.js?v=20260915-presence-v1"></script>
   <script src="/assets/customer-service.js?v=20260926-support-label-v3"></script>

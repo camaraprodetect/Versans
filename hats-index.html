@@ -448,12 +448,12 @@
       <a href="/rings#shop" data-cat="rings" data-nav-cat="rings">טבעות</a>
       <a href="/photo-bracelets#shop" data-cat="photo-bracelets" data-nav-cat="photo-bracelets">תכשיטי תמונה</a>
       <a href="/watches#shop" data-cat="watches" data-nav-cat="watches">שעונים</a>
-      <a href="/glasses#shop" data-cat="glasses" data-nav-cat="glasses">משקפיים</a>
       <a href="/hats#shop" data-cat="hats" data-nav-cat="hats">כובעים</a>
       <a href="/ice#shop" data-cat="ice" data-nav-cat="ice">אייסים</a>
       <a href="/curbs#shop" data-cat="curbs" data-nav-cat="curbs">גורמטים</a>
       <a href="/clovers#shop" data-cat="clovers" data-nav-cat="clovers">תלתנים</a>
       <a href="/tennis#shop" data-cat="tennis" data-nav-cat="tennis">TENNIS</a>
+      <a href="/glasses#shop" data-cat="glasses" data-nav-cat="glasses">משקפיים</a>
       <a class="nav__track-link" href="/track" aria-label="מעקב הזמנה">מעקב הזמנה</a>
     </nav>
     <script id="versansMobileCategoryOrder">
@@ -464,7 +464,7 @@
         return node.hasAttribute('data-nav-cat') && node.getAttribute('data-nav-cat') !== 'all';
       });
       if (!original.length) return;
-      var order = ['necklaces', 'bracelets', 'watches', 'greeting', 'glasses', 'rings', 'photo-bracelets', 'hats', 'ice', 'curbs', 'clovers', 'tennis'];
+      var order = ['necklaces', 'bracelets', 'watches', 'greeting', 'rings', 'photo-bracelets', 'hats', 'ice', 'curbs', 'clovers', 'tennis', 'glasses'];
       var mobile = original.slice().sort(function (a, b) {
         return order.indexOf(a.getAttribute('data-nav-cat')) - order.indexOf(b.getAttribute('data-nav-cat'));
       });

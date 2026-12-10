@@ -1205,14 +1205,14 @@
     { key: 'bracelets', title: 'צמידים', allLabel: 'לכל הצמידים' },
     { key: 'watches', title: 'שעונים', allLabel: 'לכל השעונים' },
     { key: 'greeting', title: 'תכשיט עם ברכה', allLabel: 'לכל מוצרי תכשיט עם ברכה' },
-    { key: 'glasses', title: 'משקפיים', allLabel: 'לכל המשקפיים' },
     { key: 'rings', title: 'טבעות', allLabel: 'לכל הטבעות' },
     { key: 'photo-bracelets', title: 'תכשיטי תמונה', allLabel: 'לכל תכשיטי התמונה' },
     { key: 'hats', title: 'כובעים', allLabel: 'לכל הכובעים' },
     { key: 'ice', title: 'אייסים', allLabel: 'לכל האייסים' },
     { key: 'curbs', title: 'גורמטים', allLabel: 'לכל הגורמטים' },
     { key: 'clovers', title: 'תלתנים', allLabel: 'לכל התלתנים' },
-    { key: 'tennis', title: 'TENNIS', allLabel: 'לכל מוצרי TENNIS' }
+    { key: 'tennis', title: 'TENNIS', allLabel: 'לכל מוצרי TENNIS' },
+    { key: 'glasses', title: 'משקפיים', allLabel: 'לכל המשקפיים' }
   ];
 
 
