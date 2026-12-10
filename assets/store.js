@@ -1579,6 +1579,33 @@
 
   var HOME_LAZY_PIXEL = 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=';
 
+
+  function renderHomeCollectionShowcaseSection() {
+    var cards = [
+      { key: 'tennis', title: 'TENNIS', href: '/tennis#shop', image: '/images/home-collections/tennis-lettered.webp', alt: 'TENNIS collection' },
+      { key: 'clover', title: 'CLOVER', href: '/clovers#shop', image: '/images/home-collections/clover-lettered.webp', alt: 'CLOVER collection' },
+      { key: 'gourmets', title: 'GOURMETS', href: '/curbs#shop', image: '/images/home-collections/gourmets-lettered.webp', alt: 'GOURMETS collection' },
+      { key: 'ice', title: 'ICE', href: '/ice#shop', image: '/images/home-collections/ice-lettered.webp', alt: 'ICE collection' }
+    ];
+    return '' +
+      '<section class="home-collection-showcase" aria-labelledby="homeCollectionShowcaseTitle">' +
+        '<div class="home-collection-showcase__inner">' +
+          '<h3 class="home-collection-showcase__title" id="homeCollectionShowcaseTitle">SHOP BY COLLECTION</h3>' +
+          '<div class="home-collection-showcase__grid">' +
+            cards.map(function (card) {
+              return '' +
+                '<a class="home-collection-showcase__card home-collection-showcase__card--' + esc(card.key) + '" href="' + esc(card.href) + '">' +
+                  '<span class="home-collection-showcase__media">' +
+                    '<img src="' + esc(card.image) + '" alt="' + esc(card.alt) + '" loading="lazy" decoding="async">' +
+                  '</span>' +
+                  '<span class="home-collection-showcase__label">' + esc(card.title) + '</span>' +
+                '</a>';
+            }).join('') +
+          '</div>' +
+        '</div>' +
+      '</section>';
+  }
+
   function renderHomeProductCardHTML(product) {
     var html = renderProductCardHTML(product);
     html = html.replace(/<img class="prod__img prod__img--main" src="([^"]+)"/g, function (_, src) {
@@ -1656,12 +1683,19 @@
   }
 
   function renderAllCollectionGroups(grid, filteredList) {
-    var sections = ALL_COLLECTION_GROUPS.map(function (group) {
-      if (isCategoryHidden(group.key)) return '';
+    var sections = [];
+    var showcaseInserted = false;
+
+    ALL_COLLECTION_GROUPS.forEach(function (group) {
+      if (!showcaseInserted && group.key === 'ice') {
+        sections.push(renderHomeCollectionShowcaseSection());
+        showcaseInserted = true;
+      }
+      if (isCategoryHidden(group.key)) return;
       var groupProducts = filteredList.filter(function (p) {
         return productBelongsToCollection(p, group.key);
       });
-      if (!groupProducts.length) return '';
+      if (!groupProducts.length) return;
 
       groupProducts = (group.key === 'greeting'
         ? orderGreetingCatalogProducts(groupProducts)
@@ -1683,7 +1717,7 @@
 
       groupProducts = ROUTES && ROUTES.isStyleCollection(group.key) ? catalogOrder.orderStyleCollection(groupProducts,group.key,window.__VERSANS_CATEGORY_ORDERS__,ROUTES.productType,PRODUCTS) : applyAdminCategoryOrder(groupProducts, group.key);
       var loop = isMobileHomeScroller() ? { items: groupProducts.slice(), buffer: 0 } : homeCarouselLoopProducts(groupProducts, 4);
-      return '' +
+      sections.push('' +
         '<section class="all-collection-group" data-all-collection-group="' + esc(group.key) + '">' +
           '<div class="all-collection-group__head">' +
             '<h3 class="all-collection-group__title">' + esc(group.title) + '</h3>' +
@@ -1703,8 +1737,10 @@
               '<span class="all-collection-group__arrow" aria-hidden="true">←</span>' +
             '</a>' +
           '</div>' +
-        '</section>';
-    }).filter(Boolean);
+        '</section>');
+    });
+
+    if (!showcaseInserted) sections.push(renderHomeCollectionShowcaseSection());
 
     grid.classList.add('grid--collection-groups');
     grid.innerHTML = sections.join('');
