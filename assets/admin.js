@@ -1461,11 +1461,38 @@
       InTransit_CustomsReleased: 'החבילה שוחררה מהמכס',
       InTransit_Departure: 'החבילה יצאה מתחנת מעבר',
       InTransit_Other: 'החבילה בתנועה',
-      Delivered_Other: 'החבילה נמסרה'
+      Delivered_Other: 'החבילה נמסרה',
+      DeliveryFailure: 'ניסיון המסירה לא הושלם',
+      Undelivered: 'החבילה טרם נמסרה',
+      Expired: 'המעקב פג תוקף',
+      Success: 'סנכרון הצליח',
+      Failed: 'הסנכרון נכשל',
+      Pending: 'ממתין לסנכרון',
+      LINE_DELIVER_MAINLINE_SUCCESS: 'החבילה הועברה לקו השילוח הבינלאומי',
+      LINE_RECEIVE_SUCCESS: 'החבילה התקבלה במערך השילוח',
+      CENTER_DISPATCH: 'החבילה נשלחה ממרכז המיון',
+      CENTER_OUTBOUND_SUCCESS: 'החבילה יצאה מהמחסן',
+      CENTER_CHARGE_CONFIRM_SUCCESS: 'חיוב המשלוח אושר',
+      LINE_ORDER_CONFIRM_SUCCESS: 'הזמנת השילוח אושרה',
+      PAY_ONLINE: 'התשלום בוצע',
+      '服务商回传面单': 'חברת השילוח העבירה את תווית המשלוח'
     };
-    if (exact[raw]) return exact[raw];
+    var code = raw.toUpperCase();
+    var key = Object.keys(exact).find(function (item) { return item.toUpperCase() === code; });
+    if (key) return exact[key];
+    if (raw.indexOf('包裹重新安排转运') !== -1) {
+      var handoff = trackingHandoffFromText(raw);
+      return 'החבילה הועברה להמשך שילוח' + (handoff ? ' באמצעות ' + handoff.carrier + ' · מספר מעקב נוסף: ' + handoff.number : '');
+    }
 
     var rules = [
+      [/派送成功|已签收/, 'המשלוח נמסר לפי דיווח חברת השילוח'],
+      [/正在派送|派送中/, 'החבילה יצאה למסירה'],
+      [/完成分拣/, 'מיון החבילה הושלם'],
+      [/快件离开|包裹离开/, 'החבילה יצאה מתחנת מעבר'],
+      [/快件到达|包裹到达/, 'החבילה הגיעה לתחנת מעבר'],
+      [/服务商回传面单/, 'חברת השילוח העבירה את תווית המשלוח'],
+      [/not delivered|undelivered|delivery (failed|failure|unsuccessful)|could not be delivered/i, 'המסירה לא הושלמה'],
       [/package handed over to customs for clearance/i, 'החבילה נמסרה למכס לצורך שחרור'],
       [/handed over to customs/i, 'החבילה נמסרה למכס'],
       [/(arrived|arrival) (at|to) customs/i, 'החבילה הגיעה למכס'],
@@ -1498,13 +1525,62 @@
       [/available for (pickup|collection)/i, 'החבילה זמינה לאיסוף'],
       [/out for delivery/i, 'החבילה יצאה למסירה'],
       [/delivery attempt/i, 'בוצע ניסיון מסירה'],
-      [/delivered/i, 'החבילה נמסרה'],
+      [/^(?:successfully delivered|delivered(?: successfully)?|(?:the )?(?:shipment|package|parcel) (?:has been |was )?delivered)[.!]?$/i, 'החבילה נמסרה'],
       [/in transit/i, 'החבילה בדרך']
     ];
     for (var i = 0; i < rules.length; i += 1) {
       if (rules[i][0].test(raw)) return rules[i][1];
     }
     return raw;
+  }
+
+  function translateTrackingLocation(value) {
+    var raw = String(value == null ? '' : value).trim();
+    var names = {
+      '香港': 'הונג קונג', '香港特别行政区': 'הונג קונג', 'hong kong': 'הונג קונג', 'hk': 'הונג קונג',
+      '东莞': 'דונגגוואן', '东莞市': 'דונגגוואן', 'dongguan': 'דונגגוואן',
+      '深圳': 'שנזן', '深圳市': 'שנזן', 'shenzhen': 'שנזן',
+      '广州': 'גואנגג׳ואו', '广州市': 'גואנגג׳ואו', 'guangzhou': 'גואנגג׳ואו',
+      '华南中心仓': 'מחסן מרכזי בדרום סין', '广东': 'גואנגדונג', '广东省': 'גואנגדונג', 'guangdong': 'גואנגדונג',
+      '中国': 'סין', 'cn': 'סין', 'china': 'סין', 'il': 'ישראל', 'israel': 'ישראל',
+      'online': 'עדכון מקוון'
+    };
+    return raw.split(/[,，]/).map(function (part) {
+      var trimmed = part.trim(); var k = trimmed.toLowerCase();
+      return Object.prototype.hasOwnProperty.call(names, k) ? names[k] : trimmed;
+    }).filter(Boolean).join(', ');
+  }
+
+  function trackingHandoffFromText(value) {
+    // Only extract explicitly identified handoffs, never infer from arbitrary numbers.
+    var raw = String(value || '');
+    if (!/包裹重新安排转运|重新安排转运|transferred to|rerouted to|forwarded to|reassigned to/i.test(raw)) return null;
+    var match = raw.match(/[【\[]\s*([A-Za-z][A-Za-z0-9 ._-]{1,50})\s*[】\]]\s*[:：]?\s*[【\[]\s*([A-Za-z0-9-]{5,50})\s*[】\]]/);
+    return match && /\d/.test(match[2]) ? { carrier: match[1].trim(), number: match[2] } : null;
+  }
+
+  function trackingHandoffPanel(shipment) {
+    var history = [{description: shipment.latestEvent}].concat(Array.isArray(shipment.history) ? shipment.history : []);
+    var handoff = history.map(function (event) { return trackingHandoffFromText(event && event.description); }).find(Boolean);
+    if (!handoff) return null;
+    var wrap = make('div', 'admin-shipping-note');
+    wrap.append(make('strong', '', 'חברת שילוח להמשך לפי אירוע המעקב: ' + handoff.carrier), make('div', '', 'מספר מעקב נוסף: ' + handoff.number));
+    return wrap;
+  }
+
+  function trackingTextNode(tag, value, fallback) {
+    var raw = text(value, fallback || 'עדכון מחברת השילוח');
+    var translated = translateTrackingText(raw);
+    var node = make(tag, '', translated);
+    if (translated !== raw) node.title = raw;
+    // Unknown carrier messages remain accessible, without guessing their meaning.
+    if (translated === raw && !/[\u0590-\u05ff]/.test(raw)) {
+      node.textContent = 'עדכון מחברת השילוח (טרם תורגם)';
+      var original = make('details');
+      original.append(make('summary', '', 'הצג מקור'), make('div', '', raw));
+      var wrap = make('div'); wrap.append(node, original); return wrap;
+    }
+    return node;
   }
 
   function orderFulfillmentRowClass(order) {
@@ -1682,9 +1758,9 @@
     function eventLine(event) {
       var row = make('div', 'admin-tracking-history__event');
       var main = make('div', 'admin-tracking-history__main');
-      main.appendChild(make('strong', '', translateTrackingText(text(event.description, text(event.stage, 'עדכון מחברת השילוח')))));
+      main.appendChild(trackingTextNode('strong', event.description, text(event.stage, 'עדכון מחברת השילוח')));
       var meta = [];
-      if (event.location) meta.push(event.location);
+      if (event.location) meta.push(translateTrackingLocation(event.location));
       if (event.provider) meta.push(event.provider);
       if (event.subStatus) meta.push(translateTrackingText(event.subStatus));
       if (meta.length) main.appendChild(make('small', 'admin-table__muted', meta.join(' · ')));
@@ -1811,7 +1887,7 @@
 
             var statusLine = make('div', 'admin-tracking-status-line');
             statusLine.appendChild(make('strong', '', shipment.statusLabel));
-            statusLine.appendChild(make('span', '', shipment.latestLocation ? 'מיקום אחרון: ' + shipment.latestLocation : 'מיקום אחרון טרם התקבל'));
+            statusLine.appendChild(make('span', '', shipment.latestLocation ? 'מיקום אחרון: ' + translateTrackingLocation(shipment.latestLocation) : 'מיקום אחרון טרם התקבל'));
             detailsPanel.appendChild(statusLine);
 
             if (shipment.pickupNotification && shipment.pickupNotification.state === 'sent') {
@@ -1828,23 +1904,25 @@
             var sourceLabel = text(shipment.trackingSourceLabel, '17TRACK');
             var providerBox = make('div'); providerBox.appendChild(make('span', '', 'סטטוס ' + sourceLabel)); providerBox.appendChild(make('strong', '', translateTrackingText(text(shipment.providerStatus, shipment.statusLabel))));
             if (shipment.subStatus) providerBox.appendChild(make('small', 'admin-table__muted', translateTrackingText(shipment.subStatus)));
-            var locationBox = make('div'); locationBox.appendChild(make('span', '', 'אירוע אחרון')); locationBox.appendChild(make('strong', '', translateTrackingText(text(shipment.latestEvent, sourceLabel + ' עדיין לא החזיר אירוע מפורט'))));
+            var locationBox = make('div'); locationBox.appendChild(make('span', '', 'אירוע אחרון')); locationBox.appendChild(trackingTextNode('strong', shipment.latestEvent, sourceLabel + ' עדיין לא החזיר אירוע מפורט'));
             var updatedBox = make('div'); updatedBox.appendChild(make('span', '', 'עדכון אחרון')); updatedBox.appendChild(make('strong', '', shipment.latestEventAt ? dateTime(shipment.latestEventAt) : 'ממתין לעדכון'));
             var etaBox = make('div'); etaBox.appendChild(make('span', '', 'הערכת מסירה')); etaBox.appendChild(make('strong', '', shipmentEtaLabel(shipment.estimatedDeliveryFrom, shipment.estimatedDeliveryTo)));
-            var syncBox = make('div'); syncBox.appendChild(make('span', '', 'סנכרון')); syncBox.appendChild(make('strong', '', shipment.syncStatus === 'Success' && !shipment.latestEvent && !(shipment.history || []).length ? 'סנכרון הצליח - אין אירועים' : text(shipment.syncStatus, shipment.registeredAt ? 'מחובר ל-17TRACK' : 'ממתין לרישום')));
+            var syncBox = make('div'); syncBox.appendChild(make('span', '', 'סנכרון')); syncBox.appendChild(make('strong', '', shipment.syncStatus === 'Success' && !shipment.latestEvent && !(shipment.history || []).length ? 'סנכרון הצליח - אין אירועים' : translateTrackingText(text(shipment.syncStatus, shipment.registeredAt ? 'מחובר ל-17TRACK' : 'ממתין לרישום'))));
             details.append(providerBox, locationBox, updatedBox, etaBox, syncBox); detailsPanel.appendChild(details);
             detailsPanel.appendChild(trackingDiagnosticsPanel(shipment.trackingDiagnostics));
+            var handoffPanel = trackingHandoffPanel(shipment);
+            if (handoffPanel) detailsPanel.appendChild(handoffPanel);
 
             if (Array.isArray(shipment.providerTips) && shipment.providerTips.length) {
               var tips = make('div', 'admin-shipping-note');
               tips.appendChild(make('strong', '', 'הודעת חברת השילוח'));
-              shipment.providerTips.forEach(function (tip) { tips.appendChild(make('div', '', translateTrackingText(text(tip)))); });
+              shipment.providerTips.forEach(function (tip) { tips.appendChild(trackingTextNode('div', tip)); });
               detailsPanel.appendChild(tips);
             }
 
             var history = Array.isArray(shipment.history) ? shipment.history : [];
             var historyWrap = make('div', 'admin-tracking-history');
-            historyWrap.appendChild(make('strong', 'admin-tracking-history__title', 'היסטוריית Tracking אמיתית · ' + sourceLabel));
+            historyWrap.appendChild(make('strong', 'admin-tracking-history__title', 'היסטוריית מעקב · ' + sourceLabel));
             if (!history.length) historyWrap.appendChild(make('span', 'admin-table__muted', 'עדיין לא התקבלו אירועים ממקור המעקב.'));
             else history.slice(0, 20).forEach(function (event) { historyWrap.appendChild(eventLine(event)); });
             detailsPanel.appendChild(historyWrap);
@@ -2797,7 +2875,7 @@
           main.appendChild(make('div', '', 'התאמה לפי שם יישוב · מרחק מדויק לא ידוע'));
         }
         main.appendChild(make('div', '', 'סטטוס: ממתין לאיסוף' + (item.alreadySent ? ' · הודעת איסוף כבר נשלחה' : '')));
-        if (item.latestEvent) main.appendChild(make('small', '', item.latestEvent));
+        if (item.latestEvent) main.appendChild(trackingTextNode('small', item.latestEvent));
         var choose = make('button', 'admin-pickup-candidate__choose', 'בחר בהזמנה זו');
         choose.type = 'button';
         choose.addEventListener('click', function () {
@@ -3329,9 +3407,9 @@
   function trackingDiagnosticsPanel(diagnostics) {
     var d = diagnostics || {};
     var wrap = make('div', 'admin-tracking-details');
-    [['חברת שילוח', d.providerName], ['שירות שילוח', d.serviceType], ['מצב סנכרון', d.syncStatus],
+    [['חברת שילוח', d.providerName], ['שירות שילוח', d.serviceType], ['מצב סנכרון', translateTrackingText(d.syncStatus)],
      ['סנכרון אחרון', d.syncTime ? dateTime(d.syncTime) : null], ['מספר מעקב מקומי', d.localTrackingNumber],
-     ['חברת שילוח מקומית', d.localProvider], ['קוד חברת שילוח מקומית', d.localCarrierCode], ['קוד חברת שילוח ב-API', d.carrierCode], ['סטטוס מה-API', d.providerMainStatus], ['אירועי מעקב שהתקבלו', typeof d.providerEventCount === 'number' ? String(d.providerEventCount) : null]].forEach(function (pair) {
+     ['חברת שילוח מקומית', d.localProvider], ['קוד חברת שילוח מקומית', d.localCarrierCode], ['קוד חברת שילוח ב-API', d.carrierCode], ['סטטוס מה-API', translateTrackingText(d.providerMainStatus)], ['אירועי מעקב שהתקבלו', typeof d.providerEventCount === 'number' ? String(d.providerEventCount) : null]].forEach(function (pair) {
       if (!pair[1]) return;
       var item = make('div'); item.append(make('span', '', pair[0]), make('strong', '', String(pair[1]))); wrap.appendChild(item);
     });
@@ -3360,11 +3438,13 @@
         var data = await apiAction('/api/admin/tracking/lookup', 'POST', {trackingNumber:number, carrierCode:carrier.value || null});
         var shipment = data.shipment; result.replaceChildren();
         result.append(make('strong', '', shipment.trackingNumber + ' · ' + shipment.statusLabel),
-          make('p', '', text(shipment.latestEvent, 'לא התקבל אירוע מפורט') + (shipment.latestLocation ? ' · ' + shipment.latestLocation : '')),
+          trackingTextNode('p', shipment.latestEvent, 'לא התקבל אירוע מפורט'),
           trackingDiagnosticsPanel(shipment.trackingDiagnostics));
+        if (shipment.latestLocation) result.appendChild(make('p', '', 'מיקום אחרון: ' + translateTrackingLocation(shipment.latestLocation)));
+        var handoffPanel = trackingHandoffPanel(shipment); if (handoffPanel) result.appendChild(handoffPanel);
         if (shipment.latestEventAt) result.appendChild(make('p', '', 'עדכון אחרון: ' + dateTime(shipment.latestEventAt)));
-        (shipment.providerTips || []).forEach(function(tip){ result.appendChild(make('p', '', translateTrackingText(tip))); });
-        (shipment.history || []).slice(0, 20).forEach(function(item){ result.appendChild(make('p', '', [item.time ? dateTime(item.time) : '', translateTrackingText(text(item.description, item.stage)), item.location].filter(Boolean).join(' · '))); });
+        (shipment.providerTips || []).forEach(function(tip){ result.appendChild(trackingTextNode('p', tip)); });
+        (shipment.history || []).slice(0, 20).forEach(function(item){ var line = make('div'); line.appendChild(trackingTextNode('strong', item.description, text(item.stage, 'עדכון מחברת השילוח'))); line.appendChild(make('p', '', [item.time ? dateTime(item.time) : '', translateTrackingLocation(item.location)].filter(Boolean).join(' · '))); result.appendChild(line); });
       } catch(error) { result.textContent = shippingErrorMessage(error); }
       finally { submit.disabled = false; }
     });
