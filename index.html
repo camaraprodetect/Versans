@@ -922,35 +922,27 @@ html, body {
   }
 }
 </style>
-<style id="versans-mobile-hero-touch-guard-v1">
-/* Install the hit-test shield before any mobile hero media is loaded. */
-.home-page .mobile-entry-banner{isolation:isolate}
-.home-page .mobile-entry-banner__video{
-  position:relative!important;
-  z-index:0!important;
-  pointer-events:none!important;
-  -webkit-touch-callout:none;
-}
-.home-page .mobile-entry-banner__touch-guard{
-  position:absolute;
-  inset:0;
-  z-index:2;
-  background:transparent;
-  pointer-events:auto;
-  touch-action:pan-y pinch-zoom;
-  -webkit-tap-highlight-color:transparent;
-  -webkit-touch-callout:none;
-  -webkit-user-select:none;
-  user-select:none;
-}
-.home-page .mobile-entry-banner__actions{z-index:5!important}
-/* If an embedded browser insists on native fullscreen, keep the same banner
-   dimensions and show the existing poster for this page visit. */
-.home-page .mobile-entry-banner.is-hero-poster-only{
-  background:url('/images/hero-mobile-poster.jpg?v=20261210') center top / contain no-repeat;
-}
-.home-page .mobile-entry-banner.is-hero-poster-only .mobile-entry-banner__video{
-  visibility:hidden!important;
+<style id="versans-mobile-hero-image-v2">
+/* An animated image cannot invoke the iOS/TikTok native video player. */
+@media (max-width:700px){
+  .home-page .mobile-entry-banner{
+    isolation:isolate;
+    background:url('/images/hero-mobile-poster.jpg?v=20261210') center top / contain no-repeat;
+  }
+  .home-page .mobile-entry-banner__animation{
+    display:block!important;
+    position:relative!important;
+    width:100%!important;
+    max-width:100%!important;
+    height:auto!important;
+    aspect-ratio:1168 / 1908!important;
+    object-fit:contain!important;
+    object-position:center top!important;
+    pointer-events:none!important;
+    -webkit-user-select:none;
+    user-select:none;
+    -webkit-touch-callout:none;
+  }
 }
 </style>
 </head>
@@ -1068,10 +1060,7 @@ html, body {
 <section class="section shop" id="shop" aria-labelledby="shopTitle">
   <div class="container">
     <div class="mobile-entry-banner" id="mobileEntryBanner" aria-label="מבצע VerSans קנה 2 קבל 1 חינם">
-      <video class="mobile-entry-banner__video" width="1168" height="1908" autoplay muted loop playsinline webkit-playsinline preload="none" data-poster="images/hero-mobile-poster.jpg?v=20261210" aria-hidden="true" data-versans-hero-video controlslist="nodownload noplaybackrate nofullscreen" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny" tabindex="-1" inert>
-        <source data-src="images/hero-mobile.mp4?v=20261210" type="video/mp4">
-      </video>
-      <div class="mobile-entry-banner__touch-guard" aria-hidden="true"></div>
+      <img class="mobile-entry-banner__animation" width="1168" height="1908" src="/images/hero-mobile-poster.jpg?v=20261210" data-animated-src="/images/hero-mobile-animated-v2.webp" alt="" aria-hidden="true" draggable="false" decoding="async">
       <div class="mobile-entry-banner__actions" aria-label="קישורים מהירים">
         <a class="mobile-entry-banner__cta mobile-entry-banner__cta--primary" href="#shopTitle">לגלות את הקולקציה</a>
         <a class="mobile-entry-banner__cta mobile-entry-banner__cta--secondary" href="#reviews">לביקורות הלקוחות</a>
@@ -1081,63 +1070,40 @@ html, body {
     (function(){
       var mq=window.matchMedia('(max-width: 700px)');
       var mobileBanner=document.getElementById('mobileEntryBanner');
-      var mobileVideo=mobileBanner && mobileBanner.querySelector('.mobile-entry-banner__video');
-      var guard=mobileBanner && mobileBanner.querySelector('.mobile-entry-banner__touch-guard');
-      var mobilePosterOnly=false;
-      if(guard){
-        // Do not cancel touchstart/touchmove: native page scrolling must work.
-        guard.addEventListener('click',function(event){
-          event.preventDefault();
-          event.stopPropagation();
-        });
+      var mobileImage=mobileBanner && mobileBanner.querySelector('.mobile-entry-banner__animation');
+      var reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+      var animationFailed=false;
+      var staticSrc=mobileImage && mobileImage.getAttribute('src');
+      var animatedSrc=mobileImage && mobileImage.getAttribute('data-animated-src');
+      function stopMotionRequested(){
+        if(reducedMotion.matches || document.documentElement.classList.contains('vs-a11y-stop-motion')) return true;
+        try{return !!JSON.parse(localStorage.getItem('versansAccessibilityStateV1') || '{}').stopMotion;}
+        catch(e){return false;}
       }
-      function keepMobileHeroInline(){
-        if(!mobileVideo || mobilePosterOnly) return;
-        mobilePosterOnly=true;
-        // Some iOS in-app browsers can force a native player despite playsinline.
-        // Close it if supported, then prevent further attempts during this visit.
-        try{
-          if(typeof mobileVideo.webkitExitFullscreen==='function') mobileVideo.webkitExitFullscreen();
-        }catch(e){}
-        try{
-          if(mobileVideo.webkitPresentationMode==='fullscreen' && typeof mobileVideo.webkitSetPresentationMode==='function') mobileVideo.webkitSetPresentationMode('inline');
-        }catch(e){}
-        try{
-          if(document.fullscreenElement===mobileVideo && document.exitFullscreen){
-            var exiting=document.exitFullscreen();
-            if(exiting && exiting.catch) exiting.catch(function(){});
+      function syncMobileAnimation(){
+        if(!mobileImage) return;
+        var src=mq.matches && !animationFailed && !stopMotionRequested() ? animatedSrc : staticSrc;
+        if(src && mobileImage.getAttribute('src')!==src) mobileImage.setAttribute('src',src);
+      }
+      if(mobileImage){
+        mobileImage.addEventListener('error',function(){
+          if(mobileImage.getAttribute('src')===animatedSrc){
+            animationFailed=true;
+            syncMobileAnimation();
           }
-        }catch(e){}
-        mobileBanner.classList.add('is-hero-poster-only');
-        mobileVideo.pause();
-        mobileVideo.autoplay=false;
-        mobileVideo.removeAttribute('autoplay');
-        mobileVideo.removeAttribute('src');
-        var source=mobileVideo.querySelector('source');
-        if(source) source.removeAttribute('src');
-        mobileVideo.load();
-      }
-      if(mobileVideo){
-        mobileVideo.controls=false;
-        mobileVideo.muted=true;
-        mobileVideo.defaultMuted=true;
-        mobileVideo.playsInline=true;
-        mobileVideo.setAttribute('playsinline','');
-        mobileVideo.setAttribute('webkit-playsinline','');
-        mobileVideo.addEventListener('webkitbeginfullscreen',keepMobileHeroInline);
-        mobileVideo.addEventListener('webkitpresentationmodechanged',function(){
-          if(mobileVideo.webkitPresentationMode==='fullscreen') keepMobileHeroInline();
         });
-        document.addEventListener('fullscreenchange',function(){
-          if(document.fullscreenElement===mobileVideo) keepMobileHeroInline();
-        });
+        if(window.MutationObserver){
+          new MutationObserver(syncMobileAnimation).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+        }
+        if(reducedMotion.addEventListener) reducedMotion.addEventListener('change',syncMobileAnimation);
+        else if(reducedMotion.addListener) reducedMotion.addListener(syncMobileAnimation);
+        window.addEventListener('pageshow',syncMobileAnimation);
       }
       function activateHeroMedia(){
         var mobile=!!mq.matches;
-        document.querySelectorAll('[data-versans-hero-video]').forEach(function(video){
-          var isMobile=video.classList.contains('mobile-entry-banner__video');
-          if(isMobile && mobilePosterOnly) return;
-          var active=isMobile===mobile;
+        syncMobileAnimation();
+        document.querySelectorAll('video[data-versans-hero-video]').forEach(function(video){
+          var active=!mobile;
           var source=video.querySelector('source[data-src],source[src]');
           if(active){
             var poster=video.getAttribute('data-poster');
