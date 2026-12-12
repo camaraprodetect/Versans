@@ -5,3 +5,9 @@ video[data-versans-hero-video],video[data-size-guide-autoplay],video.vs-video-pr
 video::-webkit-media-controls-fullscreen-button,video::-webkit-media-controls-picture-in-picture-button,video::-webkit-media-controls-wireless-playback-picker-button{display:none!important}
 video.vs-inline-video-decorative::-webkit-media-controls,video.vs-inline-video-decorative::-webkit-media-controls-overlay-play-button,video.vs-inline-video-decorative::-webkit-media-controls-start-playback-button{display:none!important;pointer-events:none!important;opacity:0!important;-webkit-appearance:none!important}
 .vs-inline-video-touch-shield{position:absolute;display:block;background:transparent;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;pointer-events:auto!important;touch-action:auto;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+
+/* A non-interactive 30fps frame surface for browsers that force native playback. */
+video.vs-inline-frame-source{display:none!important;visibility:hidden!important;pointer-events:none!important}
+canvas.vs-inline-frame-player{display:block;max-width:100%;pointer-events:none!important;-webkit-touch-callout:none;user-select:none}
+.video-card canvas.vs-inline-frame-player{width:100%;height:auto;background:#fff}
+canvas.vs-video-promo-player.vs-inline-frame-player{width:100%;height:100%;object-fit:contain}
