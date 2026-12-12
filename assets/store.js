@@ -1582,10 +1582,10 @@
 
   function renderHomeCollectionShowcaseSection() {
     var cards = [
-      { key: 'tennis', title: 'TENNIS', href: '/tennis#shop', image: '/images/home-collections/tennis-lettered.webp', alt: 'TENNIS collection' },
-      { key: 'clover', title: 'CLOVER', href: '/clovers#shop', image: '/images/home-collections/clover-lettered.webp', alt: 'CLOVER collection' },
-      { key: 'gourmets', title: 'GOURMETS', href: '/curbs#shop', image: '/images/home-collections/gourmets-lettered.webp', alt: 'GOURMETS collection' },
-      { key: 'ice', title: 'ICE', href: '/ice#shop', image: '/images/home-collections/ice-lettered.webp', alt: 'ICE collection' }
+      { key: 'tennis', title: 'TENNIS', href: '/tennis#grid', image: '/images/home-collections/tennis-lettered.webp', alt: 'TENNIS collection' },
+      { key: 'clover', title: 'CLOVER', href: '/clovers#grid', image: '/images/home-collections/clover-lettered.webp', alt: 'CLOVER collection' },
+      { key: 'gourmets', title: 'GOURMETS', href: '/curbs#grid', image: '/images/home-collections/gourmets-lettered.webp', alt: 'GOURMETS collection' },
+      { key: 'ice', title: 'ICE', href: '/ice#grid', image: '/images/home-collections/ice-lettered.webp', alt: 'ICE collection' }
     ];
     return '' +
       '<section class="home-collection-showcase" aria-labelledby="homeCollectionShowcaseTitle">' +
