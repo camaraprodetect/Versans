@@ -1,0 +1,7 @@
+/* Native MP4 playback, with no native media element as a touch target. */
+video[data-versans-hero-video],video[data-size-guide-autoplay],video.vs-video-promo-player,video.vs-managed-media,video.review-card__video,.vs-inline-video-decorative{
+  pointer-events:none!important;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;
+}
+video::-webkit-media-controls-fullscreen-button,video::-webkit-media-controls-picture-in-picture-button,video::-webkit-media-controls-wireless-playback-picker-button{display:none!important}
+video.vs-inline-video-decorative::-webkit-media-controls,video.vs-inline-video-decorative::-webkit-media-controls-overlay-play-button,video.vs-inline-video-decorative::-webkit-media-controls-start-playback-button{display:none!important;pointer-events:none!important;opacity:0!important;-webkit-appearance:none!important}
+.vs-inline-video-touch-shield{position:absolute;display:block;background:transparent;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;pointer-events:auto!important;touch-action:auto;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}

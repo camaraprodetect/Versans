@@ -9442,7 +9442,7 @@ function serveStorefrontHtml(req, res, filePath, bootRoute, previewProduct) {
   }
   let cspScope = 'private';
   if (path.basename(filePath) !== 'admin.html') {
-    const consentAssets = '<link rel="stylesheet" href="/assets/cookie-consent.css?v=2"><script src="/assets/cookie-consent.js?v=4"></script>';
+    const consentAssets = '<link rel="stylesheet" href="/assets/inline-video-guard.css?v=20261212-1"><script src="/assets/inline-video-guard.js?v=20261212-1"></script><link rel="stylesheet" href="/assets/cookie-consent.css?v=2"><script src="/assets/cookie-consent.js?v=4"></script>';
     const tagQuery = new URL(bootRoute || htmlBootRoute(req, '/'), 'https://versans.com').searchParams;
     const tagPage = !isAuthDocument && !previewProduct && !tagQuery.has('edit') && !tagQuery.has('admin_preview') &&
       ['index.html','product.html','necklaces.html','hats-index.html','hot.html','policies.html','warranty.html','bracelet-size-guide.html','necklace-size-guide.html','ring-size-guide.html'].includes(path.basename(filePath));
@@ -9463,6 +9463,7 @@ function serveStorefrontHtml(req, res, filePath, bootRoute, previewProduct) {
     }
     body = body.replace(/(\/?assets\/(?:presence|product|store|promo-popups|marketing-storefront)\.js)(?:\?v=[^"\s'>]+)?/g, '$1?v=20261206-cookie-consent-v1');
     body = body.replace(/(\/?assets\/store\.js)(?:\?v=[^"\s'>]+)?/g, '$1?v=20261209-coupon-retry-v1');
+    body = body.replace(/(\/?assets\/(?:accessibility|promo-popups|marketing-storefront)\.js)(?:\?v=[^"\s'>]+)?/g, '$1?v=20261212-inline-video-v1');
   }
   const query = new URL(bootRoute || htmlBootRoute(req, '/'), 'https://versans.com').searchParams;
   if (previewProduct || query.get('edit') === '1' || query.get('admin_preview') === '1') res.setHeader('X-Robots-Tag', 'noindex, nofollow');

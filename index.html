@@ -922,29 +922,7 @@ html, body {
   }
 }
 </style>
-<style id="versans-mobile-hero-image-v2">
-/* An animated image cannot invoke the iOS/TikTok native video player. */
-@media (max-width:700px){
-  .home-page .mobile-entry-banner{
-    isolation:isolate;
-    background:url('/images/hero-mobile-poster.jpg?v=20261210') center top / contain no-repeat;
-  }
-  .home-page .mobile-entry-banner__animation{
-    display:block!important;
-    position:relative!important;
-    width:100%!important;
-    max-width:100%!important;
-    height:auto!important;
-    aspect-ratio:1168 / 1908!important;
-    object-fit:contain!important;
-    object-position:center top!important;
-    pointer-events:none!important;
-    -webkit-user-select:none;
-    user-select:none;
-    -webkit-touch-callout:none;
-  }
-}
-</style>
+
 </head>
 <body class="home-page">
 <a class="skip" href="#main">דילוג לתוכן</a>
@@ -1060,7 +1038,9 @@ html, body {
 <section class="section shop" id="shop" aria-labelledby="shopTitle">
   <div class="container">
     <div class="mobile-entry-banner" id="mobileEntryBanner" aria-label="מבצע VerSans קנה 2 קבל 1 חינם">
-      <img class="mobile-entry-banner__animation" width="1168" height="1908" src="/images/hero-mobile-poster.jpg?v=20261210" data-animated-src="/images/hero-mobile-animated-v2.webp" alt="" aria-hidden="true" draggable="false" decoding="async">
+      <video class="mobile-entry-banner__video" width="1168" height="1908" autoplay muted loop playsinline webkit-playsinline preload="none" data-poster="images/hero-mobile-poster.jpg?v=20261210" aria-hidden="true" data-versans-hero-video controlslist="nodownload noplaybackrate nofullscreen" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny" tabindex="-1" inert>
+        <source data-src="images/hero-mobile.mp4?v=20261210" type="video/mp4">
+      </video>
       <div class="mobile-entry-banner__actions" aria-label="קישורים מהירים">
         <a class="mobile-entry-banner__cta mobile-entry-banner__cta--primary" href="#shopTitle">לגלות את הקולקציה</a>
         <a class="mobile-entry-banner__cta mobile-entry-banner__cta--secondary" href="#reviews">לביקורות הלקוחות</a>
@@ -1069,59 +1049,27 @@ html, body {
     <script>
     (function(){
       var mq=window.matchMedia('(max-width: 700px)');
-      var mobileBanner=document.getElementById('mobileEntryBanner');
-      var mobileImage=mobileBanner && mobileBanner.querySelector('.mobile-entry-banner__animation');
-      var reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
-      var animationFailed=false;
-      var staticSrc=mobileImage && mobileImage.getAttribute('src');
-      var animatedSrc=mobileImage && mobileImage.getAttribute('data-animated-src');
-      function stopMotionRequested(){
-        if(reducedMotion.matches || document.documentElement.classList.contains('vs-a11y-stop-motion')) return true;
-        try{return !!JSON.parse(localStorage.getItem('versansAccessibilityStateV1') || '{}').stopMotion;}
-        catch(e){return false;}
-      }
-      function syncMobileAnimation(){
-        if(!mobileImage) return;
-        var src=mq.matches && !animationFailed && !stopMotionRequested() ? animatedSrc : staticSrc;
-        if(src && mobileImage.getAttribute('src')!==src) mobileImage.setAttribute('src',src);
-      }
-      if(mobileImage){
-        mobileImage.addEventListener('error',function(){
-          if(mobileImage.getAttribute('src')===animatedSrc){
-            animationFailed=true;
-            syncMobileAnimation();
-          }
-        });
-        if(window.MutationObserver){
-          new MutationObserver(syncMobileAnimation).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
-        }
-        if(reducedMotion.addEventListener) reducedMotion.addEventListener('change',syncMobileAnimation);
-        else if(reducedMotion.addListener) reducedMotion.addListener(syncMobileAnimation);
-        window.addEventListener('pageshow',syncMobileAnimation);
-      }
       function activateHeroMedia(){
         var mobile=!!mq.matches;
-        syncMobileAnimation();
         document.querySelectorAll('video[data-versans-hero-video]').forEach(function(video){
-          var active=!mobile;
+          var guard=window.VERSANS_INLINE_VIDEO;
+          if(guard) guard.prepare(video);
+          if(video.__versansInlineBlocked) return;
+          var active=video.classList.contains('mobile-entry-banner__video')===mobile;
           var source=video.querySelector('source[data-src],source[src]');
           if(active){
             var poster=video.getAttribute('data-poster');
             if(poster && video.getAttribute('poster')!==poster) video.setAttribute('poster',poster);
             if(source && !source.getAttribute('src') && source.getAttribute('data-src')){
               source.setAttribute('src',source.getAttribute('data-src'));
-              video.preload='metadata';
-              video.load();
+              video.preload='metadata';video.load();
             }
-            var play=video.play();
-            if(play && play.catch) play.catch(function(){});
+            if(guard) guard.play(video);
+            else {var play=video.play();if(play && play.catch)play.catch(function(){});}
           }else{
             try{video.pause();}catch(e){}
             video.removeAttribute('poster');
-            if(source && source.getAttribute('src')){
-              source.removeAttribute('src');
-              video.load();
-            }
+            if(source && source.getAttribute('src')){source.removeAttribute('src');video.load();}
           }
         });
       }

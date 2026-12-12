@@ -143,6 +143,7 @@
     video.loop=!reduceMotion;video.playsInline=true;video.setAttribute('playsinline','');
     video.setAttribute('webkit-playsinline','');video.preload='metadata';video.controls=false;
     video.poster=DIR+p.video.replace(/\.mp4$/,'.jpg');video.setAttribute('aria-label',p.headline);
+    if(window.VERSANS_INLINE_VIDEO)window.VERSANS_INLINE_VIDEO.prepare(video);
     if (!reduceMotion) {var media=el('source');media.src=DIR+p.video;media.type='video/mp4';video.appendChild(media);}
     visual.appendChild(video);
     var actions=el('div','vs-video-promo-actions');
@@ -163,7 +164,7 @@
     lastAt=Date.now();history.push(key);history=history.slice(-10);
     if (source==='cart') lastCartAt=lastAt;
     save();x.focus({preventScroll:true});
-    if (!reduceMotion) {var result=video.play();if(result && result.catch)result.catch(function(){});}
+    if (!reduceMotion) {if(window.VERSANS_INLINE_VIDEO)window.VERSANS_INLINE_VIDEO.play(video);else {var result=video.play();if(result && result.catch)result.catch(function(){});}}
     return true;
   }
   function schedule() {
@@ -199,7 +200,7 @@
     document.addEventListener('visibilitychange',function(){
       if (document.visibilityState==='hidden' && player) player.pause();
       else if (document.visibilityState==='visible' && player && !reduceMotion){
-        var result=player.play();if(result && result.catch)result.catch(function(){});
+        if(window.VERSANS_INLINE_VIDEO)window.VERSANS_INLINE_VIDEO.play(player);else {var result=player.play();if(result && result.catch)result.catch(function(){});}
       }
     });
     window.addEventListener('pagehide',hide);

@@ -280,10 +280,10 @@
   function heroVideoMatchesViewport(video){
     if (!isManagedHeroVideo(video)) return true;
     if (video.classList.contains('mobile-entry-banner__video')) {
-      return window.matchMedia('(max-width: 767px)').matches;
+      return window.matchMedia('(max-width: 700px)').matches;
     }
     if (video.classList.contains('hero__video')) {
-      return window.matchMedia('(min-width: 768px)').matches;
+      return window.matchMedia('(min-width: 701px)').matches;
     }
     return true;
   }
@@ -308,14 +308,15 @@
   }
 
   function playManagedHeroVideo(video){
-    if (!isManagedHeroVideo(video)) return;
+    if (!isManagedHeroVideo(video) || video.__versansInlineBlocked) return;
     prepareAutoplayVideo(video);
-    if (state.stopMotion || document.hidden || !heroVideoMatchesViewport(video)) return;
+    if (video.__versansInlineBlocked || state.stopMotion || document.hidden || !heroVideoMatchesViewport(video)) return;
 
     if (video.ended) {
       try { video.currentTime = 0; } catch(e) {}
     }
 
+    if (window.VERSANS_INLINE_VIDEO) { window.VERSANS_INLINE_VIDEO.play(video); return; }
     var promise;
     try { promise = video.play(); } catch(e) {}
     if (promise && typeof promise.catch === 'function') {
@@ -331,25 +332,25 @@
   }
 
   function queueHeroResume(){
-    resumeManagedHeroVideos();
+    window.setTimeout(resumeManagedHeroVideos, 0);
     window.setTimeout(resumeManagedHeroVideos, 80);
     window.setTimeout(resumeManagedHeroVideos, 320);
     window.setTimeout(resumeManagedHeroVideos, 900);
   }
 
   function bindManagedHeroVideo(video){
-    if (!isManagedHeroVideo(video) || video.__vsHeroLoopBound) return;
+    if (!isManagedHeroVideo(video) || video.__vsHeroLoopBound || video.__versansInlineBlocked) return;
     video.__vsHeroLoopBound = true;
     prepareAutoplayVideo(video);
 
     video.addEventListener('ended', function(){
-      if (state.stopMotion || document.hidden || !heroVideoMatchesViewport(video)) return;
+      if (video.__versansInlineBlocked || state.stopMotion || document.hidden || !heroVideoMatchesViewport(video)) return;
       try { video.currentTime = 0; } catch(e) {}
       playManagedHeroVideo(video);
     });
 
     video.addEventListener('pause', function(){
-      if (state.stopMotion || document.hidden || !heroVideoMatchesViewport(video)) return;
+      if (video.__versansInlineBlocked || state.stopMotion || document.hidden || !heroVideoMatchesViewport(video)) return;
       window.setTimeout(function(){
         if (!state.stopMotion && !document.hidden && video.paused) playManagedHeroVideo(video);
       }, 70);
@@ -362,8 +363,10 @@
     queueHeroResume();
   });
 
+  // Focus can be caused by tapping a CTA in an embedded mobile browser.
+  // Only desktop focus is a playback retry; mobile uses pageshow/visibility.
   window.addEventListener('focus', function(){
-    queueHeroResume();
+    if (!window.matchMedia('(pointer: coarse), (max-width: 767px)').matches) queueHeroResume();
   });
 
   window.addEventListener('popstate', function(){
@@ -378,13 +381,8 @@
     if (!document.hidden) queueHeroResume();
   });
 
-  /* iOS may defer autoplay after restoring a page from memory.
-     Any normal user interaction retries playback, without ever showing controls. */
-  ['touchstart','pointerdown','keydown'].forEach(function(eventName){
-    document.addEventListener(eventName, function(){
-      if (!state.stopMotion) resumeManagedHeroVideos();
-    }, {passive:true, capture:true});
-  });
+  /* No autoplay retries inside touch/pointer/key events: embedded iOS browsers
+     can interpret those calls as a request to open the native player. */
 
   function syncMotionMedia(){
     var shouldPause = !!state.stopMotion;
@@ -392,7 +390,7 @@
       if (!video.__vsA11yMotionBound) {
         video.__vsA11yMotionBound = true;
         video.addEventListener('play', function(){
-          if (state.stopMotion && !video.paused) {
+          if ((state.stopMotion || video.__versansInlineBlocked) && !video.paused) {
             video.setAttribute('data-vs-a11y-paused', '1');
             video.pause();
           }
@@ -404,6 +402,10 @@
         video.pause();
       } else if (video.getAttribute('data-vs-a11y-paused') === '1') {
         video.removeAttribute('data-vs-a11y-paused');
+        if (video.__versansInlineBlocked) return;
+        if (window.VERSANS_INLINE_VIDEO && video.matches('video[data-versans-hero-video],video[data-size-guide-autoplay],video.vs-video-promo-player,video.vs-managed-media')) {
+          window.setTimeout(function(){window.VERSANS_INLINE_VIDEO.play(video);},0);return;
+        }
         var playPromise;
         try { playPromise = video.play(); } catch(e) {}
         if (playPromise && typeof playPromise.catch === 'function') playPromise.catch(function(){});

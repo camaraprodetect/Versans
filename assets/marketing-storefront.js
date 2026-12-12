@@ -17,7 +17,7 @@
  }
  function blockPopup(){return activeModal || /(?:\/checkout|\/payment|\/thank-you|\/login|\/register|\/admin)/.test(location.pathname)||!!document.querySelector('#coOverlay.is-open, [aria-modal="true"]:not(.vs-managed-popup)');}
  function media(item){var element=el(item.mediaType==='video'?'video':'img','vs-managed-media');
-   if(item.mediaType==='video'){element.src=item.mediaUrl;element.muted=true;element.loop=true;element.autoplay=true;element.playsInline=true;element.controls=true;element.preload='metadata';}
+   if(item.mediaType==='video'){element.muted=true;element.defaultMuted=true;element.loop=true;element.autoplay=true;element.playsInline=true;element.setAttribute('playsinline','');element.setAttribute('webkit-playsinline','');element.controls=false;element.preload='metadata';if(window.VERSANS_INLINE_VIDEO)window.VERSANS_INLINE_VIDEO.prepare(element);element.src=item.mediaUrl;}
    else{element.src=item.mediaUrl;element.alt=item.title||'קידום VerSans';element.loading='lazy';element.decoding='async';}
    return element;}
  function body(item){var content=el('div','vs-managed-copy');if(item.title)content.appendChild(el('h2','',item.title));if(item.text)content.appendChild(el('p','',item.text));

@@ -150,8 +150,10 @@
 
     function tryPlay() {
       clearTimeout(retryTimer);
+      if (video.__versansInlineBlocked || (window.VERSANS_INLINE_VIDEO && window.VERSANS_INLINE_VIDEO.stopMotion())) return;
       if (!video.paused && !video.ended) return;
       var attempt;
+      if(window.VERSANS_INLINE_VIDEO){window.VERSANS_INLINE_VIDEO.play(video);return;}
       try { attempt = video.play(); } catch (e) { attempt = null; }
 
       if (attempt && typeof attempt.catch === 'function') {
@@ -177,11 +179,7 @@
       if (!document.hidden) tryPlay();
     }, { passive: true });
 
-    /* Fallback for mobile browsers/settings that refuse autoplay entirely.
-       The customer does not need to press the video's play button. */
-    var unlock = function () { tryPlay(); };
-    document.addEventListener('touchstart', unlock, { once: true, passive: true });
-    document.addEventListener('pointerdown', unlock, { once: true, passive: true });
+    /* Do not retry playback from a touch gesture. */
 
     tryPlay();
     setTimeout(tryPlay, 80);
