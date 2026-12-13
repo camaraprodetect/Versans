@@ -1581,29 +1581,192 @@
 
 
   function renderHomeCollectionShowcaseSection() {
-    var cards = [
-      { key: 'tennis', title: 'TENNIS', href: '/tennis#grid', image: '/images/home-collections/tennis-lettered.webp', alt: 'TENNIS collection' },
-      { key: 'clover', title: 'CLOVER', href: '/clovers#grid', image: '/images/home-collections/clover-lettered.webp', alt: 'CLOVER collection' },
-      { key: 'gourmets', title: 'GOURMETS', href: '/curbs#grid', image: '/images/home-collections/gourmets-lettered.webp', alt: 'GOURMETS collection' },
-      { key: 'ice', title: 'ICE', href: '/ice#grid', image: '/images/home-collections/ice-lettered.webp', alt: 'ICE collection' }
-    ];
     return '' +
-      '<section class="home-collection-showcase" aria-labelledby="homeCollectionShowcaseTitle">' +
-        '<div class="home-collection-showcase__inner">' +
-          '<h3 class="home-collection-showcase__title" id="homeCollectionShowcaseTitle">SHOP BY COLLECTION</h3>' +
-          '<div class="home-collection-showcase__grid">' +
-            cards.map(function (card) {
-              return '' +
-                '<a class="home-collection-showcase__card home-collection-showcase__card--' + esc(card.key) + '" href="' + esc(card.href) + '">' +
-                  '<span class="home-collection-showcase__media">' +
-                    '<img src="' + esc(card.image) + '" alt="' + esc(card.alt) + '" loading="lazy" decoding="async">' +
-                  '</span>' +
-                  '<span class="home-collection-showcase__label">' + esc(card.title) + '</span>' +
-                '</a>';
-            }).join('') +
-          '</div>' +
+      '<section class="home-collection-showcase" aria-label="קמפיין VerSans">' +
+        '<div class="home-collection-showcase__desktop-banner" aria-hidden="true">' +
+          '<img src="/images/home-collections/desktop-campaign-banner.webp" alt="באנר VerSans עם דוגמן ותכשיטי גברים" loading="lazy" decoding="async">' +
         '</div>' +
+        renderMobileCollectionBanner() +
       '</section>';
+  }
+
+
+  // Mobile campaign banner: separate from the desktop collection links.
+  function renderMobileCollectionBanner() {
+    var images = [
+      { alt: 'דוגמן VerSans עונד שרשראות כסף וצמיד, ידיים מאחורי הראש', width: 768, height: 1024 },
+      { alt: 'דוגמן VerSans במבט קדמי, עם שרשראות וצמיד כסף', width: 864, height: 1152 },
+      { alt: 'דוגמן VerSans במבט מהצד, עם שרשראות וצמיד כסף', width: 864, height: 1152 },
+      { alt: 'דוגמן VerSans במבט מאחור, עם שרשראות וצמיד כסף', width: 1103, height: 1426 }
+    ];
+    return '<div class="vs-mobile-campaign" data-vs-mobile-campaign role="group" aria-label="תמונות קמפיין VerSans">' +
+      '<div class="vs-mobile-campaign__viewport" data-vs-campaign-viewport tabindex="0" aria-label="גלילה בין ארבע תמונות">' +
+        // Sentinel slides allow native swiping across either end of the loop.
+        [images.length - 1].concat(images.map(function (_, i) { return i; }), [0]).map(function (i, slot) {
+          var image = images[i];
+          var clone = slot === 0 || slot === images.length + 1;
+          return '<div class="vs-mobile-campaign__slide"' + (clone ? ' aria-hidden="true"' : '') + '><img src="/images/home-collections/mobile-slide-' + (i + 1) + '.webp" width="' + image.width + '" height="' + image.height + '" alt="' + (clone ? '' : esc(image.alt)) + '" loading="lazy" decoding="async" draggable="false"></div>';
+        }).join('') +
+      '</div>' +
+      '<div class="vs-mobile-campaign__dots" role="group" aria-label="בחירת תמונה">' +
+        images.map(function (_, i) {
+          return '<button type="button" class="vs-mobile-campaign__dot" data-vs-campaign-dot="' + i + '" aria-label="תמונה ' + (i + 1) + ' מתוך 4" aria-pressed="' + (i === 0 ? 'true' : 'false') + '"></button>';
+        }).join('') +
+      '</div>' +
+    '</div>';
+  }
+
+  var disposeMobileCollectionBanner = null;
+  function clearMobileCollectionBanner() {
+    if (disposeMobileCollectionBanner) disposeMobileCollectionBanner();
+    disposeMobileCollectionBanner = null;
+  }
+
+  function initMobileCollectionBanner(grid) {
+    clearMobileCollectionBanner();
+    var root = grid.querySelector('[data-vs-mobile-campaign]');
+    if (!root) return;
+    var viewport = root.querySelector('[data-vs-campaign-viewport]');
+    var dots = Array.prototype.slice.call(root.querySelectorAll('[data-vs-campaign-dot]'));
+    var mobile = window.matchMedia('(max-width: 700px)');
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var timer = null, settle = null, observer = null;
+    var index = 0, visible = false, touching = false, disposed = false, lastWidth = 0;
+    var count = dots.length;
+    if (!viewport || count < 2) return;
+    function stop() { window.clearTimeout(timer); timer = null; }
+    function updateDots(i) {
+      index = ((i % count) + count) % count;
+      dots.forEach(function (dot, j) { dot.setAttribute('aria-pressed', String(j === index)); });
+    }
+    function canPlay() {
+      return !disposed && root.isConnected && mobile.matches && visible && !document.hidden && !reduced.matches && !touching && viewport.clientWidth > 0;
+    }
+    function physicalIndex() { return Math.round(viewport.scrollLeft / viewport.clientWidth); }
+    function syncPosition() {
+      if (viewport.clientWidth) updateDots(physicalIndex() - 1);
+    }
+    function jumpToSlot(slot, smooth) {
+      if (!viewport.clientWidth) return;
+      viewport.scrollTo({left: slot * viewport.clientWidth, behavior: smooth && !reduced.matches ? 'smooth' : 'instant'});
+    }
+    function normalizeLoop() {
+      if (touching || !mobile.matches || !viewport.clientWidth) return;
+      var slot = physicalIndex();
+      // Only reposition after native scrolling has settled on the matching clone.
+      if (Math.abs(viewport.scrollLeft - slot * viewport.clientWidth) > 2) return;
+      if (slot === 0) jumpToSlot(count, false);
+      else if (slot === count + 1) jumpToSlot(1, false);
+      syncPosition();
+    }
+    function step(delta) {
+      normalizeLoop();
+      var slot = physicalIndex();
+      jumpToSlot(Math.max(0, Math.min(count + 1, slot + delta)), true);
+    }
+    function schedule() {
+      stop();
+      if (!canPlay()) return;
+      timer = window.setTimeout(function () {
+        if (!canPlay()) return;
+        step(1);
+        schedule();
+      }, 2000);
+    }
+    function settlePosition() {
+      window.clearTimeout(settle);
+      settle = window.setTimeout(function () {
+        if (disposed || touching) return;
+        normalizeLoop();
+        syncPosition();
+        schedule();
+      }, 150);
+    }
+    function onScroll() {
+      if (!mobile.matches || !viewport.clientWidth) return;
+      syncPosition();
+      stop();
+      settlePosition();
+    }
+    function onStart(e) {
+      if (e.type === 'pointerdown' && e.pointerType === 'touch') return;
+      touching = true; stop(); window.clearTimeout(settle);
+    }
+    function onEnd(e) {
+      if (e.type.indexOf('pointer') === 0 && e.pointerType === 'touch') return;
+      if (!touching) return;
+      touching = false; settlePosition();
+    }
+    function onVisibility() { schedule(); }
+    function onResize() {
+      var width = viewport.clientWidth;
+      if (mobile.matches && width && width !== lastWidth) {
+        lastWidth = width;
+        jumpToSlot(index + 1, false);
+      } else if (!mobile.matches) lastWidth = 0;
+      checkVisibility();
+      schedule();
+    }
+    function onDot(e) {
+      var dot = e.target.closest('[data-vs-campaign-dot]');
+      if (!dot) return;
+      var target = Number(dot.getAttribute('data-vs-campaign-dot'));
+      normalizeLoop();
+      var slot = physicalIndex();
+      if (slot === count && target === 0) jumpToSlot(count + 1, true);
+      else if (slot === 1 && target === count - 1) jumpToSlot(0, true);
+      else jumpToSlot(target + 1, true);
+      schedule();
+    }
+    function onKey(e) {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      step(e.key === 'ArrowRight' ? 1 : -1);
+      schedule();
+    }
+    function checkVisibility() {
+      var r = viewport.getBoundingClientRect();
+      var overlap = Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 0);
+      var next = r.height > 0 && overlap >= Math.min(r.height, window.innerHeight) * .45;
+      if (next !== visible) { visible = next; schedule(); }
+    }
+    if ('IntersectionObserver' in window) {
+      observer = new IntersectionObserver(checkVisibility, {threshold: [0, .2, .35, .45, .6, .8, 1]});
+      observer.observe(viewport);
+    } else window.addEventListener('scroll', checkVisibility, {passive:true});
+    viewport.addEventListener('scroll', onScroll, {passive:true});
+    viewport.addEventListener('touchstart', onStart, {passive:true});
+    viewport.addEventListener('pointerdown', onStart, {passive:true});
+    window.addEventListener('touchend', onEnd, {passive:true});
+    window.addEventListener('touchcancel', onEnd, {passive:true});
+    window.addEventListener('pointerup', onEnd, {passive:true});
+    window.addEventListener('pointercancel', onEnd, {passive:true});
+    root.addEventListener('click', onDot);
+    viewport.addEventListener('keydown', onKey);
+    window.addEventListener('resize', onResize, {passive:true});
+    document.addEventListener('visibilitychange', onVisibility);
+    if (reduced.addEventListener) reduced.addEventListener('change', onVisibility);
+    else if (reduced.addListener) reduced.addListener(onVisibility);
+    // Start on the first real slide, not the leading clone.
+    onResize();
+    disposeMobileCollectionBanner = function () {
+      disposed = true; stop(); window.clearTimeout(settle);
+      if (observer) observer.disconnect();
+      else window.removeEventListener('scroll', checkVisibility);
+      viewport.removeEventListener('scroll', onScroll);
+      viewport.removeEventListener('touchstart', onStart);
+      viewport.removeEventListener('pointerdown', onStart);
+      window.removeEventListener('touchend', onEnd);
+      window.removeEventListener('touchcancel', onEnd);
+      window.removeEventListener('pointerup', onEnd);
+      window.removeEventListener('pointercancel', onEnd);
+      root.removeEventListener('click', onDot);
+      viewport.removeEventListener('keydown', onKey);
+      window.removeEventListener('resize', onResize);
+      document.removeEventListener('visibilitychange', onVisibility);
+      if (reduced.removeEventListener) reduced.removeEventListener('change', onVisibility);
+      else if (reduced.removeListener) reduced.removeListener(onVisibility);
+    };
   }
 
   function renderHomeProductCardHTML(product) {
@@ -1747,6 +1910,7 @@
     initHomeDeferredImages(grid);
     syncCachedCardHoverImages(grid);
     initHomeCollectionCarousels(grid);
+    initMobileCollectionBanner(grid);
 
   }
 
@@ -1975,6 +2139,7 @@
     var grid = $('#grid');
     if (!grid) return;
     clearHatCarouselTimers();
+    clearMobileCollectionBanner();
     var list = currentCollectionProducts().filter(function (p) {
       return matchesCatalogFilters(p);
     });

@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500&display=swap");
 
 /* VerSans home: warm metal accents, clear Hebrew typography and real product imagery.
    Loaded only by index.html; all selectors stay within the four redesigned sections. */
@@ -245,6 +245,29 @@
 
 /* VERSANS ALL COLLECTION GROUPS V1 */
 /* HOMEPAGE SHOP BY COLLECTION SHOWCASE */
+.home-page .home-collection-showcase__desktop-banner{
+  display:block;
+  width:100%;
+  overflow:hidden;
+}
+.home-page .home-collection-showcase__desktop-banner img{
+  display:block;
+  width:100%;
+  height:auto;
+  aspect-ratio: 1599 / 533;
+  object-fit:cover;
+  object-position:center center;
+}
+@media (max-width: 700px){
+  .home-page .home-collection-showcase__desktop-banner{
+    display:none;
+  }
+}
+@media (min-width: 701px){
+  .home-page .vs-mobile-campaign{
+    display:none;
+  }
+}
 .home-page .home-collection-showcase{
   width:100%;
   margin:0 0 clamp(2.8rem,5vw,5rem);
@@ -253,7 +276,7 @@
 }
 .home-page .home-collection-showcase__inner{
   background:transparent;
-  padding:clamp(1.35rem,2.6vw,2.6rem) clamp(1rem,2.2vw,1.8rem) clamp(1.55rem,2.8vw,2.6rem);
+  padding:clamp(1.35rem,2.6vw,2.6rem) clamp(.8rem,1.8vw,1.45rem) clamp(1.55rem,2.8vw,2.6rem);
   border-radius:0;
 }
 .home-page .home-collection-showcase__title{
@@ -263,7 +286,7 @@
   font-family:"Cormorant Garamond", Didot, "Bodoni MT", Georgia, serif;
   font-style:italic;
   font-size:clamp(1.35rem,1.9vw,1.9rem);
-  font-weight:400;
+  font-weight:500;
   letter-spacing:.10em;
   line-height:1.15;
   text-transform:uppercase;
@@ -271,7 +294,7 @@
 .home-page .home-collection-showcase__grid{
   display:grid;
   grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:1rem;
+  gap:.82rem;
   align-items:start;
   direction:ltr;
 }
@@ -285,7 +308,7 @@
 .home-page .home-collection-showcase__media{
   display:block;
   overflow:hidden;
-  border-radius:8px;
+  border-radius:0;
   aspect-ratio: 1 / 1.25;
   background:transparent;
 }
@@ -367,7 +390,7 @@
   font-family:"Cormorant Garamond", Didot, "Bodoni MT", Georgia, serif;
   font-style:italic;
   font-size:clamp(1rem,1.35vw,1.35rem);
-  font-weight:400;
+  font-weight:500;
   letter-spacing:.10em;
   line-height:1.1;
   text-transform:uppercase;
@@ -375,7 +398,7 @@
 @media (max-width: 900px){
   .home-page .home-collection-showcase__grid{
     grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:1rem .95rem;
+    gap:.82rem .82rem;
   }
   .home-page .home-collection-showcase__card--gourmets{order:1;}
   .home-page .home-collection-showcase__card--ice{order:2;}
@@ -391,12 +414,15 @@
   }
 }
 @media (max-width: 700px){
+  .home-page .home-collection-showcase__grid{
+    column-gap:.6rem;
+  }
   .home-page .home-collection-showcase__inner{
-    padding:1.2rem .95rem 1.5rem;
+    padding:1.2rem .25rem 1.5rem;
   }
   .home-page .home-collection-showcase__media{
-    aspect-ratio: 1 / 1.28;
-    border-radius:10px;
+    aspect-ratio: 1 / 1.31;
+    border-radius:0;
   }
 }
 
@@ -876,4 +902,88 @@
   .home-page .all-collection-carousel__arrow--right{
     right:-45px!important;
   }
+}
+
+
+/* VerSans: full-width mobile campaign replaces the entire collection showcase. */
+.home-page .vs-mobile-campaign{display:none}
+@media(max-width:700px){
+  .home-page .home-collection-showcase{
+    box-sizing:border-box;
+    width:100vw;
+    max-width:none;
+    margin-inline:calc(50% - 50vw);
+    margin-block:0 2.2rem;
+    padding:0;
+    border:0;
+  }
+  .home-page .home-collection-showcase__inner{display:none!important}
+  .home-page .vs-mobile-campaign{display:block;width:100%;min-width:0;direction:ltr}
+  .home-page .vs-mobile-campaign__viewport{
+    display:flex;
+    width:100%;
+    overflow-x:auto;
+    overflow-y:hidden;
+    scroll-snap-type:x mandatory;
+    scroll-behavior:auto;
+    scrollbar-width:none;
+    overscroll-behavior-x:contain;
+    -webkit-overflow-scrolling:touch;
+    touch-action:pan-x pan-y;
+    direction:ltr;
+    background:#101010;
+  }
+  .home-page .vs-mobile-campaign__viewport::-webkit-scrollbar{display:none}
+  .home-page .vs-mobile-campaign__slide{
+    flex:0 0 100%;min-width:0;aspect-ratio:3 / 4;scroll-snap-align:start;scroll-snap-stop:always;
+    overflow:hidden;
+  }
+  .home-page .vs-mobile-campaign__slide img{
+    display:block;width:100%;height:100%;max-width:none;object-fit:contain;border-radius:0;
+    user-select:none;-webkit-user-drag:none;
+  }
+  .home-page .vs-mobile-campaign__dots{display:flex;justify-content:center;align-items:center;gap:0;padding:4px 0;direction:ltr}
+  .home-page .vs-mobile-campaign__dot{
+    display:grid;place-items:center;appearance:none;width:24px;height:24px;min-width:0;min-height:0;padding:0;border:0;background:transparent;cursor:pointer;
+  }
+  .home-page .vs-mobile-campaign__dot::after{content:"";display:block;width:6px;height:6px;background:#c6c6c6;border-radius:50%}
+  .home-page .vs-mobile-campaign__dot[aria-pressed="true"]::after{background:#222}
+  .home-page .vs-mobile-campaign__dot:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+}
+
+/* Desktop campaign: full bleed, without changing the product grid or mobile. */
+@media (min-width:701px){
+  .home-page .home-collection-showcase{
+    box-sizing:border-box;
+    width:100vw;
+    max-width:none;
+    margin:0 calc(50% - 50vw) clamp(2.8rem,5vw,5rem);
+    padding:0;
+    border:0;
+  }
+  .home-page .home-collection-showcase__desktop-banner,
+  .home-page .home-collection-showcase__desktop-banner img{
+    max-width:none;
+    border-radius:0;
+  }
+  @supports (width:100cqw) and (container-type:inline-size){
+    .home-page main#main{container-type:inline-size;}
+    .home-page .home-collection-showcase{
+      width:100cqw;
+      margin-inline:calc(50% - 50cqw);
+    }
+  }
+}
+
+/* Match the category-to-campaign gap on both sides on compact desktops. */
+@media (min-width:701px) and (max-width:1100px){
+  .home-page .home-collection-showcase{
+    margin-bottom:3rem;
+  }
+}
+
+/* Campaign: replace only the divider and trailing gap immediately above it. */
+.home-page .grid.grid--collection-groups > .all-collection-group:has(+ .home-collection-showcase){
+  border-bottom:0;
+  margin-bottom:0;
 }
