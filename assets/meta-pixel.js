@@ -66,8 +66,10 @@
   function cartPayload(lines, value) {
     return payload(lines.map(function (l) {return {id:l.p && l.p.id,quantity:l.qty,price:Number(l.unitPrice)};}),value);
   }
+  function forwardGA(method,args) { try { var ga=window.VERSANS_GA_EVENTS;if(ga&&typeof ga[method]==='function')ga[method].apply(ga,args); } catch (_) {} }
   window.VERSANS_META_EVENTS = {
     view: function (product) {
+      forwardGA('view',arguments);
       if (!product || !allowed()) return;
       var id = String(product.id || '');
       if (id === lastView) return;
@@ -75,10 +77,12 @@
       if (send('ViewContent', payload([{id:id,quantity:1,price:price}],price))) lastView=id;
     },
     add: function (lines) {
+      forwardGA('add',arguments);
       if (!allowed() || !Array.isArray(lines)) return;
       send('AddToCart',cartPayload(lines,lines.reduce(function (n,l) {return n+Number(l.unitPrice)*l.qty;},0)));
     },
-    checkout: function (lines, total) {
+    checkout: function (lines, total, shipping) {
+      forwardGA('checkout',arguments);
       if (!allowed() || !Array.isArray(lines)) return;
       send('InitiateCheckout',cartPayload(lines,total));
     },

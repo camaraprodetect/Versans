@@ -3072,7 +3072,7 @@ function orderTotal() {
     var alreadyOpen = checkoutOverlay.classList.contains('is-open');
     openOv('#coOverlay');
     if (!alreadyOpen && window.VERSANS_META_EVENTS) {
-      try { window.VERSANS_META_EVENTS.checkout(lines,Number(pricingSummary().total)); } catch (_) {}
+      try { var checkoutPricing=pricingSummary(); window.VERSANS_META_EVENTS.checkout(lines,Number(checkoutPricing.total),Number(checkoutPricing.shipping)); } catch (_) {}
     }
   }
 

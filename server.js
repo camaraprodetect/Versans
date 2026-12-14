@@ -9486,7 +9486,7 @@ function serveStorefrontHtml(req, res, filePath, bootRoute, previewProduct) {
   }
   let cspScope = 'private';
   if (path.basename(filePath) !== 'admin.html') {
-    const consentAssets = '<link rel="stylesheet" href="/assets/inline-video-guard.css?v=20261212-2"><script src="/assets/inline-video-guard.js?v=20261212-2"></script><link rel="stylesheet" href="/assets/cookie-consent.css?v=2"><script src="/assets/cookie-consent.js?v=4"></script>';
+    const consentAssets = '<link rel="stylesheet" href="/assets/inline-video-guard.css?v=20261212-2"><script src="/assets/inline-video-guard.js?v=20261212-2"></script><link rel="stylesheet" href="/assets/cookie-consent.css?v=2"><script src="/assets/cookie-consent.js?v=20261214-google-consent-v2"></script>';
     const tagQuery = new URL(bootRoute || htmlBootRoute(req, '/'), 'https://versans.com').searchParams;
     const tagPage = !isAuthDocument && !previewProduct && !tagQuery.has('edit') && !tagQuery.has('admin_preview') &&
       ['index.html','product.html','necklaces.html','hats-index.html','hot.html','policies.html','warranty.html','bracelet-size-guide.html','necklace-size-guide.html','ring-size-guide.html'].includes(path.basename(filePath));
@@ -9496,11 +9496,11 @@ function serveStorefrontHtml(req, res, filePath, bootRoute, previewProduct) {
     const gtmPage = !isAuthDocument && !previewProduct && !tagQuery.has('edit') && !tagQuery.has('admin_preview') &&
       (tagPage || ['prizes.html','content.html','greeting-editor.html'].includes(path.basename(filePath)));
     if (gtmPage || path.basename(filePath)==='greeting-editor.html') cspScope = false;
-    const gtmHead = gtmPage ? '<!-- Google Tag Manager --><script data-versans-gtm="GTM-WXGXV32G"'+browserSecurity.nonceAttr(cspNonce)+'>' +
-      fs.readFileSync(path.join(ROOT, 'assets', 'google-tag-manager.js'), 'utf8') + '</script><!-- End Google Tag Manager -->' : '';
     const confirmationPage = path.basename(filePath) === 'thank-you.html' && !previewProduct && !tagQuery.has('edit') && !tagQuery.has('admin_preview');
+    const gtmHead = gtmPage || confirmationPage ? '<!-- Google Tag Manager --><script data-versans-gtm="GTM-WXGXV32G"'+browserSecurity.nonceAttr(cspNonce)+(confirmationPage?' data-confirmation-only':'')+'>' +
+      fs.readFileSync(path.join(ROOT, 'assets', 'google-tag-manager.js'), 'utf8') + '</script><!-- End Google Tag Manager -->' : '';
     if (confirmationPage) { cspScope = false; res.setHeader('Referrer-Policy','no-referrer'); }
-    const tagAssets = tagPage || confirmationPage ? '<script src="/assets/meta-pixel.js?v=20261214-events-v1"'+(confirmationPage?' data-confirmation-only':'')+'></script>' : '';
+    const tagAssets = tagPage || confirmationPage ? '<script src="/assets/meta-pixel.js?v=20261214-ga-bridge-v1"'+(confirmationPage?' data-confirmation-only':'')+'></script>' : '';
     body = body.replace(/<head(?:\s[^>]*)?>/i, match => match + consentAssets + gtmHead + tagAssets);
     // Without JS, the consent UI cannot run. Only render the official noscript iframe
     // for visitors with a previously stored analytics opt-in, never on first visit or refusal.
@@ -9509,7 +9509,7 @@ function serveStorefrontHtml(req, res, filePath, bootRoute, previewProduct) {
     }
     body = body.replace(/(\/?assets\/(?:presence|product|store|promo-popups|marketing-storefront)\.js)(?:\?v=[^"\s'>]+)?/g, '$1?v=20261206-cookie-consent-v1');
     body = body.replace(/(\/?assets\/store\.js)(?:\?v=[^"\s'>]+)?/g, '$1?v=20261209-coupon-retry-v1');
-    body = body.replace(/(\/?assets\/(?:store|product|cart-state)\.js)(?:\?v=[^"\s'>]+)?/g, '$1?v=20261214-meta-events-v1');
+    body = body.replace(/(\/?assets\/(?:store|product|cart-state)\.js)(?:\?v=[^"\s'>]+)?/g, '$1?v=20261214-ga-events-v1');
     body = body.replace(/(\/?assets\/(?:accessibility|promo-popups|marketing-storefront)\.js)(?:\?v=[^"\s'>]+)?/g, '$1?v=20261212-inline-video-v1');
   }
   const query = new URL(bootRoute || htmlBootRoute(req, '/'), 'https://versans.com').searchParams;
@@ -10396,7 +10396,10 @@ const server = http.createServer({headersTimeout:15000,requestTimeout:150000,con
       const metaOwner=paymentAccepted && order && (order.user_id ? currentUser && Number(currentUser.id)===Number(order.user_id) : !!verifiedGuest);
       const marketingAllowed=/(?:^|;\s*)versans_marketing_consent_v1=1(?:;|$)/.test(String(req.headers.cookie||'')) && /(?:^|;\s*)versans_cookie_consent_v1=v1-[01][01](?:;|$)/.test(String(req.headers.cookie||''));
       const metaPurchase=metaOwner && marketingAllowed ? metaPurchaseForOrder(order) : null;
-      json(res, 200, { ...publicResult, ok: paymentAccepted, verifiedCustomer, guest: verifiedGuest, receiptAvailable, ...(metaPurchase?{metaPurchase}: {}) }, {'Cache-Control':'no-store'});
+      const gaBase=metaOwner && analyticsConsent(req) ? metaPurchaseForOrder(order) : null;
+      const gaTotals=gaBase ? siteOrderDetails.orderEmailPricing(order) : null;
+      const gaPurchase=gaBase && gaTotals ? {...gaBase,shipping:gaTotals.shipping} : null;
+      json(res, 200, { ...publicResult, ok: paymentAccepted, verifiedCustomer, guest: verifiedGuest, receiptAvailable, ...(metaPurchase?{metaPurchase}: {}), ...(gaPurchase?{gaPurchase}: {}) }, {'Cache-Control':'no-store'});
       return;
     }
 

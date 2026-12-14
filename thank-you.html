@@ -166,11 +166,12 @@
     .then(function (r) { if (!r.ok) throw new Error('verification_unavailable'); return r.json(); })
     .then(function (data) {
       if (!data || typeof data.ok !== 'boolean') throw new Error('invalid_verification_response');
-      if (data.ok === true && data.metaPurchase && data.order && window.VERSANS_META_EVENTS) {
+      if (data.ok === true && (data.metaPurchase || data.gaPurchase) && data.order) {
         try {
           // Do not disclose signed payment-return parameters or transaction IDs to Meta.
           history.replaceState(Object.assign({},history.state||{},{versansConfirmedOrder:String(data.order)}),'',location.pathname);
-          window.VERSANS_META_EVENTS.purchase(data.metaPurchase);
+          if (data.metaPurchase && window.VERSANS_META_EVENTS) window.VERSANS_META_EVENTS.purchase(data.metaPurchase);
+          if (data.gaPurchase && window.VERSANS_GA_EVENTS) window.VERSANS_GA_EVENTS.purchase(data.gaPurchase);
         } catch (_) { /* Analytics must not affect order confirmation. */ }
       }
       show(data.ok, data.order || orderId, data.receiptAvailable === true);
