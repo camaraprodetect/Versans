@@ -3049,8 +3049,6 @@ function orderTotal() {
     }
 
     /* Guest checkout: an account is optional. */
-    renderSummary();
-    renderCouponUi();
     closeOv('#cartOverlay');
 
     var checkoutOverlay = $('#coOverlay');
@@ -3064,6 +3062,13 @@ function orderTotal() {
       return;
     }
 
+    // Default to home delivery only on first entry. Preserve an explicit
+    // pickup selection when the shopper closes and reopens this checkout.
+    var homeOption = checkoutOverlay.querySelector('input[name="shippingMethod"][value="home"]');
+    if (!shippingSelection() && homeOption) homeOption.checked = true;
+    updateShippingFields();
+    renderSummary();
+    renderCouponUi();
     openOv('#coOverlay');
   }
 
@@ -3098,16 +3103,37 @@ function orderTotal() {
     return !msg;
   }
 
+  function updateShippingFields() {
+    var form = document.getElementById('coForm');
+    if (!form) return;
+    var method = shippingSelection();
+    var pickup = method === 'pickup';
+    var noApartment = form.querySelector('#f_no_apartment');
+    var methodError = form.querySelector('#coShippingError');
+    if (methodError && method) {
+      methodError.classList.remove('is-error');
+      methodError.textContent = '';
+      methodError.hidden = true;
+    }
+    ['apartment', 'entrance', 'floor', 'noApartment'].forEach(function (name) {
+      var input = form.elements.namedItem(name);
+      if (!input) return;
+      var field = input.closest('.field');
+      if (field) field.hidden = pickup;
+      input.disabled = pickup || (name === 'apartment' && !!(noApartment && noApartment.checked));
+      input.required = !input.disabled && (name === 'apartment' || name === 'floor');
+      if (input.disabled) fieldError(input, '');
+    });
+  }
+
   function validate(form) {
+    updateShippingFields();
     var ok = true;
     var selectedMethod = shippingSelection();
     var methodError = document.getElementById('coShippingError');
-    if (!selectedMethod) { ok = false; if (methodError) { methodError.classList.add('is-error'); methodError.textContent = 'בחרו שיטת משלוח לפני התשלום.'; } }
-    else if (methodError) { methodError.classList.remove('is-error'); methodError.textContent = ''; }
-    var apartment = document.getElementById('f_apartment');
-    var withoutApartment = document.getElementById('f_no_apartment');
-    if (apartment) apartment.required = !(withoutApartment && withoutApartment.checked);
+    if (!selectedMethod) { ok = false; if (methodError) { methodError.hidden = false; methodError.classList.add('is-error'); methodError.textContent = 'בחרו שיטת משלוח לפני התשלום.'; } }
     $$('input, textarea', form).forEach(function (el) {
+      if (el.disabled || el.type === 'radio' || el.type === 'checkbox') return;
       if (el.required && !el.value.trim()) ok = fieldError(el, t('co.err.required')) && ok;
       else if (el.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(el.value.trim())) ok = fieldError(el, t('co.err.email')) && ok;
       else if (el.type === 'tel' && el.value.replace(/\D/g, '').length < 9) ok = fieldError(el, t('co.err.phone')) && ok;
@@ -3119,11 +3145,13 @@ function orderTotal() {
 
   document.addEventListener('change', function (event) {
     if (event.target && event.target.name === 'shippingMethod' && event.target.closest('#coForm')) {
+      updateShippingFields();
       renderSummary();
     }
-    if (event.target && event.target.id === 'f_no_apartment') {
+    if (event.target && event.target.id === 'f_no_apartment' && event.target.closest('#coForm')) {
       var apartment = document.getElementById('f_apartment');
-      if (apartment) { apartment.disabled = event.target.checked; apartment.required = !event.target.checked; if (event.target.checked) apartment.value = ''; }
+      if (apartment && event.target.checked) apartment.value = '';
+      updateShippingFields();
     }
   });
 
@@ -3135,6 +3163,7 @@ function orderTotal() {
 
     var fd = new FormData(form), customer = {};
     fd.forEach(function (v, k) { customer[k] = String(v).trim(); });
+    var expectedTotal = pricingSummary().total;
 
     btn.disabled = true;
     btn.textContent = freeCouponCheckout()?(state.lang==='he'?'מבצעים הזמנה…':'Placing order…'):t('co.paying');
@@ -3156,8 +3185,8 @@ function orderTotal() {
           customer: customer,
           lang: state.lang,
           couponCode: state.coupon && state.coupon.code ? state.coupon.code : null,
-          shippingMethod: shippingSelection(),
-          expectedTotal: pricingSummary().total
+          shippingMethod: customer.shippingMethod,
+          expectedTotal: expectedTotal
         })
       });
     })

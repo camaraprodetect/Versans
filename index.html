@@ -728,17 +728,17 @@ html, body {
     filter: brightness(1.16) !important;
   }
   .home-page .desktop-hero-actions {
-    top: 71.6% !important;
+    top: calc(71.6% + 75px) !important;
     left: 25.1% !important;
     width: 32.5% !important;
     gap: 7px !important;
   }
   .home-page .desktop-hero-cta {
-    height: 39px !important;
-    min-height: 39px !important;
-    padding: 0 .95rem !important;
+    height: 37px !important;
+    min-height: 37px !important;
+    padding: 0 .85rem !important;
     border-radius: 999px !important;
-    font-size: clamp(.88rem, 1vw, 1rem) !important;
+    font-size: clamp(.85rem, .97vw, .97rem) !important;
     line-height: 1 !important;
   }
   .home-page .desktop-hero-cta--primary {
@@ -882,6 +882,7 @@ html, body {
 .versans-delivery-method__option small{font-size:.78rem;color:#5c6871;line-height:1.5}
 .versans-delivery-method__help{font-size:.76rem;color:#6c7681;margin:0}
 .versans-delivery-method__help.is-error{color:#ae253b;font-weight:700}
+#coForm .field[hidden],#coShippingError[hidden]{display:none!important}
 .versans-no-apartment label{display:flex;align-items:center;gap:.5rem;cursor:pointer;font-size:.88rem}
 .versans-no-apartment input{height:18px;width:18px;accent-color:#142333}
 </style>
@@ -896,7 +897,7 @@ html, body {
 @media (max-width: 767px) {
   .home-page .mobile-entry-banner__actions {
     position: absolute !important;
-    top: calc(76% + 40px) !important;
+    top: calc(76% + 50px) !important;
     left: 50% !important;
     right: auto !important;
     width: min(72%, 370px) !important;
@@ -1024,9 +1025,7 @@ html, body {
 <!-- הירו -->
 <section class="hero hero--full" id="top" aria-label="באנר VerSans">
   <div class="hero__visual" data-hero-slider aria-live="off">
-    <video class="hero__video" width="1986" height="780" autoplay muted loop playsinline webkit-playsinline preload="none" data-poster="/images/hero-desktop-poster.jpg?v=20261210" aria-hidden="true" data-versans-hero-video controlslist="nodownload noplaybackrate nofullscreen" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny" tabindex="-1">
-      <source data-src="/images/hero-desktop.mp4?v=20261210" type="video/mp4">
-    </video>
+    <img class="hero__image" src="/images/hero-desktop-temp-20261214.webp" alt="מבצע VerSans קנה 2 קבל 1 חינם על כל קולקציית התכשיטים">
     <div class="desktop-hero-actions" aria-label="קישורים מהירים">
       <a class="desktop-hero-cta desktop-hero-cta--primary" href="#shopTitle">לגלות את הקולקציה</a>
       <a class="desktop-hero-cta desktop-hero-cta--secondary" href="#reviews">לביקורות הלקוחות</a>
@@ -1038,9 +1037,7 @@ html, body {
 <section class="section shop" id="shop" aria-labelledby="shopTitle">
   <div class="container">
     <div class="mobile-entry-banner" id="mobileEntryBanner" aria-label="מבצע VerSans קנה 2 קבל 1 חינם">
-      <video class="mobile-entry-banner__video" width="1168" height="1908" autoplay muted loop playsinline webkit-playsinline preload="none" data-poster="images/hero-mobile-poster.jpg?v=20261210" aria-hidden="true" data-versans-hero-video controlslist="nodownload noplaybackrate nofullscreen" disablepictureinpicture disableremoteplayback x-webkit-airplay="deny" tabindex="-1">
-        <source data-src="images/hero-mobile.mp4?v=20261210" type="video/mp4">
-      </video>
+      <img class="mobile-entry-banner__video" src="images/hero-mobile-temp-20261214.webp" alt="מבצע VerSans קנה 2 קבל 1 חינם על כל קולקציית התכשיטים">
       <div class="mobile-entry-banner__actions" aria-label="קישורים מהירים">
         <a class="mobile-entry-banner__cta mobile-entry-banner__cta--primary" href="#shopTitle">לגלות את הקולקציה</a>
         <a class="mobile-entry-banner__cta mobile-entry-banner__cta--secondary" href="#reviews">לביקורות הלקוחות</a>
@@ -1504,7 +1501,7 @@ html, body {
         <form id="coForm" novalidate>
           <fieldset class="versans-delivery-method" id="coShippingMethods">
             <legend>איך תרצו לקבל את ההזמנה? <span aria-hidden="true">*</span></legend>
-            <label class="versans-delivery-method__option"><input type="radio" name="shippingMethod" value="pickup" required><span><strong>משלוח לנקודת איסוף - חינם</strong><small>פרטי האיסוף יימסרו לאחר שהמשלוח יהיה מוכן</small></span></label>
+            <label class="versans-delivery-method__option"><input type="radio" name="shippingMethod" value="pickup" required><span><strong>משלוח לנקודת איסוף - חינם</strong><small>פרטי הכתובת משמשים לשיוך לנקודת איסוף באזורכם. פרטי האיסוף יימסרו כשהמשלוח יהיה מוכן</small></span></label>
             <label class="versans-delivery-method__option"><input type="radio" name="shippingMethod" value="home" required><span><strong id="versansHomeShippingTitle">משלוח עד הבית - 19.90 ₪</strong><small id="versansHomeShippingNote">בקניית שני תכשיטים ומעלה: משלוח עד הבית חינם</small></span></label>
             <p class="versans-delivery-method__help" id="coShippingError" role="status" aria-live="polite">בחרו שיטת משלוח לפני התשלום.</p>
           </fieldset>
@@ -1563,7 +1560,7 @@ html, body {
 <script src="assets/home.js?v=20261126-shipping-meta-v1"></script>
 <script src="assets/shipping-rates.js?v=20261126-v1"></script>
 <script src="/assets/catalog-order.js?v=20261209-twin-order-v1"></script>
-<script src="assets/store.js?v=20261210-glasses-home-last-v1"></script>
+<script src="assets/store.js?v=20261214-shipping-fields-v1"></script>
 <script src="assets/auth-nav.js?v=20260914-pretty-urls-v1"></script>
   <script src="/assets/presence.js?v=20260915-presence-v1"></script>
   <script src="/assets/customer-service.js?v=20260926-support-label-v3"></script>

@@ -321,10 +321,11 @@ function normalizeShippingCustomer(raw) {
     shippingMethod: source.shippingMethod === 'home' ? 'home' : source.shippingMethod === 'pickup' ? 'pickup' : '',
     noApartment: source.noApartment === 'yes' || source.noApartment === true
   };
-  const required = ['firstName','lastName','email','phone','country','city','street','houseNumber','floor','zip','shippingMethod'];
+  const required = ['firstName','lastName','email','phone','country','city','street','houseNumber','zip','shippingMethod'];
+  if (customer.shippingMethod === 'home') required.push('floor');
   if (required.some((key) => !customer[key]) || !validEmail(customer.email)
       || !/^\d{7}$/.test(customer.zip) || !/^\d+[\p{L}\d\/\-]*$/u.test(customer.houseNumber)
-      || (!customer.noApartment && !customer.apartment)) {
+      || (customer.shippingMethod === 'home' && !customer.noApartment && !customer.apartment)) {
     const err = new Error('missing_shipping_details');
     err.status = 400;
     throw err;
@@ -336,7 +337,13 @@ function normalizeShippingCustomer(raw) {
     throw err;
   }
   customer.country = 'ישראל';
-  if (customer.noApartment) customer.apartment = '';
+  // Pickup parcels need the location for routing, not residential unit details.
+  if (customer.shippingMethod === 'pickup') {
+    customer.apartment = '';
+    customer.entrance = '';
+    customer.floor = '';
+    customer.noApartment = false;
+  } else if (customer.noApartment) customer.apartment = '';
   return customer;
 }
 

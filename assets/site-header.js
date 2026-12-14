@@ -1,3 +1,66 @@
+/* Keep the mobile navigation drawer stationary during attempted page scrolling.
+   Allow internal scrolling only when the menu actually exceeds the screen. */
+(function () {
+  'use strict';
+  var menu = document.getElementById('navmenu');
+  if (!menu || !window.matchMedia) return;
+  var mobile = window.matchMedia('(max-width: 980px)');
+  var root = document.documentElement;
+  var active = false, lastY = null;
+
+  function cancel(event) {
+    if (event.cancelable) event.preventDefault();
+  }
+  function onStart(event) {
+    lastY = event.touches.length === 1 ? event.touches[0].clientY : null;
+  }
+  function canScroll(target, delta) {
+    if (!menu.contains(target)) return false;
+    var limit = Math.max(0, menu.scrollHeight - menu.clientHeight);
+    if (limit <= 1) return false;
+    // Block overscroll at either end without blocking access to hidden rows.
+    return delta > 0 ? menu.scrollTop < limit - 1 :
+           delta < 0 ? menu.scrollTop > 1 : false;
+  }
+  function onMove(event) {
+    if (!active || event.touches.length !== 1) return;
+    var y = event.touches[0].clientY;
+    var delta = lastY === null ? 0 : lastY - y;
+    lastY = y;
+    if (!canScroll(event.target, delta)) cancel(event);
+  }
+  function onEnd() { lastY = null; }
+  function onWheel(event) {
+    if (active && !event.ctrlKey && !canScroll(event.target, event.deltaY)) cancel(event);
+  }
+  function sync() {
+    var open = mobile.matches && menu.classList.contains('is-open') &&
+      window.getComputedStyle(menu).position === 'fixed';
+    if (open === active) return;
+    active = open;
+    root.classList.toggle('vs-mobile-nav-locked', active);
+    lastY = null;
+    if (active) {
+      document.addEventListener('touchstart', onStart, { capture:true, passive:true });
+      document.addEventListener('touchmove', onMove, { capture:true, passive:false });
+      document.addEventListener('touchend', onEnd, true);
+      document.addEventListener('touchcancel', onEnd, true);
+      document.addEventListener('wheel', onWheel, { capture:true, passive:false });
+    } else {
+      document.removeEventListener('touchstart', onStart, true);
+      document.removeEventListener('touchmove', onMove, true);
+      document.removeEventListener('touchend', onEnd, true);
+      document.removeEventListener('touchcancel', onEnd, true);
+      document.removeEventListener('wheel', onWheel, true);
+    }
+  }
+  new MutationObserver(sync).observe(menu, { attributes:true, attributeFilter:['class'] });
+  if (mobile.addEventListener) mobile.addEventListener('change', sync);
+  else mobile.addListener(sync);
+  window.addEventListener('pageshow', sync);
+  sync();
+})();
+
 (function(){
   'use strict';
 

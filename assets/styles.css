@@ -4855,3 +4855,22 @@ body[data-product-slug="product-275"] #colorOptions.product-option-grid--colors{
   .product-page-body .versans-free-shipping__text span{font-size:.74rem}
   .product-page-body .versans-free-shipping__details{font-size:.73rem}
 }
+
+/* Mobile navigation only: prevent page movement and elastic overscroll. */
+@media (max-width:980px){
+  html.vs-mobile-nav-locked,
+  html.vs-mobile-nav-locked body{
+    overflow:hidden!important;
+    overscroll-behavior:none!important;
+  }
+  html.vs-mobile-nav-locked #navmenu.is-open{
+    overscroll-behavior:none!important;
+    touch-action:pan-y!important;
+    scroll-behavior:auto!important;
+    overflow-anchor:none!important;
+  }
+  html.vs-mobile-nav-locked #navScrim{
+    touch-action:none!important;
+    overscroll-behavior:none!important;
+  }
+}
