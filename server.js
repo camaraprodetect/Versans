@@ -10398,7 +10398,11 @@ const server = http.createServer({headersTimeout:15000,requestTimeout:150000,con
       const metaPurchase=metaOwner && marketingAllowed ? metaPurchaseForOrder(order) : null;
       const gaBase=metaOwner && analyticsConsent(req) ? metaPurchaseForOrder(order) : null;
       const gaTotals=gaBase ? siteOrderDetails.orderEmailPricing(order) : null;
-      const gaPurchase=gaBase && gaTotals ? {...gaBase,shipping:gaTotals.shipping} : null;
+      const gaPurchase=gaBase && gaTotals ? {...gaBase,shipping:gaTotals.shipping,lines:gaBase.lines.map(line=>{
+        // Catalog title only: never send personalized engraving/greeting text to GA4.
+        const product=productById(line.id);
+        return product ? {...line,name:productTitle(product)} : line;
+      })} : null;
       json(res, 200, { ...publicResult, ok: paymentAccepted, verifiedCustomer, guest: verifiedGuest, receiptAvailable, ...(metaPurchase?{metaPurchase}: {}), ...(gaPurchase?{gaPurchase}: {}) }, {'Cache-Control':'no-store'});
       return;
     }
