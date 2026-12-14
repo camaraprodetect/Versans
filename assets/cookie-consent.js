@@ -2,9 +2,13 @@
  'use strict';
  if(window.VERSANS_COOKIE_CONSENT)return;
  var KEY='versans_cookie_consent_v1', panel, toggle, analytics, promos, marketing, settings, opened=false, previous, reminder=null;
+ var REMINDER_KEY='versans_cookie_remind_until', REMINDER_DELAY=60000, remindUntil=0;
+ try{remindUntil=Number(sessionStorage.getItem(REMINDER_KEY))||0;}catch(e){}
+ function rememberReminder(until){remindUntil=until;try{if(until)sessionStorage.setItem(REMINDER_KEY,String(until));else sessionStorage.removeItem(REMINDER_KEY);}catch(e){}}
  function cancelReminder(){if(reminder!==null){clearTimeout(reminder);reminder=null;}}
  function closePanel(){opened=false;panel.hidden=true;settings.hidden=true;toggle.setAttribute('aria-expanded','false');if(panel.contains(document.activeElement))toggle.focus({preventScroll:true});}
- function remindLater(){cancelReminder();closePanel();if(needsChoice())reminder=setTimeout(function(){reminder=null;if(needsChoice()&&!opened)open(false);},15000);}
+ function showWhenDue(){cancelReminder();if(!needsChoice()){rememberReminder(0);return;}if(opened)return;var remaining=remindUntil-Date.now();if(remaining>0){reminder=setTimeout(function(){reminder=null;showWhenDue();},remaining);return;}rememberReminder(0);open(false);}
+ function remindLater(){closePanel();rememberReminder(Date.now()+REMINDER_DELAY);showWhenDue();}
  function read(){try{var m=document.cookie.match(/(?:^|;\s*)versans_cookie_consent_v1=(v1-[01][01])(?:;|$)/);return m?m[1]:null;}catch(e){return null;}}
  function readMarketing(){try{var m=document.cookie.match(/(?:^|;\s*)versans_marketing_consent_v1=([01])(?:;|$)/);return m?m[1]:null;}catch(e){return null;}}
  function needsChoice(){return read()===null||readMarketing()===null;}
@@ -12,7 +16,7 @@
  function announce(){var value=read()+'|'+readMarketing();if(value===previous)return;previous=value;window.dispatchEvent(new CustomEvent('versans:cookie-consent',{detail:{analytics:allowed('analytics'),promotions:allowed('promotions'),marketing:allowed('marketing')}}));}
  function clearPromo(){try{for(var i=sessionStorage.length-1;i>=0;i--){var k=sessionStorage.key(i);if(k==='versans-video-promos-20261013-v2'||k.indexOf('vs-managed-popup-seen-')===0)sessionStorage.removeItem(k);}}catch(e){}}
  function clearMetaCookies(){try{['_fbp','_fbc'].forEach(function(k){var expired=k+'=; Path=/; Max-Age=0; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');document.cookie=expired;if(/(^|\.)versans\.com$/i.test(location.hostname))document.cookie=expired+'; Domain=versans.com';});}catch(e){}}
- function save(a,p,m){cancelReminder();try{document.cookie=KEY+'=v1-'+(a?'1':'0')+(p?'1':'0')+'; Path=/; Max-Age=15552000; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');document.cookie='versans_marketing_consent_v1='+(m?'1':'0')+'; Path=/; Max-Age=15552000; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');}catch(e){}if(!p)clearPromo();if(!m)clearMetaCookies();opened=false;panel.hidden=true;settings.hidden=true;toggle.setAttribute('aria-expanded','false');announce();if(needsChoice()){toggle.textContent='הגדרות עוגיות (לא נשמרו)';}else toggle.textContent='הגדרות עוגיות';if(panel.contains(document.activeElement))toggle.focus({preventScroll:true});}
+ function save(a,p,m){cancelReminder();rememberReminder(0);try{document.cookie=KEY+'=v1-'+(a?'1':'0')+(p?'1':'0')+'; Path=/; Max-Age=15552000; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');document.cookie='versans_marketing_consent_v1='+(m?'1':'0')+'; Path=/; Max-Age=15552000; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');}catch(e){}if(!p)clearPromo();if(!m)clearMetaCookies();opened=false;panel.hidden=true;settings.hidden=true;toggle.setAttribute('aria-expanded','false');announce();if(needsChoice()){toggle.textContent='הגדרות עוגיות (לא נשמרו)';}else toggle.textContent='הגדרות עוגיות';if(panel.contains(document.activeElement))toggle.focus({preventScroll:true});}
  function open(expanded){cancelReminder();opened=true;panel.hidden=false;settings.hidden=!expanded;analytics.checked=allowed('analytics');promos.checked=allowed('promotions');marketing.checked=allowed('marketing');toggle.setAttribute('aria-expanded','true');panel.querySelector('[data-cookie-action=settings]').setAttribute('aria-expanded',String(expanded));if(expanded)panel.querySelector('h2').focus({preventScroll:true});}
  window.VERSANS_COOKIE_CONSENT={allows:allowed,open:function(){if(panel)open(true);}};
  previous=read()+'|'+readMarketing();
@@ -23,9 +27,9 @@
   toggle=document.createElement('button');toggle.type='button';toggle.className='vs-cookie-settings-link';toggle.textContent='הגדרות עוגיות';toggle.setAttribute('aria-controls',panel.id);toggle.setAttribute('aria-expanded','false');toggle.addEventListener('click',function(){if(opened&&!needsChoice()){panel.hidden=true;opened=false;toggle.setAttribute('aria-expanded','false');}else open(true);});
   var footer=document.querySelector('footer');(footer||document.body).appendChild(toggle);document.body.appendChild(panel);
   panel.addEventListener('click',function(e){var b=e.target.closest('[data-cookie-action]');if(!b)return;var action=b.dataset.cookieAction;if(action==='later'){remindLater();return;}if(action==='accept')save(true,true,true);if(action==='reject')save(false,false,false);if(action==='save')save(analytics.checked,promos.checked,marketing.checked);if(action==='settings'){settings.hidden=!settings.hidden;b.setAttribute('aria-expanded',String(!settings.hidden));}});
-  if(!allowed('marketing'))clearMetaCookies();if(!allowed('promotions'))clearPromo();if(needsChoice())open(false);
+  if(!allowed('marketing'))clearMetaCookies();if(!allowed('promotions'))clearPromo();if(needsChoice())showWhenDue();else rememberReminder(0);
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
- function sync(){if(!allowed('promotions'))clearPromo();if(!allowed('marketing'))clearMetaCookies();announce();if(panel&&needsChoice()&&!opened&&reminder===null)open(false);if(!needsChoice())cancelReminder();}
+ function sync(){if(!allowed('promotions'))clearPromo();if(!allowed('marketing'))clearMetaCookies();announce();if(panel&&needsChoice()&&!opened&&reminder===null)showWhenDue();if(!needsChoice()){cancelReminder();rememberReminder(0);}}
  window.addEventListener('pageshow',sync);window.addEventListener('focus',sync);
 })();
