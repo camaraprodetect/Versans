@@ -5,6 +5,7 @@
   var BOT_RE = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|whatsapp|telegrambot|discordbot/i;
   var isBot = BOT_RE.test(String(navigator.userAgent || ''));
   var productDocument = window.__VERSANS_PRODUCT_DOCUMENT__ === true || !!document.querySelector('meta[property="og:type"][content="product"]');
+  var productMaskReady = false;
   var nativePushState = history.pushState.bind(history);
   var nativeReplaceState = history.replaceState.bind(history);
 
@@ -87,7 +88,8 @@
   }
 
   function mask() {
-    if (isBot || productDocument || location.pathname.startsWith('/admin')) return;
+    if (isBot || location.pathname.startsWith('/admin')) return;
+    productMaskReady = true;
     nativeReplaceState(decorateState(history.state, currentRoute), '', '/');
   }
 
@@ -108,7 +110,7 @@
       return nativePushState(state, title, url);
     }
     save(next);
-    return nativePushState(decorateState(state, next), title, (isBot || productDocument) ? next : '/');
+    return nativePushState(decorateState(state, next), title, (isBot || (productDocument && !productMaskReady)) ? next : '/');
   };
 
   history.replaceState = function (state, title, url) {
@@ -122,7 +124,7 @@
       return nativeReplaceState(state, title, url);
     }
     save(next);
-    return nativeReplaceState(decorateState(state, next), title, (isBot || productDocument) ? next : '/');
+    return nativeReplaceState(decorateState(state, next), title, (isBot || (productDocument && !productMaskReady)) ? next : '/');
   };
 
   window.addEventListener('popstate', function (event) {

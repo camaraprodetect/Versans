@@ -9419,8 +9419,8 @@ function injectStorefrontRouting(html, bootRoute, previewProduct, cspNonce, prod
   if (catalogManager.isCategoryHidden('rings')) hideSelectors.push('#ringsCollectionBanner',
     'a[href^="/ring-size-guide"]', '#ringSizeGuideLink');
   const categoryCss = hideSelectors.length ? '<style data-versans-category-visibility>' + hideSelectors.join(',') + '{display:none!important}</style>' : '';
-  const early = categoryCss + `${scriptOpen}window.__VERSANS_HIDDEN_CATEGORIES__=${JSON.stringify(catalogManager.hiddenCategories()).replace(/</g,'\\u003c')};window.__VERSANS_BOOT_ROUTE__=${safeInlineJson(bootRoute)};window.__VERSANS_PRODUCT_DOCUMENT__=${Boolean(productDocument)};</script><script src="/assets/route-state.js?v=20261214-product-names-v2"></script>`;
-  const late = '<script src="/assets/url-mask.js?v=20261214-product-names-v2"></script>' +
+  const early = categoryCss + `${scriptOpen}window.__VERSANS_HIDDEN_CATEGORIES__=${JSON.stringify(catalogManager.hiddenCategories()).replace(/</g,'\\u003c')};window.__VERSANS_BOOT_ROUTE__=${safeInlineJson(bootRoute)};window.__VERSANS_PRODUCT_DOCUMENT__=${Boolean(productDocument)};</script><script src="/assets/route-state.js?v=20261214-url-display-v3"></script>`;
+  const late = '<script src="/assets/url-mask.js?v=20261214-url-display-v3"></script>' +
     '<script src="/assets/cart-drawer.js?v=20261004-cart-checkout-fix-v64"></script>';
   let out = String(html || '');
   out = out
@@ -9429,7 +9429,7 @@ function injectStorefrontRouting(html, bootRoute, previewProduct, cspNonce, prod
     .replace(/(\/?assets\/styles\.css)(?:\?v=[^"'\s>]+)?/g, '$1?v=20261001-product-help-v1')
     .replace(/(\/?assets\/store\.js)(?:\?v=[^"'\s>]+)?/g, '$1?v=20261207-coupon-render-fix-v1')
     .replace(/(\/?assets\/products\.js)(?:\?v=[^"'\s>]+)?/g, '$1?v=live-' + currentCatalogVersion())
-    .replace(/(\/?assets\/product\.js)(?:\?v=[^"'\s>]+)?/g, '$1?v=20261214-product-names-v2')
+    .replace(/(\/?assets\/product\.js)(?:\?v=[^"'\s>]+)?/g, '$1?v=20261214-url-display-v3')
     .replace(/(\/?assets\/cart-drawer\.js)(?:\?v=[^"'\s>]+)?/g, '$1?v=20261004-cart-checkout-fix-v64')
     .replace(/(\/?assets\/cart-state\.js)(?:\?v=[^"'\s>]+)?/g, '$1?v=20261003-all-color-identity-v48')
     .replace(/(\/?assets\/site-header\.js)(?:\?v=[^"'\s>]+)?/g, '$1?v=20261214-product-names-v2')

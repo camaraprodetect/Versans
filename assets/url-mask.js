@@ -39,7 +39,7 @@
       var canonical = document.querySelector('link[rel="canonical"]');
       var url = state.actualUrl();
       try {
-        var actual = new URL(location.href);
+        var actual = new URL(state.actualUrl());
         var named = canonical && new URL(canonical.href);
         if (named && named.origin === 'https://versans.com' && named.pathname !== '/') {
           // Share the product canonical URL, never an admin or tracking URL.

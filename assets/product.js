@@ -26,10 +26,15 @@
   var CUSTOM_GREETING_UPGRADE_PRICE = 15;
   var greetingPreviewObjectUrl = '';
 
-  var params = new URLSearchParams(window.location.search);
+  function logicalLocationPart(key) {
+    var state = window.VERSANS_URL_STATE;
+    if (state && typeof state[key] === 'function') return state[key]();
+    return window.location[key === 'path' ? 'pathname' : key];
+  }
+  var params = new URLSearchParams(logicalLocationPart('search'));
   var id = params.get('id');
   var pathSlug = '';
-  try { pathSlug = decodeURIComponent(window.location.pathname.replace(/^\/+|\/+$/g, '')); } catch (e) {}
+  try { pathSlug = decodeURIComponent(logicalLocationPart('path').replace(/^\/+|\/+$/g, '')); } catch (e) {}
   var product = (ROUTES && ROUTES.findProductByReference && ROUTES.findProductByReference(PRODUCTS, pathSlug, true)) || findProduct(pathSlug) || findProduct(id) || PRODUCTS[0];
   function recordProductActivity(kind,p){
     if(kind==='view' && params.get('edit')!=='1' && !params.has('admin_preview') && window.VERSANS_META_EVENTS) {
@@ -373,7 +378,7 @@
     var length=findOption(product.sizes,selectedSizeId);
     if(!length||length.inStock===false)selectedSizeId=null;
     activeImageIndex=0;
-    try{var url=new URL(productPath(product),window.location.origin);var prior=new URLSearchParams(window.location.search);['id','color','metal','width','size'].forEach(function(k){prior.delete(k);});prior.forEach(function(v,k){url.searchParams.append(k,v);});if(selectedSizeId)url.searchParams.set('size',selectedSizeId);window.history.replaceState(window.history.state,'',url.pathname+url.search+window.location.hash);}catch(e){}
+    try{var url=new URL(productPath(product),window.location.origin);var prior=new URLSearchParams(logicalLocationPart('search'));['id','color','metal','width','size'].forEach(function(k){prior.delete(k);});prior.forEach(function(v,k){url.searchParams.append(k,v);});if(selectedSizeId)url.searchParams.set('size',selectedSizeId);window.history.replaceState(window.history.state,'',url.pathname+url.search+logicalLocationPart('hash'));}catch(e){}
     renderProduct();if(galleryImages().length)showGalleryImage(0);recordProductActivity('view',product);
     window.dispatchEvent(new CustomEvent('versans:clover-product-changed',{detail:{product:product}}));
     window.dispatchEvent(new CustomEvent('versans:product-changed',{detail:{product:product}}));
@@ -427,13 +432,13 @@
     if (unavailableNoticeTimer) { clearTimeout(unavailableNoticeTimer); unavailableNoticeTimer = null; }
     activeImageIndex = 0;
     var route = new URL(productPath(product), window.location.origin);
-    var oldParams = new URLSearchParams(window.location.search);
+    var oldParams = new URLSearchParams(logicalLocationPart('search'));
     ['id','color','size','metal','material'].forEach(function(key){oldParams.delete(key);});
     oldParams.forEach(function(value,key){if(!route.searchParams.has(key))route.searchParams.append(key,value);});
     if (material === 'steel' && selectedColorId) route.searchParams.set('color', selectedColorId);
     if (selectedSizeId) route.searchParams.set('size', selectedSizeId);
     params = new URLSearchParams(route.search);
-    try { window.history.replaceState(window.history.state, '', route.pathname + route.search + window.location.hash); } catch(e) {}
+    try { window.history.replaceState(window.history.state, '', route.pathname + route.search + logicalLocationPart('hash')); } catch(e) {}
     renderProduct();
     if (galleryImages().length) showGalleryImage(0);
     if (material === 'steel') updateVariantImageFromSelections();
@@ -2185,10 +2190,10 @@ async function uploadProductPhoto(blob, meta) {
     activeImageIndex=0;
     try {
       var nextUrl=new URL(productPath(product),window.location.origin);
-      var oldParams=new URLSearchParams(window.location.search);
+      var oldParams=new URLSearchParams(logicalLocationPart('search'));
       ['id','color','size','metal','material'].forEach(function(k){oldParams.delete(k);});
       oldParams.forEach(function(value,key){if(!nextUrl.searchParams.has(key))nextUrl.searchParams.append(key,value);});
-      window.history.replaceState(window.history.state,'',nextUrl.pathname+nextUrl.search+window.location.hash);
+      window.history.replaceState(window.history.state,'',nextUrl.pathname+nextUrl.search+logicalLocationPart('hash'));
     } catch(e) {}
     renderProduct();
     if(galleryImages().length)showGalleryImage(0);
