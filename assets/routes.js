@@ -128,14 +128,62 @@
     return CATEGORY_BY_PATH[path] || null;
   }
 
+  var namedVariants = {
+    'new-era-new-york-yankees-league-essential-black-181': 'new-era-new-york-yankees-league-essential-black-white-logo',
+    'photo-projection-necklace-double-heart-214': 'photo-projection-necklace-double-heart-clean-design'
+  };
+  var validName = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+  function nameSlug(value) {
+    return String(value || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/['’]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+  }
+  function productName(product) {
+    var id = String(product.id || ''), stable = String(product.slug || '');
+    var serial = /^product-(\d+)$/.exec(stable);
+    var alias = nameSlug(product.urlSlug);
+    if (serial) alias = alias.replace(new RegExp('-' + serial[1] + '$'), '');
+    if (namedVariants[id] && (!alias || alias === id.replace(/-\d+$/, ''))) return namedVariants[id];
+    if (alias && !/^product-\d+$|^admin-/.test(alias)) return alias;
+    var title = typeof product.title === 'object' && product.title ? product.title.en : product.title;
+    var name = nameSlug(title);
+    if (name && /[a-z]/.test(name)) return name;
+    // A newly created item may not have an English title yet. Use its type,
+    // never its private/internal identifier, until an English title is supplied.
+    return ({necklaces:'necklace',bracelets:'bracelet',rings:'ring',watches:'watch'})[productType(product)] || ({glasses:'sunglasses',hats:'hat','photo-bracelets':'photo-jewelry',greeting:'message-jewelry'})[product.category] || 'jewelry';
+  }
   function productPath(product) {
     if (!product) return '/';
-    var stableSlug = String(product.slug || '');
-    if (/^product-(?:9[4-9]|[1-9]\d{2,})$/.test(stableSlug)) {
-      return '/product.html?id=' + encodeURIComponent(stableSlug);
-    }
-    if (!product.urlSlug) return '/';
-    return '/' + encodeURIComponent(product.urlSlug);
+    var assigned = String(product.publicPathName || '');
+    return '/' + (validName.test(assigned) ? assigned : productName(product));
+  }
+  // Allocate names against the complete catalog (including hidden items) so
+  // hiding a product cannot transfer its address to another SKU. No serial IDs
+  // in public URLs: duplicate titles use alphabetic edition labels only.
+  function assignProductPaths(products) {
+    var reserved = new Set(Object.keys(CATEGORY_BY_PATH).concat(Object.keys(PAGE_FILES), ['/admin','/shop','/my-orders','/prizes','/cancel-order','/privacy-request','/api','/assets','/images','/health','/healthz','/robots','/sitemap','/favicon']).map(function(p){return p.slice(1);}));
+    var claimed = new Set(reserved), legacy = new Map();
+    products.forEach(function(p){
+      delete p.publicPathName;
+      [p.id,p.slug,p.urlSlug].forEach(function(k){if(k){k=String(k);if(!legacy.has(k))legacy.set(k,new Set());legacy.get(k).add(p.slug);}});
+    });
+    var ordered = products.slice().sort(function(a,b){
+      var na=Number(String(a.slug).replace(/^product-/,'')), nb=Number(String(b.slug).replace(/^product-/,''));
+      return (Number.isFinite(na)&&Number.isFinite(nb)&&na!==nb)?na-nb:String(a.slug).localeCompare(String(b.slug));
+    });
+    function letters(n){var out='';while(n>0){n--;out=String.fromCharCode(97+n%26)+out;n=Math.floor(n/26);}return out;}
+    ordered.forEach(function(p){
+      var base=productName(p), name=base, n=1;
+      function blocked(s){return claimed.has(s)||(legacy.has(s)&&!legacy.get(s).has(p.slug));}
+      while(blocked(name))name=base+'-edition-'+letters(++n);
+      if(name!==base)p.publicPathName=name;
+      claimed.add(name);
+    });
+    return products;
+  }
+  function findProductByReference(products, reference, preferName) {
+    if (!reference) return null;
+    var ref=String(reference), list=products||[];
+    var named=function(){return list.find(function(p){return productPath(p)==='/'+ref;});};
+    return (preferName && named()) || list.find(function(p){return String(p.id||'')===ref||String(p.slug||'')===ref;}) || named() || list.find(function(p){return String(p.urlSlug||'')===ref;}) || null;
   }
 
   function pagePath(name) {
@@ -158,6 +206,8 @@
     collectionPath: collectionPath,
     categoryFromPath: categoryFromPath,
     productPath: productPath,
+    assignProductPaths: assignProductPaths,
+    findProductByReference: findProductByReference,
     pagePath: pagePath
   };
 });

@@ -116,7 +116,16 @@ const PASSWORD_RESET_COOKIE = 'versans_password_reset';
 const ORDER_NOTIFICATION_CLAIM_TTL_MS = 2 * 60 * 1000;
 const ORDER_NOTIFICATION_WEBHOOK_RETRY_MS = 60 * 1000;
 const ORDER_NOTIFICATION_WEBHOOK_TIMEOUT_MS = 10 * 1000;
-const PRODUCT_BY_URL_SLUG = new Map(PRODUCTS.map((product) => [String(product.urlSlug || ''), product]));
+const PRODUCT_BY_URL_SLUG = new Map();
+function rebuildProductRoutes() {
+  PRODUCT_BY_URL_SLUG.clear();
+  for (const p of PRODUCTS) {
+    for (const key of [p.urlSlug,p.id,p.slug]) if (key) PRODUCT_BY_URL_SLUG.set(String(key),p);
+  }
+  // Canonical paths take precedence over aliases.
+  for (const p of PRODUCTS) { const route = ROUTES.productPath(p); if (route !== '/') PRODUCT_BY_URL_SLUG.set(route.slice(1),p); }
+}
+rebuildProductRoutes();
 const VERSANS_BOT_MODEL = String(process.env.VERSANS_BOT_MODEL || process.env.OPENAI_MODEL || 'gpt-6-luna').trim();
 const VERSANS_BOT_TIMEOUT_MS = 25 * 1000;
 const VERSANS_BOT_MAX_BODY_CHARS = 32000;
@@ -200,8 +209,7 @@ const { isProductInHiddenCategory, filterPublicMarketingConfig, filterPublicPoli
 const catalogManager = createCatalogManager(database, () => {
   liveCatalogScript = '';
   liveCatalogVersion = '';
-  PRODUCT_BY_URL_SLUG.clear();
-  for (const product of PRODUCTS) if (product.urlSlug) PRODUCT_BY_URL_SLUG.set(String(product.urlSlug), product);
+  rebuildProductRoutes();
   handleSeoCatalogUpdate();
 });
 function storefrontCatalogScript() {
@@ -1065,7 +1073,7 @@ function versansBotPrimaryProductImage(product) {
 function versansBotProductByPublicUrl(url) {
   const clean = versansBotUrl(url);
   if (!clean) return null;
-  return PRODUCTS.find((product) => productPublicPath(product) === clean) || null;
+  try { const u = new URL(clean,'https://versans.com'); return SEO.productFromPath(u.pathname,u.search,PRODUCTS,ROUTES); } catch (_) { return null; }
 }
 
 function versansBotImageDescriptorForProduct(product) {
@@ -9379,7 +9387,7 @@ function storefrontCatalogOverridesInline(cspNonce) {
     '})();' + '</script>';
 }
 
-function injectStorefrontRouting(html, bootRoute, previewProduct, cspNonce) {
+function injectStorefrontRouting(html, bootRoute, previewProduct, cspNonce, productDocument) {
   const scriptOpen = '<script'+browserSecurity.nonceAttr(cspNonce)+'>';
   const hiddenKeys = Object.keys(catalogManager.hiddenCategories());
   // CSS is rendered server-side so hidden links never flash on mobile during hydration.
@@ -9402,19 +9410,20 @@ function injectStorefrontRouting(html, bootRoute, previewProduct, cspNonce) {
   if (catalogManager.isCategoryHidden('rings')) hideSelectors.push('#ringsCollectionBanner',
     'a[href^="/ring-size-guide"]', '#ringSizeGuideLink');
   const categoryCss = hideSelectors.length ? '<style data-versans-category-visibility>' + hideSelectors.join(',') + '{display:none!important}</style>' : '';
-  const early = categoryCss + `${scriptOpen}window.__VERSANS_HIDDEN_CATEGORIES__=${JSON.stringify(catalogManager.hiddenCategories()).replace(/</g,'\\u003c')};window.__VERSANS_BOOT_ROUTE__=${safeInlineJson(bootRoute)};</script><script src="/assets/route-state.js?v=20260924-home-no-refresh-v8"></script>`;
-  const late = '<script src="/assets/url-mask.js?v=20260924-home-reviews-anchor-v4"></script>' +
+  const early = categoryCss + `${scriptOpen}window.__VERSANS_HIDDEN_CATEGORIES__=${JSON.stringify(catalogManager.hiddenCategories()).replace(/</g,'\\u003c')};window.__VERSANS_BOOT_ROUTE__=${safeInlineJson(bootRoute)};window.__VERSANS_PRODUCT_DOCUMENT__=${Boolean(productDocument)};</script><script src="/assets/route-state.js?v=20261214-product-names-v2"></script>`;
+  const late = '<script src="/assets/url-mask.js?v=20261214-product-names-v2"></script>' +
     '<script src="/assets/cart-drawer.js?v=20261004-cart-checkout-fix-v64"></script>';
   let out = String(html || '');
   out = out
+    .replace(/(\/?assets\/routes\.js)(?:\?v=[^"'\s>]+)?/g, '$1?v=20261214-product-names-v2')
     .replace(/(\/?assets\/config\.js)(?:\?v=[^"'\s>]+)?/g, '$1?v=20261001-product-help-v1')
     .replace(/(\/?assets\/styles\.css)(?:\?v=[^"'\s>]+)?/g, '$1?v=20261001-product-help-v1')
     .replace(/(\/?assets\/store\.js)(?:\?v=[^"'\s>]+)?/g, '$1?v=20261207-coupon-render-fix-v1')
     .replace(/(\/?assets\/products\.js)(?:\?v=[^"'\s>]+)?/g, '$1?v=live-' + currentCatalogVersion())
-    .replace(/(\/?assets\/product\.js)(?:\?v=[^"'\s>]+)?/g, '$1?v=20261205-seo-product-v1')
+    .replace(/(\/?assets\/product\.js)(?:\?v=[^"'\s>]+)?/g, '$1?v=20261214-product-names-v2')
     .replace(/(\/?assets\/cart-drawer\.js)(?:\?v=[^"'\s>]+)?/g, '$1?v=20261004-cart-checkout-fix-v64')
     .replace(/(\/?assets\/cart-state\.js)(?:\?v=[^"'\s>]+)?/g, '$1?v=20261003-all-color-identity-v48')
-    .replace(/(\/?assets\/site-header\.js)(?:\?v=[^"'\s>]+)?/g, '$1?v=20261121-hidden-category-promos-v1')
+    .replace(/(\/?assets\/site-header\.js)(?:\?v=[^"'\s>]+)?/g, '$1?v=20261214-product-names-v2')
     .replace(/(\/?assets\/promo-popups\.js)(?:\?v=[^"'\s>]+)?/g, '$1?v=20261121-hidden-category-promos-v1')
     .replace(/(\/?assets\/marketing-storefront\.js)(?:\?v=[^"'\s>]+)?/g, '$1?v=20261121-hidden-category-promos-v1')
     .replace(/(\/?assets\/accessibility\.js)(?:\?v=[^"'\s>]+)?/g, '$1?v=20261121-hidden-category-promos-v1')
@@ -9458,7 +9467,7 @@ function serveStorefrontHtml(req, res, filePath, bootRoute, previewProduct) {
   const hidden = catalogManager.hiddenCategories();
   const publicSource = SEO.filterPublicLinks(path.basename(filePath) === 'policies.html'
     ? filterPublicPolicyHtml(source, hidden) : source, ROUTES, hidden, catalogManager.list());
-  let body = isAuthDocument ? publicSource : injectStorefrontRouting(publicSource, bootRoute || htmlBootRoute(req, '/'), previewProduct,cspNonce);
+  let body = isAuthDocument ? publicSource : injectStorefrontRouting(publicSource, bootRoute || htmlBootRoute(req, '/'), previewProduct,cspNonce,path.basename(filePath) === 'product.html');
   if (!isAuthDocument) {
     try { body = SEO.renderSeoHtml(body, bootRoute || htmlBootRoute(req, '/'), PRODUCTS, ROUTES, publicCatalogValue(previewProduct), hidden,cspNonce); }
     catch (error) { console.warn('SEO HTML enhancement skipped:', error.message); }
@@ -9710,8 +9719,7 @@ const server = http.createServer({headersTimeout:15000,requestTimeout:150000,con
       const reference = isQuery ? parsed.searchParams.get('id') : pathname.replace(/^\/|\/$/g, '');
       const knownCollection = ROUTES.categoryFromPath(pathname);
       const candidates = reference && !knownCollection ? catalogManager.list() : [];
-      const item = candidates.find(p => p.slug === reference || (isQuery && p.id === reference)) ||
-        candidates.find(p => p.urlSlug === reference);
+      const item = ROUTES.findProductByReference(candidates, reference, !isQuery);
       if (item && (item.hidden || isProductInHiddenCategory(item, catalogManager.hiddenCategories()))) {
         const admin = isQuery && parsed.searchParams.get('admin_preview') === '1' ? await getAdminUser(req) : null;
         if (admin && adminCanAccess(admin, '/api/admin/catalog', 'GET')) {

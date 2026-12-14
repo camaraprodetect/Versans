@@ -37,9 +37,20 @@
 
     button.addEventListener('click', async function () {
       var canonical = document.querySelector('link[rel="canonical"]');
-      var url = canonical && /^https?:\/\//i.test(canonical.href) && canonical.pathname !== '/'
-        ? canonical.href
-        : state.actualUrl();
+      var url = state.actualUrl();
+      try {
+        var actual = new URL(location.href);
+        var named = canonical && new URL(canonical.href);
+        if (named && named.origin === 'https://versans.com' && named.pathname !== '/') {
+          // Share the product canonical URL, never an admin or tracking URL.
+          if (actual.pathname === named.pathname || actual.pathname === '/product.html') {
+            ['color','metal','width','size','material'].forEach(function(key) {
+              if (actual.searchParams.has(key)) named.searchParams.set(key, actual.searchParams.get(key));
+            });
+          }
+          url = named.href;
+        }
+      } catch (_) {}
       var title = document.title || 'VerSans';
       try {
         if (navigator.share) {

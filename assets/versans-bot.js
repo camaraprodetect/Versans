@@ -302,9 +302,10 @@
     var params = new URLSearchParams(window.location.search || '');
     var id = params.get('id');
     var path = decodeURIComponent((window.location.pathname || '/').replace(/^\/+|\/+$/g, ''));
+    if (window.VERSANS_ROUTES && window.VERSANS_ROUTES.findProductByReference) return window.VERSANS_ROUTES.findProductByReference(products, id || path, !id);
     return products.find(function (product) {
       if (id && (String(product.id) === id || String(product.slug) === id || String(product.urlSlug) === id)) return true;
-      return path && (String(product.urlSlug || '') === path || String(product.slug || '') === path);
+      return path && (String(product.id || '') === path || String(product.urlSlug || '') === path || String(product.slug || '') === path);
     }) || null;
   }
 
@@ -434,7 +435,7 @@
     var heading = h1 ? cleanText(h1.textContent) : '';
     var pageType = 'page';
     if (path === '/' || path === '/index.html' || /^\/(necklaces|bracelets|bracelets-men|bracelets-women|bracelets-fashion|rings|watches|watches-men|watches-women|glasses|glasses-men|glasses-women|glasses-unisex|message-jewelry|photo-bracelets)$/.test(path)) pageType = 'catalog';
-    if (path === '/product.html' || /^\/[^/]+$/.test(path) && getProducts().some(function (p) { return '/' + p.urlSlug === path; })) pageType = 'product';
+    if (path === '/product.html' || document.body.classList.contains('product-page-body') || /^\/[^/]+$/.test(path) && getProducts().some(function (p) { return productPath(p) === path || '/' + p.urlSlug === path; })) pageType = 'product';
     if (path.indexOf('size-guide') !== -1) pageType = 'size-guide';
     if (path.indexOf('policies') !== -1) pageType = 'policies';
     if (path.indexOf('warranty') !== -1) pageType = 'warranty';

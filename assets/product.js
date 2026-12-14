@@ -30,7 +30,7 @@
   var id = params.get('id');
   var pathSlug = '';
   try { pathSlug = decodeURIComponent(window.location.pathname.replace(/^\/+|\/+$/g, '')); } catch (e) {}
-  var product = findProduct(pathSlug) || findProduct(id) || PRODUCTS[0];
+  var product = (ROUTES && ROUTES.findProductByReference && ROUTES.findProductByReference(PRODUCTS, pathSlug, true)) || findProduct(pathSlug) || findProduct(id) || PRODUCTS[0];
   function recordProductActivity(kind,p){
     if(!window.VERSANS_COOKIE_CONSENT||!window.VERSANS_COOKIE_CONSENT.allows('analytics'))return;
     if(!p||!p.slug||!/^product-[a-z0-9-]+$/.test(p.slug))return;

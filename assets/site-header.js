@@ -192,9 +192,7 @@
       }
       var slug = decodeURIComponent((url.pathname || '').replace(/^\/+|\/+$/g, ''));
       if (!slug) return '';
-      var product = catalog.find(function(item){
-        return item && (String(item.urlSlug || '') === slug || String(item.slug || '') === slug);
-      });
+      var product = ROUTES && ROUTES.findProductByReference ? ROUTES.findProductByReference(catalog, slug, true) : favoriteProduct(slug);
       return product ? String(product.id || product.slug || '') : '';
     } catch (err) { return ''; }
   }
