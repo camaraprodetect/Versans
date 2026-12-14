@@ -153,6 +153,12 @@
 
   var orderId = params.get('Order') || (pending && pending.order) || '';
 
+  // Refresh after a verified purchase: use the owner-gated read-only confirmation.
+  if (!params.toString() && history.state && history.state.versansConfirmedOrder) {
+    params.set('Order',String(history.state.versansConfirmedOrder));
+    params.set('versans_confirmed','1');
+    orderId=String(history.state.versansConfirmedOrder);
+  }
   // אין פרמטרים בכלל – הגעה ישירה לעמוד
   if (!params.toString()) { show(false, ''); return; }
 
@@ -160,6 +166,13 @@
     .then(function (r) { if (!r.ok) throw new Error('verification_unavailable'); return r.json(); })
     .then(function (data) {
       if (!data || typeof data.ok !== 'boolean') throw new Error('invalid_verification_response');
+      if (data.ok === true && data.metaPurchase && data.order && window.VERSANS_META_EVENTS) {
+        try {
+          // Do not disclose signed payment-return parameters or transaction IDs to Meta.
+          history.replaceState(Object.assign({},history.state||{},{versansConfirmedOrder:String(data.order)}),'',location.pathname);
+          window.VERSANS_META_EVENTS.purchase(data.metaPurchase);
+        } catch (_) { /* Analytics must not affect order confirmation. */ }
+      }
       show(data.ok, data.order || orderId, data.receiptAvailable === true);
     })
     .catch(function () {

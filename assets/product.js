@@ -32,6 +32,9 @@
   try { pathSlug = decodeURIComponent(window.location.pathname.replace(/^\/+|\/+$/g, '')); } catch (e) {}
   var product = (ROUTES && ROUTES.findProductByReference && ROUTES.findProductByReference(PRODUCTS, pathSlug, true)) || findProduct(pathSlug) || findProduct(id) || PRODUCTS[0];
   function recordProductActivity(kind,p){
+    if(kind==='view' && params.get('edit')!=='1' && !params.has('admin_preview') && window.VERSANS_META_EVENTS) {
+      try { window.VERSANS_META_EVENTS.view(p); } catch (_) {}
+    }
     if(!window.VERSANS_COOKIE_CONSENT||!window.VERSANS_COOKIE_CONSENT.allows('analytics'))return;
     if(!p||!p.slug||!/^product-[a-z0-9-]+$/.test(p.slug))return;
     fetch('/api/catalog/activity',{method:'POST',credentials:'same-origin',keepalive:true,
@@ -88,7 +91,7 @@
     if (curbLength && curbLength.inStock !== false && !unavailableCombination(curbLength.id, selectedColorId)) selectedSizeId = curbLength.id;
   }
   if (product) recordProductActivity('view', product);
-  window.addEventListener('versans:cookie-consent',function(e){if(e.detail.analytics&&product)recordProductActivity('view',product);});
+  window.addEventListener('versans:cookie-consent',function(e){if(e.detail.analytics&&product)recordProductActivity('view',product);else if(e.detail.marketing&&product&&window.VERSANS_META_EVENTS)window.VERSANS_META_EVENTS.view(product);});
 
   function cloverVariantUrl(target) {
     var url = new URL(productPath(target), window.location.origin);

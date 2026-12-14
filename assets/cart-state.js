@@ -248,7 +248,32 @@
 
   function write(items) {
     var safe = canonicalize(Array.isArray(items) ? items : []);
-    try { localStorage.setItem(CART_KEY, JSON.stringify(safe)); } catch (_) {}
+    var before = readRaw(), saved = false;
+    try { localStorage.setItem(CART_KEY, JSON.stringify(safe)); saved = true; } catch (_) {}
+    // Count only net new units by stable product ID; completing a pending variant
+    // or changing its options without adding quantity is not a new add-to-cart.
+    if (saved && window.VERSANS_META_EVENTS) {
+      try {
+        var previous = Object.create(null), added = [];
+        lines(before).forEach(function (l) { previous[l.p.id] = (previous[l.p.id] || 0) + l.qty; });
+        // Match existing units by exact variant key first, then consume other
+        // variants of the same product before counting genuinely new units.
+        var oldByKey = Object.create(null), remaining = [];
+        lines(before).forEach(function (l) { oldByKey[l.key] = (oldByKey[l.key] || 0) + l.qty; });
+        lines(safe).forEach(function (l) {
+          var matched = Math.min(l.qty,oldByKey[l.key] || 0);
+          oldByKey[l.key] = (oldByKey[l.key] || 0)-matched;
+          previous[l.p.id] = (previous[l.p.id] || 0)-matched;
+          if(l.qty>matched) remaining.push({p:l.p,qty:l.qty-matched,unitPrice:l.unitPrice});
+        });
+        remaining.forEach(function (l) {
+          var matched=Math.min(l.qty,Math.max(0,previous[l.p.id]||0));
+          previous[l.p.id]=(previous[l.p.id]||0)-matched;
+          if(l.qty>matched) added.push({p:l.p,qty:l.qty-matched,unitPrice:l.unitPrice});
+        });
+        if (added.length) window.VERSANS_META_EVENTS.add(added);
+      } catch (_) {} // Marketing must never interrupt cart operations.
+    }
     notify();
     return safe;
   }

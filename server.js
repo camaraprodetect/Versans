@@ -2315,6 +2315,15 @@ function getVisitorId(req) {
   return /^[0-9a-f]{8}-[0-9a-f-]{27,40}$/i.test(id) ? id : '';
 }
 
+function metaPurchaseForOrder(order) {
+  if (!order || !order.order_ref || /^VS-DEMO-|^KW-FREE-/i.test(String(order.order_ref)) || String(order.currency)!=='ILS') return null;
+  const cents=Number(order.amount_agorot);
+  if (!Number.isSafeInteger(cents)||cents<=0) return null;
+  const lines=siteOrderDetails.rawItems(order).map(item=>({id:String(item.id||''),quantity:Number(item.qty),price:Number(item.unitPrice)}));
+  if (!lines.length || lines.some(line=>!/^[a-z0-9_-]{1,160}$/i.test(line.id)||!Number.isSafeInteger(line.quantity)||line.quantity<=0||!Number.isFinite(line.price)||line.price<0)) return null;
+  return {eventID:'vs_purchase_'+crypto.createHash('sha256').update(String(order.order_ref)).digest('hex'),value:cents/100,lines};
+}
+
 function analyticsConsent(req) {
   return /(?:^|;\s*)versans_cookie_consent_v1=v1-1[01](?:;|$)/.test(String(req.headers.cookie || ''));
 }
@@ -9467,7 +9476,10 @@ function serveStorefrontHtml(req, res, filePath, bootRoute, previewProduct) {
   const hidden = catalogManager.hiddenCategories();
   const publicSource = SEO.filterPublicLinks(path.basename(filePath) === 'policies.html'
     ? filterPublicPolicyHtml(source, hidden) : source, ROUTES, hidden, catalogManager.list());
-  let body = isAuthDocument ? publicSource : injectStorefrontRouting(publicSource, bootRoute || htmlBootRoute(req, '/'), previewProduct,cspNonce,path.basename(filePath) === 'product.html');
+  // Payment confirmation must retain its real route; the catalog URL masker
+  // would otherwise replace the confirmation URL with / and persist payment parameters.
+  const confirmationDocument = path.basename(filePath) === 'thank-you.html';
+  let body = isAuthDocument || confirmationDocument ? publicSource : injectStorefrontRouting(publicSource, bootRoute || htmlBootRoute(req, '/'), previewProduct,cspNonce,path.basename(filePath) === 'product.html');
   if (!isAuthDocument) {
     try { body = SEO.renderSeoHtml(body, bootRoute || htmlBootRoute(req, '/'), PRODUCTS, ROUTES, publicCatalogValue(previewProduct), hidden,cspNonce); }
     catch (error) { console.warn('SEO HTML enhancement skipped:', error.message); }
@@ -9486,7 +9498,9 @@ function serveStorefrontHtml(req, res, filePath, bootRoute, previewProduct) {
     if (gtmPage || path.basename(filePath)==='greeting-editor.html') cspScope = false;
     const gtmHead = gtmPage ? '<!-- Google Tag Manager --><script data-versans-gtm="GTM-WXGXV32G"'+browserSecurity.nonceAttr(cspNonce)+'>' +
       fs.readFileSync(path.join(ROOT, 'assets', 'google-tag-manager.js'), 'utf8') + '</script><!-- End Google Tag Manager -->' : '';
-    const tagAssets = tagPage ? '<script src="/assets/meta-pixel.js?v=1"></script>' : '';
+    const confirmationPage = path.basename(filePath) === 'thank-you.html' && !previewProduct && !tagQuery.has('edit') && !tagQuery.has('admin_preview');
+    if (confirmationPage) { cspScope = false; res.setHeader('Referrer-Policy','no-referrer'); }
+    const tagAssets = tagPage || confirmationPage ? '<script src="/assets/meta-pixel.js?v=20261214-events-v1"'+(confirmationPage?' data-confirmation-only':'')+'></script>' : '';
     body = body.replace(/<head(?:\s[^>]*)?>/i, match => match + consentAssets + gtmHead + tagAssets);
     // Without JS, the consent UI cannot run. Only render the official noscript iframe
     // for visitors with a previously stored analytics opt-in, never on first visit or refusal.
@@ -9495,6 +9509,7 @@ function serveStorefrontHtml(req, res, filePath, bootRoute, previewProduct) {
     }
     body = body.replace(/(\/?assets\/(?:presence|product|store|promo-popups|marketing-storefront)\.js)(?:\?v=[^"\s'>]+)?/g, '$1?v=20261206-cookie-consent-v1');
     body = body.replace(/(\/?assets\/store\.js)(?:\?v=[^"\s'>]+)?/g, '$1?v=20261209-coupon-retry-v1');
+    body = body.replace(/(\/?assets\/(?:store|product|cart-state)\.js)(?:\?v=[^"\s'>]+)?/g, '$1?v=20261214-meta-events-v1');
     body = body.replace(/(\/?assets\/(?:accessibility|promo-popups|marketing-storefront)\.js)(?:\?v=[^"\s'>]+)?/g, '$1?v=20261212-inline-video-v1');
   }
   const query = new URL(bootRoute || htmlBootRoute(req, '/'), 'https://versans.com').searchParams;
@@ -10212,6 +10227,17 @@ const server = http.createServer({headersTimeout:15000,requestTimeout:150000,con
         json(res, 400, { ok: false, error: 'demo_order_not_valid_in_live' });
         return;
       }
+      // A sanitized confirmation URL can be refreshed without reusing signed gateway fields.
+      // This branch is read-only, owner-gated, and never emits purchase tracking data.
+      if (query.versans_confirmed==='1') {
+        const ref=String(query.Order||'');
+        const order=parsed.searchParams.getAll('Order').length===1 && /^[a-z0-9-]{1,160}$/i.test(ref) ? await database.getOrderByRef(ref) : null;
+        const user=await getCurrentUser(req,res);
+        const owns=order&&(order.user_id?user&&Number(user.id)===Number(order.user_id):await database.hasGuestOrderAccess(order.order_ref,guestOrderAccess.readHash(req)));
+        if(!owns||order.status!=='paid'){json(res,404,{ok:false,error:'order_not_found'},{'Cache-Control':'no-store'});return;}
+        const receiptAvailable=!!(await database.getOwnedOrderReceipt(ref,user?Number(user.id):null,guestOrderAccess.readHash(req)));
+        json(res,200,{ok:true,order:ref,receiptAvailable},{'Cache-Control':'no-store'});return;
+      }
       // Free checkout confirmation is read-only and requires the original order owner.
       // Never send a coupon order to HYP verification or trust URL payment fields.
       if(query.versans_free==='1'||/^KW-FREE-/i.test(String(query.Order||''))){
@@ -10367,7 +10393,10 @@ const server = http.createServer({headersTimeout:15000,requestTimeout:150000,con
       const {transactionId: internalTransactionId, ...publicResult}=result;
       const currentUser=paymentAccepted?await getCurrentUser(req,res):null;
       const receiptAvailable=paymentAccepted && !!(await database.getOwnedOrderReceipt(orderRef,currentUser?Number(currentUser.id):null,guestOrderAccess.readHash(req)));
-      json(res, 200, { ...publicResult, ok: paymentAccepted, verifiedCustomer, guest: verifiedGuest, receiptAvailable }, {'Cache-Control':'no-store'});
+      const metaOwner=paymentAccepted && order && (order.user_id ? currentUser && Number(currentUser.id)===Number(order.user_id) : !!verifiedGuest);
+      const marketingAllowed=/(?:^|;\s*)versans_marketing_consent_v1=1(?:;|$)/.test(String(req.headers.cookie||'')) && /(?:^|;\s*)versans_cookie_consent_v1=v1-[01][01](?:;|$)/.test(String(req.headers.cookie||''));
+      const metaPurchase=metaOwner && marketingAllowed ? metaPurchaseForOrder(order) : null;
+      json(res, 200, { ...publicResult, ok: paymentAccepted, verifiedCustomer, guest: verifiedGuest, receiptAvailable, ...(metaPurchase?{metaPurchase}: {}) }, {'Cache-Control':'no-store'});
       return;
     }
 
