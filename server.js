@@ -5212,6 +5212,7 @@ adminTools.setTaskObserver(async (action,id,actor,before,after)=>{
   if(Object.keys(changes).length)await taskWorkflow.history(id,actor,action,changes);
 });
 const adminReporting = createAdminReporting(database, adminTools, ADMIN_EMAIL);
+const adminOrderArchive = require('./lib/admin-order-archive').createOrderArchive(database);
 async function adminApi(req, res, pathname, parsed) {
   if (!pathname.startsWith('/api/admin/')) return false;
   const shippingBotEndpoint = pathname === '/api/admin/bot/shipping/ready-pickups'
@@ -5303,6 +5304,21 @@ async function adminApi(req, res, pathname, parsed) {
   }
   // Refresh last-seen timestamps without slowing admin requests or blocking them if monitoring fails.
   if(admin)adminSecurity.seenSession(admin,getSessionToken(req),parseCookies(req.headers.cookie)[ADMIN_DEVICE_COOKIE],req.headers['user-agent']).catch(e=>console.error('Admin device heartbeat:',e.message));
+  // Owner-only, one-time archive of existing test orders. No order or financial record is deleted.
+  if (pathname === '/api/admin/order-work/archive-tests') {
+    if (!admin || !isOwner(admin)) { json(res,403,{ok:false,error:'owner_only'}); return true; }
+    try {
+      if (req.method === 'GET') { json(res,200,{ok:true,...await adminOrderArchive.preview()},{'Cache-Control':'no-store'}); return true; }
+      if (req.method !== 'POST') { json(res,405,{ok:false,error:'method_not_allowed'}); return true; }
+      if (!sameOriginAllowed(req)) { json(res,403,{ok:false,error:'origin_not_allowed'}); return true; }
+      if (!await employeeAccess.hasReauth(tokenHash(getSessionToken(req)),Number(admin.id))) { json(res,428,{ok:false,error:'reauth_required'}); return true; }
+      const body = await readJsonBody(req,4096);
+      if (body.confirm !== true) { json(res,400,{ok:false,error:'confirmation_required'}); return true; }
+      json(res,200,{ok:true,...await adminOrderArchive.archive(body.digest,admin.id)});
+    } catch(e) { json(res,e.status||500,{ok:false,error:e.status?e.message:'archive_failed'}); }
+    return true;
+  }
+
   // Private operations for the order workbench, separate from customer order status.
   const workflowRoute=/^\/api\/admin\/orders\/([^/]+)\/workflow(?:\/(lock|notes|stage|units|verify))?$/.exec(pathname);
   if(workflowRoute){

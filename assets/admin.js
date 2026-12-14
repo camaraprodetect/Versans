@@ -3898,6 +3898,35 @@
     section.appendChild(form);return section;
   }
 
+  function testOrderArchivePanel() {
+    var panel = make('section','admin-toolbar');
+    var btn = make('button','admin-btn','ניקוי חד־פעמי של הזמנות טסט');
+    btn.type='button';
+    panel.appendChild(btn);
+    panel.appendChild(make('span','admin-toolbar-note','הסתרה מהטיפול בהזמנות בלבד, ללא מחיקת הכנסות.'));
+    btn.addEventListener('click',async function(){
+      btn.disabled=true;
+      try {
+        var preview=await api('/api/admin/order-work/archive-tests');
+        if(preview.done){showToast('הניקוי כבר בוצע');panel.remove();return;}
+        if(!preview.orders.length){showToast('אין הזמנות טסט לניקוי');return;}
+        var list=preview.orders.map(function(o){return o.ref+' · '+o.status+' · '+(o.amountAgorot/100).toFixed(2)+' ₪';}).join('\n');
+        // The owner sees the exact refs before submitting; newly created orders are excluded.
+        if(!window.confirm('להסתיר '+preview.orders.length+' הזמנות מהטיפול? ההכנסות יישארו ללא שינוי.\nההזמנה שתישאר: '+preview.keep+'\n\nהזמנות להסתרה:\n'+list))return;
+        var result=await apiAction('/api/admin/order-work/archive-tests','POST',{confirm:true,digest:preview.digest});
+        state.offsets.orderWork=0;state.offsets.orders=0;
+        showToast('הוסתרו '+result.count+' הזמנות. ההכנסות נשמרו.');
+        renderCurrentPage();
+      } catch(e) {
+        var messages={protected_order_not_found:'ההזמנה שאמורה להישאר לא נמצאה. לא בוצע שינוי.',archive_preview_changed:'הרשימה השתנתה. יש לבדוק אותה מחדש.',archive_already_done:'הניקוי כבר בוצע.',archive_batch_too_large:'יותר מדי הזמנות. לא בוצע שינוי.'};
+        showToast(messages[e.code]||'לא בוצע ניקוי: '+e.message);
+      } finally {btn.disabled=false;}
+    });
+    // Only the owner can use the endpoint. Hide the control after a completed run.
+    api('/api/admin/order-work/archive-tests').then(function(result){if(result.done)panel.remove();}).catch(function(){});
+    return panel;
+  }
+
   async function renderOrderWorkPage() {
     var offset = state.offsets.orderWork || 0;
     var range = state.ranges.orderWork || '30d';
@@ -3910,6 +3939,7 @@
     var arrivalLink = make('a','vs-arrivals-link','📦 מה הגיע ומה חסר בכל הזמנה ←');
     arrivalLink.href='/admin/arrivals';
     frag.appendChild(arrivalLink);
+    if(staffIdentity&&staffIdentity.isOwner)frag.appendChild(testOrderArchivePanel());
 
     var filtersCard = make('section', 'admin-order-work-filters-card admin-order-work-filters-card--compact');
 
