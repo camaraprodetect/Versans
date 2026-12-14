@@ -1850,7 +1850,7 @@
     var showcaseInserted = false;
 
     ALL_COLLECTION_GROUPS.forEach(function (group) {
-      if (!showcaseInserted && group.key === 'ice') {
+      if (!showcaseInserted && group.key === 'watches') {
         sections.push(renderHomeCollectionShowcaseSection());
         showcaseInserted = true;
       }

@@ -167,7 +167,7 @@
         '<button class="site-overlay__backdrop" type="button" data-site-overlay-close aria-label="סגירה"></button>' +
         '<section class="site-overlay__panel site-search-panel" role="dialog" aria-modal="true" aria-labelledby="siteSearchTitle">' +
           '<div class="site-overlay__head"><h2 id="siteSearchTitle">חיפוש באתר</h2><button class="site-overlay__close" type="button" data-site-overlay-close aria-label="סגירה">×</button></div>' +
-          '<label class="site-search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.5 4.5"></path></svg><input id="siteSearchInput" type="search" autocomplete="off" placeholder="חפשו שעון, משקפיים, שרשרת..." aria-label="חיפוש מוצרים"></label>' +
+          '<label class="site-search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.5 4.5"></path></svg><input id="siteSearchInput" type="search" maxlength="160" autocomplete="off" placeholder="חפשו שעון, משקפיים, שרשרת..." aria-label="חיפוש מוצרים"></label>' +
           '<div class="site-search-results" id="siteSearchResults"></div>' +
         '</section>';
       document.body.appendChild(search);
@@ -209,26 +209,260 @@
     });
   }
 
+  // Search only the public catalogue, with bilingual concepts and weighted fields.
+  // All meaningful query terms must match; never fill the results with unrelated items.
+  var SEARCH_ALIASES = Object.create(null);
+  var SEARCH_PHRASES = 1;
+  var SEARCH_TYPES = { '@necklace':'necklaces', '@bracelet':'bracelets', '@ring':'rings', '@watch':'watches', '@glasses':'glasses', '@hat':'hats' };
+  function searchWords(value){
+    return String(value == null ? '' : value).toLowerCase().normalize('NFKD')
+      .replace(/\p{M}/gu, '')
+      .replace(/(?:ס[״"׳']מ|(?<![א-ת])סמ(?![א-ת])|\bcm\b)/gu, ' cm ')
+      .replace(/(?:מ[״"׳']מ|(?<![א-ת])ממ(?![א-ת])|\bmm\b)/gu, ' mm ')
+      .replace(/(\d)(mm|cm|k|a)(?=\b)/g, '$1 $2')
+      .replace(/[ךםןףץ]/g, function(c){return {'ך':'כ','ם':'מ','ן':'נ','ף':'פ','ץ':'צ'}[c];})
+      .replace(/[^\p{L}\p{N}.]+/gu, ' ')
+      .replace(/\.(?!\d)|(?<!\d)\./g,' ')
+      .trim().split(/\s+/).filter(Boolean);
+  }
+  function alias(key, words){
+    words.split('|').forEach(function(word){
+      var tokens = searchWords(word);
+      SEARCH_ALIASES[tokens.join(' ')] = '@' + key;
+      SEARCH_PHRASES = Math.max(SEARCH_PHRASES, tokens.length);
+    });
+  }
+  alias('necklace','שרשרת|שרשראות|שרשרות|necklace|necklaces|chain|chains');
+  alias('bracelet','צמיד|צמידים|bracelet|bracelets|bangle|bangles');
+  alias('ring','טבעת|טבעות|ring|rings');
+  alias('watch','שעון|שעונים|watch|watches');
+  alias('glasses','משקפיים|משקפים|משקפי שמש|משקפי|משקף|glasses|sunglasses|sun glasses|eyewear');
+  alias('hat','כובע|כובעים|hat|hats|cap|caps');
+  alias('tennis','טניס|tennis|tenis|טנייס');
+  alias('ice','אייס|אייסים|אייסד|ice|iced|iced out');
+  alias('curb','גורמט|גורמטים|גורמטית|גורמטיות|curb|curbs|gourmet|gourmets');
+  alias('cuban','קובני|קובנית|קובנים|קיובן|קיובני|קיובנית|cuban');
+  alias('clover','תלתן|תלתנים|קלאבר|קלובר|clover|clovers|four leaf');
+  alias('moissanite','מואסנייט|מויסנייט|מואיסנייט|מוסנייט|מויסניט|מואסניט|מואסאנייט|moissanite|moisanite');
+  alias('zirconia','זירקוניה|זירקון|זרקוניה|זריקוניה|zirconia|zircon|cubic zirconia|cz');
+  alias('sterling','כסף 925|925 כסף|כסף סטרלינג|סטרלינג סילבר|סטרלינג|sterling silver|sterling|s925|925|silver 925|925 silver');
+  alias('steel','פלדת אל חלד|פלדת אלחלד|פלדת אל חלד|נירוסטה|stainless steel|pss');
+  alias('whitegold','זהב לבן|white gold');
+  alias('rosegold','רוז גולד|רוזגולד|זהב ורוד|זהב אדום|rose gold|rosegold');
+  alias('silver','כסף|כסופה|כסוף|כסופים|כסופות|silver|silvery');
+  alias('gold','זהב|זהובה|זהוב|זהובים|זהובות|gold|golden');
+  alias('black','שחור|שחורה|שחורים|שחורות|black');
+  alias('white','לבן|לבנה|לבנים|לבנות|white');
+  alias('blue','כחול|כחולה|כחולים|כחולות|blue');
+  alias('lightblue','תכלת|light blue|sky blue|ice blue|אייס בלו|כחול קרח');
+  alias('green','ירוק|ירוקה|ירוקים|ירוקות|green');
+  alias('pink','ורוד|ורודה|ורודים|ורודות|pink');
+  alias('red','אדום|אדומה|אדומים|אדומות|red');
+  alias('burgundy','בורדו|burgundy|maroon');
+  alias('purple','סגול|סגולה|purple');
+  alias('brown','חום|חומה|brown');
+  alias('gray','אפור|אפורה|grey|gray');
+  alias('turquoise','טורקיז|turquoise');
+  alias('orange','כתום|כתומה|orange');
+  alias('beige','בז|בז׳|beige');
+  alias('clear','שקוף|שקופה|clear|transparent');
+  alias('classic','קלאסי|קלאסית|קלאסיים|קלאסיות|classic|classical');
+  alias('royal','רויאל|רויאלס|royal');
+  alias('emerald','אמרלד|אמרלדס|emerald');
+  alias('rope','חבל|rope');
+  alias('starofdavid','מגן דוד|מגנדוד|magen david|star of david');
+  alias('heart','לב|לבבות|heart|hearts');
+  alias('flower','פרח|פרחים|flower|flowers');
+  alias('pendant','תליון|תליונים|pendant|pendants');
+  alias('men','גבר|גברים|לגבר|לגברים|men|mens|male|man');
+  alias('women','אישה|אשה|נשים|לאישה|לנשים|women|womens|woman|female');
+  alias('unisex','יוניסקס|unisex');
+  alias('photo','תמונה|תמונות|צילום|הקרנת תמונה|photo|picture|projection');
+  alias('greeting','ברכה|ברכות|הקדשה|greeting|message');
+  alias('mom','אמא|אימא|לאמא|לאימא|mom|mother');
+  alias('thick','עבה|עבים|עבות|thick');
+  alias('thin','דק|דקה|דקים|דקות|thin');
+  alias('iced','משובץ|משובצת|משובצים|משובצות|שיבוץ|stone set|encrusted|pave');
+  alias('atlanta','אטלנטה|atlanta');
+  alias('vegas','וגאס|ווגאס|vegas|las vegas');
+  alias('newyork','ניו יורק|ניויורק|new york');
+  alias('miami','מיאמי|miami');
+  alias('leandro','לאונדרו|ליאנדרו|leandro');
+  alias('leonardo','לאונרדו|ליאונרדו|leonardo');
+  var SEARCH_STOP = new Set(searchWords('של עם את וגם או בצבע בצבעי צבע גוון בגוון במידה מידה בגודל גודל באורך אורך ברוחב רוחב בעובי עובי אני רוצה מחפש מחפשת תראה תראי לי בבקשה מוצר מוצרים תכשיט תכשיטים בשביל for with the a an of in color colour size width length'));
+  function conceptTokens(value, query){
+    var words = searchWords(value), out = [];
+    for (var i=0;i<words.length;){
+      if (/^\d+(?:\.\d+)?$/.test(words[i]) && /^(mm|cm)$/.test(words[i+1]||'')) {
+        out.push(words[i]+words[i+1]); i+=2; continue;
+      }
+      var hit = '', size = 1;
+      for(var n=Math.min(SEARCH_PHRASES,words.length-i); n>0; n--){
+        var chunk = words.slice(i,i+n).join(' ');
+        hit = SEARCH_ALIASES[chunk];
+        // Hebrew attached prepositions and definite article (e.g. הטניס).
+        if (!hit && /^[הבלמוכש][א-ת]{3,}/.test(chunk)) hit=SEARCH_ALIASES[chunk.slice(1)];
+        if(hit){size=n;break;}
+      }
+      var token=hit || words[i];
+      if(!query || !SEARCH_STOP.has(token)) out.push(token);
+      i+=size;
+    }
+    return out;
+  }
+  function localizedSearchText(value){
+    if (typeof value === 'string' || typeof value === 'number') return String(value);
+    if (Array.isArray(value)) return value.map(localizedSearchText).join(' ');
+    if (value && typeof value === 'object') return [value.he,value.en].map(localizedSearchText).join(' ');
+    return '';
+  }
+  function searchIndex(product){
+    var fields = new Map();
+    function add(value, weight){
+      var tokens=conceptTokens(localizedSearchText(value),false);
+      tokens.forEach(function(t){
+        if(t.length>1 || /^\d$/.test(t)) fields.set(t,Math.max(fields.get(t)||0,weight));
+        // Appearance only: white gold can match silver-tone searches, but never S925.
+        if(t==='@whitegold') fields.set('@silver',Math.max(fields.get('@silver')||0,weight-2));
+        if(t==='@sterling') fields.set('@silver',Math.max(fields.get('@silver')||0,weight-3));
+        if(t==='@cuban') fields.set('@curb',Math.max(fields.get('@curb')||0,weight-3));
+        if(t==='@unisex') ['@men','@women'].forEach(function(k){fields.set(k,Math.max(fields.get(k)||0,weight-1));});
+      });
+    }
+    var titles=[product.title,product.cardTitle];
+    add(titles, 16);
+    add(product.subtitle, 8);
+    add([product.material,product.materials,product.description,product.details], 3);
+    // Only customer-facing option labels, never supplier links, ids or private metadata.
+    ['colors','sizes','necklaces','materials'].forEach(function(key){
+      if(Array.isArray(product[key])) product[key].forEach(function(option){
+        if(option && typeof option==='object' && option.inStock!==false && option.available!==false && option.hidden!==true) add(option.label, key==='necklaces'?2:5);
+      });
+    });
+    var cats=[product.category].concat(Array.isArray(product.categories)?product.categories:[]).filter(Boolean);
+    var type = cats.find(function(c){return /^(necklaces|bracelets|rings|watches|glasses|hats)(?:-|$)/.test(c);});
+    type=type?type.split('-')[0]:'';
+    cats.forEach(function(c){
+      var categoryTerms={necklaces:'שרשרת',bracelets:'צמיד',rings:'טבעת',watches:'שעון',glasses:'משקפיים',hats:'כובע',greeting:'ברכה','photo-bracelets':'תמונה צמיד'};
+      var base=c.split('-')[0];
+      if(categoryTerms[c]) add(categoryTerms[c],12);
+      else if(categoryTerms[base]) add(categoryTerms[base],11);
+      if(/-men$/.test(c)) add('גברים',9);
+      if(/-women$/.test(c)) add('נשים',9);
+      if(/-unisex$/.test(c)) add('יוניסקס',9);
+    });
+    if(ROUTES && typeof ROUTES.matchesStyleCollection==='function') {
+      ['ice','curbs','clovers','tennis'].forEach(function(key){
+        if(ROUTES.matchesStyleCollection(product,key)) add({ice:'אייס',curbs:'גורמט',clovers:'תלתן',tennis:'טניס'}[key],6);
+      });
+    }
+    var titleTokens=conceptTokens(localizedSearchText(product.title),false);
+    return {product:product, fields:fields, title:titleTokens.join(' '), type:type};
+  }
+  function oneEdit(a,b){
+    if(Math.abs(a.length-b.length)>1 || a===b) return false;
+    if(a.length===b.length){
+      var diff=[];
+      for(var i=0;i<a.length;i++) if(a[i]!==b[i]) diff.push(i);
+      return diff.length===1 || (diff.length===2 && diff[1]===diff[0]+1 && a[diff[0]]===b[diff[1]] && a[diff[1]]===b[diff[0]]);
+    }
+    if(a.length>b.length){var tmp=a;a=b;b=tmp;}
+    var i=0,j=0,edits=0;
+    while(i<a.length && j<b.length){if(a[i]===b[j]){i++;j++;}else{j++;if(++edits>1)return false;}}
+    return true;
+  }
+  function correction(token, vocab){
+    if(token[0]==='@' || token.length<4 || /\d/.test(token))return null;
+    var heb=/^[א-ת]+$/.test(token), candidates=new Set();
+    Object.keys(SEARCH_ALIASES).forEach(function(word){
+      if(!word.includes(' ') && /^[א-ת]+$/.test(word)===heb && oneEdit(token,word)) candidates.add(SEARCH_ALIASES[word]);
+    });
+    vocab.forEach(function(word){if(word[0]!=='@' && !/\d/.test(word) && /^[א-ת]+$/.test(word)===heb && oneEdit(token,word)) candidates.add(word);});
+    // Ambiguous spelling must not silently broaden a customer's request.
+    return candidates.size===1 ? Array.from(candidates)[0] : null;
+  }
+  var cachedSearchProducts = [], cachedSearchEntries = [], cachedSearchVocab = new Set();
+  function prepareSearch(products){
+    // Public catalog overrides run before this script. Rebuild if entries change.
+    if (products.length===cachedSearchProducts.length && products.every(function(p,i){return p===cachedSearchProducts[i];})) return;
+    cachedSearchProducts=products.slice();
+    cachedSearchEntries=products.filter(function(p){return p && p.hidden!==true;}).map(searchIndex);
+    cachedSearchVocab=new Set();
+    cachedSearchEntries.forEach(function(e){e.fields.forEach(function(_,k){cachedSearchVocab.add(k);});});
+  }
+  var SEARCH_COLORS = new Set(['@silver','@gold','@whitegold','@rosegold','@black','@white','@blue','@lightblue','@green','@pink','@red','@burgundy','@purple','@brown','@gray','@turquoise','@orange','@beige','@clear']);
+  function smartSearch(products, query){
+    var terms=Array.from(new Set(conceptTokens(String(query||'').slice(0,160),true)));
+    if(!terms.length || terms.length>12) return [];
+    prepareSearch(products);
+    var entries=cachedSearchEntries, vocab=cachedSearchVocab;
+    function ranked(tokens, prefix, corrected){
+      return entries.map(function(e,index){
+        var score=0;
+        for(var i=0;i<tokens.length;i++){
+          var term=tokens[i], w=e.fields.get(term)||0;
+          var required=SEARCH_TYPES[term];
+          if(required && (e.type ? e.type!==required : !(' '+e.title+' ').includes(' '+term+' '))) return null;
+          // Prefix matching is only for the unfinished final word, not numbers or full concepts.
+          if(!w && prefix && i===tokens.length-1 && term[0]!=='@' && term.length>=2 && !/\d/.test(term)){
+            e.fields.forEach(function(weight,key){
+              if(key[0]!=='@' && key.indexOf(term)===0)w=Math.max(w,weight*.45);
+            });
+            Object.keys(SEARCH_ALIASES).forEach(function(key){
+              if(!key.includes(' ') && key.indexOf(term)===0) { var aw=e.fields.get(SEARCH_ALIASES[key])||0; if(term.length>=3 || aw>=12)w=Math.max(w,aw*.45); }
+            });
+          }
+          if(term==='@ice' && (e.type==='glasses'||e.type==='hats')) return null;
+          if(!w)return null;
+          score+=w;
+        }
+        if((' '+e.title+' ').includes(' '+tokens.join(' ')+' '))score+=12;
+        if(tokens.every(function(t){return (' '+e.title+' ').includes(' '+t+' ');}))score+=8;
+        var requestedColors=tokens.filter(function(t){return SEARCH_COLORS.has(t);});
+        if(requestedColors.length){
+          var namedColors=Array.from(new Set(e.title.split(' ').filter(function(t){return SEARCH_COLORS.has(t);})));
+          var colorMatch=function(t){return namedColors.includes(t) || (t==='@silver' && namedColors.includes('@whitegold'));};
+          if(requestedColors.every(colorMatch)) {
+            score+=10;
+            if(namedColors.every(function(t){return requestedColors.includes(t) || (t==='@whitegold' && requestedColors.includes('@silver'));}))score+=7;
+          }
+        }
+        if(e.product.inStock===false)score-=2;
+        return {product:e.product,score:score-(corrected?5:0),index:index};
+      }).filter(Boolean).sort(function(a,b){return b.score-a.score||a.index-b.index;}).map(function(r){return r.product;});
+    }
+    var exact=ranked(terms,false,false);
+    if(exact.length)return exact;
+    var fixed=terms.map(function(t){return vocab.has(t)?t:(correction(t,vocab)||t);});
+    if(fixed.some(function(t,i){return t!==terms[i];})){
+      var fixedMatches=ranked(fixed,false,true);
+      if(fixedMatches.length)return fixedMatches;
+    }
+    return ranked(terms,true,false);
+  }
+
+  var searchMatches = [], searchShown = 0;
+  function appendSearchResults(box){
+    if(!box)return;
+    var more=box.querySelector('[data-site-search-more]');
+    if(more)more.remove();
+    var batch=searchMatches.slice(searchShown,searchShown+18);
+    box.insertAdjacentHTML('beforeend',batch.map(function(product){return resultCard(product,false);}).join(''));
+    searchShown+=batch.length;
+    if(searchShown<searchMatches.length) box.insertAdjacentHTML('beforeend','<button type="button" class="btn btn--ghost" data-site-search-more>הצגת עוד מוצרים ('+(searchMatches.length-searchShown)+')</button>');
+  }
   function renderSearch(query){
     var box = document.getElementById('siteSearchResults');
     if (!box) return;
-    var q = normalize(query);
-    if (!q) {
+    searchMatches=[]; searchShown=0;
+    if (!normalize(query)) {
       box.innerHTML = '<p class="site-overlay__empty">התחילו להקליד כדי למצוא מוצר.</p>';
       return;
     }
-    var terms = q.split(' ').filter(Boolean);
-    var matches = catalog.filter(function(product){
-      var haystack = normalize([
-        text(product.title), text(product.subtitle), product.category,
-        Array.isArray(product.categories) ? product.categories.join(' ') : ''
-      ].join(' '));
-      return terms.every(function(term){ return haystack.indexOf(term) !== -1; });
-    }).slice(0, 18);
-
-    box.innerHTML = matches.length
-      ? matches.map(function(product){ return resultCard(product, false); }).join('')
-      : '<p class="site-overlay__empty">לא מצאנו מוצר שמתאים לחיפוש הזה.</p>';
+    searchMatches=smartSearch(window.PRODUCTS || catalog,query);
+    box.innerHTML='';
+    if(searchMatches.length)appendSearchResults(box);
+    else box.innerHTML='<p class="site-overlay__empty">לא מצאנו מוצר שמתאים לחיפוש הזה. נסו שם, צבע או סוג תכשיט אחר.</p>';
   }
 
   function renderFavorites(){
@@ -255,6 +489,7 @@
     overlay.hidden = false;
     document.body.classList.add('site-overlay-open');
     var input = document.getElementById('siteSearchInput');
+    cachedSearchProducts=[]; cachedSearchEntries=[]; cachedSearchVocab=new Set();
     renderSearch(input.value);
     window.setTimeout(function(){ input.focus(); }, 40);
   }
@@ -267,6 +502,8 @@
   }
 
   document.addEventListener('click', function(event){
+    var more = event.target.closest('[data-site-search-more]');
+    if (more) { event.preventDefault(); appendSearchResults(document.getElementById('siteSearchResults')); return; }
     var searchButton = event.target.closest('[data-site-search-open]');
     if (searchButton) { event.preventDefault(); openSearch(); return; }
 
