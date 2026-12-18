@@ -75,23 +75,98 @@
     });
   }
 
-  function restoreHomeAnchor() {
-    if (!document.body || !document.body.classList.contains('home-page')) return;
-    var hash = '';
-    try { hash = state.hash ? state.hash() : ''; } catch (_) {}
-    if (!hash || hash === '#top') return;
-    var id = hash.slice(1);
-    var target = id ? document.getElementById(id) : null;
+  var homeDocument = !!(document.body && document.body.classList.contains('home-page'));
+  var policyDocument = !!(document.body && document.body.classList.contains('policy-page'));
+  var anchorRun = 0;
+
+  function logicalHash() {
+    try { return state.hash ? state.hash() : location.hash; } catch (_) { return ''; }
+  }
+
+  function anchorTarget(hash) {
+    if (!hash || hash === '#' || hash === '#top') return null;
+    var id;
+    try { id = decodeURIComponent(hash.slice(1)); } catch (_) { return null; }
+    var target = document.getElementById(id);
+    // The catalog heading is below the mobile hero and above the products.
+    // If a theme hides it, use the product layout rather than the hero/reviews.
+    if (homeDocument && id === 'shopTitle' && (!target || !target.getClientRects().length)) {
+      target = document.querySelector('.shop__layout') || document.getElementById('shop');
+    }
+    return target;
+  }
+
+  function scrollLogicalAnchor(hash) {
+    var target = anchorTarget(hash);
     if (!target) return;
+    var offset = policyDocument ? 16 : 0;
+    if (homeDocument) {
+      var nav = document.getElementById('nav');
+      if (nav) offset = Math.ceil(nav.getBoundingClientRect().height) + 8;
+    }
+    var top = Math.max(0, window.pageYOffset + target.getBoundingClientRect().top - offset);
+    try { window.scrollTo({ top: top, left: 0, behavior: 'instant' }); }
+    catch (_) { window.scrollTo(0, top); }
+  }
+
+  function restoreLogicalAnchor() {
+    if (!homeDocument && !policyDocument) return;
+    var hash = logicalHash();
+    var run = ++anchorRun;
+    if (!anchorTarget(hash)) return;
+
+    function align() {
+      if (run === anchorRun && logicalHash() === hash) scrollLogicalAnchor(hash);
+    }
+    // The URL masker removes the browser's fragment before its native
+    // anchor jump. Restore it explicitly after layout, not just on home.
     window.requestAnimationFrame(function () {
-      window.requestAnimationFrame(function () {
-        try { target.scrollIntoView({ behavior: 'auto', block: 'start' }); }
-        catch (_) { target.scrollIntoView(); }
-      });
+      window.requestAnimationFrame(align);
+    });
+    // Deferred fonts/images can change the catalog heading or policy position.
+    // Never fight the visitor once they start scrolling or navigating.
+    if (document.readyState !== 'complete') {
+      window.addEventListener('load', align, { once: true });
+    }
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(align, function () {});
+    window.setTimeout(align, 300);
+    window.setTimeout(align, 900);
+  }
+
+  if (homeDocument || policyDocument) {
+    ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(function (type) {
+      window.addEventListener(type, function () { anchorRun++; }, { capture: true, passive: true });
+    });
+  }
+
+  if (policyDocument && !state.isBot) {
+    // When /policies is visually masked to /, a plain #section link would
+    // navigate against / rather than /policies. Keep a real logical history
+    // entry, the hidden address, and explicit scrolling in sync.
+    document.addEventListener('click', function (event) {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      var a = event.target && event.target.closest && event.target.closest('a[href]');
+      if (!a || a.hasAttribute('download') || (a.target && a.target.toLowerCase() !== '_self')) return;
+      var href = a.getAttribute('href') || '';
+      if (href.charAt(0) !== '#' || !anchorTarget(href)) return;
+      event.preventDefault();
+      var next = state.path() + state.search() + href;
+      if (!history.state || history.state.__versansRoute !== next) {
+        history.pushState(history.state, '', next);
+      }
+      state.setRoute(next);
+      restoreLogicalAnchor();
+    }, true);
+    // Also restore the selected policy section on browser Back/Forward.
+    window.addEventListener('popstate', function () {
+      if (!logicalHash()) {
+        anchorRun++;
+        window.scrollTo(0, 0);
+      } else restoreLogicalAnchor();
     });
   }
 
   addShareButton();
   state.mask();
-  restoreHomeAnchor();
+  restoreLogicalAnchor();
 })();

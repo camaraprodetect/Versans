@@ -13,12 +13,43 @@
 <link rel="stylesheet" href="assets/accessibility.css?v=20260928-a11y-v1">
 <link rel="stylesheet" href="/assets/theme-policies.css?v=20261128-v1">
 <link rel="stylesheet" href="/assets/storefront-theme.css?v=20261128-v3">
+<style>
+/* Keep Hebrew and Latin text on the same storefront font, including all headings and links. */
+html:not(.vs-a11y-readable-font) body.policy-page .policy-shell {
+  font-family: var(--sans, Arial, sans-serif) !important;
+}
+html:not(.vs-a11y-readable-font) body.policy-page .policy-shell :is(h1,h2,h3,p,li,a,strong,bdi,span,nav,div,ul,section,article) {
+  font-family: inherit !important;
+}
+body.policy-page .policy-card section { scroll-margin-top: 16px; }
+body.policy-page .policy-card .policy-business-details {
+  margin-top: 34px;
+  padding: 16px 0 0;
+  background: transparent;
+  border-top: 1px solid #e4e8eb;
+  border-radius: 0;
+  font-size: .85rem;
+  font-weight: 400;
+  color: #566671;
+}
+body.policy-page .policy-business-details p {
+  font-size: inherit;
+  font-weight: 400;
+  margin: 0 0 .45em;
+}
+body.policy-page .policy-business-id {
+  font-size: .85em;
+  font-weight: 400;
+  white-space: nowrap;
+}
+body.policy-page .policy-business-details .policy-business-id { font-size: inherit; }
+</style>
 </head><body class="policy-page">
-<main class="policy-shell"><div class="policy-top"><a href="/shop#shop">← חזרה לחנות</a><a class="policy-brand" href="/" aria-label="VerSans"><img src="/images/VersansLogoWordmarkWhite.png" alt="VerSans" width="719" height="171" decoding="async"></a></div>
+<main class="policy-shell"><div class="policy-top"><a href="/shop#shopTitle">← חזרה לחנות</a><a class="policy-brand" href="/shop#shopTitle" aria-label="VerSans"><img src="/images/VersansLogoWordmarkWhite.png" alt="VerSans" width="719" height="171" decoding="async"></a></div>
 <article class="policy-card">
 <h1>תקנון, תנאי רכישה ומדיניות פרטיות</h1><p class="policy-meta">גרסה: 26.09.2026 · עדכון פרטי העסק ומדיניות הביטול: 30.11.2026.</p>
-<div class="policy-callout" aria-label="פרטי בית העסק"><p><strong>VerSans – חנות אינטרנטית בלבד</strong></p><p><strong>כתובת העסק למשלוח דואר: השריג 15, ראשון לציון, ישראל.</strong></p><p>אין חנות פיזית או קבלת קהל בכתובת זו. רכישות מתבצעות באתר בלבד. להחזרת מוצרים יש לפנות לשירות הלקוחות לתיאום דרך ההחזרה, מבלי לגרוע מזכויות הצרכן לפי דין.</p></div>
-<nav class="policy-nav" aria-label="ניווט בתקנון"><a href="#service">פרטי העסק</a><a href="#purchase">רכישה</a><a href="#shipping">משלוחים</a><a href="#cancel">ביטולים</a><a href="/warranty">אחריות לחצי שנה</a><a href="#privacy">פרטיות</a><a href="#reviews">ביקורות</a><a href="#ip">קניין רוחני</a><a href="#accessibility">נגישות</a></nav>
+
+<nav class="policy-nav" aria-label="ניווט בתקנון"><a href="#service">שירות לקוחות</a><a href="#business-details">פרטי העסק</a><a href="#purchase">רכישה</a><a href="#shipping">משלוחים</a><a href="#cancel">ביטולים</a><a href="/warranty">אחריות לחצי שנה</a><a href="#privacy">פרטיות</a><a href="#reviews">ביקורות</a><a href="#ip">קניין רוחני</a><a href="#accessibility">נגישות</a></nav>
 <section id="service"><h2>1. שירות ויצירת קשר</h2><p>שירות הלקוחות זמין בימים ראשון עד חמישי בשעות 08:00–22:00, ובימי שישי בשעות 08:00–14:00. WhatsApp הוא ערוץ שירות נוסף, ואינו הערוץ היחיד לביטול עסקה.</p><p class="policy-contact">טלפון / WhatsApp: <a href="tel:+972553026389" dir="ltr">055-302-6389</a> · אימייל: <a href="mailto:versanssupport@gmail.com">versanssupport@gmail.com</a> · <a href="/cancel-order">טופס ביטול/החזרה מקוון</a></p></section>
 <section id="purchase"><h2>2. רכישה, חשבון ותשלום</h2><ul><li>הרכישה באתר זמינה למשתמשים מחוברים לחשבון VerSans. פרטי התשלום מוזנים בדף הסליקה ואינם נשמרים באתר.</li><li>לפני התשלום מוצגים קישורים לתנאי הרכישה, מדיניות הביטול והפרטיות.</li><li>המשלוח באתר מיועד לישראל בלבד. המדינה בקופה קבועה לישראל והשרת דוחה כתובת במדינה אחרת.</li><li>קטין המבצע רכישה נדרש להסכמת הורה/אפוטרופוס ככל שנדרש לפי דין.</li><li>המשתמש אחראי לשמור על סיסמתו ולדווח לשירות הלקוחות על חשד לשימוש לא מורשה. איפוס סיסמה מבטל את כל החיבורים הפעילים.</li><li>VerSans רשאית להגביל או לחסום חשבון מטעמי אבטחה, שימוש לרעה או הפרת תנאים; חסימה אינה גורעת מזכויות ביחס להזמנות שכבר שולמו.</li></ul></section>
 <section id="promotions"><h2>3. מחירים ומבצעים</h2><ul><li>מחיר כובע: 139.90 ₪; 2 כובעים ב־239.90 ₪; 3 כובעים ב־299.90 ₪.</li><li>מחיר משקפיים: 139.90 ₪; 2 משקפיים ב־249.90 ₪.</li><li>מבצע 2+1 חל רק על תכשיטים מהקטגוריות: תכשיט עם ברכה, שרשראות, צמידים, טבעות, תכשיטי תמונה ושעונים. בכל שלישיית תכשיטים זכאית ההטבה מחושבת אוטומטית בסל. כובעים, משקפיים ומוצרים מקטגוריות אחרות אינם נספרים למבצע 2+1. פירוט ההטבה והחיסכון מוצג בסל.</li><li>קופון Welcome של 3% הוא חד־פעמי, תקף 14 ימים, ונוצר רק כאשר ניתנה הסכמה לקבלת שיווק באימייל. הוא יכול להצטרף למבצעי הסל בהתאם ללוגיקה המוצגת בקופה.</li></ul><p>מחיר קודם/מחיר השוואה יוצג רק כאשר קיימת היסטוריית מחיר אמיתית התומכת בו.</p></section>
@@ -40,7 +71,7 @@
 <p>אדם עם מוגבלות, אזרח ותיק מגיל 65 או עולה חדש כהגדרתם בחוק, זכאי לתקופת ביטול של ארבעה חודשים מהמועד המאוחר מבין ביצוע העסקה, קבלת המוצר וקבלת מסמך פרטי העסקה, כאשר ההתקשרות כללה שיחה עם העסק, לרבות בתקשורת אלקטרונית, ובהתאם לתנאי החוק. העסק רשאי לבקש תעודה מתאימה לפי דין.</p>
 <h3>איך מבטלים?</h3>
 <p>ניתן למסור הודעת ביטול בכל אחת מהדרכים הבאות:</p>
-<ul><li><a href="/cancel-order">טופס ביטול עסקה מקוון</a> באתר.</li><li>אימייל: <a href="mailto:versanssupport@gmail.com">versanssupport@gmail.com</a>.</li><li>טלפון: <a href="tel:+972553026389" dir="ltr">055-302-6389</a> (ניתן לפנות גם ב־WhatsApp באותו מספר).</li><li>דואר רשום לכתובת העסק: השריג 15, ראשון לציון, ישראל.</li></ul>
+<ul><li><a href="/cancel-order">טופס ביטול עסקה מקוון</a> באתר.</li><li>אימייל: <a href="mailto:versanssupport@gmail.com">versanssupport@gmail.com</a>.</li><li>טלפון: <a href="tel:+972553026389" dir="ltr">055-302-6389</a> (ניתן לפנות גם ב־WhatsApp באותו מספר).</li><li>דואר רשום לכתובת העסק: השריג 15, ראשון לציון, ישראל. <span class="policy-business-id">ח.פ: <bdi dir="ltr">334829710</bdi></span></li></ul>
 <p>בהודעת הביטול יש לציין שם ומספר זהות בהתאם לדרישות הדין. רצוי לציין גם מספר הזמנה ופרטי התקשרות לצורך איתור העסקה. אין חובה לנמק ביטול מחמת חרטה. אפשר למסור הודעת ביטול ללא התחברות לחשבון; אין חובה לקבל אישור מוקדם מהעסק כדי למסור הודעת ביטול תקפה.</p>
 <h3>החזר כספי ודמי ביטול</h3>
 <p>בביטול המזכה בהשבה לפי החוק, VerSans תשיב את הסכום ששולם, תבטל את החיוב ותמסור עותק מהודעת ביטול החיוב, בתוך 14 ימים מקבלת הודעת הביטול. ההחזר יבוצע באמצעות אמצעי התשלום המקורי ככל הניתן, בכפוף לדין.</p>
@@ -60,6 +91,7 @@
 <section id="changes"><h2>12. שינויים בתנאים</h2><p>שינוי מהותי בתנאים יוצג באתר/בחשבון, ובמקרים מתאימים תינתן הודעה באימייל. שינויים אינם מוחלים רטרואקטיבית באופן שפוגע בזכויות שנוצרו לפני העדכון. בעת הרשמה נשמרת גרסת התנאים שאושרה.</p></section>
 <section id="law"><h2>13. דין ויישוב מחלוקות</h2><p>על פעילות האתר יחול דין מדינת ישראל, מבלי לגרוע מזכויות צרכניות או זכויות אחרות שאינן ניתנות לוויתור. מומלץ לפנות תחילה לשירות הלקוחות כדי לנסות לפתור מחלוקת במהירות; אין בפנייה זו ויתור על זכות או סעד.</p></section>
 <section id="accessibility"><h2>14. הצהרת נגישות</h2><p>VerSans רואה חשיבות במתן שירות נגיש, מכבד ושוויוני לכלל המשתמשים, ופועלת באופן שוטף לשיפור נגישות האתר והשירותים הדיגיטליים.</p><p>באתר הוטמעו התאמות נגישות שמטרתן לסייע בשימוש נוח יותר, ובין היתר: אפשרויות לשינוי גודל גופן ותצוגה, ניגודיות גבוהה, מצב שחור־צהוב, מונוכרום, ספיה, היפוך צבעים, הדגשת קישורים וכותרות, גופן קריא, ביטול אנימציות ותצוגת עזר לקריאה. העדפות הנגישות נשמרות בדפדפן לצורך שימוש חוזר.</p><p>בנוסף נעשים מאמצים לשמור על מבנה עמודים ברור, שמות נגישים לרכיבים מרכזיים, אפשרות ניווט באמצעות מקלדת, תוויות בטפסים וטקסט חלופי לתמונות במקומות המתאימים. האתר עשוי להתעדכן מעת לעת, ולכן ייתכנו אזורים או רכיבים שעדיין דורשים שיפור נוסף.</p><p>אם נתקלתם בקושי בשימוש באתר, בתוכן שאינו נגיש, או אם יש לכם הצעה לשיפור הנגישות, נשמח לקבל פנייה ולנסות לספק פתרון מתאים בזמן סביר.</p><p>לפנייה בנושא נגישות ניתן ליצור קשר באימייל: <a href="mailto:versanssupport@gmail.com?subject=פנייה%20בנושא%20נגישות">versanssupport@gmail.com</a> או בטלפון: <a href="tel:+972553026389" dir="ltr">055-302-6389</a>.</p><p class="policy-note">בעת הפנייה מומלץ לציין את העמוד או הפעולה שבה נתקלתם בקושי, תיאור קצר של הבעיה, סוג המכשיר והדפדפן ככל שרלוונטי, כדי שנוכל לבדוק ולטפל בפנייה בצורה יעילה יותר.</p><p class="policy-note">הצהרה זו עודכנה לאחרונה בתאריך 28.09.2026.</p></section>
+<div id="business-details" class="policy-callout policy-business-details" aria-label="פרטי בית העסק"><p>VerSans – חנות אינטרנטית בלבד</p><p>כתובת העסק למשלוח דואר: השריג 15, ראשון לציון, ישראל. <span class="policy-business-id">ח.פ: <bdi dir="ltr">334829710</bdi></span></p><p>אין חנות פיזית או קבלת קהל בכתובת זו. רכישות מתבצעות באתר בלבד. להחזרת מוצרים יש לפנות לשירות הלקוחות לתיאום דרך ההחזרה, מבלי לגרוע מזכויות הצרכן לפי דין.</p></div>
 </article></main>
 <script src="/assets/config.js?v=20260926-compliance-v1"></script><script src="/assets/customer-service.js?v=20260926-compliance-v1"></script><script src="/assets/presence.js?v=20260915-presence-v1"></script>
 <script src="assets/accessibility.js?v=20261005-a11y-textfacts-v8"></script>
