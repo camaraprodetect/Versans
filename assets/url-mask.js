@@ -3,6 +3,10 @@
 
   var state = window.VERSANS_URL_STATE;
   if (!state || location.pathname.startsWith('/admin')) return;
+  // policies.html loads an explicitly versioned copy before the server-injected
+  // script. Prevent duplicate setup when both requests use the current file.
+  if (window.__VERSANS_URL_MASK_INITIALIZED__) return;
+  window.__VERSANS_URL_MASK_INITIALIZED__ = true;
 
   function addShareButton() {
     if (!document.body.classList.contains('product-page-body')) return;
@@ -79,6 +83,15 @@
   var policyDocument = !!(document.body && document.body.classList.contains('policy-page'));
   var anchorRun = 0;
 
+  // Capture the incoming native fragment before mask() erases it, even if an
+  // earlier script initialized the logical route without the fragment.
+  if (policyDocument && location.hash) {
+    var incomingHash = location.hash;
+    if (anchorTarget(incomingHash)) {
+      state.setRoute(state.path() + state.search() + incomingHash);
+    }
+  }
+
   function logicalHash() {
     try { return state.hash ? state.hash() : location.hash; } catch (_) { return ''; }
   }
@@ -120,6 +133,7 @@
     }
     // The URL masker removes the browser's fragment before its native
     // anchor jump. Restore it explicitly after layout, not just on home.
+    align();
     window.requestAnimationFrame(function () {
       window.requestAnimationFrame(align);
     });
