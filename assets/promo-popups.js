@@ -124,26 +124,106 @@
   var setState={seen:[],last:0,pending:null}, countdown=null;
   try{if(allowed()){var prev=JSON.parse(sessionStorage.getItem(SET_KEY)||'null');if(prev && Array.isArray(prev.seen))setState=prev;}}catch(_){}
   function saveSet(){if(allowed())try{sessionStorage.setItem(SET_KEY,JSON.stringify(setState));}catch(_){}}
+  // Dedicated names: the site's header has its own .vs-promo-countdown styles.
   function startCountdown(dialog) {
     clearInterval(countdown);
-    var meter=el('div','vs-promo-countdown'),
-        row=el('div','vs-promo-countdown-caption'),
+    var meter=el('div','vs-set-meter'),
+        row=el('div','vs-set-meter-row'),
         caption=el('span','','החלונית תיסגר בעוד'),
-        seconds=el('span','vs-promo-countdown-seconds'),
-        track=el('div','vs-promo-countdown-track'),
-        fill=el('div','vs-promo-countdown-fill');
-    meter.style.cssText='box-sizing:border-box;padding:11px 2px 2px;width:100%;';
-    row.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:7px;font-size:12px;line-height:1.3;color:#666;';
-    seconds.style.cssText='background:#f2eee5;color:#6d552b;padding:3px 9px;font-size:12px;font-weight:700;min-width:53px;box-sizing:border-box;text-align:center;font-variant-numeric:tabular-nums;border-radius:4px;';
-    track.style.cssText='height:6px;background:#e7e2d9;position:relative;width:100%;overflow:hidden;border-radius:999px;';
-    fill.style.cssText='height:100%;background:linear-gradient(90deg,#a08247,#d1bb83);width:100%;transform-origin:right center;border-radius:999px;';
-    if(!reduceMotion)fill.style.transition='transform 100ms linear';
+        seconds=el('span','vs-set-seconds'),
+        track=el('div','vs-set-meter-track'),
+        fill=el('div','vs-set-meter-fill');
     track.setAttribute('aria-hidden','true');seconds.setAttribute('aria-hidden','true');
     meter.setAttribute('aria-label','החלונית תיסגר אוטומטית תוך 15 שניות');
     row.append(caption,seconds);track.appendChild(fill);meter.append(row,track);dialog.appendChild(meter);
     var deadline=Date.now()+SET_MS;
     function tick(){var left=Math.max(0,deadline-Date.now());fill.style.transform='scaleX('+(left/SET_MS)+')';seconds.textContent=Math.ceil(left/1000)+' שנ׳';if(!left)hide();}
     tick();countdown=setInterval(tick,100);
+  }
+  function setStyles(){
+    var style=el('style');
+    style.textContent=`
+#versans-video-promo.vs-set-offer {
+  position:fixed!important;inset:0!important;z-index:2147483646!important;display:flex!important;
+  justify-content:center!important;align-items:center!important;
+  background:rgba(0,0,0,.60)!important;padding:16px!important;
+  box-sizing:border-box!important;isolation:isolate;
+}
+#versans-video-promo.vs-set-offer *, #versans-video-promo.vs-set-offer *::before, #versans-video-promo.vs-set-offer *::after {box-sizing:border-box}
+#versans-video-promo.vs-set-offer .vs-set-dialog {
+  position:relative;display:block;width:100%;max-width:388px;max-height:calc(100vh - 32px);
+  max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain;
+  background:#fff;color:#171717;padding:25px 23px 19px;margin:0;border:0;border-radius:10px;
+  box-shadow:0 16px 60px rgba(0,0,0,.28);text-align:center;direction:rtl;
+  font-family:inherit;line-height:1.35;
+}
+#versans-video-promo.vs-set-offer .vs-set-close {
+  position:absolute;top:10px;left:10px;right:auto;display:grid;place-items:center;width:34px;height:34px;
+  border:0;border-radius:50%;background:#f5f5f5;color:#222;cursor:pointer;
+  font:400 24px/1 Arial,sans-serif;margin:0;padding:0;
+}
+#versans-video-promo.vs-set-offer .vs-set-title {
+  display:block;font-family:inherit;font-size:21px;line-height:1.35;font-weight:700;letter-spacing:0;
+  color:#171717;margin:0 30px 9px;padding:0;
+}
+#versans-video-promo.vs-set-offer .vs-set-discount {
+  display:block;font-size:30px;font-weight:800;line-height:1.18;letter-spacing:-.4px;color:#b62028;margin:0 0 5px;
+}
+#versans-video-promo.vs-set-offer .vs-set-detail {
+  display:block;font-size:13px;font-weight:400;line-height:1.45;color:#555;margin:0 0 18px;
+}
+#versans-video-promo.vs-set-offer .vs-set-product {
+  display:flex;flex-direction:row;align-items:center;gap:14px;text-align:right;padding:9px;
+  border:1px solid #e5e5e5;background:#fafafa;border-radius:6px;margin:0 0 14px;min-width:0;
+}
+#versans-video-promo.vs-set-offer .vs-set-image {
+  display:block!important;flex:0 0 116px;width:116px!important;height:116px!important;
+  max-width:116px!important;max-height:116px!important;object-fit:contain!important;
+  aspect-ratio:1;margin:0!important;padding:0!important;border:0;border-radius:3px;background:#000;
+}
+#versans-video-promo.vs-set-offer .vs-set-product-name {
+  display:block;flex:1;min-width:0;overflow-wrap:anywhere;color:#171717;font-size:15px;font-weight:600;line-height:1.45;margin:0;
+}
+#versans-video-promo.vs-set-offer .vs-set-cta {
+  display:flex!important;align-items:center;justify-content:center;gap:8px;
+  width:100%;min-height:46px;padding:12px;margin:0;border:0;border-radius:4px;
+  background:#161616!important;color:#fff!important;text-decoration:none!important;
+  font-family:inherit;font-size:15px;font-weight:700;line-height:1.3;cursor:pointer;
+}
+#versans-video-promo.vs-set-offer .vs-set-cta:hover {background:#383838!important}
+#versans-video-promo.vs-set-offer .vs-set-cta:focus-visible,
+#versans-video-promo.vs-set-offer .vs-set-close:focus-visible {outline:2px solid #956f34;outline-offset:3px}
+#versans-video-promo.vs-set-offer .vs-set-meter {
+  display:block!important;background:transparent!important;color:#616161;padding:0;margin:15px 0 0;width:100%;
+}
+#versans-video-promo.vs-set-offer .vs-set-meter-row {
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  font-size:11px;font-weight:400;line-height:1.4;margin:0 0 7px;color:#606060;
+}
+#versans-video-promo.vs-set-offer .vs-set-seconds {
+  color:#383838;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+#versans-video-promo.vs-set-offer .vs-set-meter-track {
+  display:block;height:4px;width:100%;overflow:hidden;border-radius:8px;background:#e9e9e9;
+}
+#versans-video-promo.vs-set-offer .vs-set-meter-fill {
+  display:block;height:100%;width:100%;background:#9b7943;border-radius:8px;transform-origin:right center;
+  transition:transform 100ms linear;
+}
+@media (max-width:480px) {
+  #versans-video-promo.vs-set-offer .vs-set-dialog {max-width:330px;padding:22px 17px 16px}
+  #versans-video-promo.vs-set-offer .vs-set-image {
+    flex-basis:92px;width:92px!important;height:92px!important;max-width:92px!important;max-height:92px!important;
+  }
+  #versans-video-promo.vs-set-offer .vs-set-product {gap:10px;padding:8px}
+  #versans-video-promo.vs-set-offer .vs-set-product-name {font-size:14px}
+  #versans-video-promo.vs-set-offer .vs-set-discount {font-size:28px}
+}
+@media (prefers-reduced-motion:reduce) {
+  #versans-video-promo.vs-set-offer .vs-set-meter-fill {transition:none}
+}
+`;
+    return style;
   }
   function cartLinesForSet(){
     try {
@@ -215,29 +295,26 @@
     if(!allowed()||!item||modal||isBlocked(true))return false;
     var href=complementPath(product,item,offer.identity);
     if(!href)return false;
+    var percent=Number(window.VERSANS_PRICING.SET_DISCOUNT_PERCENT);
+    if(!Number.isFinite(percent)||percent<=0)return false;
     restoreFocus=document.activeElement;
-    var backdrop=el('div','vs-video-promo-backdrop');backdrop.id='versans-video-promo';
-    // The shared cart drawer uses z-index 2147483000. The set modal must
-    // appear ABOVE it and leave the already-open cart unchanged on close.
-    backdrop.style.cssText='position:fixed;inset:0;z-index:2147483646!important;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.64);padding:12px;box-sizing:border-box;';
-    var dialog=el('section','vs-video-promo-dialog');
+    var backdrop=el('div','vs-set-offer');backdrop.id='versans-video-promo';
+    var dialog=el('section','vs-set-dialog');
     dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-label','השלם את הסט');dialog.setAttribute('dir','rtl');dialog.tabIndex=-1;
-    dialog.style.cssText='width:min(350px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow:auto;background:#fff;color:#141414;padding:17px;box-sizing:border-box;position:relative;border-radius:0;text-align:center;box-shadow:0 14px 55px #0005;';
-    var x=el('button','vs-video-promo-close','×');x.type='button';x.setAttribute('aria-label','סגור הצעה');
-    x.style.cssText='position:absolute;top:8px;left:8px;right:auto;width:34px;height:34px;z-index:2;border:none;background:#fff;color:#111;font-size:26px;cursor:pointer;line-height:1;';
-    var title=el('h2','','השלם את הסט');title.style.cssText='font-size:23px;margin:2px 30px 4px;font-weight:700;';
-    var subtitle=el('div','','5% הנחה נוספת על שני התכשיטים');subtitle.style.cssText='font-size:15px;font-weight:700;margin-bottom:12px;color:#705b31;';
-    var link=el('a');link.href=href;link.setAttribute('aria-label','למוצר המשלים: '+setLabel(product.title));link.style.cssText='display:block;text-decoration:none;color:inherit;';
-    var img=el('img');img.src=imageOf(product,item);img.alt=setLabel(product.title);img.style.cssText='display:block;width:100%;aspect-ratio:1;max-height:calc(100dvh - 220px);object-fit:contain;background:#000;';
-    var name=el('div','',setLabel(product.title));name.style.cssText='font-size:14px;line-height:1.4;font-weight:600;margin:9px 0 2px;';
-    link.append(img,name);
-    dialog.append(x,title,subtitle,link);
-    backdrop.appendChild(dialog);document.body.appendChild(backdrop);modal=backdrop;player=null;
+    var x=el('button','vs-set-close','×');x.type='button';x.setAttribute('aria-label','סגור הצעה');
+    var title=el('h2','vs-set-title','השלם את הסט');
+    var discount=el('div','vs-set-discount',percent+'% הנחה נוספת');
+    var detail=el('p','vs-set-detail','על שני התכשיטים התואמים – אוטומטית בסל');
+    var productRow=el('div','vs-set-product');
+    var img=el('img','vs-set-image');img.src=imageOf(product,item);img.alt=setLabel(product.title);img.width=116;img.height=116;
+    var name=el('div','vs-set-product-name',setLabel(product.title));
+    productRow.append(img,name);
+    var link=el('a','vs-set-cta','למוצר המשלים');link.href=href;
+    dialog.append(x,title,discount,detail,productRow,link);
+    backdrop.append(setStyles(),dialog);document.body.appendChild(backdrop);modal=backdrop;player=null;
     x.addEventListener('click',hide);backdrop.addEventListener('click',function(e){if(e.target===backdrop)hide();});
     document.addEventListener('keydown',onKeydown,true);
-    // A real link to the product page only. No automatic cart writes, options,
-    // reservation or discount token. Pricing still derives 5% from the two
-    // currently present, eligible cart items.
+    // Navigate to the complement product page, without writing to the cart.
     link.addEventListener('click',function(e){
       if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
       e.preventDefault();hide(true);window.location.assign(href);
@@ -313,7 +390,6 @@
     var action=el('a','vs-video-promo-cta',p.action);action.href=p.url;
     actions.appendChild(action);dialog.append(x,visual,actions);backdrop.appendChild(dialog);
     document.body.appendChild(backdrop);modal=backdrop;player=video;
-    startCountdown(dialog);
     x.addEventListener('click',hide);
     action.addEventListener('click',function(e){
       if (e.defaultPrevented || e.button!==0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;

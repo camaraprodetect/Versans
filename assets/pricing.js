@@ -6,6 +6,7 @@
   'use strict';
 
   var browserRules = null;
+  var SET_DISCOUNT_PERCENT = 5;
   var GLASSES_PAIR_PRICE = 249.90;
   var HATS_PAIR_PRICE = 239.90;
   var HATS_TRIPLE_PRICE = 299.90;
@@ -172,7 +173,7 @@
       g.bracelet.sort(function(a,b){return b.effectiveCents-a.effectiveCents;});
       for(var i=0;i<Math.min(g.necklace.length,g.bracelet.length);i++){
         var a=g.necklace[i],b=g.bracelet[i],total=a.effectiveCents+b.effectiveCents;
-        var discount=Math.round(total*0.05);
+        var discount=Math.round(total*SET_DISCOUNT_PERCENT/100);
         var first=Math.min(a.effectiveCents,total?Math.round(discount*a.effectiveCents/total):0);
         a.effectiveCents-=first;b.effectiveCents-=discount-first;
         saving+=discount;pairs++;
@@ -270,9 +271,9 @@
         }
       });
     });
-    /* Add a further 5% on each exact pair, after existing quantity offers. */
+    /* Apply the exact-pair discount after existing quantity offers. */
     var setResult=applySetDiscount(units);
-    if(setResult.saving>0)discountRows.push({type:'complete-set',label:lang==='he'?'השלם את הסט – 5%':'Complete the set – 5%',amount:fromCents(setResult.saving)});
+    if(setResult.saving>0)discountRows.push({type:'complete-set',label:(lang==='he'?'השלם את הסט – ':'Complete the set – ')+SET_DISCOUNT_PERCENT+'%',amount:fromCents(setResult.saving)});
     var promotionDiscountCents=bundleDiscountCents+buy2Get1DiscountCents+setResult.saving;
 
     /* 3) Coupon is always applied after every other promotion. */
@@ -308,6 +309,7 @@
   }
 
   return {
+    SET_DISCOUNT_PERCENT: SET_DISCOUNT_PERCENT,
     GLASSES_PAIR_PRICE: GLASSES_PAIR_PRICE,
     HATS_PAIR_PRICE: HATS_PAIR_PRICE,
     HATS_TRIPLE_PRICE: HATS_TRIPLE_PRICE,
