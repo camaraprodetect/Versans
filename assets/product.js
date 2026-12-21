@@ -698,7 +698,7 @@
     return [primary].concat(remaining.filter(function(src) { return !isColorPhoto(src); }),
       remaining.filter(isColorPhoto));
   }
-  function galleryImages() {
+  function baseGalleryImages() {
     var images = Array.isArray(product.images) ? product.images.slice() : [];
     if (isTennisCloverBraceletGallery(product) && params.get('edit') !== '1') {
       images = orderTennisCloverBraceletGallery(product, images, selectedColorId);
@@ -714,6 +714,185 @@
       return !!src && list.indexOf(src) === index && !failedGalleryImageUrls[galleryImageKey(src)];
     });
   }
+  // One shared brand-packaging photograph, always at the end of the public
+  // product gallery. Do not overwrite product.images or the admin catalog.
+  // Older copies can have distinct filenames (including uploaded media UUIDs),
+  // so compare the actual decoded image, not only its path.
+  var PACKAGING_GALLERY_IMAGE = '/images/versans-packaging-gallery.webp';
+  var packagingChecks = new Map();
+  var packagingGalleryChecks = new Map();
+  var packagingReference = null;
+  var packagingProbeQueue = [];
+  var packagingProbesRunning = 0;
+  var PACKAGING_FINGERPRINT_SIZE = 24;
+
+  function packagingPath(src) {
+    try {
+      var url = new URL(String(src || ''), document.baseURI);
+      return url.origin === location.origin ? url.pathname : '';
+    } catch (_) { return ''; }
+  }
+  function isSharedPackagingPath(src) {
+    return packagingPath(src) === PACKAGING_GALLERY_IMAGE;
+  }
+  function packagingFingerprint(src) {
+    return new Promise(function (resolve) {
+      // Public catalog media and static photos are all served by this site.
+      // Avoid transmitting data to an external host or tainting the canvas.
+      if (!packagingPath(src)) { resolve(null); return; }
+      var img = new Image();
+      var finished = false;
+      var deadline = window.setTimeout(function () { finish(null); }, 12000);
+      function finish(value) {
+        if (finished) return;
+        finished = true;
+        window.clearTimeout(deadline);
+        img.onload = img.onerror = null;
+        resolve(value);
+      }
+      img.onerror = function () { finish(null); };
+      img.onload = function () {
+        try {
+          var ratio = img.naturalWidth / img.naturalHeight;
+          if (!Number.isFinite(ratio) || ratio < 0.9 || ratio > 1.1) { finish(null); return; }
+          var canvas = document.createElement('canvas');
+          canvas.width = canvas.height = PACKAGING_FINGERPRINT_SIZE;
+          var ctx = canvas.getContext('2d', { willReadFrequently: true });
+          if (!ctx) { finish(null); return; }
+          ctx.fillStyle = '#fff';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          finish(ctx.getImageData(0, 0, canvas.width, canvas.height).data);
+        } catch (_) { finish(null); }
+      };
+      img.src = src;
+    });
+  }
+  function samePackagingFingerprint(a, b) {
+    if (!a || !b || a.length !== b.length) return false;
+    // Normalized pixels allow resized and re-encoded JPEG/PNG/WebP copies.
+    // Both a strict mean RGB distance and a local difference limit are needed
+    // so unrelated jewelry or another photo of a black box are not removed.
+    var total = 0, stronglyDifferent = 0, pixels = a.length / 4;
+    for (var i = 0; i < a.length; i += 4) {
+      var distance = (Math.abs(a[i] - b[i]) + Math.abs(a[i+1] - b[i+1]) + Math.abs(a[i+2] - b[i+2])) / 3;
+      total += distance;
+      if (distance > 28) stronglyDifferent++;
+    }
+    return total / pixels <= 9 && stronglyDifferent / pixels <= 0.08;
+  }
+  function pumpPackagingProbes() {
+    while (packagingProbesRunning < 3 && packagingProbeQueue.length) {
+      var job = packagingProbeQueue.shift();
+      packagingProbesRunning++;
+      (function (task) {
+        packagingFingerprint(task.src).then(task.resolve, function () { task.resolve(null); }).finally(function () {
+          packagingProbesRunning--;
+          pumpPackagingProbes();
+        });
+      })(job);
+    }
+  }
+  function queuedPackagingFingerprint(src) {
+    return new Promise(function (resolve) {
+      packagingProbeQueue.push({ src: src, resolve: resolve });
+      pumpPackagingProbes();
+    });
+  }
+  function packagingImageMatch(src) {
+    if (isSharedPackagingPath(src)) return Promise.resolve(true);
+    var key = galleryImageKey(src);
+    if (packagingChecks.has(key)) return packagingChecks.get(key);
+    if (!packagingReference) packagingReference = packagingFingerprint(PACKAGING_GALLERY_IMAGE);
+    var check = packagingReference.then(function (reference) {
+      if (!reference) return false;
+      return queuedPackagingFingerprint(src).then(function (candidate) {
+        return samePackagingFingerprint(reference, candidate);
+      });
+    }).catch(function () { return false; });
+    packagingChecks.set(key, check);
+    return check;
+  }
+  function packagingGalleryKey(images) {
+    return JSON.stringify(images.map(galleryImageKey).sort());
+  }
+  function isPublicPackagingGallery() {
+    return params.get('edit') !== '1';
+  }
+  function galleryImages() {
+    var images = baseGalleryImages();
+    if (!images.length || !isPublicPackagingGallery()) return images;
+    var check = packagingGalleryChecks.get(packagingGalleryKey(images));
+    var matches = check && check.done ? check.matches : null;
+    var ordinary = [], packaging = [];
+    images.forEach(function (src) {
+      if (isSharedPackagingPath(src) || (matches && matches.has(galleryImageKey(src)))) packaging.push(src);
+      else ordinary.push(src);
+    });
+    // Use the already uploaded copy when available. Keep other photos in
+    // exactly their previous order. Only once the visual check completes may
+    // we append the shared image, preventing a duplicate flash on page load.
+    var existing = packaging[packaging.length - 1];
+    if (existing) ordinary.push(existing);
+    else if (check && check.done && !failedGalleryImageUrls[galleryImageKey(PACKAGING_GALLERY_IMAGE)]) {
+      ordinary.push(PACKAGING_GALLERY_IMAGE);
+    }
+    return ordinary;
+  }
+  function packagingLastImageIndex(imgs) {
+    if (!isPublicPackagingGallery() || !imgs.length) return -1;
+    var last = imgs[imgs.length - 1];
+    if (isSharedPackagingPath(last)) return imgs.length - 1;
+    var check = packagingGalleryChecks.get(packagingGalleryKey(baseGalleryImages()));
+    return check && check.done && check.matches.has(galleryImageKey(last)) ? imgs.length - 1 : -1;
+  }
+  function inspectPackagingGallery() {
+    if (!isPublicPackagingGallery()) return;
+    var images = baseGalleryImages();
+    if (!images.length) return;
+    var key = packagingGalleryKey(images);
+    if (packagingGalleryChecks.has(key)) return;
+    var entry = { done: false, matches: new Set() };
+    packagingGalleryChecks.set(key, entry);
+    // Prioritize the last photo, where existing packaging is usually stored.
+    var candidates = images.slice().reverse();
+    Promise.all(candidates.map(function (src) {
+      return packagingImageMatch(src).then(function (isMatch) {
+        if (isMatch) entry.matches.add(galleryImageKey(src));
+      });
+    })).then(function () {
+      var current = isPublicPackagingGallery() && packagingGalleryKey(baseGalleryImages()) === key;
+      var previous = current ? galleryImages() : [];
+      var selected = previous[activeImageIndex];
+      var previousPackagingIndex = current ? packagingLastImageIndex(previous) : -1;
+      var rail = current ? $('#productThumbs') : null;
+      var activeVideo = rail && rail.querySelector('[data-gallery-video-index].is-active');
+      var videoIndex = activeVideo ? activeVideo.getAttribute('data-gallery-video-index') : null;
+      entry.done = true;
+      if (!current) return; // A colour/variant switch has selected another gallery.
+      var next = galleryImages();
+      // A finished comparison may not actually have changed the gallery.
+      if (previousPackagingIndex === packagingLastImageIndex(next) && previous.length === next.length && previous.every(function (src, i) { return src === next[i]; })) return;
+      var selectedIndex = next.indexOf(selected);
+      if (selectedIndex < 0 && selected && entry.matches.has(galleryImageKey(selected))) {
+        selectedIndex = packagingLastImageIndex(next);
+      }
+      activeImageIndex = selectedIndex >= 0 ? selectedIndex : Math.max(0, Math.min(activeImageIndex, next.length - 1));
+      renderStaticGallery();
+      // Keep an active video playing; changing the thumbnail rail must not
+      // restart the video or interrupt the visitor's current image selection.
+      if (videoIndex !== null) {
+        clearGalleryActiveThumbs();
+        var videoThumb = document.querySelector('[data-gallery-video-index="' + videoIndex + '"]');
+        if (videoThumb) videoThumb.classList.add('is-active');
+      }
+    }).catch(function () {
+      packagingGalleryChecks.delete(key);
+    });
+  }
+
   function skipUnavailableGalleryImage(src) {
     var key = galleryImageKey(src);
     if (!key || failedGalleryImageUrls[key]) return;
@@ -1068,7 +1247,7 @@
         return '<button type="button" class="product-thumb' + (i === activeImageIndex ? ' is-active' : '') + '" data-gallery-index="' + i + '" aria-label="' + (lang === 'he' ? 'תמונה ' : 'Image ') + (i + 1) + '">' +
           '<img src="' + PRODUCT_LAZY_PIXEL + '" data-product-src="' + esc(src) + '" alt="' + esc(L(product.title) + ' - תמונה ' + (i + 1)) + '" loading="lazy" decoding="async">' +
         '</button>';
-      }).join('');
+      });
       var videoButtons = videos.map(function (entry, i) {
         var label = entry.label ? L(entry.label) : (lang === 'he' ? 'וידאו מוצר' : 'Product video');
         var preview = entry.poster
@@ -1079,7 +1258,10 @@
           '<span class="product-thumb__video-icon" aria-hidden="true">▶</span>' +
         '</button>';
       }).join('');
-      wrap.innerHTML = imageButtons + videoButtons;
+      var packagingIndex = packagingLastImageIndex(imgs);
+      wrap.innerHTML = packagingIndex >= 0
+        ? imageButtons.slice(0, packagingIndex).join('') + videoButtons + imageButtons[packagingIndex]
+        : imageButtons.join('') + videoButtons;
       observeDeferredProductImages(wrap);
       warmCurrentProductGallery();
     } else {
@@ -1094,6 +1276,7 @@
         : (imgs.length > 1 ? (lang === 'he' ? 'לצפייה בעוד תמונות' : 'View more photos') : (lang === 'he' ? 'תמונת מוצר' : 'Product image'));
     }
     scheduleGalleryThumbRailSync();
+    inspectPackagingGallery();
   }
 
 
