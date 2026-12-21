@@ -136,8 +136,10 @@
         track=el('div','vs-set-meter-track'),
         fill=el('div','vs-set-meter-fill');
     track.setAttribute('aria-hidden','true');seconds.setAttribute('aria-hidden','true');
-    meter.setAttribute('aria-label','ניתן לשמור את ההנחה תוך 15 שניות');
-    digits.append(seconds,unit);row.append(caption,digits);track.appendChild(fill);meter.append(row,track);dialog.appendChild(meter);
+    row.setAttribute('aria-label','ניתן לשמור את ההנחה תוך 15 שניות');
+    digits.append(seconds,unit);row.append(caption,digits);
+    dialog.insertBefore(row,dialog.children[1]);
+    track.appendChild(fill);meter.appendChild(track);dialog.appendChild(meter);
     function tick(){var left=Math.max(0,deadline-Date.now());fill.style.transform='scaleX('+(left/SET_MS)+')';seconds.textContent=String(Math.ceil(left/1000));if(!left)hide();}
     tick();countdown=setInterval(tick,100);
   }
@@ -199,7 +201,7 @@
 }
 #versans-video-promo.vs-set-offer .vs-set-meter-row {
   display:flex;flex-direction:column;align-items:center;gap:1px;
-  line-height:1.35;margin:0 0 9px;color:#505050;
+  line-height:1.35;margin:0 30px 14px;color:#505050;
 }
 #versans-video-promo.vs-set-offer .vs-set-meter-caption {
   font-size:13px;font-weight:600;color:#4c4c4c;text-align:center;
