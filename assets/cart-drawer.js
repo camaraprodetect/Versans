@@ -208,6 +208,9 @@
     render();
     overlay.classList.add('is-open');
     document.body.classList.add('is-locked');
+    // The click is intercepted, so later click handlers never run. Announce
+    // the actual open event rather than depending on a second click listener.
+    window.dispatchEvent(new Event('versans:cart-opened'));
   }
 
   function close() {
@@ -217,22 +220,21 @@
     if (!document.querySelector('.ov.is-open')) document.body.classList.remove('is-locked');
   }
 
-  document.addEventListener('click', function (event) {
-    var cartButton = event.target.closest && event.target.closest(
-      '#cartBtn, [data-cart-open], .product-cart-link, .vs-floating-cart'
+  // Window capture precedes route-state's document-capture handler even
+  // when a browser still has the earlier routing script in its cache.
+  window.VERSANS_OPEN_CART_DRAWER = open;
+  window.addEventListener('click', function(event) {
+    var cartButton = event.target && event.target.closest && event.target.closest(
+      '#cartBtn, .cartbtn, [data-site-cart-open], [data-cart-open], [data-open-cart], [data-cart-toggle], .product-cart-link, .vs-floating-cart, a[aria-label="סל הקניות"], button[aria-label="סל הקניות"], a[aria-label="פתיחת סל הקניות"], button[aria-label="פתיחת סל הקניות"], a[aria-label="Shopping cart"], button[aria-label="Shopping cart"]'
     );
-    if (cartButton) {
-      /*
-       * Capture this before store.js/accessibility.js. The cart therefore
-       * opens even if the page-specific cart handler did not initialize.
-       */
-      event.preventDefault();
-      event.stopPropagation();
-      if (event.stopImmediatePropagation) event.stopImmediatePropagation();
-      open();
-      return;
-    }
+    if (!cartButton || (typeof event.button === 'number' && event.button !== 0)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (event.stopImmediatePropagation) event.stopImmediatePropagation();
+    open();
+  }, true);
 
+  document.addEventListener('click', function (event) {
     var closeButton = event.target.closest && event.target.closest('[data-global-cart-close]');
     if (closeButton) { event.preventDefault(); close(); return; }
 
@@ -288,3 +290,4 @@
 
   Cart.syncBadge();
 })();
+

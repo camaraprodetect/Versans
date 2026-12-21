@@ -68,7 +68,7 @@
     return res;
   }
   function candidates() {
-    var c=counts(), page=location.pathname.toLowerCase();
+    var c=counts(), page=logicalPart('path').toLowerCase();
     if (c.jewelry===2) return ['jewelryThird','jewelry','hatsTwo'];
     if (c.hats===2) return ['hatsThree','hatsTwo','jewelry'];
     if (c.hats===1) return ['hatsTwo','hatsThree','jewelry'];
@@ -98,8 +98,13 @@
     if (c.hats===1 && offerAllowed('hatsTwo')) return 'hatsTwo';
     return 'jewelry';
   }
+  function logicalPart(key) {
+    var state=window.VERSANS_URL_STATE;
+    try{if(state&&typeof state[key]==='function')return state[key]();}catch(_){}
+    return key==='path'?location.pathname:location.search;
+  }
   function isBlocked(allowCart) {
-    if (/\/(checkout|payment|thank-you|admin|login|register|reset-password)(?:\/|$)/i.test(location.pathname)) return true;
+    if (/\/(checkout|payment|thank-you|admin|login|register|reset-password)(?:\/|$)/i.test(logicalPart('path'))) return true;
     var active=document.activeElement;
     if (active && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)) return true;
     if (document.querySelector('#coOverlay.is-open, #versansGlobalCheckoutOverlay.is-open')) return true;
@@ -121,14 +126,23 @@
   function saveSet(){if(allowed())try{sessionStorage.setItem(SET_KEY,JSON.stringify(setState));}catch(_){}}
   function startCountdown(dialog) {
     clearInterval(countdown);
-    var track=el('div','vs-promo-countdown-track'), fill=el('div','vs-promo-countdown-fill'), seconds=el('span','vs-promo-countdown-seconds');
-    track.style.cssText='height:3px;background:#e3e3e3;position:relative;width:100%;overflow:hidden;';
-    fill.style.cssText='height:100%;background:#b59a64;width:100%;transform-origin:right center;';
-    seconds.style.cssText='display:block;text-align:center;font:12px/1.5 Arial,sans-serif;color:#8a8a8a;margin:4px 0;';
-    track.setAttribute('aria-hidden','true');track.appendChild(fill);
-    dialog.append(track,seconds);
+    var meter=el('div','vs-promo-countdown'),
+        row=el('div','vs-promo-countdown-caption'),
+        caption=el('span','','החלונית תיסגר בעוד'),
+        seconds=el('span','vs-promo-countdown-seconds'),
+        track=el('div','vs-promo-countdown-track'),
+        fill=el('div','vs-promo-countdown-fill');
+    meter.style.cssText='box-sizing:border-box;padding:11px 2px 2px;width:100%;';
+    row.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:7px;font-size:12px;line-height:1.3;color:#666;';
+    seconds.style.cssText='background:#f2eee5;color:#6d552b;padding:3px 9px;font-size:12px;font-weight:700;min-width:53px;box-sizing:border-box;text-align:center;font-variant-numeric:tabular-nums;border-radius:4px;';
+    track.style.cssText='height:6px;background:#e7e2d9;position:relative;width:100%;overflow:hidden;border-radius:999px;';
+    fill.style.cssText='height:100%;background:linear-gradient(90deg,#a08247,#d1bb83);width:100%;transform-origin:right center;border-radius:999px;';
+    if(!reduceMotion)fill.style.transition='transform 100ms linear';
+    track.setAttribute('aria-hidden','true');seconds.setAttribute('aria-hidden','true');
+    meter.setAttribute('aria-label','החלונית תיסגר אוטומטית תוך 15 שניות');
+    row.append(caption,seconds);track.appendChild(fill);meter.append(row,track);dialog.appendChild(meter);
     var deadline=Date.now()+SET_MS;
-    function tick(){var left=Math.max(0,deadline-Date.now());fill.style.transform='scaleX('+(left/SET_MS)+')';seconds.textContent=Math.ceil(left/1000)+' שניות';if(!left)hide();}
+    function tick(){var left=Math.max(0,deadline-Date.now());fill.style.transform='scaleX('+(left/SET_MS)+')';seconds.textContent=Math.ceil(left/1000)+' שנ׳';if(!left)hide();}
     tick();countdown=setInterval(tick,100);
   }
   function cartLinesForSet(){
@@ -142,9 +156,11 @@
     return getCart().map(function(item){var p=productFor(item);return {p:p,item:item,qty:Number(item.qty)||1,unitPrice:Number(p.price)||0};});
   }
   function currentProductId(){
-    var path=location.pathname.replace(/^\/|\/$/g,''), q=new URLSearchParams(location.search).get('id');
+    var path=logicalPart('path').replace(/^\/+|\/+$/g,''), q=new URLSearchParams(logicalPart('search')).get('id');
+    try{path=decodeURIComponent(path);}catch(_){}
     var products=window.PRODUCTS||[];
-    var p=products.find(function(p){return q&&(p.id===q||p.slug===q||p.urlSlug===q) || [p.slug,p.urlSlug,p.id].indexOf(path)!==-1;});
+    var routes=window.VERSANS_ROUTES;
+    var p=(path&&routes&&routes.findProductByReference&&routes.findProductByReference(products,path,true))||products.find(function(p){return q&&(p.id===q||p.slug===q||p.urlSlug===q) || [p.slug,p.urlSlug,p.id,p.publicPathName].indexOf(path)!==-1;});
     // A page using a masked URL still has the product-specific DOM.
     var marker=window.__VERSANS_PRODUCT_DOCUMENT__;
     if(!p && marker && typeof marker==='object')p=products.find(function(p){return p.id===marker.id||p.slug===marker.slug;});
@@ -161,12 +177,6 @@
     if(source){var identity=pricing.setIdentity(source.p,source.item);if(setState.seen.indexOf(identity.key)<0){setState.pending={id:id,time:Date.now()};saveSet();}}
   }
   function setLabel(value){return typeof value==='object'&&value?(value.he||value.en||''):String(value||'');}
-  function priceOf(p,item){
-    var price=Number(p.price)||0;
-    [['necklaces','necklace'],['boxes','box'],['sizes','size'],['colors','color']].forEach(function(pair){
-      var opt=(p[pair[0]]||[]).find(function(o){return o.id===item[pair[1]];});if(opt)price+=Number(opt.addPrice)||0;
-    });return price;
-  }
   function imageOf(p,item){
     for(var field of [['necklaces','necklace'],['colors','color']]){
       var opt=(p[field[0]]||[]).find(function(o){return o.id===item[field[1]];});
@@ -174,65 +184,65 @@
     }
     return p.cardImage||(p.images||[])[0]||'';
   }
+  function optionIsTone(id) {
+    return !!id && !/^\d+(?:\.\d+)?(?:mm|cm|in)?$/i.test(String(id));
+  }
+  function matchingOption(offer) {
+    // Prefer a matching photographed default variant, not an arbitrary length.
+    var p=offer.product, opts=offer.options.slice();
+    function score(o){
+      return (o.color&&o.color===p.defaultColorId?4:0)+(o.necklace&&o.necklace===p.defaultNecklaceId?4:0);
+    }
+    opts.sort(function(a,b){return score(b)-score(a);});return opts[0];
+  }
+  function complementPath(p,item,identity) {
+    var routes=window.VERSANS_ROUTES;
+    var path=routes&&routes.productPath?routes.productPath(p):'/'+encodeURIComponent(p.publicPathName||p.urlSlug||p.slug||'');
+    var url;
+    try{url=new URL(path,location.origin);}catch(_){return '';}
+    if(url.origin!==location.origin||url.pathname==='/')return '';
+    // Color only: preserve a displayed clover/metal identity on supported
+    // product pages. Never preselect a customer's length or thickness.
+    if(optionIsTone(item.color)&&item.color!==p.defaultColorId)url.searchParams.set('color',item.color);
+    if(identity.family==='classic-clover'){
+      if(item.necklace)url.searchParams.set('metal',item.necklace);
+      if(item.box)url.searchParams.set('material',item.box);
+    }
+    return url.pathname+url.search;
+  }
   function setPopup(offer){
-    var product=offer.product, state=window.VERSANS_CART_STATE, pricing=window.VERSANS_PRICING;
-    if(!allowed()||!state||typeof state.write!=='function'||modal||isBlocked(true))return false;
+    var product=offer.product, item=matchingOption(offer);
+    if(!allowed()||!item||modal||isBlocked(true))return false;
+    var href=complementPath(product,item,offer.identity);
+    if(!href)return false;
     restoreFocus=document.activeElement;
     var backdrop=el('div','vs-video-promo-backdrop');backdrop.id='versans-video-promo';
-    backdrop.style.cssText='position:fixed;inset:0;z-index:2147480000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.58);padding:12px;box-sizing:border-box;';
+    // The shared cart drawer uses z-index 2147483000. The set modal must
+    // appear ABOVE it and leave the already-open cart unchanged on close.
+    backdrop.style.cssText='position:fixed;inset:0;z-index:2147483646!important;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.64);padding:12px;box-sizing:border-box;';
     var dialog=el('section','vs-video-promo-dialog');
     dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-label','השלם את הסט');dialog.setAttribute('dir','rtl');dialog.tabIndex=-1;
-    dialog.style.cssText='width:min(420px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow:auto;background:#fff;color:#141414;padding:20px;box-sizing:border-box;position:relative;border-radius:0;text-align:center;';
+    dialog.style.cssText='width:min(350px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow:auto;background:#fff;color:#141414;padding:17px;box-sizing:border-box;position:relative;border-radius:0;text-align:center;box-shadow:0 14px 55px #0005;';
     var x=el('button','vs-video-promo-close','×');x.type='button';x.setAttribute('aria-label','סגור הצעה');
     x.style.cssText='position:absolute;top:8px;left:8px;right:auto;width:34px;height:34px;z-index:2;border:none;background:#fff;color:#111;font-size:26px;cursor:pointer;line-height:1;';
     var title=el('h2','','השלם את הסט');title.style.cssText='font-size:23px;margin:2px 30px 4px;font-weight:700;';
-    var subtitle=el('div','','5% הנחה נוספת על שני התכשיטים');subtitle.style.cssText='font-size:16px;font-weight:700;margin-bottom:12px;color:#705b31;';
-    var images=el('div');images.style.cssText='display:grid;grid-template-columns:1fr 20px 1fr;align-items:center;gap:8px;';
-    function tile(p,item){var box=el('div'),img=el('img'),caption=el('div','',setLabel(p.title));img.src=imageOf(p,item);img.alt=setLabel(p.title);img.style.cssText='display:block;width:100%;aspect-ratio:1;object-fit:contain;background:#000;';caption.style.cssText='font-size:12px;line-height:1.4;margin-top:5px;';box.append(img,caption);return {box:box,img:img};}
-    var sourceTile=tile(offer.source.p,offer.source.item), targetTile=tile(product,offer.options[0]);images.append(sourceTile.box,el('strong','','+'),targetTile.box);
-    var opts=el('div');opts.style.cssText='display:grid;gap:7px;margin:12px 0;';
-    var controls={}, fields=[['necklaces','necklace','צבע / עובי'],['boxes','box','חומר'],['sizes','size','אורך / מידה'],['colors','color','צבע / עובי']];
-    fields.forEach(function(pair){
-      var ids=Array.from(new Set(offer.options.map(function(o){return o[pair[1]];}).filter(Boolean)));
-      if(ids.length<=1)return;
-      var row=el('label');row.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;';
-      var label=el('span','',setLabel(product[pair[1]+'Heading'])||pair[2]);
-      var select=el('select');select.setAttribute('aria-label',label.textContent);select.style.cssText='min-width:48%;max-width:65%;font-size:14px;padding:5px;border:1px solid #bbb;background:white;color:black;';
-      var empty=el('option','','בחרו');empty.value='';select.appendChild(empty);
-      ids.forEach(function(id){var o=(product[pair[0]]||[]).find(function(o){return o.id===id;});var op=el('option','',setLabel(o&&o.label)||id);op.value=id;select.appendChild(op);});
-      // Match a compatible width automatically; never guess a customer length.
-      var sourceValue=offer.source.item[pair[1]];
-      if(pair[1]!=='size' && ids.indexOf(sourceValue)>=0)select.value=sourceValue;
-      controls[pair[1]]=select;row.append(label,select);opts.appendChild(row);
-    });
-    var price=el('div');price.style.cssText='font-size:14px;margin:8px 0;';
-    var action=el('button','vs-video-promo-cta','הוסף לסט וקבל 5% הנחה');action.type='button';
-    action.style.cssText='width:100%;background:#111;color:#fff;border:0;padding:13px 8px;font-size:15px;cursor:pointer;border-radius:0;';
-    var note=el('div','','בנוסף למבצעים ולקופונים הקיימים');note.style.cssText='font-size:12px;color:#666;margin:8px 0;';
-    function selected(){return offer.options.find(function(o){return Object.keys(controls).every(function(key){return controls[key].value && controls[key].value===o[key];});});}
-    function refresh(){
-      var item=selected();action.disabled=!item;action.style.opacity=item?'1':'.5';
-      if(item){price.textContent='התכשיט המשלים: ₪'+priceOf(product,item).toFixed(2);targetTile.img.src=imageOf(product,item);}
-      else price.textContent='בחרו את האפשרויות להשלמת הסט';
-    }
-    Object.keys(controls).forEach(function(k){controls[k].addEventListener('change',refresh);});
-    dialog.append(x,title,subtitle,images,opts,price,action,note);backdrop.appendChild(dialog);document.body.appendChild(backdrop);modal=backdrop;player=null;
+    var subtitle=el('div','','5% הנחה נוספת על שני התכשיטים');subtitle.style.cssText='font-size:15px;font-weight:700;margin-bottom:12px;color:#705b31;';
+    var link=el('a');link.href=href;link.setAttribute('aria-label','למוצר המשלים: '+setLabel(product.title));link.style.cssText='display:block;text-decoration:none;color:inherit;';
+    var img=el('img');img.src=imageOf(product,item);img.alt=setLabel(product.title);img.style.cssText='display:block;width:100%;aspect-ratio:1;max-height:calc(100dvh - 220px);object-fit:contain;background:#000;';
+    var name=el('div','',setLabel(product.title));name.style.cssText='font-size:14px;line-height:1.4;font-weight:600;margin:9px 0 2px;';
+    link.append(img,name);
+    dialog.append(x,title,subtitle,link);
+    backdrop.appendChild(dialog);document.body.appendChild(backdrop);modal=backdrop;player=null;
     x.addEventListener('click',hide);backdrop.addEventListener('click',function(e){if(e.target===backdrop)hide();});
     document.addEventListener('keydown',onKeydown,true);
-    action.addEventListener('click',function(){
-      var item=selected();
-      if(!item||action.disabled)return;
-      // Re-check availability and that an unmatched source unit still exists.
-      var offers=pricing.findSetOffers(cartLinesForSet(),window.PRODUCTS||[]);
-      var fresh=offers.find(function(o){return o.identity.key===offer.identity.key && o.product.id===product.id && o.options.some(function(v){return fields.every(function(f){return v[f[1]]===item[f[1]];});});});
-      if(!fresh){hide();return;}
-      action.disabled=true;
-      var cart=getCart(), next=cart.slice(), key=typeof state.itemKey==='function'?state.itemKey(item):null;
-      var idx=key==null?-1:next.findIndex(function(v){return state.itemKey(v)===key;});
-      if(idx!==-1){next[idx]=Object.assign({},next[idx],{qty:(Number(next[idx].qty)||1)+1});}else next.push(Object.assign({},item));
-      try{state.write(next);hide();}catch(_){action.disabled=false;price.textContent='לא הצלחנו להוסיף לסל. אפשר לנסות שוב.';}
+    // A real link to the product page only. No automatic cart writes, options,
+    // reservation or discount token. Pricing still derives 5% from the two
+    // currently present, eligible cart items.
+    link.addEventListener('click',function(e){
+      if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+      e.preventDefault();hide(true);window.location.assign(href);
     });
-    refresh();startCountdown(dialog);
+    startCountdown(dialog);
     setState.seen.push(offer.identity.key);setState.last=Date.now();setState.pending=null;saveSet();
     lastAt=Date.now();lastCartAt=lastAt;save();schedule();
     x.focus({preventScroll:true});return true;
@@ -246,7 +256,7 @@
     });
     // Prefer a product whose photographed default color is already the selected one.
     offers.sort(function(a,b){
-      function score(o){return o.options.some(function(v){return v.color===o.product.defaultColorId || v.necklace===o.product.defaultNecklaceId;})?1:0;}
+      function score(o){var p=o.product,v=matchingOption(o);return (v&&v.color&&v.color===p.defaultColorId?4:0)+(v&&v.necklace&&v.necklace===p.defaultNecklaceId?4:0);}
       return score(b)-score(a);
     });
     return offers.length?setPopup(offers[0]):false;
@@ -254,7 +264,7 @@
   function onArrive(attempt){
     var pending=setState.pending;
     if(!pending||Date.now()-pending.time>SET_PENDING_MS){setState.pending=null;saveSet();return;}
-    if(currentProductId()||/\/(?:policies|admin|login|register|checkout|payment|thank-you|account|track|my-orders)(?:\.|\/|$)/i.test(location.pathname))return;
+    if(currentProductId()||/\/(?:policies|admin|login|register|checkout|payment|thank-you|account|track|my-orders)(?:\.|\/|$)/i.test(logicalPart('path')))return;
     if(trySet(false,pending.id))return;
     if(attempt<12)setTimeout(function(){onArrive(attempt+1);},500);
   }
@@ -286,6 +296,7 @@
     restoreFocus=document.activeElement;
     var backdrop=el('div','vs-video-promo-backdrop');
     backdrop.id='versans-video-promo';
+    if(source==='cart')backdrop.style.zIndex='2147483646';
     var dialog=el('section','vs-video-promo-dialog');
     dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');
     dialog.setAttribute('aria-label',p.headline);dialog.setAttribute('dir','rtl');dialog.tabIndex=-1;
@@ -350,6 +361,7 @@
       if(cart) setTimeout(cartOpened,250);
     },true);
     refreshAuth();schedule();
+    window.addEventListener('versans:cart-opened',function(){setTimeout(cartOpened,150);});
     window.addEventListener('versans:cart-changed',recordPending);
     setTimeout(function(){onArrive(0);},450);
     window.addEventListener('versans:cookie-consent',function(){if(allowed()){firstAt=Date.now();schedule();}else{clearTimeout(timer);hide();history=[];lastAt=0;lastCartAt=0;setState={seen:[],last:0,pending:null};try{sessionStorage.removeItem(SET_KEY);}catch(_){}}});
@@ -365,4 +377,5 @@
   if (document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true});
   else init();
 })();
+
 

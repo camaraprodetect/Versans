@@ -136,6 +136,10 @@
   document.addEventListener('click', function (event) {
     var anchor = event.target && event.target.closest ? event.target.closest('a[href]') : null;
     if (!anchor || anchor.hasAttribute('download')) return;
+    // A cart control can have /#shop as its no-JS fallback. It is not a
+    // navigation link when the shared drawer is active. Let the drawer own it
+    // without writing a different logical route or reloading the document.
+    if (anchor.closest('#cartBtn, .cartbtn, .product-cart-link, [data-site-cart-open], [data-cart-open], [data-open-cart], [data-cart-toggle], .vs-floating-cart, a[aria-label="סל הקניות"], a[aria-label="פתיחת סל הקניות"]')) return;
     var target = String(anchor.getAttribute('target') || '').toLowerCase();
     if (target && target !== '_self') return;
     if (event.button && event.button !== 0) return;
@@ -189,3 +193,4 @@
     isBot: isBot
   };
 })();
+
