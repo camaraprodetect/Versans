@@ -140,39 +140,118 @@
   }
   function hash(t){var n=2166136261;for(var i=0;i<t.length;i++){n^=t.charCodeAt(i);n=Math.imul(n,16777619);}n^=n>>>16;n=Math.imul(n,0x7feb352d);n^=n>>>15;n=Math.imul(n,0x846ca68b);n^=n>>>16;return n>>>0;}
   function metal(colors){return colors.filter(function(x){return ['silver','gold','rose'].includes(x);});}
+  // Keep family(), productColor(), style(), modelKey(), and the original set scoring intact.
+  // The extra signals below are used only when choosing complementary pieces.
+  function palette(p,t) {
+    var base=productColor(p,t).slice(), name=String(t).toLowerCase();
+    [['blue',/תכלת|navy|teal|turquoise/],['red',/בורדו|burgundy|maroon|יין/],['purple',/סגול|purple|violet/],['brown',/בז[׳']?|beige|champagne|חום/],['grey',/אפור|gr[ae]y|graphite/]].forEach(function(x){
+      if(x[1].test(name)&&!base.includes(x[0]))base.push(x[0]);
+    });
+    return base;
+  }
+  function lookStyle(p,t) {
+    var s=style(p,t);
+    if(s!=='neutral')return s;
+    var n=String(t).toLowerCase(), sub=String(p.subtitle&&(p.subtitle.he||p.subtitle.en)||'').toLowerCase();
+    if(/מינימל|עדינ|דק[ה ]|minimal|delicate|(?:\bthin\b)|פנינ|pearl/.test(n))return 'refined';
+    if(/שרשרת חבל|רופ|\brope\b|\bfigaro\b|פיגארו|\bbox\b|חוליות|\blink\b|חלק[ה ]|plain|minimal/.test(n))return 'clean';
+    if(/משובצ|מואסנייט|זירקונ|moissanite|zircon|iced|pav[eé]/.test(n+' '+sub))return 'sparkle';
+    return s;
+  }
+  function lookAffinity(a,b) {
+    if((a==='clean'&&b==='bold')||(b==='clean'&&a==='bold'))return 5;
+    if((a==='clean'&&b==='soft')||(b==='clean'&&a==='soft'))return 11;
+    if((a==='sport'&&b==='soft')||(b==='sport'&&a==='soft'))return -10;
+    return styleAffinity(a,b);
+  }
+  function paletteScore(a,b) {
+    if(!a.length||!b.length)return 0;
+    var am=metal(a), bm=metal(b), aa=a.filter(function(x){return !am.includes(x);}), ba=b.filter(function(x){return !bm.includes(x);});
+    var shared=am.some(function(x){return bm.includes(x);}), points=am.length&&bm.length?(shared?6:-6):0;
+    var neutrals=['black','white','grey'];
+    var palettes={gold:['black','white','green','blue','red','brown'],silver:['black','white','grey','blue','pink','purple'],rose:['black','white','pink','brown','red','purple']};
+    if(aa.length&&ba.length) {
+      if(aa.some(function(x){return ba.includes(x);}))points+=8;
+      else if(aa.some(function(x){return neutrals.includes(x);})||ba.some(function(x){return neutrals.includes(x);}))points+=5;
+      else if(aa.some(function(x){return ba.some(function(y){return (x==='blue'&&y==='green')||(x==='green'&&y==='blue')||(x==='red'&&y==='pink')||(x==='pink'&&y==='red')||(x==='pink'&&y==='purple')||(x==='purple'&&y==='pink');});}))points+=3;
+      else points-=5;
+    }
+    if(am.some(function(x){return ba.some(function(y){return (palettes[x]||[]).includes(y);});})||bm.some(function(x){return aa.some(function(y){return (palettes[x]||[]).includes(y);});}))points+=6;
+    return Math.max(-12,Math.min(14,points));
+  }
+  // Distinguish genuine designs inside a broad family, but not color/size/material variants.
+  function designKey(p,t) {
+    var n=String(t||title(p)).toLowerCase().normalize('NFKC');
+    n=n.replace(/זהב\s+לבן|white[ -]gold|רוז\s*גולד|rose[ -]gold/g,' ')
+      .replace(/כסף|זהב|שחור[ה]?|לבן|לבנה|ירוק[ה]?|כחול[ה]?|תכלת|ורוד[ה]?|אדומ[ה]?|אדום|בורדו|סגול[ה]?|חום|אפור|בז[׳']?/g,' ')
+      .replace(/\b(?:silver|gold|black|white|green|blue|navy|pink|red|burgundy|purple|brown|gr[ae]y|champagne|beige|turquoise|teal|color|colour|plated|plating|sterling|material)\b/g,' ')
+      .replace(/מצופ(?:ה|ת|ים)|ציפוי|צבע|גוון|סטרלינג|קראט|פלדת אל חלד|נירוסטה/g,' ')
+      .replace(/\b(?:18k|14k|24k|925|pss)\b/gi,' ')
+      .replace(/\d+(?:[.,]\d+)?\s*(?:מ[״"']?מ|ס[״"']?מ|mm|cm|inch(?:es)?|קראט|k)\b/gi,' ')
+      .replace(/\b(?:18|14|24|925)\b/g,' ')
+      .replace(/[^\p{L}\p{N}]+/gu,' ').replace(/\s+/g,' ').trim();
+    return kind(p)+'|'+(n||modelKey(p,t,family(t)));
+  }
   function recommend(current, displayTitle, list, excluded, flags, max) {
     if(!current)return [];
-    var currentKind=kind(current), targets=complements[currentKind]||[], t=displayTitle||title(current), f=family(t), c=productColor(current,t), gender=audience(current), mood=style(current,t), cm=metal(c);
-    var denied=new Set((excluded||[]).map(String).concat(identities(current))), seen=new Set(), chosen=[], counts=Object.create(null), limit=max==null?4:Math.max(0,max);
-    var currentModel=modelKey(current,t,f), seed=identities(current)[0]||t;
+    var currentKind=kind(current), targets=complements[currentKind]||['necklaces','bracelets','rings','watches'], t=displayTitle||title(current), f=family(t), c=productColor(current,t), gender=audience(current), mood=style(current,t), cm=metal(c);
+    var denied=new Set((excluded||[]).map(String).concat(identities(current))), seen=new Set(), designs=new Set(), pickedIds=new Set(), chosen=[], counts=Object.create(null), limit=max==null?4:Math.max(0,Math.floor(max));
+    var currentModel=modelKey(current,t,f), currentDesign=designKey(current,title(current)||t), selectedDesign=designKey(current,t), seed=identities(current)[0]||t, cp=palette(current,t), look=lookStyle(current,t);
     var scored=(list||[]).filter(function(p){return p&&identities(p).length&&!identities(p).some(function(id){return denied.has(id);})&&p.hidden!==true&&p.inStock!==false&&!hidden(p,flags||{})&&image(p)&&Number(p.price)>0&&eligibleKind(p)&&targets.includes(kind(p))&&!(gender&&audience(p)&&gender!==audience(p));}).map(function(p){
       var pt=title(p), k=kind(p), pf=family(pt), pc=productColor(p,pt), pm=metal(pc), ps=style(p,pt), model=modelKey(p,pt,pf), layering=k===currentKind, pair=(currentKind==='necklaces'&&k==='bracelets')||(currentKind==='bracelets'&&k==='necklaces');
       var match=pair&&!!f&&pf===f, sameColors=c.filter(function(x){return pc.includes(x);}).length, exactColor=c.length&&c.length===pc.length&&sameColors===c.length;
       var conflictingMetal=cm.length&&pm.length&&!cm.some(function(x){return pm.includes(x);});
       var conflictingAccent=c.length&&pc.length&&!sameColors;
-      // Cross-category set before any generic color or watch match. Layer only distinct models.
-      if(layering&&(model===currentModel||!sameColors||conflictingMetal||styleAffinity(mood,ps)<14||(mood==='bold'&&ps==='bold')||(mood==='soft'&&ps==='soft')))return null;
-      if(conflictingMetal&&!match)return null;
+      // ORIGINAL name/family match ranking. Do not change its color weights or title modifiers.
       var colorPoints=exactColor?34:sameColors*17;
       var colorPenalty=conflictingMetal?55:conflictingAccent?24:0;
-      var score=(pair?45:jewelry.includes(k)?30:k==='watches'?13:12)+styleAffinity(mood,ps)+colorPoints-colorPenalty+(match?110:0)-(layering?14:0);
-      if(match&&conflictingAccent)score-=55;
-      if(match&&f==='curb'&&/משובצ|משובץ|iced|pav[eé]/i.test(t)!==/משובצ|משובץ|iced|pav[eé]/i.test(pt))score-=45;
-      if(match&&/קלאס|classic/i.test(t)&&/קלאס|classic/i.test(pt))score+=25;
-      if(match&&/משובצ|משובץ|iced|pav[eé]/i.test(t)===/משובצ|משובץ|iced|pav[eé]/i.test(pt))score+=10;
-      // A stable per-product tiebreak avoids identical recommendations for every silver item.
-      // It is deliberately too small to override a meaningful style or color advantage.
-      score+=(hash(seed+'|'+identities(p)[0])%1000)/1000*10;
-      return {p:p,k:k,score:score,group:k+'|'+model,mood:ps,match:match,layering:layering};
-    }).filter(Boolean).sort(function(a,b){return b.score-a.score;});
-    function allowed(e){return !seen.has(e.group)&&!e.picked&&e.score>=32&&(counts[e.k]||0)<(e.k==='watches'?1:2)&&(!e.layering||!chosen.some(function(x){return x.layering;}));}
-    function pick(e){e.picked=true;seen.add(e.group);chosen.push(e);counts[e.k]=(counts[e.k]||0)+1;}
-    while(chosen.length<limit){
-      var eligible=scored.filter(allowed);if(!eligible.length)break;
-      // Preserve the strongest true set in slot one. Subsequent slots reward a new type/style,
-      // but never fill a slot with a duplicate watch or an irrelevant accessory.
-      function rank(e){var same=counts[e.k]||0;var styles=chosen.filter(function(x){return x.mood===e.mood;}).length;return e.score+(jewelry.includes(e.k)?12:0)-(same?38:0)-styles*8+(chosen.length&&!same?12:0);}
-      eligible.sort(function(a,b){return rank(b)-rank(a);});pick(eligible[0]);
+      var setScore=(pair?45:jewelry.includes(k)?30:k==='watches'?13:12)+styleAffinity(mood,ps)+colorPoints-colorPenalty+(match?110:0)-(layering?14:0);
+      if(match&&conflictingAccent)setScore-=55;
+      if(match&&f==='curb'&&/משובצ|משובץ|iced|pav[eé]/i.test(t)!==/משובצ|משובץ|iced|pav[eé]/i.test(pt))setScore-=45;
+      if(match&&/קלאס|classic/i.test(t)&&/קלאס|classic/i.test(pt))setScore+=25;
+      if(match&&/משובצ|משובץ|iced|pav[eé]/i.test(t)===/משובצ|משובץ|iced|pav[eé]/i.test(pt))setScore+=10;
+      var tie=(hash(seed+'|'+identities(p)[0])%1000)/1000;
+      setScore+=tie*10;
+
+      var pk=designKey(p,pt);
+      if(layering&&(pk===currentDesign||pk===selectedDesign))return null;
+      var pp=palette(p,pt), pstyle=lookStyle(p,pt), affinity=lookAffinity(look,pstyle);
+      var strongLayer=!layering||(model!==currentModel&&affinity>=14&&!(look==='bold'&&pstyle==='bold')&&!(look==='soft'&&pstyle==='soft'));
+      // For non-set items, style dominates; a compatible contrasting color can beat an exact metal match.
+      var score=(pair?38:jewelry.includes(k)?30:k==='watches'?16:12)+affinity*1.9+paletteScore(cp,pp)-(layering?16:0)+tie*3;
+      return {p:p,k:k,score:score,setScore:setScore,group:k+'|'+model,design:pk,mood:pstyle,match:match,layering:layering,strongLayer:strongLayer,affinity:affinity,palette:pp};
+    }).filter(Boolean);
+    function baseAllowed(e){
+      return !e.picked&&!designs.has(e.design)&&!identities(e.p).some(function(id){return pickedIds.has(id);})&&(e.k!=='watches'||(counts.watches||0)<1);
+    }
+    function pick(e){e.picked=true;seen.add(e.group);designs.add(e.design);identities(e.p).forEach(function(id){pickedIds.add(id);});chosen.push(e);counts[e.k]=(counts[e.k]||0)+1;}
+    // First reserve the true name-matched set using exactly its former ranking.
+    var sets=scored.filter(function(e){return e.match&&e.setScore>=32;}).sort(function(a,b){return b.setScore-a.setScore;});
+    for(var i=0;i<sets.length&&chosen.length<limit;i++){
+      if(baseAllowed(sets[i])&&!seen.has(sets[i].group)&&(counts[sets[i].k]||0)<2)pick(sets[i]);
+    }
+    function rank(e) {
+      var same=counts[e.k]||0, styles=chosen.filter(function(x){return x.mood===e.mood;}).length;
+      var usedColors=cp.concat(chosen.flatMap(function(x){return x.palette;}));
+      var addsColor=cp.length&&e.affinity>=14&&paletteScore(cp,e.palette)>=0&&e.palette.some(function(x){return !usedColors.includes(x);});
+      // A modest variety reward, never enough to substitute a clashing piece for a well-matched design.
+      return e.score+(jewelry.includes(e.k)?9:0)-same*18-Math.min(styles,2)*2+(chosen.length&&!same?11:0)+(addsColor?6:0);
+    }
+    // Fill every remaining position in progressively broader quality tiers, relaxing variety limits
+    // but never excluded IDs, availability, visibility, exact design duplicates, or the one-watch rule.
+    var tiers=[
+      function(e){return !seen.has(e.group)&&(counts[e.k]||0)<2&&e.affinity>=11&&e.strongLayer&&(!e.layering||!chosen.some(function(x){return x.layering;}));},
+      function(e){return !seen.has(e.group)&&e.affinity>=7&&e.strongLayer;},
+      function(e){return e.affinity>=11&&(!e.layering||e.affinity>=14)&&!(look==='bold'&&e.mood==='bold'&&e.layering);},
+      function(e){return true;}
+    ];
+    for(var j=0;j<tiers.length&&chosen.length<limit;j++){
+      while(chosen.length<limit){
+        var eligible=scored.filter(function(e){return baseAllowed(e)&&tiers[j](e);});
+        if(!eligible.length)break;
+        eligible.sort(function(a,b){return rank(b)-rank(a);});
+        pick(eligible[0]);
+      }
     }
     return chosen.map(function(e){return e.p;});
   }
