@@ -1,5 +1,8 @@
-/* Catalog-only sale treatment. Never changes prices or product data. */
+/* Catalog-only badge treatment. Never changes prices or product data.
+   All promotional labels share the existing sale design. Sold-out labels
+   keep their original appearance. */
 .hot-card { position: relative; }
+.prod:not(.prod--sold-out) .prod__badge,
 .prod .prod__badge--sale,
 .hot-card .hot-card__sale {
   position: absolute;
@@ -23,6 +26,7 @@
   pointer-events: none;
 }
 @media (max-width: 700px) {
+  .prod:not(.prod--sold-out) .prod__badge,
   .prod .prod__badge--sale,
   .hot-card .hot-card__sale {
     top: 7px;
@@ -32,7 +36,10 @@
     padding: 5px 10px;
   }
 }
+html.vs-a11y-high-contrast .prod:not(.prod--sold-out) .prod__badge,
 html.vs-a11y-high-contrast .prod .prod__badge--sale,
 html.vs-a11y-high-contrast .hot-card .hot-card__sale {
-  background: #000; color: #fff; border-color: #fff;
+  background: #000;
+  color: #fff;
+  border-color: #fff;
 }

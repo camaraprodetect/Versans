@@ -264,6 +264,7 @@ function priceOrder(items, lang, coupon = null, bundleRules = null, shippingMeth
     const productCollections = Array.isArray(product.categories) && product.categories.length ? product.categories : [product.category];
     lines.push({
       id: product.id,
+      setIdentity: PRICING.setIdentity(product, item),
       name: nameParts.join(' - '),
       receiptName: receiptNameParts.join(' - '),
       price: unitPrice,
@@ -301,6 +302,7 @@ function priceOrder(items, lang, coupon = null, bundleRules = null, shippingMeth
     discountLabel,
     discountRows: priced.discountRows || [],
     bundleDiscount: priced.bundleDiscount,
+    setDiscount: priced.setDiscount,
     buy2Get1Discount: priced.buy2Get1Discount,
     couponDiscount: priced.couponDiscount,
     couponPercent: priced.couponPercent,
@@ -595,3 +597,4 @@ async function receiptDocumentReady(signedUrl) {
 }
 
 module.exports = { createPaymentUrl, verifyPayment, priceOrder, receiptDownloadUrl, receiptDocumentReady };
+

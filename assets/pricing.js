@@ -53,6 +53,134 @@
     return title || (lang === 'he' ? 'מוצר' : 'Product');
   }
 
+  // Only reviewed matching model families; never pair products using color alone.
+  var SET_FAMILIES = [
+    ['classic-tennis', /^(?:tennis-chain-(?:3mm|gold)|classic-tennis-bracelet(?:-gold|-rose(?:-gold)?)?)-\d+$/],
+    ['noya-tennis', /^(?:noir-black-tennis-bracelet|noya-black-tennis-necklace)-\d+$/],
+    ['tennis-clover', /^(?:flora-tennis-bracelet|clover-tennis-necklace)-/],
+    ['classic-clover', /^(?:clover-bracelet|classic-clover-necklace)-/],
+    ['titan-heavy', /^titan-heavy-(?:chain|bracelet)-/],
+    ['emerald-royal', /^emerald-royal-(?:necklace|bracelet)-/],
+    ['infinity-ice', /^infinity-ice-(?:necklace|bracelet)-/],
+    ['classic-curb', /^classic-curb-(?:chain|bracelet)-/],
+    ['ice-new-york-cz', /^ice-new-york-(?:gold-)?cz-(?:necklace|bracelet)-/],
+    ['figaro', /^figaro-(?:necklace|bracelet)-/],
+    ['rope', /^rope-(?:necklace|bracelet)-/]
+  ];
+  var METALS = ['silver','gold','rose-gold'];
+  var SET_OPTIONS = [['necklaces','necklace'],['boxes','box'],['sizes','size'],['colors','color']];
+  function norm(value) { return String(value || '').trim().toLowerCase(); }
+  function optionSelected(p, item, listKey, itemKey) {
+    var opts = p[listKey];
+    if (!Array.isArray(opts) || !opts.length) return null;
+    return opts.find(function (o) { return o && o.id === item[itemKey] && o.inStock !== false; }) || null;
+  }
+  function validSetItem(p, item) {
+    if (!p || !item || p.inStock === false || p.hidden === true || p.customName || p.customPhoto ||
+        p.requiresCompanion || item.packaging || item.greeting || item.customName || item.customPhoto ||
+        (Array.isArray(item.quickAddPending) && item.quickAddPending.length)) return false;
+    return SET_OPTIONS.every(function (pair) {
+      var opts = p[pair[0]];
+      if (!Array.isArray(opts) || !opts.length) return true;
+      var selected = optionSelected(p,item,pair[0],pair[1]);
+      return !!selected && (!selected.targetProductSlug || selected.targetProductSlug === p.slug);
+    }) && !(Array.isArray(p.unavailableCombinations) && p.unavailableCombinations.some(function(c){
+      return c && c.size === item.size && c.color === item.color;
+    }));
+  }
+  function setIdentity(p, item) {
+    if (!validSetItem(p,item)) return null;
+    var kind = p.category === 'necklaces' ? 'necklace' : p.category === 'bracelets' ? 'bracelet' : '';
+    if (!kind) return null;
+    var id = norm(p.id), family = SET_FAMILIES.find(function(f){ return f[1].test(id); });
+    if (!family) return null;
+    family = family[0];
+    var color = norm(item.color), metal = norm(item.necklace), tone = '', material = '';
+    if (family === 'classic-clover') {
+      // Clover fill, selected metal, and actual material must all match.
+      if (!color || color !== norm(p.defaultColorId) || METALS.indexOf(metal) < 0 || !item.box) return null;
+      tone = metal + ':' + color; material = norm(item.box);
+    } else if (family === 'tennis-clover') {
+      // Compound color IDs distinguish gold/black from silver/black, etc.
+      if (!color || color !== norm(p.defaultColorId) || !/^(?:(?:gold|silver)-)?(?:blue|pink|green|white|black|red|burgundy|sky-blue)$/.test(color)) return null;
+      tone = color === 'red' ? 'silver-red' : color.replace(/^(silver-)(?!red$)/,'');
+    } else if (family === 'noya-tennis') {
+      tone = 'black';
+    } else {
+      if (METALS.indexOf(metal) >= 0) tone = metal;
+      else if (METALS.indexOf(color) >= 0) tone = color;
+      else if (/(?:^|-)rose-gold(?:-|$)/.test(id)) tone='rose-gold';
+      else if (/(?:^|-)gold(?:-|$)/.test(id)) tone='gold';
+      else if (/(?:^|-)silver(?:-|$)/.test(id) || /^(?:tennis-chain-3mm|classic-tennis-bracelet|ice-new-york-cz-necklace|classic-curb-chain)-\d+$/.test(id)) tone='silver';
+      if (!tone) return null;
+    }
+    return {kind:kind,family:family,tone:tone,key:family+'|'+tone+'|'+material};
+  }
+  function setOptionsFor(p, source) {
+    if (!p || !source || p.inStock === false || p.hidden === true) return [];
+    var expected = source.identity;
+    var variants = [{id:p.id,qty:1}];
+    SET_OPTIONS.forEach(function(pair){
+      var opts = p[pair[0]];
+      if (!Array.isArray(opts) || !opts.length) return;
+      opts = opts.filter(function(o){return o && o.inStock!==false && (!o.targetProductSlug || o.targetProductSlug===p.slug);});
+      var next=[];
+      variants.forEach(function(v){opts.forEach(function(o){var copy=Object.assign({},v);copy[pair[1]]=o.id;next.push(copy);});});
+      variants=next;
+    });
+    return variants.filter(function(item){
+      var identity = setIdentity(p,item);
+      return identity && identity.kind !== expected.kind && identity.key === expected.key;
+    });
+  }
+  function findSetOffers(lines, products) {
+    var count = Object.create(null), byKey = Object.create(null);
+    (lines || []).forEach(function(line){
+      var identity=setIdentity(line.p,line.item);
+      if (!identity) return;
+      var k=identity.key+'|'+identity.kind;
+      count[k]=(count[k]||0)+Math.max(0,parseInt(line.qty,10)||0);
+      byKey[k]={line:line,identity:identity};
+    });
+    var result=[];
+    Object.keys(byKey).reverse().forEach(function(k){
+      var source=byKey[k], other=source.identity.kind==='necklace'?'bracelet':'necklace';
+      if (count[k] <= (count[source.identity.key+'|'+other]||0)) return;
+      (products||[]).forEach(function(p){
+        if(p.category!==(other==='necklace'?'necklaces':'bracelets') || p.id===source.line.p.id) return;
+        // Reject non-matching families before enumerating option combinations.
+        var f=SET_FAMILIES.find(function(f){return f[0]===source.identity.family && f[1].test(norm(p.id));});
+        if(!f) return;
+        var options=setOptionsFor(p,source);
+        if(options.length) result.push({source:source.line,identity:source.identity,product:p,options:options});
+      });
+    });
+    return result;
+  }
+
+  function applySetDiscount(units) {
+    var groups=Object.create(null), saving=0, pairs=0;
+    units.forEach(function(u){
+      var identity=u.setIdentity;
+      if(!identity) return;
+      var group=groups[identity.key] || (groups[identity.key]={necklace:[],bracelet:[]});
+      group[identity.kind].push(u);
+    });
+    Object.keys(groups).forEach(function(key){
+      var g=groups[key];
+      g.necklace.sort(function(a,b){return b.effectiveCents-a.effectiveCents;});
+      g.bracelet.sort(function(a,b){return b.effectiveCents-a.effectiveCents;});
+      for(var i=0;i<Math.min(g.necklace.length,g.bracelet.length);i++){
+        var a=g.necklace[i],b=g.bracelet[i],total=a.effectiveCents+b.effectiveCents;
+        var discount=Math.round(total*0.05);
+        var first=Math.min(a.effectiveCents,total?Math.round(discount*a.effectiveCents/total):0);
+        a.effectiveCents-=first;b.effectiveCents-=discount-first;
+        saving+=discount;pairs++;
+      }
+    });
+    return {saving:saving,pairs:pairs};
+  }
+
   function expandUnits(lines, lang) {
     var units = [];
     (Array.isArray(lines) ? lines : []).forEach(function (line, lineIndex) {
@@ -60,11 +188,13 @@
       var priceCents = toCents(linePrice(line));
       var categories = categoriesFor(line);
       var label = lineLabel(line, lang);
+      var identity = line.p ? setIdentity(line.p,line.item) : line.setIdentity || null;
       for (var i = 0; i < qty; i += 1) {
         units.push({
           lineIndex: lineIndex,
           quantityIndex: i,
           label: label,
+          setIdentity: identity,
           priceCents: priceCents,
           effectiveCents: priceCents,
           bundleApplied: false,
@@ -140,7 +270,10 @@
         }
       });
     });
-    var promotionDiscountCents=bundleDiscountCents+buy2Get1DiscountCents;
+    /* Add a further 5% on each exact pair, after existing quantity offers. */
+    var setResult=applySetDiscount(units);
+    if(setResult.saving>0)discountRows.push({type:'complete-set',label:lang==='he'?'השלם את הסט – 5%':'Complete the set – 5%',amount:fromCents(setResult.saving)});
+    var promotionDiscountCents=bundleDiscountCents+buy2Get1DiscountCents+setResult.saving;
 
     /* 3) Coupon is always applied after every other promotion. */
     var couponPercent = Math.max(0, Math.min(100, Number(options.couponPercent) || 0));
@@ -155,6 +288,8 @@
     return {
       subtotal: fromCents(subtotalCents),
       bundleDiscount: fromCents(bundleDiscountCents),
+      setDiscount: fromCents(setResult.saving),
+      setPairs: setResult.pairs,
       buy2Get1Discount: fromCents(buy2Get1DiscountCents),
       discount: fromCents(promotionDiscountCents),
       discountRows: discountRows,
@@ -178,6 +313,9 @@
     HATS_TRIPLE_PRICE: HATS_TRIPLE_PRICE,
     BUY2_GET1_CATEGORIES: BUY2_GET1_CATEGORIES.slice(),
     setBundleRules: function(rules){browserRules=Array.isArray(rules)?rules:null;},
+    setIdentity: setIdentity,
+    findSetOffers: findSetOffers,
     calculate: calculate
   };
 });
+
