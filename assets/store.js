@@ -2423,7 +2423,7 @@
   }
   function checkoutItemsPayload() {
     return state.cart.map(function (i) {
-      return { id: i.id, qty: i.qty, necklace: i.necklace || null, box: i.box || null, size: i.size || null, color: i.color || null, packaging: i.packaging || null, customName: i.customName || null, customPhoto: i.customPhoto || null, customPhotoRightsConfirmed: i.customPhotoRightsConfirmed === true, greeting: i.greeting || null, selectedName: i.selectedName || null, selectedImage: i.selectedImage || null, name: i.selectedName || null, image: i.selectedImage || null };
+      return { id: i.id, qty: i.qty, ...(i.setClaim ? {setClaim:i.setClaim} : {}), necklace: i.necklace || null, box: i.box || null, size: i.size || null, color: i.color || null, packaging: i.packaging || null, customName: i.customName || null, customPhoto: i.customPhoto || null, customPhotoRightsConfirmed: i.customPhotoRightsConfirmed === true, greeting: i.greeting || null, selectedName: i.selectedName || null, selectedImage: i.selectedImage || null, name: i.selectedName || null, image: i.selectedImage || null };
     });
   }
 

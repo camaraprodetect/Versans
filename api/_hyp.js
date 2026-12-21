@@ -265,6 +265,7 @@ function priceOrder(items, lang, coupon = null, bundleRules = null, shippingMeth
     lines.push({
       id: product.id,
       setIdentity: PRICING.setIdentity(product, item),
+      setClaim: PRICING.validSetClaim(PRICING.setIdentity(product, item), product.id, item.setClaim),
       name: nameParts.join(' - '),
       receiptName: receiptNameParts.join(' - '),
       price: unitPrice,

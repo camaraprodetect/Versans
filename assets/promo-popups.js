@@ -125,19 +125,20 @@
   try{if(allowed()){var prev=JSON.parse(sessionStorage.getItem(SET_KEY)||'null');if(prev && Array.isArray(prev.seen))setState=prev;}}catch(_){}
   function saveSet(){if(allowed())try{sessionStorage.setItem(SET_KEY,JSON.stringify(setState));}catch(_){}}
   // Dedicated names: the site's header has its own .vs-promo-countdown styles.
-  function startCountdown(dialog) {
+  function startCountdown(dialog,deadline) {
     clearInterval(countdown);
     var meter=el('div','vs-set-meter'),
         row=el('div','vs-set-meter-row'),
-        caption=el('span','','החלונית תיסגר בעוד'),
+        caption=el('span','vs-set-meter-caption','ההטבה מסתיימת בעוד'),
+        digits=el('div','vs-set-digits'),
         seconds=el('span','vs-set-seconds'),
+        unit=el('span','vs-set-time-unit','שניות'),
         track=el('div','vs-set-meter-track'),
         fill=el('div','vs-set-meter-fill');
     track.setAttribute('aria-hidden','true');seconds.setAttribute('aria-hidden','true');
-    meter.setAttribute('aria-label','החלונית תיסגר אוטומטית תוך 15 שניות');
-    row.append(caption,seconds);track.appendChild(fill);meter.append(row,track);dialog.appendChild(meter);
-    var deadline=Date.now()+SET_MS;
-    function tick(){var left=Math.max(0,deadline-Date.now());fill.style.transform='scaleX('+(left/SET_MS)+')';seconds.textContent=Math.ceil(left/1000)+' שנ׳';if(!left)hide();}
+    meter.setAttribute('aria-label','ניתן לשמור את ההנחה תוך 15 שניות');
+    digits.append(seconds,unit);row.append(caption,digits);track.appendChild(fill);meter.append(row,track);dialog.appendChild(meter);
+    function tick(){var left=Math.max(0,deadline-Date.now());fill.style.transform='scaleX('+(left/SET_MS)+')';seconds.textContent=String(Math.ceil(left/1000));if(!left)hide();}
     tick();countdown=setInterval(tick,100);
   }
   function setStyles(){
@@ -197,11 +198,20 @@
   display:block!important;background:transparent!important;color:#616161;padding:0;margin:15px 0 0;width:100%;
 }
 #versans-video-promo.vs-set-offer .vs-set-meter-row {
-  display:flex;align-items:center;justify-content:space-between;gap:10px;
-  font-size:11px;font-weight:400;line-height:1.4;margin:0 0 7px;color:#606060;
+  display:flex;flex-direction:column;align-items:center;gap:1px;
+  line-height:1.35;margin:0 0 9px;color:#505050;
+}
+#versans-video-promo.vs-set-offer .vs-set-meter-caption {
+  font-size:13px;font-weight:600;color:#4c4c4c;text-align:center;
+}
+#versans-video-promo.vs-set-offer .vs-set-digits {
+  display:flex;align-items:baseline;justify-content:center;gap:6px;direction:ltr;
 }
 #versans-video-promo.vs-set-offer .vs-set-seconds {
-  color:#383838;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;
+  color:#b62028;font-size:40px;line-height:1.12;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:2ch;text-align:center;
+}
+#versans-video-promo.vs-set-offer .vs-set-time-unit {
+  color:#555;font-size:13px;font-weight:600;direction:rtl;
 }
 #versans-video-promo.vs-set-offer .vs-set-meter-track {
   display:block;height:4px;width:100%;overflow:hidden;border-radius:8px;background:#e9e9e9;
@@ -296,7 +306,7 @@
     var href=complementPath(product,item,offer.identity);
     if(!href)return false;
     var percent=Number(window.VERSANS_PRICING.SET_DISCOUNT_PERCENT);
-    if(!Number.isFinite(percent)||percent<=0)return false;
+    if(!Number.isFinite(percent)||percent<=0||typeof window.VERSANS_PRICING.validSetClaim!=='function'||!window.VERSANS_CART_STATE||typeof window.VERSANS_CART_STATE.write!=='function')return false;
     restoreFocus=document.activeElement;
     var backdrop=el('div','vs-set-offer');backdrop.id='versans-video-promo';
     var dialog=el('section','vs-set-dialog');
@@ -304,32 +314,52 @@
     var x=el('button','vs-set-close','×');x.type='button';x.setAttribute('aria-label','סגור הצעה');
     var title=el('h2','vs-set-title','השלם את הסט');
     var discount=el('div','vs-set-discount',percent+'% הנחה נוספת');
-    var detail=el('p','vs-set-detail','על שני התכשיטים התואמים – אוטומטית בסל');
+    var detail=el('p','vs-set-detail','על שני התכשיטים התואמים בסל — שמרו את ההטבה בלחיצה');
     var productRow=el('div','vs-set-product');
     var img=el('img','vs-set-image');img.src=imageOf(product,item);img.alt=setLabel(product.title);img.width=116;img.height=116;
     var name=el('div','vs-set-product-name',setLabel(product.title));
     productRow.append(img,name);
-    var link=el('a','vs-set-cta','למוצר המשלים');link.href=href;
+    var link=el('button','vs-set-cta','שמירת ההנחה ומעבר למוצר');link.type='button';
     dialog.append(x,title,discount,detail,productRow,link);
     backdrop.append(setStyles(),dialog);document.body.appendChild(backdrop);modal=backdrop;player=null;
     x.addEventListener('click',hide);backdrop.addEventListener('click',function(e){if(e.target===backdrop)hide();});
     document.addEventListener('keydown',onKeydown,true);
-    // Navigate to the complement product page, without writing to the cart.
+    // Only an actual timely acceptance reserves this one exact offer.
+    // Keep the reservation on the original cart row; removing it cancels it.
+    var offeredAt=Date.now(), deadline=offeredAt+SET_MS;
     link.addEventListener('click',function(e){
-      if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
-      e.preventDefault();hide(true);window.location.assign(href);
+      if(e.defaultPrevented||e.button!=null&&e.button!==0)return;
+      e.preventDefault();
+      var acceptedAt=Date.now();
+      if(modal!==backdrop||acceptedAt>=deadline){hide();return;}
+      var cart=window.VERSANS_CART_STATE, pricing=window.VERSANS_PRICING, items=getCart();
+      var key=cart.itemKey(offer.source.item), found=false;
+      var claim={identityKey:offer.identity.key,sourceId:offer.source.p.id,targetId:product.id,offeredAt:offeredAt,acceptedAt:acceptedAt};
+      var updated=items.map(function(row){
+        var p=productFor(row), identity=pricing.setIdentity(p,row);
+        if(!found&&cart.itemKey(row)===key&&p.id===claim.sourceId&&identity&&identity.key===claim.identityKey){
+          found=true;return Object.assign({},row,{setClaim:claim});
+        }
+        return row;
+      });
+      if(!found){hide();return;}
+      try {
+        cart.write(updated);
+        if(!getCart().some(function(row){return cart.itemKey(row)===key&&row.setClaim&&row.setClaim.acceptedAt===acceptedAt&&row.setClaim.targetId===product.id;}))return;
+      }catch(_){return;}
+      hide(true);window.location.assign(href);
     });
-    startCountdown(dialog);
+    startCountdown(dialog,deadline);
     setState.seen.push(offer.identity.key);setState.last=Date.now();setState.pending=null;saveSet();
     lastAt=Date.now();lastCartAt=lastAt;save();schedule();
     x.focus({preventScroll:true});return true;
   }
   function trySet(allowCart, sourceId){
     var pricing=window.VERSANS_PRICING;
-    if(!allowed()||!pricing||!pricing.findSetOffers||modal||document.visibilityState==='hidden'||isBlocked(allowCart)||
+    if(!allowed()||!pricing||!pricing.findSetOffers||!pricing.validSetClaim||modal||document.visibilityState==='hidden'||isBlocked(allowCart)||
        Date.now()-(Number(setState.last)||0)<SET_GAP_MS)return false;
     var offers=pricing.findSetOffers(cartLinesForSet(),window.PRODUCTS||[]).filter(function(o){
-      return (!sourceId||o.source.p.id===sourceId)&&setState.seen.indexOf(o.identity.key)<0;
+      return (!sourceId||o.source.p.id===sourceId)&&setState.seen.indexOf(o.identity.key)<0&&!pricing.validSetClaim(o.identity,o.source.p.id,o.source.item.setClaim);
     });
     // Prefer a product whose photographed default color is already the selected one.
     offers.sort(function(a,b){

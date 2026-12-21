@@ -159,6 +159,17 @@
     return result;
   }
 
+  // A reservation qualifies only for its exact source, compatible target
+  // and model/tone, and only when accepted during the 15-second offer.
+  var SET_OFFER_MS=15000;
+  function validSetClaim(identity, productId, claim) {
+    if(!identity||!claim||typeof claim!=='object'||Array.isArray(claim)||
+       claim.identityKey!==identity.key||claim.sourceId!==productId||
+       typeof claim.targetId!=='string'||!claim.targetId||claim.targetId===productId||
+       !Number.isSafeInteger(claim.offeredAt)||!Number.isSafeInteger(claim.acceptedAt)||
+       claim.acceptedAt<claim.offeredAt||claim.acceptedAt-claim.offeredAt>=SET_OFFER_MS)return null;
+    return claim;
+  }
   function applySetDiscount(units) {
     var groups=Object.create(null), saving=0, pairs=0;
     units.forEach(function(u){
@@ -171,13 +182,20 @@
       var g=groups[key];
       g.necklace.sort(function(a,b){return b.effectiveCents-a.effectiveCents;});
       g.bracelet.sort(function(a,b){return b.effectiveCents-a.effectiveCents;});
-      for(var i=0;i<Math.min(g.necklace.length,g.bracelet.length);i++){
-        var a=g.necklace[i],b=g.bracelet[i],total=a.effectiveCents+b.effectiveCents;
+      var sources=g.necklace.concat(g.bracelet).filter(function(u){return !!u.setClaim;});
+      var used=new Set();
+      sources.forEach(function(a){
+        if(used.has(a))return;
+        var candidates=a.setIdentity.kind==='necklace'?g.bracelet:g.necklace;
+        var b=candidates.find(function(u){return !used.has(u)&&u.productId===a.setClaim.targetId;});
+        if(!b)return;
+        used.add(a);used.add(b);
+        var total=a.effectiveCents+b.effectiveCents;
         var discount=Math.round(total*SET_DISCOUNT_PERCENT/100);
         var first=Math.min(a.effectiveCents,total?Math.round(discount*a.effectiveCents/total):0);
         a.effectiveCents-=first;b.effectiveCents-=discount-first;
         saving+=discount;pairs++;
-      }
+      });
     });
     return {saving:saving,pairs:pairs};
   }
@@ -190,12 +208,16 @@
       var categories = categoriesFor(line);
       var label = lineLabel(line, lang);
       var identity = line.p ? setIdentity(line.p,line.item) : line.setIdentity || null;
+      var productId=line.p?line.p.id:line.id;
+      var claim=validSetClaim(identity,productId,line.p?(line.item&&line.item.setClaim):line.setClaim);
       for (var i = 0; i < qty; i += 1) {
         units.push({
           lineIndex: lineIndex,
           quantityIndex: i,
           label: label,
           setIdentity: identity,
+          productId: productId,
+          setClaim: i===0?claim:null,
           priceCents: priceCents,
           effectiveCents: priceCents,
           bundleApplied: false,
@@ -310,6 +332,8 @@
 
   return {
     SET_DISCOUNT_PERCENT: SET_DISCOUNT_PERCENT,
+    SET_OFFER_MS: SET_OFFER_MS,
+    validSetClaim: validSetClaim,
     GLASSES_PAIR_PRICE: GLASSES_PAIR_PRICE,
     HATS_PAIR_PRICE: HATS_PAIR_PRICE,
     HATS_TRIPLE_PRICE: HATS_TRIPLE_PRICE,
