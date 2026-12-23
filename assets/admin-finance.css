@@ -101,3 +101,18 @@
 .vs-finance-entry[hidden],.vs-finance-row-actions [hidden]{display:none!important}
 
 .vs-finance-button[hidden]{display:none!important}
+
+/* Optional receipt attachment for a single expense. */
+.vs-finance-invoice-field{display:grid;gap:8px;min-width:0}
+.vs-finance-invoice-field h4{font-size:12px;font-weight:750;margin:0}
+.vs-finance-invoice-drop{border:1.5px dashed var(--admin-line-strong,#aebbc8);border-radius:12px;background:var(--admin-soft,#f7f9fa);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 18px;min-width:0}
+.vs-finance-invoice-drop:focus-visible,.vs-finance-invoice-drop.is-dragging{outline:2px solid #76a5c7;outline-offset:2px;background:#eef5fa}
+.vs-finance-invoice-instructions{display:grid;gap:6px;min-width:0;font-size:12px}
+.vs-finance-invoice-instructions small{font-size:11px;color:var(--admin-muted,#657586)}
+.vs-finance-invoice-attached{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;background:var(--admin-soft,#f7f9fa);border-radius:10px;padding:12px}
+.vs-finance-invoice-name{font-size:12px;font-weight:650;flex:1 1 180px;min-width:0;overflow-wrap:anywhere;unicode-bidi:plaintext}
+.vs-finance-invoice-field [hidden]{display:none!important}
+.vs-finance-invoice-field .vs-finance-status:empty{display:none}
+.vs-finance-invoice-link{align-items:center;justify-content:center;text-decoration:none;display:inline-flex;box-sizing:border-box}
+.vs-finance-invoice-link[aria-busy=true]{opacity:.6;cursor:wait}
+@media(max-width:600px){.vs-finance-invoice-drop{align-items:stretch;flex-direction:column;padding:14px}.vs-finance-invoice-drop button{width:100%}}

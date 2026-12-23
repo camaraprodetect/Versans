@@ -43,6 +43,7 @@ const TABLES = [
     columns: ['id','description','category','amount_agorot','expense_date','employee_user_id','employee_name','request_id','created_at','maor_agorot','gal_agorot'],
     numeric: ['id','amount_agorot','employee_user_id','created_at','maor_agorot','gal_agorot']
   },
+  { name: 'admin_expense_invoices', key: 'expense_id', columns: ['expense_id','filename','mime','size_bytes','content','sha256','uploaded_by','created_at'], numeric: ['expense_id','size_bytes','created_at'] },
   {
     name: 'reviews',
     key: 'id',
@@ -165,7 +166,7 @@ async function insertTable(client, descriptor, rows) {
   const updates = columns.filter((column) => column !== descriptor.key).map((column) => `${column}=EXCLUDED.${column}`).join(',');
   const conflict = updates ? `DO UPDATE SET ${updates}` : 'DO NOTHING';
   const sql = `INSERT INTO ${descriptor.name} (${columns.join(',')}) VALUES (${placeholders}) ON CONFLICT (${descriptor.key}) ${conflict}`;
-  for (const row of rows) await client.query(sql, columns.map((column) => row[column]));
+  for (const row of rows) await client.query(sql, columns.map((column) => row[column] instanceof Uint8Array ? Buffer.from(row[column]) : row[column]));
 }
 
 async function resetIdentity(client, table) {

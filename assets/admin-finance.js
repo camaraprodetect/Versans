@@ -40,9 +40,35 @@
   async function mutate(url,method,body){
     var res=await fetch(url,{method:method,credentials:'same-origin',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(body||{})});
     var data=await res.json().catch(function(){return {};});
-    var labels={permission_denied:'אין הרשאה לביצוע פעולה זו',invalid_expense:'נתוני ההוצאה אינם תקינים',invalid_amount:'סכום לא תקין',invalid_split:'החלוקה למאור ולגל אינה תואמת לסכום הכולל',cancel_reason_required:'נדרשת סיבה לביטול (לפחות 3 תווים)',creator_payout_locked:'תשלום ליוצר תוכן נעול לעריכה או ביטול כדי לשמור על התאמה ליומן היוצרים',expense_already_cancelled:'ההוצאה כבר בוטלה',paid_order_not_found:'לא נמצאה הזמנה ששולמה עם המספר הזה',refund_exceeds_paid_amount:'סך ההחזרים אינו יכול לעלות על סכום ההזמנה',provider_reference_required:'יש להזין אסמכתה של הזיכוי מחברת הסליקה',request_conflict:'בקשה זו כבר נשמרה',finance_operation_failed:'הפעולה נכשלה. נסה שוב.'};
+    var labels={invalid_invoice:'קובץ החשבונית אינו תקין',invoice_too_large:'גודל הקובץ מוגבל ל־6 MB',request_body_too_large:'הקובץ גדול מדי',invalid_invoice_type:'ניתן לצרף חשבונית PDF או תמונה (JPG, PNG, WEBP)',invoice_already_attached:'להוצאה כבר משויכת חשבונית שמורה',permission_denied:'אין הרשאה לביצוע פעולה זו',invalid_expense:'נתוני ההוצאה אינם תקינים',invalid_amount:'סכום לא תקין',invalid_split:'החלוקה למאור ולגל אינה תואמת לסכום הכולל',cancel_reason_required:'נדרשת סיבה לביטול (לפחות 3 תווים)',creator_payout_locked:'תשלום ליוצר תוכן נעול לעריכה או ביטול כדי לשמור על התאמה ליומן היוצרים',expense_already_cancelled:'ההוצאה כבר בוטלה',paid_order_not_found:'לא נמצאה הזמנה ששולמה עם המספר הזה',refund_exceeds_paid_amount:'סך ההחזרים אינו יכול לעלות על סכום ההזמנה',provider_reference_required:'יש להזין אסמכתה של הזיכוי מחברת הסליקה',request_conflict:'בקשה זו כבר נשמרה',finance_operation_failed:'הפעולה נכשלה. נסה שוב.'};
     if(!res.ok)throw new Error(labels[data.error]||'הפעולה נכשלה ('+(data.error||res.status)+')');
     return data;
+  }
+  var INVOICE_LIMIT=6*1024*1024;
+  var INVOICE_TYPES=['application/pdf','image/jpeg','image/png','image/webp'];
+  function invoiceDownload(item,report){
+    var a=make('a','vs-finance-button vs-finance-neutral vs-finance-small vs-finance-invoice-link','הורדת חשבונית');
+    a.href='/api/admin/finance/expenses/'+encodeURIComponent(item.id)+'/invoice';
+    a.download=item.invoice_name;a.title=item.invoice_name;
+    a.addEventListener('click',async function(event){
+      event.preventDefault();if(a.getAttribute('aria-busy')==='true')return;
+      a.setAttribute('aria-busy','true');
+      try{
+        var response=await fetch(a.href,{credentials:'same-origin',cache:'no-store'});
+        if(!response.ok)throw new Error('לא ניתן להוריד את החשבונית');
+        var url=URL.createObjectURL(await response.blob());
+        var link=make('a');link.href=url;link.download=item.invoice_name;document.body.appendChild(link);link.click();link.remove();
+        setTimeout(function(){URL.revokeObjectURL(url);},30000);
+      }catch(err){report(err.message);}finally{a.removeAttribute('aria-busy');}
+    });
+    return a;
+  }
+  function filePayload(file){
+    return new Promise(function(resolve,reject){
+      var reader=new FileReader();reader.onerror=reader.onabort=function(){reject(new Error('לא ניתן לקרוא את הקובץ. נסה לבחור אותו שוב.'));};
+      reader.onload=function(){resolve({name:file.name||'invoice',mime:file.type||'',data:String(reader.result).split(',')[1]});};
+      reader.readAsDataURL(file);
+    });
   }
   function selectCategory(){
     var el=make('select');
@@ -115,26 +141,78 @@
       }
       maorInput.addEventListener('input',function(){amount.readOnly=true;updateAmount();});galInput.addEventListener('input',function(){amount.readOnly=true;updateAmount();});
       form.appendChild(fields);
+      // Optional single invoice, stored with the expense (not in browser storage).
+      var invoiceField=make('section','vs-finance-invoice-field');
+      invoiceField.appendChild(make('h4','','חשבונית (לא חובה)'));
+      var fileInput=input('file',{accept:'.pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp'});
+      fileInput.hidden=true;fileInput.setAttribute('aria-label','בחירת קובץ חשבונית');
+      var drop=make('div','vs-finance-invoice-drop');drop.tabIndex=0;
+      drop.setAttribute('aria-label','גרור לכאן חשבונית או הדבק באמצעות Ctrl+V');
+      var dropText=make('div','vs-finance-invoice-instructions');
+      dropText.append(make('strong','','גרור חשבונית לכאן או הדבק (Ctrl+V)'),make('small','','PDF, JPG, PNG, WEBP · עד 6 MB'));
+      var chooseFile=button('בחירת קובץ מהמחשב','vs-finance-neutral',function(){fileInput.click();});
+      drop.append(dropText,chooseFile);
+      var attached=make('div','vs-finance-invoice-attached');attached.hidden=true;
+      var fileName=make('span','vs-finance-invoice-name');
+      var removeFile=button('הסר','vs-finance-neutral vs-finance-small',function(){if(!saving){selectedInvoice=null;fileInput.value='';renderInvoice();setStatus(invoiceStatus,'');}});
+      var existingDownload=make('span','vs-finance-invoice-download');
+      attached.append(fileName,existingDownload,removeFile);
+      var invoiceStatus=make('p','vs-finance-status');invoiceStatus.setAttribute('role','status');invoiceStatus.setAttribute('aria-live','polite');
+      invoiceField.append(fileInput,drop,attached,invoiceStatus);form.appendChild(invoiceField);
+      var selectedInvoice=null,savedInvoice=null,saving=false;
+      function renderInvoice(){
+        drop.hidden=!!savedInvoice;
+        attached.hidden=!selectedInvoice&&!savedInvoice;
+        removeFile.hidden=!!savedInvoice;
+        chooseFile.disabled=saving;removeFile.disabled=saving;fileInput.disabled=saving||!!savedInvoice;
+        fileName.textContent=selectedInvoice?selectedInvoice.name+' · '+(selectedInvoice.size/1048576).toFixed(2)+' MB':savedInvoice?savedInvoice.invoice_name:'';
+        existingDownload.replaceChildren();
+        if(savedInvoice)existingDownload.appendChild(invoiceDownload(savedInvoice,function(err){setStatus(invoiceStatus,err,true);}));
+      }
+      function clearInvoice(item){selectedInvoice=null;savedInvoice=item&&item.invoice_name?item:null;fileInput.value='';setStatus(invoiceStatus,'');renderInvoice();}
+      function selectInvoice(files){
+        if(saving||savedInvoice||!files||!files.length)return;
+        if(files.length!==1){setStatus(invoiceStatus,'ניתן לצרף חשבונית אחת לכל הוצאה.',true);return;}
+        var file=files[0],type=file.type;
+        if(!file.size||file.size>INVOICE_LIMIT){setStatus(invoiceStatus,'יש לבחור קובץ בגודל של עד 6 MB.',true);return;}
+        if(INVOICE_TYPES.indexOf(type)===-1&&(!(!type||type==='application/octet-stream')||!/\.(pdf|jpe?g|png|webp)$/i.test(file.name))){
+          setStatus(invoiceStatus,'בחר קובץ PDF או תמונה מסוג JPG, PNG או WEBP.',true);return;
+        }
+        selectedInvoice=file;renderInvoice();setStatus(invoiceStatus,'החשבונית תישמר יחד עם ההוצאה.');
+      }
+      fileInput.addEventListener('change',function(){selectInvoice(fileInput.files);fileInput.value='';});
+      drop.addEventListener('click',function(e){if(e.target!==chooseFile&&!saving&&!savedInvoice)drop.focus();});
+      drop.addEventListener('keydown',function(e){if(e.target===drop&&(e.key==='Enter'||e.key===' ')){e.preventDefault();if(!saving&&!savedInvoice)fileInput.click();}});
+      invoiceField.addEventListener('dragover',function(e){if(Array.from(e.dataTransfer.types||[]).includes('Files')){e.preventDefault();e.dataTransfer.dropEffect=saving||savedInvoice?'none':'copy';if(!saving&&!savedInvoice)drop.classList.add('is-dragging');}});
+      invoiceField.addEventListener('dragleave',function(e){if(!invoiceField.contains(e.relatedTarget))drop.classList.remove('is-dragging');});
+      invoiceField.addEventListener('drop',function(e){if(e.dataTransfer.files.length){e.preventDefault();drop.classList.remove('is-dragging');selectInvoice(e.dataTransfer.files);}});
+      form.addEventListener('paste',function(e){
+        var files=Array.from(e.clipboardData&&e.clipboardData.files||[]);
+        if(!files.length&&e.clipboardData)files=Array.from(e.clipboardData.items||[]).filter(function(i){return i.kind==='file';}).map(function(i){return i.getAsFile();}).filter(Boolean);
+        if(!files.length||savedInvoice||saving)return;
+        e.preventDefault();selectInvoice(files);
+      });
       var formFoot=make('div','vs-finance-form-foot');
       var formNote=make('small','','אפשר לרשום תשלום של אחד מהם או פיצול ביניהם. סה״כ מחושב אוטומטית; שם העובד המדווח נשמר מתוך החשבון המחובר.');
       var formStatus=make('p','vs-finance-status');formStatus.setAttribute('role','status');
       var submit=button('שמור הוצאה','vs-finance-primary');submit.type='submit';
       var editCancel=button('בטל עריכה','vs-finance-neutral');editCancel.hidden=true;
       var editingId=null,canCreateExpense=false;
-      function resetExpenseForm(){amount.readOnly=true;editingId=null;form.hidden=!canCreateExpense;formTitle.textContent='רישום הוצאה חדשה';description.value='';maorInput.value='';galInput.value='';amount.value='';category.selectedIndex=0;expenseDate.value=nowIsraelDate();submit.textContent='שמור הוצאה';editCancel.hidden=true;pendingId=null;}
-      editCancel.addEventListener('click',resetExpenseForm);
+      function resetExpenseForm(){clearInvoice();amount.readOnly=true;editingId=null;form.hidden=!canCreateExpense;formTitle.textContent='רישום הוצאה חדשה';description.value='';maorInput.value='';galInput.value='';amount.value='';category.selectedIndex=0;expenseDate.value=nowIsraelDate();submit.textContent='שמור הוצאה';editCancel.hidden=true;pendingId=null;}
+      editCancel.addEventListener('click',function(){if(!saving)resetExpenseForm();});
       formFoot.append(formNote,editCancel,submit);form.append(formFoot,formStatus);view.appendChild(form);
       var pendingId=null;
       form.addEventListener('submit',async function(event){
-        event.preventDefault();if(editingId&&amount.readOnly===false){if(!form.reportValidity())return;}else{updateAmount();if(!form.reportValidity())return;}
+        event.preventDefault();if(saving)return;if(editingId&&amount.readOnly===false){if(!form.reportValidity())return;}else{updateAmount();if(!form.reportValidity())return;}
         if(!editingId&&!pendingId)pendingId=window.crypto.randomUUID();
-        submit.disabled=true;submit.textContent='שומר…';setStatus(formStatus,'');
+        saving=true;submit.disabled=true;editCancel.disabled=true;Array.from(fields.querySelectorAll('input,select')).forEach(function(el){el.disabled=true;});renderInvoice();submit.textContent='שומר…';setStatus(formStatus,'');
         try{
+          var invoice=selectedInvoice?await filePayload(selectedInvoice):null;
           await mutate(editingId?'/api/admin/finance/expenses/'+editingId:'/api/admin/finance/expenses',editingId?'PATCH':'POST',{
-            description:description.value.trim(),amount:amount.value,maorAmount:amount.readOnly?maorInput.value||'0':null,galAmount:amount.readOnly?galInput.value||'0':null,category:category.value,date:expenseDate.value,requestId:pendingId});
+            description:description.value.trim(),amount:amount.value,maorAmount:amount.readOnly?maorInput.value||'0':null,galAmount:amount.readOnly?galInput.value||'0':null,category:category.value,date:expenseDate.value,requestId:pendingId,invoice:invoice});
           resetExpenseForm();
           state.offset=0;setStatus(formStatus,'ההוצאה נשמרה בהצלחה');await loadRows();
-        }catch(err){setStatus(formStatus,err.message,true);}finally{submit.disabled=false;submit.textContent=editingId?'שמור שינויים':'שמור הוצאה';}
+        }catch(err){setStatus(formStatus,err.message,true);}finally{saving=false;Array.from(fields.querySelectorAll('input,select')).forEach(function(el){el.disabled=false;});submit.disabled=false;editCancel.disabled=false;renderInvoice();submit.textContent=editingId?'שמור שינויים':'שמור הוצאה';}
       });
     }
 
@@ -284,9 +362,10 @@
               money(item.amount_agorot),item.employee_name].forEach(function(v,index){row.appendChild(make('td',[3,4,5].includes(index)?'vs-finance-money':'',v));});
             var actions=make('td','vs-finance-row-actions');
             actions.appendChild(make('span','vs-finance-state '+(item.cancelled_at?'is-cancelled':''),item.cancelled_at?'בוטל · '+(item.cancel_reason||''):'פעיל'));
+            if(item.invoice_name)actions.appendChild(invoiceDownload(item,function(err){setStatus(status,err,true);}));
             if(!item.cancelled_at){
               if(data.canEdit){actions.appendChild(button('ערוך','vs-finance-neutral vs-finance-small',function(){
-                editingId=item.id;form.hidden=false;formTitle.textContent='עריכת הוצאה #'+item.id;description.value=item.description;
+                if(saving)return;clearInvoice(item);pendingId=null;editingId=item.id;form.hidden=false;formTitle.textContent='עריכת הוצאה #'+item.id;description.value=item.description;
                 if(!Array.from(category.options).some(function(o){return o.value===item.category;})){var extra=make('option','',item.category);extra.value=item.category;category.appendChild(extra);}
                 category.value=item.category;maorInput.value=item.maor_agorot==null?'':(item.maor_agorot/100).toFixed(2);
                 galInput.value=item.gal_agorot==null?'':(item.gal_agorot/100).toFixed(2);

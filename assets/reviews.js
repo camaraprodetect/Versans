@@ -12,11 +12,8 @@
   var summary = document.getElementById('reviewsSummary');
   var averageEl = document.getElementById('reviewsAverage');
   var summaryStars = document.getElementById('reviewsSummaryStars');
-  var countEl = document.getElementById('reviewsCount');
   var loadMoreWrap = document.getElementById('reviewsLoadMoreWrap');
   var loadMoreBtn = document.getElementById('reviewsLoadMore');
-  var filterButtons = Array.prototype.slice.call(document.querySelectorAll('[data-reviews-rating]'));
-  var filterCountEls = Array.prototype.slice.call(document.querySelectorAll('[data-reviews-count]'));
   var emptyText = empty ? empty.querySelector('p') : null;
 
   var openBtn = document.getElementById('openReviewModal');
@@ -68,6 +65,12 @@
 
   if (!grid || !template || !modal || !form || !openBtn) return;
 
+  // Remove old controls on pages cached before this release.
+  ['reviewsCount', 'reviewsFilters'].forEach(function (id) {
+    var element = document.getElementById(id);
+    if (element) element.remove();
+  });
+
   var currentUser = null;
   var eligibleReviewProducts = [];
   var eligibleProductsLoaded = false;
@@ -81,7 +84,6 @@
   var nextOffset = 0;
   var totalReviews = 0;
   var currentResultTotal = 0;
-  var activeRatingFilter = 0;
   var loadingPage = false;
   var reviewsById = Object.create(null);
 
@@ -200,24 +202,10 @@
       // VerSans displays the storefront score as 4.8 by design.
       averageEl.textContent = '4.8';
       summaryStars.textContent = starsText(5);
-      countEl.textContent = totalReviews === 1 ? 'ביקורת אחת' : totalReviews + ' ביקורות';
       summary.hidden = false;
     } else {
       summary.hidden = true;
     }
-  }
-
-  function updateRatingCounts(counts) {
-    counts = counts || {};
-    filterCountEls.forEach(function (el) {
-      var rating = String(el.getAttribute('data-reviews-count') || '');
-      var value = Number(counts[rating] || 0);
-      el.textContent = '(' + value + ')';
-      var button = el.closest('[data-reviews-rating]');
-      if (button) {
-        button.setAttribute('aria-label', rating + ' כוכבים, ' + value + (value === 1 ? ' ביקורת' : ' ביקורות'));
-      }
-    });
   }
 
   function updateLoadMore(pagination) {
@@ -299,16 +287,13 @@
     }
 
     updateSummary(payload && payload.summary);
-    updateRatingCounts(payload && payload.summary && payload.summary.ratingCounts);
     updateLoadMore(pagination);
 
     loading.hidden = true;
     grid.hidden = currentResultTotal === 0;
     empty.hidden = currentResultTotal !== 0;
     if (emptyText) {
-      emptyText.textContent = activeRatingFilter
-        ? 'אין כרגע ביקורות של ' + activeRatingFilter + ' כוכבים.'
-        : 'עדיין אין ביקורות. אתם יכולים להיות הראשונים.';
+      emptyText.textContent = 'עדיין אין ביקורות. אתם יכולים להיות הראשונים.';
     }
   }
 
@@ -327,7 +312,6 @@
     }
 
     var query = '/api/reviews?limit=' + PAGE_SIZE + '&offset=' + offset;
-    if (activeRatingFilter) query += '&rating=' + encodeURIComponent(activeRatingFilter);
 
     return fetch(query, {
       credentials: 'same-origin',
@@ -1170,20 +1154,6 @@
       submit.disabled = false;
       submit.textContent = 'פרסום הביקורת';
       setMessage(err.message || 'לא הצלחנו לפרסם את הביקורת.', true);
-    });
-  });
-
-  filterButtons.forEach(function (button) {
-    button.addEventListener('click', function () {
-      var rating = Number(button.getAttribute('data-reviews-rating') || 0);
-      if (!Number.isInteger(rating) || rating < 0 || rating > 5 || rating === activeRatingFilter) return;
-      activeRatingFilter = rating;
-      filterButtons.forEach(function (candidate) {
-        var isActive = Number(candidate.getAttribute('data-reviews-rating') || 0) === activeRatingFilter;
-        candidate.classList.toggle('is-active', isActive);
-        candidate.setAttribute('aria-pressed', isActive ? 'true' : 'false');
-      });
-      loadReviews(true);
     });
   });
 

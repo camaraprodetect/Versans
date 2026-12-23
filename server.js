@@ -5806,6 +5806,21 @@ async function adminApi(req, res, pathname, parsed) {
     json(res,200,{ok:true,history:await orderAnomalies.caseHistory(database,ref)});return true;
   }
 
+  // Invoices are private downloads. No public path, caching, or inline executable documents.
+  const invoiceMatch=/^\/api\/admin\/finance\/expenses\/(\d+)\/invoice$/.exec(pathname);
+  if(invoiceMatch){
+    if(!hasAdminPermission(admin,'expenses.view')){json(res,403,{ok:false,error:'permission_denied'});return true;}
+    if(req.method!=='GET'){json(res,405,{ok:false,error:'method_not_allowed'});return true;}
+    try{
+      const file=await financeLedger.expenseInvoice(Number(invoiceMatch[1]));
+      const filename=encodeURIComponent(file.filename).replace(/['()*]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase());
+      const fallback='invoice-'+invoiceMatch[1]+'.'+file.filename.split('.').pop();
+      res.writeHead(200,{'Content-Type':file.mime,'Content-Disposition':`attachment; filename="${fallback}"; filename*=UTF-8''${filename}`,'Content-Length':file.content.length,'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; sandbox"});
+      res.end(file.content);
+    }catch(e){json(res,e.status||500,{ok:false,error:e.status?e.message:'finance_operation_failed'});}
+    return true;
+  }
+
   // Immutable finance audit, recurring templates and manually reconciled refunds.
   const financeExpenseMatch=/^\/api\/admin\/finance\/expenses\/(\d+)$/.exec(pathname);
   const financeRecurringMatch=/^\/api\/admin\/finance\/recurring\/(\d+)$/.exec(pathname);
@@ -5914,11 +5929,12 @@ async function adminApi(req, res, pathname, parsed) {
           maorAgorot<0||galAgorot<0||maorAgorot+galAgorot!==amountAgorot))) {
         json(res,400,{ok:false,error:'invalid_amount'});return true;
       }
-      const id=await database.createAdminExpense({
+      let id;
+      try{id=await financeLedger.createExpense({
         description,category,amountAgorot,maorAgorot,galAgorot,expenseDate,employeeUserId:Number(admin.id),
         employeeName:String(admin.name || admin.email || 'עובד').slice(0,150),
         requestId,createdAt:Date.now()
-      });
+      },body.invoice,admin);}catch(e){json(res,e.status||500,{ok:false,error:e.status?e.message:e.message==='expense_request_conflict'?'request_conflict':'finance_operation_failed'});return true;}
       json(res,200,{ok:true,id});return true;
     }
     if (req.method !== 'GET') { json(res,405,{ok:false,error:'method_not_allowed'});return true; }
