@@ -1,6 +1,12 @@
 (function () {
   'use strict';
 
+  // Never initialize storefront reviews before the server confirms admin access.
+  var visibility = window.VERSANS_REVIEW_VISIBILITY_READY;
+  if (!visibility) return;
+  visibility.then(function (canView) {
+    if (!canView) return;
+
   var root = document.getElementById('productReviewCarousel');
   if (!root || typeof PRODUCTS === 'undefined') return;
 
@@ -490,4 +496,5 @@
     loadAllReviews();
   });
   loadAllReviews();
+  }).catch(function (error) { console.error('Storefront reviews initialization failed:', error); });
 }());

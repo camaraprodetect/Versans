@@ -615,7 +615,7 @@ async function publicReview(row) {
   const media = meta.map((entry, index) => ({
     kind: entry.media_kind === 'video' || String(entry.image_mime || '').startsWith('video/') ? 'video' : 'image',
     mime: entry.image_mime || null,
-    url: `/api/reviews/${row.id}/media/${index}?v=${cacheVersion}`
+    url: `/api/reviews/${row.id}/media/${index}?v=${cacheVersion}-admin-only`
   }));
   const imageUrls = media.filter((entry) => entry.kind === 'image').map((entry) => entry.url);
   const linkedProducts = typeof database.listReviewProducts === 'function'
@@ -8965,6 +8965,11 @@ async function authApi(req, res, pathname, parsed) {
 
 
 async function reviewsApi(req, res, pathname) {
+  // Storefront review visibility uses the same verified identity as admin authorization.
+  if (pathname === '/api/reviews/visibility' && req.method === 'GET') {
+    json(res, 200, { ok: true, canView: isAdminAccount(await getCurrentUser(req, res)) });
+    return true;
+  }
   if (pathname === '/api/reviews/eligible-products' && req.method === 'GET') {
     const user = await ensureVerifiedCustomer(await getCurrentUser(req, res));
     if (!user) {
@@ -9026,6 +9031,10 @@ async function reviewsApi(req, res, pathname) {
   }
 
   if (pathname === '/api/reviews' && req.method === 'GET') {
+    if (!isAdminAccount(await getCurrentUser(req, res))) {
+      json(res, 403, { ok: false, error: 'admin_required' });
+      return true;
+    }
     const parsed = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
     const requestedLimit = Number(parsed.searchParams.get('limit') || 12);
     const requestedOffset = Number(parsed.searchParams.get('offset') || 0);
@@ -9085,6 +9094,10 @@ async function reviewsApi(req, res, pathname) {
   const legacyImageMatch = /^\/api\/reviews\/(\d+)\/image$/.exec(pathname);
   const assetMatch = mediaMatch || multiImageMatch || legacyImageMatch;
   if (assetMatch && req.method === 'GET') {
+    if (!isAdminAccount(await getCurrentUser(req, res))) {
+      json(res, 403, { ok: false, error: 'admin_required' });
+      return true;
+    }
     const reviewId = Number(assetMatch[1]);
     const sortOrder = legacyImageMatch ? 0 : Number(assetMatch[2]);
     if (!Number.isInteger(sortOrder) || sortOrder < 0 || sortOrder >= REVIEW_MEDIA_MAX_COUNT) {
@@ -9121,7 +9134,7 @@ async function reviewsApi(req, res, pathname) {
             'Content-Length': chunk.length,
             'Content-Range': `bytes ${start}-${end}/${buffer.length}`,
             'Accept-Ranges': 'bytes',
-            'Cache-Control': 'public, max-age=86400',
+            'Cache-Control': 'private, no-store',
             'X-Content-Type-Options': 'nosniff'
           });
           res.end(chunk);
@@ -9134,7 +9147,7 @@ async function reviewsApi(req, res, pathname) {
       'Content-Type': mime,
       'Content-Length': buffer.length,
       ...(isVideo ? { 'Accept-Ranges': 'bytes' } : {}),
-      'Cache-Control': 'public, max-age=86400',
+      'Cache-Control': 'private, no-store',
       'X-Content-Type-Options': 'nosniff'
     });
     res.end(buffer);
@@ -9502,7 +9515,7 @@ function serveStorefrontHtml(req, res, filePath, bootRoute, previewProduct) {
   }
   let cspScope = 'private';
   if (path.basename(filePath) !== 'admin.html') {
-    const consentAssets = '<link rel="stylesheet" href="/assets/inline-video-guard.css?v=20261212-2"><script src="/assets/inline-video-guard.js?v=20261223-b2"></script><link rel="stylesheet" href="/assets/cookie-consent.css?v=2"><script src="/assets/cookie-consent.js?v=20261214-google-consent-v2"></script>';
+    const consentAssets = '<link rel="stylesheet" href="/assets/inline-video-guard.css?v=20261212-2"><script src="/assets/inline-video-guard.js?v=20261212-2"></script><link rel="stylesheet" href="/assets/cookie-consent.css?v=2"><script src="/assets/cookie-consent.js?v=20261214-google-consent-v2"></script>';
     const tagQuery = new URL(bootRoute || htmlBootRoute(req, '/'), 'https://versans.com').searchParams;
     const tagPage = !isAuthDocument && !previewProduct && !tagQuery.has('edit') && !tagQuery.has('admin_preview') &&
       ['index.html','product.html','necklaces.html','hats-index.html','hot.html','policies.html','warranty.html','bracelet-size-guide.html','necklace-size-guide.html','ring-size-guide.html'].includes(path.basename(filePath));
@@ -9517,7 +9530,9 @@ function serveStorefrontHtml(req, res, filePath, bootRoute, previewProduct) {
       fs.readFileSync(path.join(ROOT, 'assets', 'google-tag-manager.js'), 'utf8') + '</script><!-- End Google Tag Manager -->' : '';
     if (confirmationPage) { cspScope = false; res.setHeader('Referrer-Policy','no-referrer'); }
     const tagAssets = tagPage || confirmationPage ? '<script src="/assets/meta-pixel.js?v=20261214-ga-bridge-v1"'+(confirmationPage?' data-confirmation-only':'')+'></script>' : '';
-    body = body.replace(/<head(?:\s[^>]*)?>/i, match => match + consentAssets + gtmHead + tagAssets);
+    const reviewVisibilityAssets = '<link rel="stylesheet" href="/assets/review-visibility.css?v=20261223-admin-only-v1"><script src="/assets/review-visibility.js?v=20261223-admin-only-v1"></script>';
+    body = body.replace(/<head(?:\s[^>]*)?>/i, match => match + reviewVisibilityAssets + consentAssets + gtmHead + tagAssets);
+    body = body.replace(/(\/?assets\/(?:reviews|product-reviews)\.js)(?:\?v=[^"\s'>]+)?/g, '$1?v=20261223-admin-only-v1');
     // Without JS, the consent UI cannot run. Only render the official noscript iframe
     // for visitors with a previously stored analytics opt-in, never on first visit or refusal.
     if (gtmPage && analyticsConsent(req)) {

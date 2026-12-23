@@ -1,0 +1,16 @@
+/* Reviews are hidden before the first paint, including if authorization fails.
+   The legal policy section #reviews is intentionally not a review widget. */
+html:not([data-versans-reviews-admin="1"]) body :is(
+  #reviews.reviews, #reviewModal, #myReviewsModal, #reviewDetailModal,
+  #productReviewSummary, #productReviewCarousel, #productReviewDetail,
+  .nav__feature-link--reviews, #footHowLink,
+  a[href="/#reviews"], a[href="/#how"], a[href="/shop#reviews"],
+  a[href="/shop#how"], a[href="/index.html#reviews"], a[href="/index.html#how"],
+  a[href="index.html#reviews"], a[href="index.html#how"]
+),
+html:not([data-versans-reviews-admin="1"]) body:not(.policy-page) :is(
+  a[href="#reviews"], a[href="#how"], li:has(> a[href="#reviews"]),
+  li:has(> a[href="#how"]), li:has(> #footHowLink)
+) {
+  display: none !important;
+}

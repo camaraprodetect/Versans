@@ -1,6 +1,12 @@
 (function () {
   'use strict';
 
+  // Never initialize storefront reviews before the server confirms admin access.
+  var visibility = window.VERSANS_REVIEW_VISIBILITY_READY;
+  if (!visibility) return;
+  visibility.then(function (canView) {
+    if (!canView) return;
+
   var PAGE_SIZE = 12;
   var MAX_MEDIA = 5;
   var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
@@ -1197,4 +1203,5 @@
   });
 
   Promise.all([loadReviews(true), loadUser()]);
+  }).catch(function (error) { console.error('Storefront reviews initialization failed:', error); });
 }());
