@@ -1594,23 +1594,22 @@
   // Mobile campaign banner: separate from the desktop collection links.
   function renderMobileCollectionBanner() {
     var images = [
-      { alt: 'דוגמן VerSans עונד שרשראות כסף וצמיד, ידיים מאחורי הראש', width: 768, height: 1024 },
-      { alt: 'דוגמן VerSans במבט קדמי, עם שרשראות וצמיד כסף', width: 864, height: 1152 },
-      { alt: 'דוגמן VerSans במבט מהצד, עם שרשראות וצמיד כסף', width: 864, height: 1152 },
-      { alt: 'דוגמן VerSans במבט מאחור, עם שרשראות וצמיד כסף', width: 1103, height: 1426 }
+      { file: 'mobile-slide-2.webp', alt: 'דוגמן VerSans במבט קדמי, עם שרשראות וצמיד כסף', width: 864, height: 1152 },
+      { file: 'mobile-slide-3.webp', alt: 'דוגמן VerSans במבט מהצד, עם שרשראות וצמיד כסף', width: 864, height: 1152 },
+      { file: 'mobile-slide-4.webp', alt: 'דוגמן VerSans במבט מאחור, עם שרשראות וצמיד כסף', width: 1103, height: 1426 }
     ];
     return '<div class="vs-mobile-campaign" data-vs-mobile-campaign role="group" aria-label="תמונות קמפיין VerSans">' +
-      '<div class="vs-mobile-campaign__viewport" data-vs-campaign-viewport tabindex="0" aria-label="גלילה בין ארבע תמונות">' +
+      '<div class="vs-mobile-campaign__viewport" data-vs-campaign-viewport tabindex="0" aria-label="גלילה בין שלוש תמונות">' +
         // Sentinel slides allow native swiping across either end of the loop.
         [images.length - 1].concat(images.map(function (_, i) { return i; }), [0]).map(function (i, slot) {
           var image = images[i];
           var clone = slot === 0 || slot === images.length + 1;
-          return '<div class="vs-mobile-campaign__slide"' + (clone ? ' aria-hidden="true"' : '') + '><img src="/images/home-collections/mobile-slide-' + (i + 1) + '.webp" width="' + image.width + '" height="' + image.height + '" alt="' + (clone ? '' : esc(image.alt)) + '" loading="lazy" decoding="async" draggable="false"></div>';
+          return '<div class="vs-mobile-campaign__slide"' + (clone ? ' aria-hidden="true"' : '') + '><img src="/images/home-collections/' + image.file + '" width="' + image.width + '" height="' + image.height + '" alt="' + (clone ? '' : esc(image.alt)) + '" loading="lazy" decoding="async" draggable="false"></div>';
         }).join('') +
       '</div>' +
       '<div class="vs-mobile-campaign__dots" role="group" aria-label="בחירת תמונה">' +
         images.map(function (_, i) {
-          return '<button type="button" class="vs-mobile-campaign__dot" data-vs-campaign-dot="' + i + '" aria-label="תמונה ' + (i + 1) + ' מתוך 4" aria-pressed="' + (i === 0 ? 'true' : 'false') + '"></button>';
+          return '<button type="button" class="vs-mobile-campaign__dot" data-vs-campaign-dot="' + i + '" aria-label="תמונה ' + (i + 1) + ' מתוך ' + images.length + '" aria-pressed="' + (i === 0 ? 'true' : 'false') + '"></button>';
         }).join('') +
       '</div>' +
     '</div>';
