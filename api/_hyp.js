@@ -310,7 +310,7 @@ function priceOrder(items, lang, coupon = null, bundleRules = null, shippingMeth
     couponCode: priced.couponCode,
     shipping: priced.shipping,
     shippingMethod: delivery.method,
-    jewelryCount: delivery.jewelryCount,
+    itemCount: delivery.itemCount,
     total: priced.total,
     totalSavings: priced.totalSavings,
     effectiveUnitPrices: priced.effectiveUnitPrices

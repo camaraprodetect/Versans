@@ -434,6 +434,37 @@ html body.product-page-body #colorOptions .product-color-choice__label:has(.clov
 html[data-versans-theme="dark"] #colorOptions .clover-color-sale {color:#f1f1f1; background:#303236; border-color:#55585f;}
 </style>
 <link rel="stylesheet" href="/assets/product-editorial-v13-clover.css?v=20261205-shared-layout-v1">
+<style id="versans-product-payment-methods">
+#productMain .vs-pdp-payment-methods {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 20px 0 0;
+  padding: 0;
+}
+#productMain .vs-pdp-payment-methods img {
+  display: block;
+  flex: 0 0 auto;
+  width: 40px;
+  height: auto;
+  aspect-ratio: 38 / 24;
+  object-fit: contain;
+}
+#productMain .vs-pdp-payment-methods + .vs-pdp-secure {
+  margin-top: 9px;
+}
+@media (max-width: 600px) {
+  #productMain .vs-pdp-payment-methods {
+    gap: 5px;
+    margin-top: 18px;
+  }
+  #productMain .vs-pdp-payment-methods img {
+    width: 38px;
+  }
+}
+</style>
 <style id="versans-centered-desktop-gallery-v9">
 /* VerSans — centered desktop product layout, 560px gallery cap. */
 @media (min-width: 1001px) {
@@ -575,6 +606,7 @@ html body.product-page-body #productMain .product-info > #productSubtitle {
   text-align: center !important;
 }
 </style>
+<link rel="stylesheet" href="/assets/versans-social-links.css?v=20261223-v3">
 </head>
 <body class="product-page-body">
 <!-- VERSANS-PRODUCT-MOBILE-NAV-FIX-V4 -->
@@ -892,6 +924,14 @@ html body.product-page-body #productMain .product-info > #productSubtitle {
           <button class="btn btn--primary product-add" id="addToCart" type="button" disabled>נא לבחור שרשרת</button>
         </div>
 
+        <div class="vs-pdp-payment-methods" dir="ltr" role="group" aria-label="אמצעי תשלום">
+          <!-- Payment marks from activemerchant/payment_icons; local copies, MIT license. -->
+          <img src="/assets/payment-icons/master.svg" width="38" height="24" alt="Mastercard">
+          <img src="/assets/payment-icons/visa.svg" width="38" height="24" alt="Visa">
+          <img src="/assets/payment-icons/apple_pay.svg" width="38" height="24" alt="Apple Pay">
+          <img src="/assets/payment-icons/diners_club.svg" width="38" height="24" alt="Diners Club">
+          <img src="/assets/payment-icons/american_express.svg" width="38" height="24" alt="American Express">
+        </div>
         <div class="vs-pdp-secure" aria-label="תשלום מאובטח"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span>תשלום מאובטח באמצעות HYP</span></div>
         <div class="vs-pdp-promotion" id="vsPdpPromotion" hidden><strong>מבצע 2+1 | השלישי במתנה</strong><p>מוסיפים 3 תכשיטים משתתפים במבצע לסל, והזול מביניהם במתנה. ההנחה מתעדכנת אוטומטית בסל.</p></div>
         <div class="versans-free-shipping" role="note" aria-label="אפשרויות משלוח והטבת משלוח עד הבית">
@@ -900,7 +940,7 @@ html body.product-page-body #productMain .product-info > #productSubtitle {
           </span>
           <div class="versans-free-shipping__text">
             <strong>משלוח חינם עד הבית</strong>
-            <span>בקניית 2 תכשיטים ומעלה • נקודת איסוף חינם בכל הזמנה</span>
+            <span>בקניית 2 פריטים ומעלה • נקודת איסוף חינם בכל הזמנה</span>
           </div>
           <a href="/policies#shipping" class="versans-free-shipping__details" aria-label="לפרטי מדיניות המשלוחים">לפרטים <span aria-hidden="true">←</span></a>
         </div>
@@ -978,6 +1018,23 @@ html body.product-page-body #productMain .product-info > #productSubtitle {
     </section>
   </div>
 </main>
+
+<!-- VerSans: brand and social links -->
+<section class="vs-social-panel" aria-label="VerSans ברשתות החברתיות">
+  <img class="vs-social-panel__logo" src="/images/VerSansHeaderLogoWhiteOnBlack.png" alt="VerSans" width="731" height="223" loading="lazy" decoding="async">
+  <p class="vs-social-panel__caption">הרשתות החברתיות שלנו</p>
+  <nav class="vs-social-panel__links" aria-label="רשתות חברתיות ושירות לקוחות" dir="ltr">
+    <a class="vs-social-panel__link" href="https://www.tiktok.com/@versansjewelry?lang=en" target="_blank" rel="noopener noreferrer" aria-label="VerSans בטיקטוק">
+      <img src="/assets/social-icons/tiktok.svg" width="19" height="19" alt="" aria-hidden="true">
+    </a>
+    <a class="vs-social-panel__link" href="https://www.instagram.com/versans_jewelry/" target="_blank" rel="noopener noreferrer" aria-label="VerSans באינסטגרם">
+      <img src="/assets/social-icons/instagram.svg" width="19" height="19" alt="" aria-hidden="true">
+    </a>
+    <a class="vs-social-panel__link" href="https://wa.me/972553026389" target="_blank" rel="noopener noreferrer" aria-label="שירות הלקוחות של VerSans בוואטסאפ">
+      <img src="/assets/social-icons/whatsapp.svg" width="19" height="19" alt="" aria-hidden="true">
+    </a>
+  </nav>
+</section>
 
 <footer class="foot" id="contact">
   <div class="container">

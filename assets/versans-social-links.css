@@ -1,0 +1,84 @@
+/* VerSans: shared end-of-page brand and social links panel.
+   Social marks from Simple Icons (CC0 project): https://simpleicons.org/ */
+.vs-social-panel {
+  box-sizing: border-box;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 35px 16px 28px;
+  margin: 0;
+  background: #fff;
+  color: #151515;
+  border-block: 1px solid #dedede;
+  text-align: center;
+}
+.vs-social-panel .vs-social-panel__logo {
+  display: block;
+  width: 208px;
+  height: auto;
+  max-width: 65%;
+  object-fit: contain;
+}
+.vs-social-panel .vs-social-panel__caption {
+  margin: -11px 0 6px;
+  padding: 0;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: #595959;
+}
+.vs-social-panel .vs-social-panel__links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 0;
+  margin: 0;
+}
+.vs-social-panel .vs-social-panel__link {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  border: 1px solid #252525;
+  border-radius: 50%;
+  background: #fff;
+  color: #151515;
+  text-decoration: none;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+.vs-social-panel .vs-social-panel__link img {
+  display: block;
+  width: 19px;
+  height: 19px;
+  object-fit: contain;
+  transition: filter 160ms ease;
+}
+@media (hover: hover) {
+  .vs-social-panel .vs-social-panel__link:hover {
+    background: #151515;
+    border-color: #151515;
+  }
+  .vs-social-panel .vs-social-panel__link:hover img { filter: invert(1); }
+}
+.vs-social-panel .vs-social-panel__link:focus-visible {
+  outline: 2px solid #987441;
+  outline-offset: 3px;
+}
+@media (max-width: 600px) {
+  .vs-social-panel {
+    gap: 8px;
+    padding: 27px 12px 24px;
+  }
+  .vs-social-panel .vs-social-panel__logo { width: 190px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vs-social-panel .vs-social-panel__link,
+  .vs-social-panel .vs-social-panel__link img { transition: none; }
+}

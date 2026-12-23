@@ -1594,9 +1594,9 @@
   // Mobile campaign banner: separate from the desktop collection links.
   function renderMobileCollectionBanner() {
     var images = [
+      { file: 'mobile-slide-1.webp', alt: 'דוגמן VerSans עונד שרשראות כסף וצמיד, ידיים מאחורי הראש', width: 768, height: 1024 },
       { file: 'mobile-slide-2.webp', alt: 'דוגמן VerSans במבט קדמי, עם שרשראות וצמיד כסף', width: 864, height: 1152 },
-      { file: 'mobile-slide-3.webp', alt: 'דוגמן VerSans במבט מהצד, עם שרשראות וצמיד כסף', width: 864, height: 1152 },
-      { file: 'mobile-slide-4.webp', alt: 'דוגמן VerSans במבט מאחור, עם שרשראות וצמיד כסף', width: 1103, height: 1426 }
+      { file: 'mobile-slide-3.webp', alt: 'דוגמן VerSans במבט מהצד, עם שרשראות וצמיד כסף', width: 864, height: 1152 }
     ];
     return '<div class="vs-mobile-campaign" data-vs-mobile-campaign role="group" aria-label="תמונות קמפיין VerSans">' +
       '<div class="vs-mobile-campaign__viewport" data-vs-campaign-viewport tabindex="0" aria-label="גלילה בין שלוש תמונות">' +
@@ -2377,7 +2377,7 @@
   function shippingInfo() {
     var info = window.VERSANS_SHIPPING
       ? window.VERSANS_SHIPPING.calculate(cartLines(), shippingSelection())
-      : {method:null, jewelryCount:0, homeFree:false, price:0};
+      : {method:null, itemCount:0, homeFree:false, price:0};
     if (fullManagedCoupon()) { info.price = 0; info.homeFree = true; }
     return info;
   }
@@ -2883,8 +2883,8 @@ function orderTotal() {
     var note = document.getElementById('versansHomeShippingNote');
     if (title) title.textContent = info.homeFree ? 'משלוח עד הבית - חינם' : 'משלוח עד הבית - 19.90 ₪';
     if (note) note.textContent = fullManagedCoupon() ? 'משלוח חינם במסגרת קופון 100% הנחה' : info.homeFree
-      ? 'ההטבה פעילה: יש לפחות 2 תכשיטים בסל'
-      : 'בקניית 2 תכשיטים ומעלה המשלוח עד הבית חינם';
+      ? 'ההטבה פעילה: יש לפחות 2 פריטים בסל'
+      : 'בקניית 2 פריטים ומעלה המשלוח עד הבית חינם';
   }
   function fullManagedCoupon() {
     return !!(state.coupon && state.coupon.kind==='managed' && Number(state.coupon.percent)===100);
