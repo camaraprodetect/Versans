@@ -30,10 +30,24 @@ test('sitemap index points to dynamic children covering home, visible collection
   assert.match(pages, /<loc>https:\/\/versans\.com\/<\/loc>/);
   assert.match(pages, /<loc>https:\/\/versans\.com\/policies<\/loc>/);
   assert.match(collections, /<loc>https:\/\/versans\.com\/watches<\/loc>/);
-  for (const product of PRODUCTS.filter(p=>!p.hidden)) {
+  const { isProductInHiddenCategory } = require('../lib/storefront-category-visibility.js');
+  const indexableProducts = PRODUCTS.filter(p => !p.hidden && !isProductInHiddenCategory(p, {glasses:true}));
+  const sunglasses = PRODUCTS.filter(p => !p.hidden && isProductInHiddenCategory(p, {glasses:true}));
+  assert.ok(sunglasses.length, 'fixture contains sunglasses');
+  for (const product of sunglasses) {
+    assert.ok(!products.includes(`<loc>https://versans.com${ROUTES.productPath(product)}</loc>`), `unexpected sunglasses ${product.id}`);
+  }
+  assert.doesNotMatch(collections, /<loc>https:\/\/versans\.com\/glasses(?:-[a-z]+)?<\/loc>/);
+  assert.doesNotMatch(read('sitemap_products_1.xml'), /<loc>[^<]*sunglasses[^<]*<\/loc>/i);
+  assert.doesNotMatch(read('sitemap_collections_1.xml'), /<loc>https:\/\/versans\.com\/glasses(?:-[a-z]+)?<\/loc>/);
+  // Future glasses with custom URLs and audience-only tags are omitted too.
+  const extra = {id:'fixture-shades',slug:'product-99999',title:{en:'New model',he:'New model'},category:'glasses-unisex',categories:['glasses-unisex'],publicPathName:'new-model'};
+  const future = seo.renderSitemapSection([...PRODUCTS, extra], ROUTES, {glasses:false}, '/sitemap_products_1.xml');
+  assert.ok(!future.includes('<loc>https://versans.com/new-model</loc>'));
+  for (const product of indexableProducts) {
     assert.ok(products.includes(`<loc>https://versans.com${ROUTES.productPath(product)}</loc>`), `missing ${product.id}`);
   }
-  assert.equal((products.match(/<loc>/g)||[]).length,PRODUCTS.filter(p=>!p.hidden).length);
+  assert.equal((products.match(/<loc>/g)||[]).length,indexableProducts.length);
   const hidden = seo.renderSitemapSection(PRODUCTS,ROUTES,{watches:true},'/sitemap_collections_1.xml');
   assert.doesNotMatch(hidden, /<loc>https:\/\/versans\.com\/watches<\/loc>/);
 });
