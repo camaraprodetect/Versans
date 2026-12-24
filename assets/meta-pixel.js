@@ -4,21 +4,26 @@
   window.__VERSANS_META_PIXEL_INITIALIZED__ = true;
   var consent = window.VERSANS_COOKIE_CONSENT;
   if (!consent || typeof consent.allows !== 'function') return;
-  var loaded = false, reloadPending = false;
+  var loaded = false, paused = false;
   var confirmationOnly = !!(document.currentScript && document.currentScript.hasAttribute('data-confirmation-only'));
   var confirmed = false, lastView = '', purchased = Object.create(null);
   var pixelId = '2388016308620020';
   function sync() {
-    if (reloadPending || (confirmationOnly && !confirmed)) return;
+    if (confirmationOnly && !confirmed) return;
     if (!consent.allows('marketing')) {
-      if (loaded) {
-        reloadPending = true;
+      if (loaded && !paused) {
+        paused = true;
         window.fbq('consent', 'revoke');
-        window.location.reload();
       }
       return;
     }
-    if (loaded) return;
+    if (loaded) {
+      if (paused) {
+        window.fbq('consent', 'grant');
+        paused = false;
+      }
+      return;
+    }
     // One installation only; do not initialize over another integration.
     if (window.fbq) return;
     loaded = true;
@@ -54,7 +59,7 @@
     return {content_type:'product',content_ids:Array.from(new Set(contents.map(function (c) {return c.id;}))),contents:contents,
       num_items:contents.reduce(function (n,c) {return n+c.quantity;},0),value:total,currency:'ILS'};
   }
-  function allowed() { return loaded && !reloadPending && consent.allows('marketing') && typeof window.fbq === 'function'; }
+  function allowed() { return loaded && !paused && consent.allows('marketing') && typeof window.fbq === 'function'; }
   function send(name, data, options) {
     if (!allowed() || !data) return false;
     try {

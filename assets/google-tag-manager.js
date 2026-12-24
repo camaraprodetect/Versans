@@ -4,8 +4,7 @@
   window.__VERSANS_GTM_INITIALIZED__ = true;
   var consent = window.VERSANS_COOKIE_CONSENT;
   if (!consent || typeof consent.allows !== 'function') return;
-  var loaded = false, reloadPending = false, previous = '', lastView = '', purchased = Object.create(null);
-  var tiktokLoaded = false;
+  var loaded = false, previous = 'false|false', lastView = '', purchased = Object.create(null);
   var confirmationOnly = !!(document.currentScript && document.currentScript.hasAttribute('data-confirmation-only'));
   var confirmed = false;
   // Capture the real landing address before the storefront hides its route.
@@ -57,57 +56,14 @@
     return {analytics_storage: analytics ? 'granted' : 'denied', ad_storage: ads ? 'granted' : 'denied', ad_user_data: ads ? 'granted' : 'denied', ad_personalization: ads ? 'granted' : 'denied'};
   }
   gtag('consent', 'default', state(false,false));
-  // Initialize the TikTok pixel within the site's nonce-authorized bootstrap.
-  // GTM's Custom HTML loader is blocked by the storefront CSP.
-  function syncTikTok(allowed) {
-    if (!allowed) {
-      if (tiktokLoaded) { reloadPending = true; window.location.reload(); }
-      return;
-    }
-    if (tiktokLoaded) return;
-    tiktokLoaded = true;
-    var ttq = window.ttq = window.ttq || [];
-    window.TiktokAnalyticsObject = 'ttq';
-    ttq.methods = ['page','track','identify','instances','debug','on','off','once','ready','alias','group','enableCookie','disableCookie','holdConsent','revokeConsent','grantConsent'];
-    ttq.setAndDefer = function (target, method) { target[method] = function () { target.push([method].concat(Array.prototype.slice.call(arguments, 0))); }; };
-    for (var i = 0; i < ttq.methods.length; i++) ttq.setAndDefer(ttq, ttq.methods[i]);
-    ttq.instance = function (id) {
-      var instance = ttq._i[id] || [];
-      for (var j = 0; j < ttq.methods.length; j++) ttq.setAndDefer(instance, ttq.methods[j]);
-      return instance;
-    };
-    ttq.load = function (id, options) {
-      var url = 'https://analytics.tiktok.com/i18n/pixel/events.js';
-      options = options || {};
-      ttq._i = ttq._i || {}; ttq._i[id] = []; ttq._i[id]._u = url;
-      ttq._i[id]._partner = options.partner || 'GoogleTagManagerClient';
-      ttq._t = ttq._t || {}; ttq._t[id] = +new Date();
-      ttq._o = ttq._o || {}; ttq._o[id] = options;
-      ttq._partner = ttq._partner || 'GoogleTagManagerClient';
-      var script = document.createElement('script');
-      script.async = true;
-      script.src = url + '?sdkid=' + encodeURIComponent(id) + '&lib=ttq';
-      document.head.appendChild(script);
-    };
-    ttq.load('DCM1L0RC77U8PGS34K40');
-    ttq.page();
-  }
   function sync() {
-    if (reloadPending || (confirmationOnly && !confirmed)) return;
-    var analytics = consent.allows('analytics'), ads = consent.allows('googleAds');
-    syncTikTok(analytics && consent.allows('marketing'));
-    if (reloadPending) return;
+    if (confirmationOnly && !confirmed) return;
+    var analytics = consent.allows('analytics'), ads = analytics && consent.allows('googleAds');
     var next = String(analytics)+'|'+String(ads);
-    if (!analytics) {
-      if (loaded) {
-        gtag('consent', 'update', state(false,ads));
-        reloadPending = true;
-        window.location.reload();
-      }
-      return;
-    }
+    // Respect withdrawal immediately, without destroying the current page.
+    window['ga-disable-G-NBGRY6XRWH'] = !analytics;
     if (next !== previous) { gtag('consent', 'update', state(analytics,ads)); previous=next; }
-    if (loaded) return;
+    if (!analytics || loaded) return;
     reportPageLocation();
     loaded = true;
     window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
@@ -144,7 +100,7 @@
     return {currency:'ILS',value:net/100,items:items};
   }
   function send(name,data) {
-    if(!loaded||reloadPending||!consent.allows('analytics')||!data)return false;
+    if(!loaded||!consent.allows('analytics')||!data)return false;
     try{var url=reportPageLocation();window.dataLayer.push({ecommerce:null});window.dataLayer.push({event:name,ecommerce:data,versans_page_location:url});return true;}catch(_){return false;}
   }
   window.VERSANS_GA_EVENTS={

@@ -4,8 +4,24 @@
   // Never initialize storefront reviews before the server confirms admin access.
   var visibility = window.VERSANS_REVIEW_VISIBILITY_READY;
   if (!visibility) return;
-  visibility.then(function (canView) {
-    if (!canView) return;
+  var started = false, resume = null, previous = false;
+  function onVisibility(canView) {
+    if (!canView) { previous = false; return; }
+    var regained = !previous;
+    previous = true;
+    try {
+      if (!started) { started = true; initializeReviews(); }
+      else if (regained && resume) resume();
+    } catch (error) { console.error('Storefront reviews initialization failed:', error); }
+  }
+  window.addEventListener('versans:review-visibility', function (event) {
+    onVisibility(event.detail && event.detail.canView === true);
+  });
+  visibility.then(onVisibility).catch(function (error) {
+    console.error('Storefront reviews initialization failed:', error);
+  });
+
+  function initializeReviews() {
 
   var PAGE_SIZE = 12;
   var MAX_MEDIA = 5;
@@ -1203,5 +1219,6 @@
   });
 
   Promise.all([loadReviews(true), loadUser()]);
-  }).catch(function (error) { console.error('Storefront reviews initialization failed:', error); });
+  resume = function () { loadReviews(true); loadUser(); };
+  }
 }());

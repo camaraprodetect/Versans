@@ -9448,9 +9448,9 @@ function injectStorefrontRouting(html, bootRoute, previewProduct, cspNonce, prod
   if (catalogManager.isCategoryHidden('rings')) hideSelectors.push('#ringsCollectionBanner',
     'a[href^="/ring-size-guide"]', '#ringSizeGuideLink');
   const categoryCss = hideSelectors.length ? '<style data-versans-category-visibility>' + hideSelectors.join(',') + '{display:none!important}</style>' : '';
-  const early = categoryCss + `${scriptOpen}window.__VERSANS_HIDDEN_CATEGORIES__=${JSON.stringify(catalogManager.hiddenCategories()).replace(/</g,'\\u003c')};window.__VERSANS_BOOT_ROUTE__=${safeInlineJson(bootRoute)};window.__VERSANS_PRODUCT_DOCUMENT__=${Boolean(productDocument)};</script><script src="/assets/route-state.js?v=20261214-url-display-v3"></script>`;
+  const early = categoryCss + `${scriptOpen}window.__VERSANS_HIDDEN_CATEGORIES__=${JSON.stringify(catalogManager.hiddenCategories()).replace(/</g,'\\u003c')};window.__VERSANS_BOOT_ROUTE__=${safeInlineJson(bootRoute)};window.__VERSANS_PRODUCT_DOCUMENT__=${Boolean(productDocument)};</script><script src="/assets/route-state.js?v=20261224-no-auto-refresh-v1"></script>`;
   const late = '<script src="/assets/url-mask.js?v=20261214-url-display-v3"></script>' +
-    '<script src="/assets/cart-drawer.js?v=20261004-cart-checkout-fix-v64"></script>';
+    '<script src="/assets/cart-drawer.js?v=20261224-no-auto-refresh-v1"></script>';
   let out = String(html || '');
   out = out
     .replace(/(\/?assets\/routes\.js)(?:\?v=[^"'\s>]+)?/g, '$1?v=20261214-product-names-v2')
@@ -9459,12 +9459,12 @@ function injectStorefrontRouting(html, bootRoute, previewProduct, cspNonce, prod
     .replace(/(\/?assets\/store\.js)(?:\?v=[^"'\s>]+)?/g, '$1?v=20261207-coupon-render-fix-v1')
     .replace(/(\/?assets\/products\.js)(?:\?v=[^"'\s>]+)?/g, '$1?v=live-' + currentCatalogVersion())
     .replace(/(\/?assets\/product\.js)(?:\?v=[^"'\s>]+)?/g, '$1?v=20261214-url-display-v3')
-    .replace(/(\/?assets\/cart-drawer\.js)(?:\?v=[^"'\s>]+)?/g, '$1?v=20261004-cart-checkout-fix-v64')
+    .replace(/(\/?assets\/cart-drawer\.js)(?:\?v=[^"'\s>]+)?/g, '$1?v=20261224-no-auto-refresh-v1')
     .replace(/(\/?assets\/cart-state\.js)(?:\?v=[^"'\s>]+)?/g, '$1?v=20261003-all-color-identity-v48')
-    .replace(/(\/?assets\/site-header\.js)(?:\?v=[^"'\s>]+)?/g, '$1?v=20261214-product-names-v2')
+    .replace(/(\/?assets\/site-header\.js)(?:\?v=[^"'\s>]+)?/g, '$1?v=20261224-mobile-scroll-v1')
     .replace(/(\/?assets\/promo-popups\.js)(?:\?v=[^"'\s>]+)?/g, '$1?v=20261121-hidden-category-promos-v1')
     .replace(/(\/?assets\/marketing-storefront\.js)(?:\?v=[^"'\s>]+)?/g, '$1?v=20261121-hidden-category-promos-v1')
-    .replace(/(\/?assets\/accessibility\.js)(?:\?v=[^"'\s>]+)?/g, '$1?v=20261121-hidden-category-promos-v1')
+    .replace(/(\/?assets\/accessibility\.js)(?:\?v=[^"'\s>]+)?/g, '$1?v=20261224-remove-bot-v1')
     .replace(/(\/?assets\/auth-nav\.js)(?:\?v=[^"'\s>]+)?/g, '$1?v=20261003-guest-orders-v37')
     .replace(/(\/?assets\/presence\.js)(?:\?v=[^"'\s>]+)?/g, '$1?v=20260922-urlmask-v2');
   // Preserve the source script's load order: the inline patches run only
@@ -9529,10 +9529,12 @@ function serveStorefrontHtml(req, res, filePath, bootRoute, previewProduct) {
     const gtmHead = gtmPage || confirmationPage ? '<!-- Google Tag Manager --><script data-versans-gtm="GTM-WXGXV32G"'+browserSecurity.nonceAttr(cspNonce)+(confirmationPage?' data-confirmation-only':'')+'>' +
       fs.readFileSync(path.join(ROOT, 'assets', 'google-tag-manager.js'), 'utf8') + '</script><!-- End Google Tag Manager -->' : '';
     if (confirmationPage) { cspScope = false; res.setHeader('Referrer-Policy','no-referrer'); }
-    const tagAssets = tagPage || confirmationPage ? '<script src="/assets/meta-pixel.js?v=20261214-ga-bridge-v1"'+(confirmationPage?' data-confirmation-only':'')+'></script>' : '';
-    const reviewVisibilityAssets = '<link rel="stylesheet" href="/assets/review-visibility.css?v=20261223-admin-only-v1"><script src="/assets/review-visibility.js?v=20261223-admin-only-v1"></script>';
-    body = body.replace(/<head(?:\s[^>]*)?>/i, match => match + reviewVisibilityAssets + consentAssets + gtmHead + tagAssets);
-    body = body.replace(/(\/?assets\/(?:reviews|product-reviews)\.js)(?:\?v=[^"\s'>]+)?/g, '$1?v=20261223-admin-only-v1');
+    const tagAssets = tagPage || confirmationPage ? '<script src="/assets/meta-pixel.js?v=20261224-no-auto-refresh-v1"'+(confirmationPage?' data-confirmation-only':'')+'></script>' : '';
+    const reviewVisibilityAssets = '<link rel="stylesheet" href="/assets/review-visibility.css?v=20261223-admin-only-v1"><script src="/assets/review-visibility.js?v=20261224-no-auto-refresh-v1"></script>';
+    const addressAssets = /<form\b[^>]*\bid=["']coForm["']/i.test(body)
+      ? '<link rel="stylesheet" href="/assets/address-autocomplete.css?v=20261224-v1"><script defer src="/assets/address-autocomplete.js?v=20261224-v1"></script>' : '';
+    body = body.replace(/<head(?:\s[^>]*)?>/i, match => match + reviewVisibilityAssets + consentAssets + gtmHead + tagAssets + addressAssets + '<link rel="stylesheet" href="/assets/mobile-overlay-scroll.css?v=20261224-v2"><script defer src="/assets/mobile-overlay-scroll.js?v=20261224-v2"></script>');
+    body = body.replace(/(\/?assets\/(?:reviews|product-reviews)\.js)(?:\?v=[^"\s'>]+)?/g, '$1?v=20261224-no-auto-refresh-v1');
     // Without JS, the consent UI cannot run. Only render the official noscript iframe
     // for visitors with a previously stored analytics opt-in, never on first visit or refusal.
     if (gtmPage && analyticsConsent(req)) {
@@ -9541,7 +9543,8 @@ function serveStorefrontHtml(req, res, filePath, bootRoute, previewProduct) {
     body = body.replace(/(\/?assets\/(?:presence|product|store|promo-popups|marketing-storefront)\.js)(?:\?v=[^"\s'>]+)?/g, '$1?v=20261206-cookie-consent-v1');
     body = body.replace(/(\/?assets\/store\.js)(?:\?v=[^"\s'>]+)?/g, '$1?v=20261209-coupon-retry-v1');
     body = body.replace(/(\/?assets\/(?:store|product|cart-state)\.js)(?:\?v=[^"\s'>]+)?/g, '$1?v=20261214-ga-events-v1');
-    body = body.replace(/(\/?assets\/(?:accessibility|promo-popups|marketing-storefront)\.js)(?:\?v=[^"\s'>]+)?/g, '$1?v=20261212-inline-video-v1');
+    body = body.replace(/(\/?assets\/(?:promo-popups|marketing-storefront)\.js)(?:\?v=[^"\s'>]+)?/g, '$1?v=20261212-inline-video-v1');
+    body = body.replace(/(\/?assets\/accessibility\.js)(?:\?v=[^"\s'>]+)?/g, '$1?v=20261224-remove-bot-v1');
   }
   const query = new URL(bootRoute || htmlBootRoute(req, '/'), 'https://versans.com').searchParams;
   if (previewProduct || query.get('edit') === '1' || query.get('admin_preview') === '1') res.setHeader('X-Robots-Tag', 'noindex, nofollow');
@@ -9628,6 +9631,26 @@ function serveStatic(req, res, pathname) {
   return true;
 }
 
+const { createAddressDirectory } = require('./lib/address-directory');
+const addressDirectory = createAddressDirectory();
+async function addressDirectoryApi(req, res, pathname, parsed) {
+  if (pathname !== '/api/address-directory/cities' && pathname !== '/api/address-directory/streets') return false;
+  if (req.method !== 'GET') { json(res, 405, {ok:false,error:'method_not_allowed'}); return true; }
+  const city = parsed.searchParams.get('city');
+  if (pathname.endsWith('/streets') && !/^\d{1,5}$/.test(String(city || ''))) {
+    json(res,400,{ok:false,error:'invalid_city'}); return true;
+  }
+  try {
+    const items = pathname.endsWith('/cities') ? await addressDirectory.cities() : await addressDirectory.streets(city);
+    if (items === null) json(res,404,{ok:false,error:'unknown_city'});
+    else json(res,200,{ok:true,items},{'Cache-Control':'private, max-age=3600'});
+  } catch (_) {
+    // Address lookup is optional: network failure must never block checkout.
+    json(res,503,{ok:false,error:'address_directory_unavailable'},{'Retry-After':'30'});
+  }
+  return true;
+}
+
 const { createActivityThrottle } = require('./lib/activity-throttle');
 const productActivityThrottle = createActivityThrottle();
 async function catalogActivityApi(req,res,pathname){
@@ -9702,14 +9725,6 @@ const server = http.createServer({headersTimeout:15000,requestTimeout:150000,con
       res.setHeader('X-Robots-Tag', 'noindex, nofollow');
       res.setHeader('Content-Type', 'text/plain; charset=utf-8');
       res.end(req.method === 'HEAD' ? undefined : 'Not found');
-      return;
-    }
-    // Public, live TikTok feed for the specifically selected VerSans products.
-    if ((req.method === 'GET' || req.method === 'HEAD') && pathname === '/tiktok-products.csv') {
-      await catalogManager.refresh();
-      const csv = require('./lib/tiktok-product-feed').render(PRODUCTS, ROUTES);
-      res.writeHead(200, {'Content-Type':'text/csv; charset=utf-8', 'Cache-Control':'no-cache, max-age=0', 'X-Content-Type-Options':'nosniff', 'Content-Length':Buffer.byteLength(csv)});
-      res.end(req.method === 'HEAD' ? undefined : csv);
       return;
     }
     if (await emailReceiptPage(req,res,pathname,parsed)) return;
@@ -9864,13 +9879,15 @@ const server = http.createServer({headersTimeout:15000,requestTimeout:150000,con
     if (await trackingWebhookApi(req, res, pathname)) return;
     if (await publicTrackingApi(req, res, pathname, parsed)) return;
     if (await presenceApi(req, res, pathname)) return;
+    if (await addressDirectoryApi(req, res, pathname, parsed)) return;
     if (await catalogActivityApi(req, res, pathname)) return;
     if (await adminPushDeviceApi(req, res, pathname)) return;
     if (await googleOrderStatusWebhookApi(req, res, pathname)) return;
     if (await adminApi(req, res, pathname, parsed)) return;
     if (await authApi(req, res, pathname, parsed)) return;
     if (await reviewsApi(req, res, pathname)) return;
-    if (await versansBotApi(req, res, pathname)) return;
+    // VerSans Bot has been retired; do not run the legacy AI handler.
+    if (pathname === '/api/versans-bot') { json(res, 410, { ok: false, error: 'bot_disabled' }, { 'Cache-Control': 'no-store' }); return; }
 
     if(pathname.startsWith('/api/marketing/media/')&&req.method==='GET'){
       const id=pathname.slice('/api/marketing/media/'.length);

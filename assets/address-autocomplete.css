@@ -1,0 +1,72 @@
+/* Checkout only. The input is still the existing shipping address field. */
+#coForm .vs-address-input {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+#coForm .vs-address-input.is-open {
+  z-index: 15;
+}
+#coForm .vs-address-dropdown {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(100% + 4px);
+  background: #fff;
+  border: 1px solid #b8c3ce;
+  border-radius: 9px;
+  box-shadow: 0 8px 24px rgba(18, 33, 47, .15);
+  overflow: hidden;
+  text-align: start;
+  color: #172432;
+}
+#coForm .vs-address-dropdown[hidden],
+#coForm .vs-address-status[hidden],
+#coForm .vs-address-list[hidden] {
+  display: none !important;
+}
+#coForm .vs-address-list {
+  max-height: 220px;
+  max-height: min(220px, 40vh);
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+  scrollbar-color: #a7b1bb #f5f7f9;
+}
+#coForm .vs-address-option {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  padding: 9px 12px;
+  box-sizing: border-box;
+  border-bottom: 1px solid #eef0f2;
+  cursor: pointer;
+  font-size: .95rem;
+  line-height: 1.35;
+}
+#coForm .vs-address-option:last-child { border-bottom: 0; }
+#coForm .vs-address-option[aria-selected="true"],
+#coForm .vs-address-option:hover {
+  background: #eef3f7;
+  color: #101d2b;
+}
+#coForm .vs-address-option small { color: #5f7080; font-size: .78rem; }
+#coForm .vs-address-status {
+  margin: 0;
+  padding: 11px 12px;
+  font-size: .84rem;
+  line-height: 1.45;
+  color: #586575;
+}
+#coForm .vs-address-option mark {
+  background: transparent;
+  color: inherit;
+  font-weight: 700;
+}
+@media (max-width:700px) {
+  #coForm .vs-address-option { font-size: 1rem; }
+}

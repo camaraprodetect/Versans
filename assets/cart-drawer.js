@@ -3,10 +3,9 @@
 
   /* V63: fail-safe cart drawer used on every storefront page. */
   if (window.__VERSANS_GLOBAL_CART_DRAWER_V63) return;
-  window.__VERSANS_GLOBAL_CART_DRAWER_V63 = true;
-
   var Cart = window.VERSANS_CART_STATE;
   if (!Cart) return;
+  window.__VERSANS_GLOBAL_CART_DRAWER_V63 = true;
 
   var CFG = window.STORE_CONFIG || { currency: { code: 'ILS', symbol: '₪' }, shipping: { flat: 0, freeOver: 0 } };
   var lang = 'he';
@@ -289,5 +288,6 @@
   });
 
   Cart.syncBadge();
+  window.dispatchEvent(new Event('versans:cart-drawer-ready'));
 })();
 

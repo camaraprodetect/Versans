@@ -24,15 +24,15 @@
       var previous = authorized;
       authorized = canView;
       pending = null;
-      // When a different tab changes the login from guest to admin, reload
-      // once so the review widgets can initialize with their normal data.
-      if (initialized && !previous && canView) {
-        window.location.reload();
-        return false;
-      }
-      initialized = true;
       if (canView && !document.hidden) root.setAttribute(attr, '1');
       else root.removeAttribute(attr);
+      // Initialize/revalidate review widgets in-place, even after a transient
+      // session check failure. Never reload the storefront to update reviews.
+      var changed = !initialized || previous !== canView;
+      initialized = true;
+      if (changed) window.dispatchEvent(new CustomEvent('versans:review-visibility', {
+        detail: { canView: canView }
+      }));
       return canView;
     });
     return pending;

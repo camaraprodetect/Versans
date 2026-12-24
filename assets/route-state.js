@@ -133,6 +133,31 @@
     else save(location.pathname + location.search + location.hash);
   }, true);
 
+  // Capture cart clicks before the document and its late-loaded cart scripts.
+  // A click during loading must never follow the old /#shop fallback link.
+  var cartSelector = '#cartBtn, .cartbtn, [data-site-cart-open], [data-cart-open], [data-open-cart], [data-cart-toggle], .product-cart-link, .vs-floating-cart, a[aria-label="סל הקניות"], button[aria-label="סל הקניות"], a[aria-label="פתיחת סל הקניות"], button[aria-label="פתיחת סל הקניות"], a[aria-label="Shopping cart"], button[aria-label="Shopping cart"]';
+  var cartOpenPending = false;
+  function requestCartOpen() {
+    if (typeof window.VERSANS_OPEN_CART_DRAWER === 'function') {
+      cartOpenPending = false;
+      window.VERSANS_OPEN_CART_DRAWER();
+    } else {
+      cartOpenPending = true;
+    }
+  }
+  window.VERSANS_REQUEST_CART_OPEN = requestCartOpen;
+  window.addEventListener('versans:cart-drawer-ready', function () {
+    if (cartOpenPending) requestCartOpen();
+  });
+  window.addEventListener('click', function (event) {
+    var control = event.target && event.target.closest && event.target.closest(cartSelector);
+    if (!control || (typeof event.button === 'number' && event.button !== 0)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (event.stopImmediatePropagation) event.stopImmediatePropagation();
+    requestCartOpen();
+  }, true);
+
   document.addEventListener('click', function (event) {
     var anchor = event.target && event.target.closest ? event.target.closest('a[href]') : null;
     if (!anchor || anchor.hasAttribute('download')) return;
