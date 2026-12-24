@@ -9704,6 +9704,14 @@ const server = http.createServer({headersTimeout:15000,requestTimeout:150000,con
       res.end(req.method === 'HEAD' ? undefined : 'Not found');
       return;
     }
+    // Public, live TikTok feed for the specifically selected VerSans products.
+    if ((req.method === 'GET' || req.method === 'HEAD') && pathname === '/tiktok-products.csv') {
+      await catalogManager.refresh();
+      const csv = require('./lib/tiktok-product-feed').render(PRODUCTS, ROUTES);
+      res.writeHead(200, {'Content-Type':'text/csv; charset=utf-8', 'Cache-Control':'no-cache, max-age=0', 'X-Content-Type-Options':'nosniff', 'Content-Length':Buffer.byteLength(csv)});
+      res.end(req.method === 'HEAD' ? undefined : csv);
+      return;
+    }
     if (await emailReceiptPage(req,res,pathname,parsed)) return;
     if (await creatorRoutes(req,res,pathname,parsed.searchParams)) return;
     // A deployment may have multiple Node workers behind the same Render
