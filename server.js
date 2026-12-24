@@ -9448,15 +9448,15 @@ function injectStorefrontRouting(html, bootRoute, previewProduct, cspNonce, prod
   if (catalogManager.isCategoryHidden('rings')) hideSelectors.push('#ringsCollectionBanner',
     'a[href^="/ring-size-guide"]', '#ringSizeGuideLink');
   const categoryCss = hideSelectors.length ? '<style data-versans-category-visibility>' + hideSelectors.join(',') + '{display:none!important}</style>' : '';
-  const early = categoryCss + `${scriptOpen}window.__VERSANS_HIDDEN_CATEGORIES__=${JSON.stringify(catalogManager.hiddenCategories()).replace(/</g,'\\u003c')};window.__VERSANS_BOOT_ROUTE__=${safeInlineJson(bootRoute)};window.__VERSANS_PRODUCT_DOCUMENT__=${Boolean(productDocument)};</script><script src="/assets/route-state.js?v=20261224-no-auto-refresh-v1"></script>`;
-  const late = '<script src="/assets/url-mask.js?v=20261214-url-display-v3"></script>' +
+  const early = categoryCss + `${scriptOpen}window.__VERSANS_HIDDEN_CATEGORIES__=${JSON.stringify(catalogManager.hiddenCategories()).replace(/</g,'\\u003c')};window.__VERSANS_BOOT_ROUTE__=${safeInlineJson(bootRoute)};window.__VERSANS_PRODUCT_DOCUMENT__=${Boolean(productDocument)};</script><script src="/assets/route-state.js?v=20261224-return-scroll-v1"></script>`;
+  const late = '<script src="/assets/url-mask.js?v=20261224-return-scroll-v1"></script>' +
     '<script src="/assets/cart-drawer.js?v=20261224-no-auto-refresh-v1"></script>';
   let out = String(html || '');
   out = out
     .replace(/(\/?assets\/routes\.js)(?:\?v=[^"'\s>]+)?/g, '$1?v=20261214-product-names-v2')
     .replace(/(\/?assets\/config\.js)(?:\?v=[^"'\s>]+)?/g, '$1?v=20261001-product-help-v1')
     .replace(/(\/?assets\/styles\.css)(?:\?v=[^"'\s>]+)?/g, '$1?v=20261001-product-help-v1')
-    .replace(/(\/?assets\/store\.js)(?:\?v=[^"'\s>]+)?/g, '$1?v=20261207-coupon-render-fix-v1')
+    .replace(/(\/?assets\/store\.js)(?:\?v=[^"'\s>]+)?/g, '$1?v=20261224-return-scroll-v1')
     .replace(/(\/?assets\/products\.js)(?:\?v=[^"'\s>]+)?/g, '$1?v=live-' + currentCatalogVersion())
     .replace(/(\/?assets\/product\.js)(?:\?v=[^"'\s>]+)?/g, '$1?v=20261214-url-display-v3')
     .replace(/(\/?assets\/cart-drawer\.js)(?:\?v=[^"'\s>]+)?/g, '$1?v=20261224-no-auto-refresh-v1')
@@ -9464,7 +9464,7 @@ function injectStorefrontRouting(html, bootRoute, previewProduct, cspNonce, prod
     .replace(/(\/?assets\/site-header\.js)(?:\?v=[^"'\s>]+)?/g, '$1?v=20261224-mobile-scroll-v1')
     .replace(/(\/?assets\/promo-popups\.js)(?:\?v=[^"'\s>]+)?/g, '$1?v=20261121-hidden-category-promos-v1')
     .replace(/(\/?assets\/marketing-storefront\.js)(?:\?v=[^"'\s>]+)?/g, '$1?v=20261121-hidden-category-promos-v1')
-    .replace(/(\/?assets\/accessibility\.js)(?:\?v=[^"'\s>]+)?/g, '$1?v=20261224-remove-bot-v1')
+    .replace(/(\/?assets\/accessibility\.js)(?:\?v=[^"'\s>]+)?/g, '$1?v=20261224-a11y-cart-align-v1')
     .replace(/(\/?assets\/auth-nav\.js)(?:\?v=[^"'\s>]+)?/g, '$1?v=20261003-guest-orders-v37')
     .replace(/(\/?assets\/presence\.js)(?:\?v=[^"'\s>]+)?/g, '$1?v=20260922-urlmask-v2');
   // Preserve the source script's load order: the inline patches run only
@@ -9544,7 +9544,7 @@ function serveStorefrontHtml(req, res, filePath, bootRoute, previewProduct) {
     body = body.replace(/(\/?assets\/store\.js)(?:\?v=[^"\s'>]+)?/g, '$1?v=20261209-coupon-retry-v1');
     body = body.replace(/(\/?assets\/(?:store|product|cart-state)\.js)(?:\?v=[^"\s'>]+)?/g, '$1?v=20261214-ga-events-v1');
     body = body.replace(/(\/?assets\/(?:promo-popups|marketing-storefront)\.js)(?:\?v=[^"\s'>]+)?/g, '$1?v=20261212-inline-video-v1');
-    body = body.replace(/(\/?assets\/accessibility\.js)(?:\?v=[^"\s'>]+)?/g, '$1?v=20261224-remove-bot-v1');
+    body = body.replace(/(\/?assets\/accessibility\.js)(?:\?v=[^"\s'>]+)?/g, '$1?v=20261224-a11y-cart-align-v1');
   }
   const query = new URL(bootRoute || htmlBootRoute(req, '/'), 'https://versans.com').searchParams;
   if (previewProduct || query.get('edit') === '1' || query.get('admin_preview') === '1') res.setHeader('X-Robots-Tag', 'noindex, nofollow');

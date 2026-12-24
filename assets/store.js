@@ -52,6 +52,76 @@
   })();
 
 
+  // Store the exact catalog view on its own browser history entry. This
+  // works even when the masked URL is '/' and the browser recreates the page.
+  var catalogReturnRun = 0;
+  var catalogReturnTracks = '[data-home-carousel-track], [data-hat-carousel-track]';
+  function saveCatalogReturn() {
+    try {
+      var entry = Object.assign({}, history.state || {});
+      entry.__versansCatalogReturn = {
+        filter: state.filter,
+        openFilterGroup: state.openFilterGroup,
+        filters: state.catalogFilters,
+        sections: state.catalogFilterSections,
+        y: window.scrollY || 0,
+        tracks: $$(catalogReturnTracks).map(function(t) { return t.scrollLeft; })
+      };
+      // Omitting the URL preserves the masked address and logical route.
+      history.replaceState(entry, '');
+    } catch (_) {}
+  }
+  function catalogReturnSnapshot() {
+    var snap = history.state && history.state.__versansCatalogReturn;
+    return snap && snap.filter === state.filter && Number.isFinite(snap.y) ? snap : null;
+  }
+  function applyCatalogReturn(snap) {
+    if (!snap) return;
+    state.catalogFilters = snap.filters || state.catalogFilters;
+    state.catalogFilterSections = snap.sections || state.catalogFilterSections;
+    state.openFilterGroup = snap.openFilterGroup || null;
+    window.__VERSANS_RESTORING_CATALOG__ = true;
+  }
+  function restoreCatalogReturn(snap) {
+    if (!snap) return;
+    var run = ++catalogReturnRun;
+    function align() {
+      if (run !== catalogReturnRun || snap.filter !== state.filter) return;
+      $$(catalogReturnTracks).forEach(function(t, i) {
+        if (snap.tracks && Number.isFinite(snap.tracks[i])) {
+          try { t.scrollTo({left:snap.tracks[i], behavior:'instant'}); }
+          catch (_) { t.scrollLeft = snap.tracks[i]; }
+        }
+      });
+      try { window.scrollTo({top:snap.y, left:0, behavior:'instant'}); }
+      catch (_) { window.scrollTo(0, snap.y); }
+    }
+    // Restore after render, carousel initialization, and late layout changes.
+    align();
+    window.requestAnimationFrame(function () { window.requestAnimationFrame(align); });
+    [100, 300, 700].forEach(function(delay) { window.setTimeout(align, delay); });
+    if (document.readyState !== 'complete') window.addEventListener('load', align, {once:true});
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(align, function(){});
+  }
+  // Capture before navigation, not after the incoming route has changed.
+  window.addEventListener('click', function(event) {
+    var item = event.target && event.target.closest && event.target.closest('.prod a[href], [data-view], [data-card-add]');
+    if (item && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey &&
+        (typeof event.button !== 'number' || event.button === 0)) saveCatalogReturn();
+  }, true);
+  window.addEventListener('pagehide', saveCatalogReturn);
+  ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(function(type) {
+    window.addEventListener(type, function(){ catalogReturnRun++; }, {capture:true, passive:true});
+  });
+  var initialCatalogReturn = null;
+  try {
+    var navigation = performance.getEntriesByType('navigation')[0];
+    if (navigation && navigation.type === 'back_forward') {
+      initialCatalogReturn = catalogReturnSnapshot();
+      applyCatalogReturn(initialCatalogReturn);
+    }
+  } catch (_) {}
+
   var catalogResizeTimer = null;
   var hatCarouselTimers = [];
 
@@ -1594,22 +1664,23 @@
   // Mobile campaign banner: separate from the desktop collection links.
   function renderMobileCollectionBanner() {
     var images = [
-      { file: 'mobile-slide-1.webp', alt: 'דוגמן VerSans עונד שרשראות כסף וצמיד, ידיים מאחורי הראש', width: 768, height: 1024 },
-      { file: 'mobile-slide-2.webp', alt: 'דוגמן VerSans במבט קדמי, עם שרשראות וצמיד כסף', width: 864, height: 1152 },
-      { file: 'mobile-slide-3.webp', alt: 'דוגמן VerSans במבט מהצד, עם שרשראות וצמיד כסף', width: 864, height: 1152 }
+      { alt: 'דוגמן VerSans עונד שרשראות כסף וצמיד, ידיים מאחורי הראש', width: 768, height: 1024 },
+      { alt: 'דוגמן VerSans במבט קדמי, עם שרשראות וצמיד כסף', width: 864, height: 1152 },
+      { alt: 'דוגמן VerSans במבט מהצד, עם שרשראות וצמיד כסף', width: 864, height: 1152 },
+      { alt: 'דוגמן VerSans במבט מאחור, עם שרשראות וצמיד כסף', width: 1103, height: 1426 }
     ];
     return '<div class="vs-mobile-campaign" data-vs-mobile-campaign role="group" aria-label="תמונות קמפיין VerSans">' +
-      '<div class="vs-mobile-campaign__viewport" data-vs-campaign-viewport tabindex="0" aria-label="גלילה בין שלוש תמונות">' +
+      '<div class="vs-mobile-campaign__viewport" data-vs-campaign-viewport tabindex="0" aria-label="גלילה בין ארבע תמונות">' +
         // Sentinel slides allow native swiping across either end of the loop.
         [images.length - 1].concat(images.map(function (_, i) { return i; }), [0]).map(function (i, slot) {
           var image = images[i];
           var clone = slot === 0 || slot === images.length + 1;
-          return '<div class="vs-mobile-campaign__slide"' + (clone ? ' aria-hidden="true"' : '') + '><img src="/images/home-collections/' + image.file + '" width="' + image.width + '" height="' + image.height + '" alt="' + (clone ? '' : esc(image.alt)) + '" loading="lazy" decoding="async" draggable="false"></div>';
+          return '<div class="vs-mobile-campaign__slide"' + (clone ? ' aria-hidden="true"' : '') + '><img src="/images/home-collections/mobile-slide-' + (i + 1) + '.webp" width="' + image.width + '" height="' + image.height + '" alt="' + (clone ? '' : esc(image.alt)) + '" loading="lazy" decoding="async" draggable="false"></div>';
         }).join('') +
       '</div>' +
       '<div class="vs-mobile-campaign__dots" role="group" aria-label="בחירת תמונה">' +
         images.map(function (_, i) {
-          return '<button type="button" class="vs-mobile-campaign__dot" data-vs-campaign-dot="' + i + '" aria-label="תמונה ' + (i + 1) + ' מתוך ' + images.length + '" aria-pressed="' + (i === 0 ? 'true' : 'false') + '"></button>';
+          return '<button type="button" class="vs-mobile-campaign__dot" data-vs-campaign-dot="' + i + '" aria-label="תמונה ' + (i + 1) + ' מתוך 4" aria-pressed="' + (i === 0 ? 'true' : 'false') + '"></button>';
         }).join('') +
       '</div>' +
     '</div>';
@@ -2377,7 +2448,7 @@
   function shippingInfo() {
     var info = window.VERSANS_SHIPPING
       ? window.VERSANS_SHIPPING.calculate(cartLines(), shippingSelection())
-      : {method:null, itemCount:0, homeFree:false, price:0};
+      : {method:null, jewelryCount:0, homeFree:false, price:0};
     if (fullManagedCoupon()) { info.price = 0; info.homeFree = true; }
     return info;
   }
@@ -2883,8 +2954,8 @@ function orderTotal() {
     var note = document.getElementById('versansHomeShippingNote');
     if (title) title.textContent = info.homeFree ? 'משלוח עד הבית - חינם' : 'משלוח עד הבית - 19.90 ₪';
     if (note) note.textContent = fullManagedCoupon() ? 'משלוח חינם במסגרת קופון 100% הנחה' : info.homeFree
-      ? 'ההטבה פעילה: יש לפחות 2 פריטים בסל'
-      : 'בקניית 2 פריטים ומעלה המשלוח עד הבית חינם';
+      ? 'ההטבה פעילה: יש לפחות 2 תכשיטים בסל'
+      : 'בקניית 2 תכשיטים ומעלה המשלוח עד הבית חינם';
   }
   function fullManagedCoupon() {
     return !!(state.coupon && state.coupon.kind==='managed' && Number(state.coupon.percent)===100);
@@ -3568,8 +3639,11 @@ function orderTotal() {
       state.filter = category || 'all';
       state.openFilterGroup = null;
       resetCatalogFilters();
+      var snap = catalogReturnSnapshot();
+      applyCatalogReturn(snap);
       renderFilters();
       renderGrid();
+      restoreCatalogReturn(snap);
     } catch (e) {}
   });
 
@@ -3599,8 +3673,13 @@ function orderTotal() {
     var coOverlay = document.getElementById('coOverlay');
     if (coOverlay && coOverlay.classList.contains('is-open')) renderSummary();
   });
-  window.addEventListener('pageshow', function () {
+  window.addEventListener('pageshow', function (event) {
     refreshCartFromStorage();
+    if (event.persisted) {
+      var snap = catalogReturnSnapshot();
+      applyCatalogReturn(snap);
+      restoreCatalogReturn(snap);
+    }
   });
   window.addEventListener('focus', function () {
     if (window.VERSANS_CART_STATE) {
@@ -3701,6 +3780,7 @@ function orderTotal() {
   /* ---------- אתחול ------------------------------------------------------ */
   var y = $('#year'); if (y) y.textContent = new Date().getFullYear();
   applyLang();
+  restoreCatalogReturn(initialCatalogReturn);
   persist();
 
   /* Warm other categories progressively after the initial UI is painted. */

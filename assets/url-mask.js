@@ -124,6 +124,7 @@
 
   function restoreLogicalAnchor() {
     if (!homeDocument && !policyDocument) return;
+    if (homeDocument && window.__VERSANS_RESTORING_CATALOG__) return;
     var hash = logicalHash();
     var run = ++anchorRun;
     if (!anchorTarget(hash)) return;

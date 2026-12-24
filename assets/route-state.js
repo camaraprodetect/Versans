@@ -133,6 +133,28 @@
     else save(location.pathname + location.search + location.hash);
   }, true);
 
+  // A restored document keeps its own history entry, not the last visited
+  // product's route in sessionStorage.
+  window.addEventListener('pageshow', function (event) {
+    if (event.persisted && history.state && history.state.__versansRoute) {
+      save(history.state.__versansRoute);
+    }
+  });
+
+  // This link is a genuine Back action. Handle it before the URL mask's
+  // document-level capture can turn /#shopTitle into a new /shop navigation.
+  window.addEventListener('click', function (event) {
+    var link = event.target && event.target.closest && event.target.closest('#productBackToShop');
+    if (!link || event.defaultPrevented || (typeof event.button === 'number' && event.button !== 0) ||
+        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    var sameSite = false;
+    try { sameSite = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch (_) {}
+    if (!sameSite || history.length <= 1) return; // Direct visits retain the normal shop fallback.
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    history.back();
+  }, true);
+
   // Capture cart clicks before the document and its late-loaded cart scripts.
   // A click during loading must never follow the old /#shop fallback link.
   var cartSelector = '#cartBtn, .cartbtn, [data-site-cart-open], [data-cart-open], [data-open-cart], [data-cart-toggle], .product-cart-link, .vs-floating-cart, a[aria-label="סל הקניות"], button[aria-label="סל הקניות"], a[aria-label="פתיחת סל הקניות"], button[aria-label="פתיחת סל הקניות"], a[aria-label="Shopping cart"], button[aria-label="Shopping cart"]';
