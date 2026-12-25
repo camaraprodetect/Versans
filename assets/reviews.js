@@ -374,7 +374,15 @@
 
       var image = document.createElement('img');
       image.className = 'review-product-option__image';
-      image.src = product.imageUrl || '/images/review-products/necklace-1.png';
+      var catalogProduct = typeof PRODUCTS !== 'undefined' && Array.isArray(PRODUCTS) ? PRODUCTS.find(function (item) { return String(item.id) === String(product.id); }) : null;
+      var candidates = [catalogProduct && catalogProduct.cardImage].concat(catalogProduct && Array.isArray(catalogProduct.images) ? catalogProduct.images : []).concat([product.imageUrl]).filter(Boolean);
+      var candidateIndex = 0;
+      image.addEventListener('error', function () {
+        candidateIndex++;
+        if (candidateIndex < candidates.length) image.src = candidates[candidateIndex];
+        else image.hidden = true;
+      });
+      if (candidates.length) image.src = candidates[0]; else image.hidden = true;
       image.alt = '';
       image.loading = 'lazy';
       image.decoding = 'async';
@@ -545,7 +553,7 @@
     verifiedRequired.hidden = !loggedIn || canReview;
 
     if (canReview) {
-      userLine.textContent = 'אפשר לפרסם ביקורת כללית או לבחור מוצר שרכשתם.';
+      userLine.textContent = '';
     } else if (loggedIn && verifiedRequired) {
       var title = verifiedRequired.querySelector('strong');
       var copy = verifiedRequired.querySelector('p');
@@ -1027,11 +1035,6 @@
     if (!selectedRating) {
       setMessage('בחרו דירוג של 1 עד 5 כוכבים.', true);
       starButtons[0].focus();
-      return;
-    }
-    if (text.length < 3) {
-      setMessage('כתבו לפחות כמה מילים על החוויה שלכם.', true);
-      textInput.focus();
       return;
     }
     if (mediaJobs > 0) {

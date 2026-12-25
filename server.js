@@ -552,7 +552,8 @@ function reviewProductPayload(productId, variant, seed) {
   if (!product) return null;
   const safeId = product.id;
   const normalizedVariant = /^necklace-[1-5]$/.test(String(variant || '')) ? String(variant) : null;
-  let imageUrl = product && Array.isArray(product.images) && product.images[0] ? '/' + product.images[0] : '/images/review-products/necklace-1.png';
+  let rawImage = product.cardImage || (Array.isArray(product.images) && product.images[0]) || '';
+  let imageUrl = rawImage ? (/^(?:https?:)?\/\//i.test(rawImage) || rawImage.startsWith('/') ? rawImage : '/' + rawImage) : '';
   let variantLabel = '';
 
   if (safeId === 'mom-heart-01') {
@@ -9182,7 +9183,7 @@ async function reviewsApi(req, res, pathname) {
       json(res, 400, { ok: false, error: 'invalid_rating' });
       return true;
     }
-    if (text.length < 3 || text.length > REVIEW_TEXT_MAX) {
+    if (text.length > REVIEW_TEXT_MAX) {
       json(res, 400, { ok: false, error: 'invalid_text' });
       return true;
     }
