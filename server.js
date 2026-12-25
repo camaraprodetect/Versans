@@ -9537,7 +9537,7 @@ function serveStorefrontHtml(req, res, filePath, bootRoute, previewProduct) {
       ? '<link rel="stylesheet" href="/assets/address-autocomplete.css?v=20261224-v1"><script defer src="/assets/address-autocomplete.js?v=20261224-v1"></script>' : '';
     body = body.replace(/<head(?:\s[^>]*)?>/i, match => match + consentAssets + gtmHead + tagAssets + addressAssets + '<link rel="stylesheet" href="/assets/mobile-overlay-scroll.css?v=20261224-v2"><script defer src="/assets/mobile-overlay-scroll.js?v=20261224-v2"></script>');
     body = body.replace(/(\/?assets\/(?:reviews|product-reviews)\.js)(?:\?v=[^"\s'>]+)?/g, '$1?v=20261225-google-reviews-v4');
-    body = body.replace(/(\/?assets\/reviews\.js)(?:\?v=[^"\s'>]+)?/g, '$1?v=20261225-google-reviews-v5');
+    body = body.replace(/(\/?assets\/reviews\.js)(?:\?v=[^"\s'>]+)?/g, '$1?v=20261225-google-reviews-v6');
     // Without JS, the consent UI cannot run. Only render the official noscript iframe
     // for visitors with a previously stored analytics opt-in, never on first visit or refusal.
     if (gtmPage && analyticsConsent(req)) {

@@ -270,6 +270,120 @@
     }
   }
 
+  // Keep the review DOM in its original (text-first) paginated order.
+  // Balance its visual columns using measured natural heights, not text guesses.
+  var reviewLayoutFrame = 0;
+  function queueReviewLayout() {
+    if (reviewLayoutFrame) return;
+    reviewLayoutFrame = window.requestAnimationFrame(function () {
+      reviewLayoutFrame = 0;
+      balanceReviewGrid();
+    });
+  }
+
+  function balancedReviewColumns(heights, columnCount, gap, writtenCount) {
+    function makeColumns(order) {
+      var columns = Array.from({ length: columnCount }, function () { return { items: [], height: 0 }; });
+      order.forEach(function (index) {
+        var shortest = columns.reduce(function (best, col) {
+          return col.height < best.height ? col : best;
+        }, columns[0]);
+        shortest.height += heights[index] + (shortest.items.length ? gap : 0);
+        shortest.items.push(index);
+      });
+      columns.forEach(function (col) { col.items.sort(function (a, b) { return a - b; }); });
+      return columns;
+    }
+    function cost(columns) {
+      var target = Math.max.apply(null, columns.map(function (col) { return col.height; }));
+      // Favor solutions that avoid a large amount of added space on any card.
+      return Math.max.apply(null, columns.map(function (col) {
+        return (target - col.height) / Math.max(1, col.items.length);
+      }));
+    }
+    var order = heights.map(function (_, index) { return index; });
+    var natural = makeColumns(order);
+    var tallFirst = function (a, b) { return heights[b] - heights[a] || a - b; };
+    var sorted = order.slice(0, writtenCount).sort(tallFirst)
+      .concat(order.slice(writtenCount).sort(tallFirst));
+    var packed = makeColumns(sorted);
+    // Only rearrange the visual columns if it meaningfully improves the fit.
+    return cost(packed) + 4 < cost(natural) ? packed : natural;
+  }
+
+  function balanceReviewGrid() {
+    if (grid.hidden || !grid.clientWidth) return;
+    var cards = Array.prototype.slice.call(grid.children);
+    if (!cards.length) {
+      grid.classList.remove('is-balanced');
+      grid.style.removeProperty('height');
+      return;
+    }
+    var computed = window.getComputedStyle(grid);
+    var count = Math.min(cards.length, Number(computed.getPropertyValue('--review-columns')) || 1);
+    var gap = Number.parseFloat(computed.getPropertyValue('--review-gap')) || 14;
+    // Single-column mobile needs no artificial stretching at all.
+    if (count <= 1) {
+      grid.classList.remove('is-balanced');
+      grid.style.removeProperty('height');
+      cards.forEach(function (card) {
+        ['width', 'height', 'top', 'inset-inline-start', '--review-extra-top', '--review-extra-bottom'].forEach(function (prop) {
+          card.style.removeProperty(prop);
+        });
+      });
+      return;
+    }
+    var width = (grid.clientWidth - gap * (count - 1)) / count;
+    grid.classList.add('is-balanced');
+    cards.forEach(function (card) {
+      card.style.width = width + 'px';
+      card.style.height = 'auto';
+      card.style.removeProperty('--review-extra-top');
+      card.style.removeProperty('--review-extra-bottom');
+    });
+    var heights = cards.map(function (card) { return card.getBoundingClientRect().height; });
+    var writtenCount = cards.filter(function (card) {
+      var review = reviewsById[card.dataset.reviewId];
+      return review && String(review.text || '').trim();
+    }).length;
+    var columns = balancedReviewColumns(heights, count, gap, writtenCount);
+    var target = Math.max.apply(null, columns.map(function (col) { return col.height; }));
+    columns.forEach(function (col, columnIndex) {
+      var top = 0;
+      var extra = Math.max(0, target - col.height) / col.items.length;
+      col.items.forEach(function (index, rowIndex) {
+        var card = cards[index];
+        var height = rowIndex === col.items.length - 1 ? target - top : heights[index] + extra;
+        var added = Math.max(0, height - heights[index]);
+        card.style.setProperty('inset-inline-start', columnIndex * (width + gap) + 'px');
+        card.style.top = top + 'px';
+        card.style.height = height + 'px';
+        card.style.setProperty('--review-extra-top', added * 0.45 + 'px');
+        card.style.setProperty('--review-extra-bottom', added * 0.55 + 'px');
+        top += height + gap;
+      });
+    });
+    grid.style.height = target + 'px';
+  }
+
+  // Reflow when media resolves, the viewport changes, or fonts finish loading.
+  // Only observe width, so changing the masonry height cannot create a loop.
+  var observedReviewWidth = 0;
+  if (typeof ResizeObserver !== 'undefined') {
+    var reviewGridObserver = new ResizeObserver(function () {
+      if (grid.clientWidth !== observedReviewWidth) {
+        observedReviewWidth = grid.clientWidth;
+        queueReviewLayout();
+      }
+    });
+    reviewGridObserver.observe(grid);
+  }
+  window.addEventListener('resize', queueReviewLayout, { passive: true });
+  ['load', 'error', 'loadedmetadata'].forEach(function (eventName) {
+    grid.addEventListener(eventName, queueReviewLayout, true);
+  });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(queueReviewLayout);
+
   function showFewerReviews() {
     if (loadingPage || grid.children.length <= initialReviewCount) return;
     while (grid.children.length > initialReviewCount) {
@@ -278,6 +392,7 @@
       card.remove();
     }
     nextOffset = initialReviewOffset;
+    balanceReviewGrid();
     updateLoadMore();
     if (loadMoreBtn && !loadMoreBtn.hidden) {
       loadMoreBtn.focus({ preventScroll: true });
@@ -357,6 +472,7 @@
 
     loading.hidden = true;
     grid.hidden = currentResultTotal === 0;
+    balanceReviewGrid();
     empty.hidden = currentResultTotal !== 0;
     if (emptyText) {
       emptyText.textContent = 'עדיין אין ביקורות. אתם יכולים להיות הראשונים.';
