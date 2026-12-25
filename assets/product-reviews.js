@@ -1,25 +1,7 @@
 (function () {
   'use strict';
 
-  // Never initialize storefront reviews before the server confirms admin access.
-  var visibility = window.VERSANS_REVIEW_VISIBILITY_READY;
-  if (!visibility) return;
-  var started = false, resume = null, previous = false;
-  function onVisibility(canView) {
-    if (!canView) { previous = false; return; }
-    var regained = !previous;
-    previous = true;
-    try {
-      if (!started) { started = true; initializeReviews(); }
-      else if (regained && resume) resume();
-    } catch (error) { console.error('Storefront reviews initialization failed:', error); }
-  }
-  window.addEventListener('versans:review-visibility', function (event) {
-    onVisibility(event.detail && event.detail.canView === true);
-  });
-  visibility.then(onVisibility).catch(function (error) {
-    console.error('Storefront reviews initialization failed:', error);
-  });
+  initializeReviews();
 
   function initializeReviews() {
 
@@ -43,8 +25,6 @@
   var modalNext = document.getElementById('productReviewDetailNext');
   var modalCounter = document.getElementById('productReviewDetailCounter');
   var modalName = document.getElementById('productReviewDetailName');
-  var modalVerified = document.getElementById('productReviewDetailVerified');
-  var modalDate = document.getElementById('productReviewDetailDate');
   var modalStars = document.getElementById('productReviewDetailStars');
   var modalScore = document.getElementById('productReviewDetailScore');
   var modalText = document.getElementById('productReviewDetailText');
@@ -87,14 +67,6 @@
     return '★'.repeat(rating) + '☆'.repeat(5 - rating);
   }
 
-  function formatDate(value) {
-    try {
-      return new Intl.DateTimeFormat('he-IL', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(value));
-    } catch (_) {
-      return '';
-    }
-  }
-
   function mediaItems(review) {
     if (review && Array.isArray(review.media)) return review.media.filter(function (item) { return item && item.url; }).slice(0, 5);
     return [];
@@ -124,11 +96,6 @@
     name.textContent = reviewName(review);
     reviewer.appendChild(name);
 
-    var verified = document.createElement('span');
-    verified.className = 'product-review-slide__verified';
-    verified.textContent = 'לקוח מאומת';
-    reviewer.appendChild(verified);
-
     var starEl = document.createElement('span');
     starEl.className = 'product-review-slide__stars';
     starEl.setAttribute('aria-label', (review.rating || 0) + ' מתוך 5 כוכבים');
@@ -151,12 +118,6 @@
     var footer = document.createElement('div');
     footer.className = 'product-review-slide__footer';
 
-    var date = document.createElement('time');
-    date.className = 'product-review-slide__date';
-    date.textContent = formatDate(review.createdAt);
-    try { date.dateTime = new Date(review.createdAt).toISOString(); } catch (_) {}
-    footer.appendChild(date);
-
     if (Number(review.mediaCount || mediaItems(review).length) > 0) {
       var mediaNote = document.createElement('span');
       mediaNote.className = 'product-review-slide__media-note';
@@ -167,7 +128,7 @@
     article.appendChild(top);
     article.appendChild(text);
     if(review.officialReply)article.appendChild(official);
-    article.appendChild(footer);
+    if (footer.childNodes.length) article.appendChild(footer);
 
     article.addEventListener('click', function () { openReview(review); });
     if (!duplicate) {
@@ -410,9 +371,6 @@
     activeModalReview = review;
     activeMediaIndex = 0;
     if (modalName) modalName.textContent = reviewName(review);
-    modalVerified.hidden = false;
-    modalDate.textContent = formatDate(review.createdAt);
-    try { modalDate.dateTime = new Date(review.createdAt).toISOString(); } catch (_) {}
     modalStars.textContent = stars(review.rating);
     modalScore.textContent = review.rating + ' / 5';
     modalText.textContent = review.text || '';
@@ -512,6 +470,5 @@
     loadAllReviews();
   });
   loadAllReviews();
-  resume = function () { loadAllReviews(); };
   }
 }());

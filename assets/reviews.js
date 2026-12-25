@@ -1,25 +1,7 @@
 (function () {
   'use strict';
 
-  // Never initialize storefront reviews before the server confirms admin access.
-  var visibility = window.VERSANS_REVIEW_VISIBILITY_READY;
-  if (!visibility) return;
-  var started = false, resume = null, previous = false;
-  function onVisibility(canView) {
-    if (!canView) { previous = false; return; }
-    var regained = !previous;
-    previous = true;
-    try {
-      if (!started) { started = true; initializeReviews(); }
-      else if (regained && resume) resume();
-    } catch (error) { console.error('Storefront reviews initialization failed:', error); }
-  }
-  window.addEventListener('versans:review-visibility', function (event) {
-    onVisibility(event.detail && event.detail.canView === true);
-  });
-  visibility.then(onVisibility).catch(function (error) {
-    console.error('Storefront reviews initialization failed:', error);
-  });
+  initializeReviews();
 
   function initializeReviews() {
 
@@ -47,7 +29,6 @@
   var productPicker = document.getElementById('reviewProducts');
   var nameInput = document.getElementById('reviewName');
   var phoneInput = document.getElementById('reviewPhone');
-  var dateInput = document.getElementById('reviewDate');
   var textInput = document.getElementById('reviewText');
   var textCount = document.getElementById('reviewTextCount');
   var mediaInput = document.getElementById('reviewImages');
@@ -75,8 +56,6 @@
   var detailNext = document.getElementById('reviewDetailNext');
   var detailCounter = document.getElementById('reviewDetailCounter');
   var detailName = document.getElementById('reviewDetailName');
-  var detailVerified = document.getElementById('reviewDetailVerified');
-  var detailDate = document.getElementById('reviewDetailDate');
   var detailStars = document.getElementById('reviewDetailStars');
   var detailScore = document.getElementById('reviewDetailScore');
   var detailText = document.getElementById('reviewDetailText');
@@ -115,14 +94,6 @@
 
   function starsText(rating) {
     return '★'.repeat(rating) + '☆'.repeat(5 - rating);
-  }
-
-  function reviewDate(timestamp) {
-    try {
-      return new Intl.DateTimeFormat('he-IL', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(timestamp));
-    } catch (_) {
-      return '';
-    }
   }
 
   function displayReviewName(review) {
@@ -246,9 +217,7 @@
     var card = template.content.firstElementChild.cloneNode(true);
     var stars = card.querySelector('.review-card__stars');
     var score = card.querySelector('.review-card__score');
-    var date = card.querySelector('.review-card__date');
     var name = card.querySelector('.review-card__name');
-    var verified = card.querySelector('.review-card__verified');
 
     card.dataset.reviewId = String(review.id);
     card.tabIndex = 0;
@@ -265,9 +234,6 @@
       official.append(h,p);card.appendChild(official);
     }
     name.textContent = displayReviewName(review);
-    if (verified) verified.hidden = false;
-    date.textContent = reviewDate(review.createdAt);
-    date.dateTime = new Date(review.createdAt).toISOString();
     renderReviewMedia(card, review);
     renderReviewProduct(card, review);
 
@@ -384,11 +350,11 @@
       return;
     }
     if (eligibleProductsLoadError) {
-      status('לא הצלחנו לטעון את הרכישות.', true);
+      status('לא הצלחנו לטעון את הרכישות. עדיין אפשר לפרסם ביקורת כללית.');
       return;
     }
     if (!eligibleReviewProducts.length) {
-      status('לא נמצאו מוצרים שנרכשו.');
+      status('אפשר לפרסם ביקורת כללית ללא בחירת מוצר.');
       return;
     }
 
@@ -550,12 +516,6 @@
     renderMediaPreviews();
   }
 
-  function localDateValue(date) {
-    var value = date || new Date();
-    var local = new Date(value.getTime() - value.getTimezoneOffset() * 60000);
-    return local.toISOString().slice(0, 10);
-  }
-
   function resetForm() {
     form.reset();
     if (productPicker) {
@@ -567,11 +527,6 @@
     }
     if (nameInput) nameInput.value = currentUser && currentUser.name ? currentUser.name : '';
     if (phoneInput) phoneInput.value = currentUser && currentUser.phone ? currentUser.phone : '';
-    if (dateInput) {
-      var today = localDateValue(new Date());
-      dateInput.value = today;
-      dateInput.max = today;
-    }
     setRating(0);
     resetMedia();
     setMessage('');
@@ -584,27 +539,18 @@
     updateVerifiedActions();
     var loggedIn = !!currentUser;
     var verified = loggedIn && !!currentUser.isVerifiedCustomer;
-    var hasPurchasedProducts = eligibleProductsLoaded && !eligibleProductsLoadError && eligibleReviewProducts.length > 0;
-    var canReview = verified && hasPurchasedProducts;
+    var canReview = verified;
     form.hidden = !canReview;
     loginRequired.hidden = loggedIn;
     verifiedRequired.hidden = !loggedIn || canReview;
 
     if (canReview) {
-      userLine.textContent = 'לקוח מאומת · אפשר לכתוב ביקורת רק על מוצר שרכשתם.';
+      userLine.textContent = 'אפשר לפרסם ביקורת כללית או לבחור מוצר שרכשתם.';
     } else if (loggedIn && verifiedRequired) {
       var title = verifiedRequired.querySelector('strong');
       var copy = verifiedRequired.querySelector('p');
-      if (eligibleProductsLoadError) {
-        if (title) title.textContent = 'לא הצלחנו לבדוק את הרכישות כרגע';
-        if (copy) copy.textContent = 'רעננו את העמוד ונסו שוב. הביקורת תתאפשר רק לאחר שנזהה מוצר שנרכש בחשבון.';
-      } else if (verified && eligibleProductsLoaded) {
-        if (title) title.textContent = 'לא נמצאו מוצרים זמינים לביקורת';
-        if (copy) copy.textContent = 'אפשר לפרסם ביקורת רק על מוצרים שמופיעים בהזמנה ששולמה ומקושרת לחשבון הזה.';
-      } else {
-        if (title) title.textContent = 'ביקורות זמינות ללקוחות מאומתים בלבד';
-        if (copy) copy.textContent = 'רק חשבון שמקושר לרכישה שאושרה יכול לפרסם ביקורת. אפשר עדיין לקרוא את כל הביקורות באתר.';
-      }
+      if (title) title.textContent = 'אפשר לפרסם ביקורת לאחר רכישה';
+      if (copy) copy.textContent = 'רק חשבון שמקושר לרכישה שאושרה יכול לפרסם ביקורת. אפשר עדיין לקרוא את כל הביקורות באתר.';
     }
   }
 
@@ -614,7 +560,7 @@
     updateModalMode();
     modal.hidden = false;
     document.body.classList.add('review-modal-open');
-    var canReview = !!currentUser && !!currentUser.isVerifiedCustomer && eligibleProductsLoaded && !eligibleProductsLoadError && eligibleReviewProducts.length > 0;
+    var canReview = !!currentUser && !!currentUser.isVerifiedCustomer;
     var firstProductChoice = productPicker ? productPicker.querySelector('input[type="checkbox"]') : null;
     var focusTarget = currentUser
       ? (canReview ? (firstProductChoice || phoneInput) : verifiedRequired.querySelector('a,button'))
@@ -818,9 +764,6 @@
     activeDetailReview = review;
     activeDetailMediaIndex = 0;
     if (detailName) detailName.textContent = displayReviewName(review);
-    detailVerified.hidden = false;
-    detailDate.textContent = reviewDate(review.createdAt);
-    detailDate.dateTime = new Date(review.createdAt).toISOString();
     detailStars.textContent = starsText(review.rating);
     detailScore.textContent = review.rating + ' / 5';
     detailText.textContent = review.text;
@@ -895,21 +838,12 @@
       var reviewerName = document.createElement('strong');
       reviewerName.className = 'my-review-card__name';
       reviewerName.textContent = displayReviewName(review);
-      var reviewerVerified = document.createElement('span');
-      reviewerVerified.className = 'my-review-card__verified';
-      reviewerVerified.textContent = 'לקוח מאומת';
       identity.appendChild(reviewerName);
-      identity.appendChild(reviewerVerified);
       var rating = document.createElement('div');
       rating.className = 'my-review-card__rating';
       rating.textContent = starsText(Number(review.rating || 0));
-      var date = document.createElement('time');
-      date.className = 'my-review-card__date';
-      date.textContent = reviewDate(review.createdAt);
-      try { date.dateTime = new Date(review.createdAt).toISOString(); } catch (_) {}
       top.appendChild(identity);
       top.appendChild(rating);
-      top.appendChild(date);
 
       var body = document.createElement('p');
       body.className = 'my-review-card__text';
@@ -1078,15 +1012,8 @@
     var productIds = selectedReviewProductIds();
     var reviewName = nameInput ? nameInput.value.replace(/\s+/g, ' ').trim() : '';
     var phone = phoneInput.value.trim();
-    var reviewDateValue = dateInput ? dateInput.value : '';
     var text = textInput.value.trim();
 
-    if (!productIds.length) {
-      setMessage('חייבים לבחור לפחות מוצר אחד שרכשתם.', true);
-      var firstProductChoice = productPicker ? productPicker.querySelector('input[type="checkbox"]') : null;
-      if (firstProductChoice) firstProductChoice.focus();
-      return;
-    }
     if (reviewName.length < 2 || reviewName.length > 70) {
       setMessage('הזינו שם שיוצג בביקורת (2 עד 70 תווים).', true);
       if (nameInput) nameInput.focus();
@@ -1095,11 +1022,6 @@
     if (phone.replace(/\D/g, '').length < 9) {
       setMessage('הזינו מספר טלפון תקין.', true);
       phoneInput.focus();
-      return;
-    }
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(reviewDateValue) || reviewDateValue > localDateValue(new Date())) {
-      setMessage('בחרו תאריך ביקורת תקין שאינו בעתיד.', true);
-      if (dateInput) dateInput.focus();
       return;
     }
     if (!selectedRating) {
@@ -1132,7 +1054,6 @@
         productIds: productIds,
         name: reviewName,
         phone: phone,
-        date: reviewDateValue,
         rating: selectedRating,
         text: text,
         media: mediaItems.map(function (item) { return { kind: item.kind, dataUrl: item.dataUrl }; }),
@@ -1156,10 +1077,8 @@
         }
         if (code === 'product_not_purchased') throw new Error('אפשר לפרסם ביקורת רק על מוצר שנרכש בחשבון הזה.');
         if (code === 'invalid_review_name') throw new Error('הזינו שם שיוצג בביקורת (2 עד 70 תווים).');
-        if (code === 'review_product_required') throw new Error('חייבים לבחור לפחות מוצר אחד שרכשתם לפני פרסום הביקורת.');
         if (code === 'too_many_review_products') throw new Error('נבחרו יותר מדי מוצרים לביקורת אחת.');
         if (code === 'invalid_phone') throw new Error('הזינו מספר טלפון תקין.');
-        if (code === 'invalid_review_date') throw new Error('בחרו תאריך ביקורת תקין שאינו בעתיד.');
         if (code === 'too_many_media') throw new Error('אפשר לצרף עד ' + MAX_MEDIA + ' תמונות או סרטונים לביקורת.');
         if (code === 'media_too_large' || code === 'video_too_large' || code === 'image_too_large') throw new Error('אחד הקבצים גדול מדי. נסו קובץ קטן יותר.');
         if (code === 'invalid_media') throw new Error('קובץ המדיה אינו נתמך או אינו תקין.');
@@ -1219,6 +1138,5 @@
   });
 
   Promise.all([loadReviews(true), loadUser()]);
-  resume = function () { loadReviews(true); loadUser(); };
   }
 }());

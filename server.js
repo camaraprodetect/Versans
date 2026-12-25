@@ -548,8 +548,9 @@ function productTitle(product) {
 }
 
 function reviewProductPayload(productId, variant, seed) {
-  const product = productById(productId) || productById('mom-heart-01');
-  const safeId = product ? product.id : 'mom-heart-01';
+  const product = productId ? productById(productId) : null;
+  if (!product) return null;
+  const safeId = product.id;
   const normalizedVariant = /^necklace-[1-5]$/.test(String(variant || '')) ? String(variant) : null;
   let imageUrl = product && Array.isArray(product.images) && product.images[0] ? '/' + product.images[0] : '/images/review-products/necklace-1.png';
   let variantLabel = '';
@@ -615,7 +616,7 @@ async function publicReview(row) {
   const media = meta.map((entry, index) => ({
     kind: entry.media_kind === 'video' || String(entry.image_mime || '').startsWith('video/') ? 'video' : 'image',
     mime: entry.image_mime || null,
-    url: `/api/reviews/${row.id}/media/${index}?v=${cacheVersion}-admin-only`
+    url: `/api/reviews/${row.id}/media/${index}?v=${cacheVersion}-public`
   }));
   const imageUrls = media.filter((entry) => entry.kind === 'image').map((entry) => entry.url);
   const linkedProducts = typeof database.listReviewProducts === 'function'
@@ -626,8 +627,8 @@ async function publicReview(row) {
     : [{ product_id: row.review_product_id, product_variant: row.review_product_variant, sort_order: 0 }];
   const products = productRows
     .filter((entry) => entry && entry.product_id)
-    .map((entry, index) => reviewProductPayload(entry.product_id, entry.product_variant, row.id + index));
-  const primaryProduct = products[0] || reviewProductPayload(row.review_product_id, row.review_product_variant, row.id);
+    .map((entry, index) => reviewProductPayload(entry.product_id, entry.product_variant, row.id + index)).filter(Boolean);
+  const primaryProduct = products[0] || null;
   const reviewMeta=(await reviewWorkflow.metadata([Number(row.id)]))[Number(row.id)] || {};
   return {
     officialReply:reviewMeta.reply || null,
@@ -636,7 +637,6 @@ async function publicReview(row) {
     verified: true,
     rating: row.rating,
     text: row.body,
-    createdAt: row.review_date || row.created_at,
     media,
     mediaCount: media.length,
     imageUrls,
@@ -8965,9 +8965,9 @@ async function authApi(req, res, pathname, parsed) {
 
 
 async function reviewsApi(req, res, pathname) {
-  // Storefront review visibility uses the same verified identity as admin authorization.
+  // Published storefront reviews are public; publication still requires a verified buyer.
   if (pathname === '/api/reviews/visibility' && req.method === 'GET') {
-    json(res, 200, { ok: true, canView: isAdminAccount(await getCurrentUser(req, res)) });
+    json(res, 200, { ok: true, canView: true });
     return true;
   }
   if (pathname === '/api/reviews/eligible-products' && req.method === 'GET') {
@@ -9031,10 +9031,6 @@ async function reviewsApi(req, res, pathname) {
   }
 
   if (pathname === '/api/reviews' && req.method === 'GET') {
-    if (!isAdminAccount(await getCurrentUser(req, res))) {
-      json(res, 403, { ok: false, error: 'admin_required' });
-      return true;
-    }
     const parsed = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
     const requestedLimit = Number(parsed.searchParams.get('limit') || 12);
     const requestedOffset = Number(parsed.searchParams.get('offset') || 0);
@@ -9094,10 +9090,6 @@ async function reviewsApi(req, res, pathname) {
   const legacyImageMatch = /^\/api\/reviews\/(\d+)\/image$/.exec(pathname);
   const assetMatch = mediaMatch || multiImageMatch || legacyImageMatch;
   if (assetMatch && req.method === 'GET') {
-    if (!isAdminAccount(await getCurrentUser(req, res))) {
-      json(res, 403, { ok: false, error: 'admin_required' });
-      return true;
-    }
     const reviewId = Number(assetMatch[1]);
     const sortOrder = legacyImageMatch ? 0 : Number(assetMatch[2]);
     if (!Number.isInteger(sortOrder) || sortOrder < 0 || sortOrder >= REVIEW_MEDIA_MAX_COUNT) {
@@ -9174,7 +9166,6 @@ async function reviewsApi(req, res, pathname) {
     }
 
     const body = await readJsonBody(req);
-    const reviewDate = parseReviewDate(body.date);
     const reviewName = cleanName(body.name);
     const phone = normalizePhone(body.phone);
     const rating = Number(body.rating);
@@ -9185,10 +9176,6 @@ async function reviewsApi(req, res, pathname) {
     }
     if (!phone) {
       json(res, 400, { ok: false, error: 'invalid_phone' });
-      return true;
-    }
-    if (reviewDate === null) {
-      json(res, 400, { ok: false, error: 'invalid_review_date' });
       return true;
     }
     if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
@@ -9224,16 +9211,12 @@ async function reviewsApi(req, res, pathname) {
         .map((value) => String(value || '').trim())
         .filter(Boolean)
     ));
-    if (!requestedProductIds.length) {
-      json(res, 400, { ok: false, error: 'review_product_required' });
-      return true;
-    }
     if (requestedProductIds.length > 20) {
       json(res, 400, { ok: false, error: 'too_many_review_products' });
       return true;
     }
 
-    const purchasedProducts = await purchasedProductsForUser(user.id);
+    const purchasedProducts = requestedProductIds.length ? await purchasedProductsForUser(user.id) : [];
     const purchasedById = new Map(purchasedProducts.map((item) => [String(item.id), item]));
     const selectedProducts = requestedProductIds.map((id) => purchasedById.get(id)).filter(Boolean);
     if (selectedProducts.length !== requestedProductIds.length) {
@@ -9249,11 +9232,11 @@ async function reviewsApi(req, res, pathname) {
         userId: user.id,
         reviewName,
         contactPhone: phone,
-        reviewProductId: primaryProduct.id,
-        reviewProductVariant: primaryProduct.variant,
+        reviewProductId: primaryProduct ? primaryProduct.id : null,
+        reviewProductVariant: primaryProduct ? primaryProduct.variant : null,
         rating,
         body: text,
-        reviewDate,
+        reviewDate: now,
         mediaAdConsent,
         mediaRightsConfirmed,
         mediaTermsVersion: REVIEW_MEDIA_TERMS_VERSION,
@@ -9272,7 +9255,7 @@ async function reviewsApi(req, res, pathname) {
 
     // Link the published review to the latest PAID order containing its actual product.
     // This is an auditable linkage, not a guess based on names or telephone numbers.
-    await reviewWorkflow.autoLink(id,user.id,primaryProduct.id).catch(err=>console.error('Review automatic order linking:',err.message));
+    if (primaryProduct) await reviewWorkflow.autoLink(id,user.id,primaryProduct.id).catch(err=>console.error('Review automatic order linking:',err.message));
 
     const mediaPayload = media.map((entry, index) => ({
       kind: entry.kind,
@@ -9289,7 +9272,6 @@ async function reviewsApi(req, res, pathname) {
         verified: true,
         rating,
         text,
-        createdAt: reviewDate,
         media: mediaPayload,
         mediaCount: mediaPayload.length,
         imageUrls,
@@ -9530,11 +9512,10 @@ function serveStorefrontHtml(req, res, filePath, bootRoute, previewProduct) {
       fs.readFileSync(path.join(ROOT, 'assets', 'google-tag-manager.js'), 'utf8') + '</script><!-- End Google Tag Manager -->' : '';
     if (confirmationPage) { cspScope = false; res.setHeader('Referrer-Policy','no-referrer'); }
     const tagAssets = tagPage || confirmationPage ? '<script src="/assets/meta-pixel.js?v=20261224-no-auto-refresh-v1"'+(confirmationPage?' data-confirmation-only':'')+'></script>' : '';
-    const reviewVisibilityAssets = '<link rel="stylesheet" href="/assets/review-visibility.css?v=20261223-admin-only-v1"><script src="/assets/review-visibility.js?v=20261224-no-auto-refresh-v1"></script>';
     const addressAssets = /<form\b[^>]*\bid=["']coForm["']/i.test(body)
       ? '<link rel="stylesheet" href="/assets/address-autocomplete.css?v=20261224-v1"><script defer src="/assets/address-autocomplete.js?v=20261224-v1"></script>' : '';
-    body = body.replace(/<head(?:\s[^>]*)?>/i, match => match + reviewVisibilityAssets + consentAssets + gtmHead + tagAssets + addressAssets + '<link rel="stylesheet" href="/assets/mobile-overlay-scroll.css?v=20261224-v2"><script defer src="/assets/mobile-overlay-scroll.js?v=20261224-v2"></script>');
-    body = body.replace(/(\/?assets\/(?:reviews|product-reviews)\.js)(?:\?v=[^"\s'>]+)?/g, '$1?v=20261224-no-auto-refresh-v1');
+    body = body.replace(/<head(?:\s[^>]*)?>/i, match => match + consentAssets + gtmHead + tagAssets + addressAssets + '<link rel="stylesheet" href="/assets/mobile-overlay-scroll.css?v=20261224-v2"><script defer src="/assets/mobile-overlay-scroll.js?v=20261224-v2"></script>');
+    body = body.replace(/(\/?assets\/(?:reviews|product-reviews)\.js)(?:\?v=[^"\s'>]+)?/g, '$1?v=20261225-public-reviews-v1');
     // Without JS, the consent UI cannot run. Only render the official noscript iframe
     // for visitors with a previously stored analytics opt-in, never on first visit or refusal.
     if (gtmPage && analyticsConsent(req)) {

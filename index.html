@@ -1037,7 +1037,7 @@ html, body {
     <video class="hero__video" data-versans-hero-video data-poster="/images/hero-desktop-b2-20261223-poster.webp" width="1986" height="780" muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture disableremoteplayback controlslist="nofullscreen noremoteplayback" tabindex="-1" aria-label="מבצע VerSans קנה 2 קבל 1 חינם על כל קולקציית התכשיטים"><source data-src="/images/hero-desktop.mp4?v=20261223-b2" type="video/mp4"></video>
     <div class="desktop-hero-actions" aria-label="קישורים מהירים">
       <a class="desktop-hero-cta desktop-hero-cta--primary" href="#shopTitle">לגלות את הקולקציה</a>
-      <a class="desktop-hero-cta desktop-hero-cta--secondary" href="/warranty">אחריות לחצי שנה</a>
+      <a class="desktop-hero-cta desktop-hero-cta--secondary" href="#reviews">לביקורות הלקוחות</a>
     </div>
   </div>
 </section>
@@ -1049,7 +1049,7 @@ html, body {
       <video class="mobile-entry-banner__video" data-versans-hero-video data-poster="/images/hero-mobile-b2-20261223-poster.webp" width="1168" height="1908" muted loop playsinline webkit-playsinline preload="none" disablepictureinpicture disableremoteplayback controlslist="nofullscreen noremoteplayback" tabindex="-1" aria-label="מבצע VerSans קנה 2 קבל 1 חינם על כל קולקציית התכשיטים"><source data-src="/images/hero-mobile.mp4?v=20261223-b2" type="video/mp4"></video>
       <div class="mobile-entry-banner__actions" aria-label="קישורים מהירים">
         <a class="mobile-entry-banner__cta mobile-entry-banner__cta--primary" href="#shopTitle">לגלות את הקולקציה</a>
-        <a class="mobile-entry-banner__cta mobile-entry-banner__cta--secondary" href="/warranty">אחריות לחצי שנה</a>
+        <a class="mobile-entry-banner__cta mobile-entry-banner__cta--secondary" href="#reviews">לביקורות הלקוחות</a>
       </div>
     </div>
     <script>
@@ -1262,11 +1262,10 @@ html, body {
         <div class="review-card__body">
           <div class="review-card__topline">
             <p class="review-card__rating"><span class="review-card__stars" aria-hidden="true"></span><span class="review-card__score" dir="ltr"></span></p>
-            <time class="review-card__date"></time>
           </div>
           <blockquote class="review-card__text" dir="auto"></blockquote>
           <div class="review-card__footer">
-            <p class="review-card__identity"><span class="review-card__name">לקוח</span><span class="review-card__verified">לקוח מאומת</span></p>
+            <p class="review-card__identity"><span class="review-card__name">לקוח</span></p>
           </div>
           <a class="review-card__product" href="/mom-heart-necklace">
             <img class="review-card__product-image" src="images/review-products/necklace-1.png" alt="" loading="lazy" decoding="async">
@@ -1301,7 +1300,7 @@ html, body {
 
     <div class="review-login-required review-verified-required" id="reviewVerifiedRequired" hidden>
       <span class="review-verified-required__icon" aria-hidden="true">✓</span>
-      <strong>ביקורות זמינות ללקוחות מאומתים בלבד</strong>
+      <strong>אפשר לפרסם ביקורת לאחר רכישה</strong>
       <p>רק חשבון שמקושר לרכישה שאושרה יכול לפרסם ביקורת. אפשר עדיין לקרוא את כל הביקורות באתר.</p>
       <a class="btn btn--primary" href="#shop" data-review-close>לחנות</a>
     </div>
@@ -1310,11 +1309,11 @@ html, body {
       <div class="review-form__user" id="reviewUserLine"></div>
 
       <div class="review-form__field">
-        <span class="review-form__field-label" id="reviewProductsLabel">על אילו מוצרים הביקורת?</span>
+        <span class="review-form__field-label" id="reviewProductsLabel">על אילו מוצרים הביקורת? (לא חובה)</span>
         <div class="review-product-picker" id="reviewProducts" role="group" aria-labelledby="reviewProductsLabel" aria-describedby="reviewProductsHint">
           <div class="review-product-picker__status">טוען את המוצרים שרכשתם…</div>
         </div>
-        <small class="review-form__hint" id="reviewProductsHint">חייבים לבחור לפחות מוצר אחד. אפשר לבחור כמה מוצרים, ורק מתוך מוצרים שנרכשו בחשבון הזה.</small>
+        <small class="review-form__hint" id="reviewProductsHint">אפשר לבחור מוצרים שרכשתם, או לפרסם ביקורת כללית בלי לבחור מוצר.</small>
       </div>
 
       <div class="review-form__field">
@@ -1327,12 +1326,6 @@ html, body {
         <label for="reviewPhone">מספר טלפון</label>
         <input class="review-form__input" id="reviewPhone" name="reviewPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" placeholder="05X-XXXXXXX" required>
         <small class="review-form__hint">חובה לצורך יצירת קשר בקשר לביקורת. המספר נשמר באופן פרטי ולא יוצג באתר.</small>
-      </div>
-
-      <div class="review-form__field">
-        <label for="reviewDate">תאריך הביקורת</label>
-        <input class="review-form__input review-form__date" id="reviewDate" name="reviewDate" type="date" required>
-        <small class="review-form__hint">כרגע אפשר לבחור תאריך ידנית. בהמשך התאריך יחזור להיקבע אוטומטית.</small>
       </div>
 
       <fieldset class="review-form__rating">
@@ -1391,7 +1384,7 @@ html, body {
     <div class="review-modal__head">
       <p class="eyebrow">VERSANS</p>
       <h2 id="myReviewsTitle">הביקורות שלי</h2>
-      <p>כאן אפשר לראות ולמחוק ביקורות שפרסמתם. האזור זמין ללקוחות מאומתים בלבד.</p>
+      <p>כאן אפשר לראות ולמחוק ביקורות שפרסמתם.</p>
     </div>
     <div class="my-reviews__body">
       <div class="my-reviews__loading" id="myReviewsLoading">טוען את הביקורות שלכם…</div>
@@ -1414,8 +1407,7 @@ html, body {
     </div>
     <div class="review-detail-modal__content">
       <div class="review-detail-modal__meta">
-        <p class="review-detail-modal__identity"><strong id="reviewDetailName">לקוח</strong><span class="review-detail-modal__verified" id="reviewDetailVerified">לקוח מאומת</span></p>
-        <time id="reviewDetailDate"></time>
+        <p class="review-detail-modal__identity"><strong id="reviewDetailName">לקוח</strong></p>
       </div>
       <p class="review-detail-modal__rating"><span id="reviewDetailStars" aria-hidden="true"></span><span id="reviewDetailScore" dir="ltr"></span></p>
       <blockquote class="review-detail-modal__text" id="reviewDetailText" dir="auto"></blockquote>
@@ -1570,7 +1562,7 @@ html, body {
 <script src="assets/glasses-pricing.js?v=20260912-glasses-v9"></script>
 <script src="assets/pricing.js?v=20261023-marketing-v1"></script>
 <script src="assets/i18n.js?v=20261126-required-address-v1"></script>
-<script src="assets/reviews.js?v=20261223-no-rating-filter-v1"></script>
+<script src="assets/reviews.js?v=20261225-public-reviews-v1"></script>
 <script src="assets/home.js?v=20261126-shipping-meta-v1"></script>
 <script src="assets/shipping-rates.js?v=20261223-two-items"></script>
 <script src="/assets/catalog-order.js?v=20261209-twin-order-v1"></script>
