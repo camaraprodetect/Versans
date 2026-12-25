@@ -5,6 +5,22 @@
 
   function initializeReviews() {
 
+  function setReviewAuthor(element, name, googleReview) {
+    element.textContent = name;
+    if (!googleReview) return;
+    var badge = document.createElement('span');
+    badge.className = 'google-review-source';
+    badge.appendChild(document.createTextNode(' – ביקורת גוגל '));
+    var icon = document.createElement('img');
+    icon.src = '/assets/google-review-icon.svg';
+    icon.alt = '';
+    icon.width = 14;
+    icon.height = 14;
+    badge.appendChild(icon);
+    element.appendChild(badge);
+  }
+
+
   var PAGE_SIZE = 12;
   var MAX_MEDIA = 5;
   var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
@@ -21,6 +37,8 @@
   var emptyText = empty ? empty.querySelector('p') : null;
 
   var openBtn = document.getElementById('openReviewModal');
+  var googleBtn = document.getElementById('openGoogleReview');
+  var googleMode = false;
   var modal = document.getElementById('reviewModal');
   var form = document.getElementById('reviewForm');
   var loginRequired = document.getElementById('reviewLoginRequired');
@@ -162,6 +180,32 @@
     return true;
   }
 
+  function setReviewProductImage(image, product) {
+    if (!image) return;
+    var catalogProduct = typeof PRODUCTS !== 'undefined' && Array.isArray(PRODUCTS) ? PRODUCTS.find(function (item) { return String(item.id) === String(product.id); }) : null;
+    var selectedVariant = catalogProduct && Array.isArray(catalogProduct.necklaces) && catalogProduct.necklaces.find(function (item) { return item && item.id === product.variant; });
+    var raw = [selectedVariant && selectedVariant.image].concat(Array.isArray(product.imageUrls) ? product.imageUrls : [product.imageUrl])
+      .concat(catalogProduct && Array.isArray(catalogProduct.images) ? catalogProduct.images : [])
+      .concat([catalogProduct && catalogProduct.cardImage, catalogProduct && catalogProduct.hoverImage]);
+    var candidates = raw.filter(function (src) { return typeof src === 'string' && src.trim() && !/(?:placeholder|filler|no[-_]?image)/i.test(src); })
+      .map(function (src) { src = src.trim(); return /^(?:https?:)?\/\//i.test(src) || src.charAt(0) === '/' ? src : '/' + src; })
+      .filter(function (src, index, items) { return items.indexOf(src) === index; });
+    var index = 0;
+    image.alt = '';
+    function next() {
+      if (index < candidates.length) {
+        image.hidden = false;
+        image.src = candidates[index++];
+      } else {
+        image.onerror = null;
+        image.hidden = true;
+        image.removeAttribute('src');
+      }
+    }
+    image.onerror = next;
+    next();
+  }
+
   function renderReviewProduct(card, review) {
     var product = review && review.product ? review.product : null;
     var products = review && Array.isArray(review.products) ? review.products : (product ? [product] : []);
@@ -172,15 +216,14 @@
       return;
     }
     link.hidden = false;
-    link.href = product.href || '/mom-heart-necklace';
+    link.href = product.href || '/';
     var image = link.querySelector('.review-card__product-image');
     var title = link.querySelector('.review-card__product-title');
     var variant = link.querySelector('.review-card__product-variant');
     if (image) {
-      image.src = product.imageUrl || 'images/review-products/necklace-1.png';
-      image.alt = product.title || 'המוצר שנרכש';
+      setReviewProductImage(image, product);
     }
-    if (title) title.textContent = product.title || 'שרשרת לאמא עם ברכה והקדשה מרגשת';
+    if (title) title.textContent = product.title || 'המוצר שנרכש';
     if (variant) {
       var extra = products.length > 1 ? '+' + (products.length - 1) + ' מוצרים נוספים' : '';
       variant.textContent = [product.variantLabel || '', extra].filter(Boolean).join(' · ');
@@ -192,9 +235,9 @@
     info = info || { count: totalReviews, average: 0 };
     totalReviews = Number(info.count || 0);
     if (totalReviews > 0) {
-      // VerSans displays the storefront score as 4.8 by design.
-      averageEl.textContent = '4.8';
-      summaryStars.textContent = starsText(5);
+      var average = Math.max(0, Math.min(5, Number(info.average) || 0));
+      averageEl.textContent = average.toFixed(1);
+      summaryStars.textContent = starsText(Math.round(average));
       summary.hidden = false;
     } else {
       summary.hidden = true;
@@ -226,14 +269,16 @@
 
     stars.textContent = starsText(review.rating);
     score.textContent = review.rating + ' / 5';
-    card.querySelector('.review-card__text').textContent = review.text;
+    var reviewBody = card.querySelector('.review-card__text');
+    reviewBody.textContent = review.text || '';
+    reviewBody.hidden = !reviewBody.textContent;
     if(review.officialReply){
       var official=document.createElement('div');official.className='review-official-reply';
       var h=document.createElement('strong');h.textContent='תגובה רשמית · VerSans';
       var p=document.createElement('p');p.textContent=review.officialReply;
       official.append(h,p);card.appendChild(official);
     }
-    name.textContent = displayReviewName(review);
+    setReviewAuthor(name, displayReviewName(review), review.googleReview);
     renderReviewMedia(card, review);
     renderReviewProduct(card, review);
 
@@ -325,6 +370,7 @@
 
   function updateVerifiedActions() {
     if (myReviewsBtn) myReviewsBtn.hidden = !(currentUser && currentUser.isVerifiedCustomer);
+    if (googleBtn) googleBtn.hidden = !(currentUser && currentUser.isAdmin);
   }
 
   function loadUser() {
@@ -374,15 +420,7 @@
 
       var image = document.createElement('img');
       image.className = 'review-product-option__image';
-      var catalogProduct = typeof PRODUCTS !== 'undefined' && Array.isArray(PRODUCTS) ? PRODUCTS.find(function (item) { return String(item.id) === String(product.id); }) : null;
-      var candidates = [catalogProduct && catalogProduct.cardImage].concat(catalogProduct && Array.isArray(catalogProduct.images) ? catalogProduct.images : []).concat([product.imageUrl]).filter(Boolean);
-      var candidateIndex = 0;
-      image.addEventListener('error', function () {
-        candidateIndex++;
-        if (candidateIndex < candidates.length) image.src = candidates[candidateIndex];
-        else image.hidden = true;
-      });
-      if (candidates.length) image.src = candidates[0]; else image.hidden = true;
+      setReviewProductImage(image, product);
       image.alt = '';
       image.loading = 'lazy';
       image.decoding = 'async';
@@ -533,8 +571,8 @@
         if (option) option.classList.remove('is-selected');
       });
     }
-    if (nameInput) nameInput.value = currentUser && currentUser.name ? currentUser.name : '';
-    if (phoneInput) phoneInput.value = currentUser && currentUser.phone ? currentUser.phone : '';
+    if (nameInput) nameInput.value = !googleMode && currentUser && currentUser.name ? currentUser.name : '';
+    if (phoneInput) phoneInput.value = !googleMode && currentUser && currentUser.phone ? currentUser.phone : '';
     setRating(0);
     resetMedia();
     setMessage('');
@@ -547,7 +585,7 @@
     updateVerifiedActions();
     var loggedIn = !!currentUser;
     var verified = loggedIn && !!currentUser.isVerifiedCustomer;
-    var canReview = verified;
+    var canReview = googleMode ? !!(currentUser && currentUser.isAdmin) : verified;
     form.hidden = !canReview;
     loginRequired.hidden = loggedIn;
     verifiedRequired.hidden = !loggedIn || canReview;
@@ -566,12 +604,17 @@
     lastFocused = document.activeElement;
     resetForm();
     updateModalMode();
+    var phoneField = phoneInput && phoneInput.closest('.review-form__field');
+    if (phoneField) phoneField.hidden = googleMode;
+    var pickerField = productPicker && productPicker.closest('.review-form__field');
+    if (pickerField) pickerField.hidden = googleMode;
+    modal.querySelector('#reviewModalTitle').textContent = googleMode ? 'הוספת ביקורת מגוגל' : 'כתיבת ביקורת';
     modal.hidden = false;
     document.body.classList.add('review-modal-open');
-    var canReview = !!currentUser && !!currentUser.isVerifiedCustomer;
+    var canReview = !!currentUser && (googleMode ? currentUser.isAdmin : currentUser.isVerifiedCustomer);
     var firstProductChoice = productPicker ? productPicker.querySelector('input[type="checkbox"]') : null;
     var focusTarget = currentUser
-      ? (canReview ? (firstProductChoice || phoneInput) : verifiedRequired.querySelector('a,button'))
+      ? (canReview ? (googleMode ? nameInput : (firstProductChoice || phoneInput)) : verifiedRequired.querySelector('a,button'))
       : loginRequired.querySelector('a');
     setTimeout(function () { if (focusTarget) focusTarget.focus(); }, 0);
   }
@@ -717,10 +760,9 @@
       return;
     }
     detailProduct.hidden = false;
-    detailProduct.href = product.href || '/mom-heart-necklace';
-    detailProductImage.src = product.imageUrl || 'images/review-products/necklace-1.png';
-    detailProductImage.alt = product.title || 'המוצר שנרכש';
-    detailProductTitle.textContent = product.title || 'שרשרת לאמא עם ברכה והקדשה מרגשת';
+    detailProduct.href = product.href || '/';
+    setReviewProductImage(detailProductImage, product);
+    detailProductTitle.textContent = product.title || 'המוצר שנרכש';
     var extra = products.length > 1 ? '+' + (products.length - 1) + ' מוצרים נוספים בביקורת' : '';
     detailProductVariant.textContent = [product.variantLabel || '', extra].filter(Boolean).join(' · ');
     detailProductVariant.hidden = !detailProductVariant.textContent;
@@ -771,10 +813,11 @@
     detailLastFocused = document.activeElement;
     activeDetailReview = review;
     activeDetailMediaIndex = 0;
-    if (detailName) detailName.textContent = displayReviewName(review);
+    if (detailName) setReviewAuthor(detailName, displayReviewName(review), review.googleReview);
     detailStars.textContent = starsText(review.rating);
     detailScore.textContent = review.rating + ' / 5';
-    detailText.textContent = review.text;
+    detailText.textContent = review.text || '';
+    detailText.hidden = !detailText.textContent;
     var previous=detailText.parentNode.querySelector('.review-official-reply');if(previous)previous.remove();
     if(review.officialReply){var official=document.createElement('div');official.className='review-official-reply';
       var h=document.createElement('strong');h.textContent='תגובה רשמית · VerSans';
@@ -845,7 +888,7 @@
       identity.className = 'my-review-card__identity';
       var reviewerName = document.createElement('strong');
       reviewerName.className = 'my-review-card__name';
-      reviewerName.textContent = displayReviewName(review);
+      setReviewAuthor(reviewerName, displayReviewName(review), review.googleReview);
       identity.appendChild(reviewerName);
       var rating = document.createElement('div');
       rating.className = 'my-review-card__rating';
@@ -856,6 +899,7 @@
       var body = document.createElement('p');
       body.className = 'my-review-card__text';
       body.textContent = review.text || '';
+      body.hidden = !body.textContent;
 
       var productsWrap = document.createElement('div');
       productsWrap.className = 'my-review-card__products';
@@ -863,7 +907,7 @@
         var chip = document.createElement('span');
         chip.className = 'my-review-card__product';
         var img = document.createElement('img');
-        img.src = product.imageUrl || '/images/review-products/necklace-1.png';
+        setReviewProductImage(img, product);
         img.alt = '';
         img.loading = 'lazy';
         var copy = document.createElement('span');
@@ -1017,9 +1061,9 @@
   form.addEventListener('submit', function (event) {
     event.preventDefault();
     setMessage('');
-    var productIds = selectedReviewProductIds();
+    var productIds = googleMode ? [] : selectedReviewProductIds();
     var reviewName = nameInput ? nameInput.value.replace(/\s+/g, ' ').trim() : '';
-    var phone = phoneInput.value.trim();
+    var phone = googleMode ? '' : phoneInput.value.trim();
     var text = textInput.value.trim();
 
     if (reviewName.length < 2 || reviewName.length > 70) {
@@ -1027,7 +1071,7 @@
       if (nameInput) nameInput.focus();
       return;
     }
-    if (phone.replace(/\D/g, '').length < 9) {
+    if (!googleMode && phone.replace(/\D/g, '').length < 9) {
       setMessage('הזינו מספר טלפון תקין.', true);
       phoneInput.focus();
       return;
@@ -1052,7 +1096,7 @@
     fetch('/api/reviews', {
       method: 'POST',
       credentials: 'same-origin',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-Versans-Google-Review': googleMode ? '1' : '0' },
       body: JSON.stringify({
         productIds: productIds,
         name: reviewName,
@@ -1073,6 +1117,11 @@
       }
       if (!result.response.ok || !result.data.ok) {
         var code = result.data && result.data.error;
+        if (code === 'admin_required') {
+          if (currentUser) currentUser.isAdmin = false;
+          updateModalMode();
+          throw new Error('הוספת ביקורת מגוגל זמינה לאדמין בלבד.');
+        }
         if (code === 'verified_customer_required') {
           if (currentUser) currentUser.isVerifiedCustomer = false;
           updateModalMode();
@@ -1101,7 +1150,13 @@
     });
   });
 
+  if (googleBtn) googleBtn.addEventListener('click', function () {
+    loadUser().then(function () {
+      if (currentUser && currentUser.isAdmin) { googleMode = true; openModal(); }
+    });
+  });
   openBtn.addEventListener('click', function () {
+    googleMode = false;
     loadUser()
       .then(function () { return loadEligibleReviewProducts(); })
       .then(openModal);

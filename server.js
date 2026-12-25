@@ -550,26 +550,24 @@ function productTitle(product) {
 function reviewProductPayload(productId, variant, seed) {
   const product = productId ? productById(productId) : null;
   if (!product) return null;
-  const safeId = product.id;
   const normalizedVariant = /^necklace-[1-5]$/.test(String(variant || '')) ? String(variant) : null;
-  let rawImage = product.cardImage || (Array.isArray(product.images) && product.images[0]) || '';
-  let imageUrl = rawImage ? (/^(?:https?:)?\/\//i.test(rawImage) || rawImage.startsWith('/') ? rawImage : '/' + rawImage) : '';
-  let variantLabel = '';
-
-  if (safeId === 'mom-heart-01') {
-    const fallbackIndex = ((Math.max(1, Number(seed || 1)) - 1) % 5) + 1;
-    const index = normalizedVariant ? Number(normalizedVariant.split('-')[1]) : fallbackIndex;
-    imageUrl = `/images/review-products/necklace-${index}.png`;
-    variantLabel = normalizedVariant ? `דגם ${index}` : '';
-  }
-
+  const options = Array.isArray(product.necklaces) ? product.necklaces : [];
+  const selected = normalizedVariant ? options.find(item => item && String(item.id) === normalizedVariant) : null;
+  const images = Array.isArray(product.images) ? product.images : [];
+  // Prefer the current gallery over an old cover. For a selected necklace,
+  // prefer the exact variant image from the current catalog.
+  const candidates = [selected && selected.image, ...images, product.cardImage, product.hoverImage];
+  const imageUrls = Array.from(new Set(candidates.filter(src => typeof src === 'string')
+    .map(src => src.trim()).filter(src => src && !/(?:placeholder|filler|no[-_]?image)/i.test(src))
+    .map(src => /^(?:https?:)?\/\//i.test(src) || src.startsWith('/') ? src : '/' + src)));
   return {
-    id: safeId,
+    id: product.id,
     variant: normalizedVariant,
     title: productTitle(product),
-    variantLabel,
-    imageUrl,
-    href: product ? productPublicPath(product) : '/'
+    variantLabel: selected && selected.label ? String(selected.label.he || selected.label.en || '') : '',
+    imageUrl: imageUrls[0] || '',
+    imageUrls,
+    href: productPublicPath(product)
   };
 }
 
@@ -635,7 +633,8 @@ async function publicReview(row) {
     officialReply:reviewMeta.reply || null,
     id: row.id,
     name: reviewDisplayName(row),
-    verified: true,
+    verified: Number(row.verified_purchase || 0) === 1,
+    googleReview: Number(row.is_google_review || 0) === 1,
     rating: row.rating,
     text: row.body,
     media,
@@ -778,6 +777,7 @@ function safeUser(user) {
     email: user.email,
     phone: user.phone || null,
     isVerifiedCustomer: Number(user.is_verified_customer || 0) === 1,
+    isAdmin: isAdminAccount(user),
     verifiedCustomerAt: user.verified_customer_at || null,
     marketingOptIn: Number(user.marketing_email_opt_in != null ? user.marketing_email_opt_in : user.marketing_opt_in || 0) === 1,
     marketing: {
@@ -9152,12 +9152,15 @@ async function reviewsApi(req, res, pathname) {
       json(res, 403, { ok: false, error: 'origin_not_allowed' });
       return true;
     }
-    const user = await ensureVerifiedCustomer(await getCurrentUser(req, res));
+    const isGoogleReview = req.headers['x-versans-google-review'] === '1';
+    const sessionUser = await getCurrentUser(req, res);
+    const user = isGoogleReview ? sessionUser : await ensureVerifiedCustomer(sessionUser);
     if (!user) {
       json(res, 401, { ok: false, error: 'login_required' });
       return true;
     }
-    if (Number(user.is_verified_customer || 0) !== 1) {
+    if (isGoogleReview && !isAdminAccount(user)) { json(res, 403, {ok:false,error:'admin_required'}); return true; }
+    if (!isGoogleReview && Number(user.is_verified_customer || 0) !== 1) {
       json(res, 403, { ok: false, error: 'verified_customer_required' });
       return true;
     }
@@ -9168,14 +9171,14 @@ async function reviewsApi(req, res, pathname) {
 
     const body = await readJsonBody(req);
     const reviewName = cleanName(body.name);
-    const phone = normalizePhone(body.phone);
+    const phone = isGoogleReview ? null : normalizePhone(body.phone);
     const rating = Number(body.rating);
     const text = cleanReviewText(body.text);
     if (reviewName.length < 2 || reviewName.length > REVIEW_NAME_MAX) {
       json(res, 400, { ok: false, error: 'invalid_review_name' });
       return true;
     }
-    if (!phone) {
+    if (!isGoogleReview && !phone) {
       json(res, 400, { ok: false, error: 'invalid_phone' });
       return true;
     }
@@ -9207,7 +9210,7 @@ async function reviewsApi(req, res, pathname) {
       return true;
     }
 
-    const requestedProductIds = Array.from(new Set(
+    const requestedProductIds = isGoogleReview ? [] : Array.from(new Set(
       (Array.isArray(body.productIds) ? body.productIds : [body.productId])
         .map((value) => String(value || '').trim())
         .filter(Boolean)
@@ -9244,6 +9247,7 @@ async function reviewsApi(req, res, pathname) {
         createdAt: now,
         updatedAt: now
       });
+      if (isGoogleReview) await tx.markGoogleReview(id);
       if (typeof tx.insertReviewProduct === 'function') {
         for (const [index, product] of selectedProducts.entries()) {
           await tx.insertReviewProduct(id, product.id, product.variant, index);
@@ -9270,7 +9274,8 @@ async function reviewsApi(req, res, pathname) {
       review: {
         id,
         name: reviewName,
-        verified: true,
+        verified: !isGoogleReview,
+        googleReview: isGoogleReview,
         rating,
         text,
         media: mediaPayload,
@@ -9516,7 +9521,7 @@ function serveStorefrontHtml(req, res, filePath, bootRoute, previewProduct) {
     const addressAssets = /<form\b[^>]*\bid=["']coForm["']/i.test(body)
       ? '<link rel="stylesheet" href="/assets/address-autocomplete.css?v=20261224-v1"><script defer src="/assets/address-autocomplete.js?v=20261224-v1"></script>' : '';
     body = body.replace(/<head(?:\s[^>]*)?>/i, match => match + consentAssets + gtmHead + tagAssets + addressAssets + '<link rel="stylesheet" href="/assets/mobile-overlay-scroll.css?v=20261224-v2"><script defer src="/assets/mobile-overlay-scroll.js?v=20261224-v2"></script>');
-    body = body.replace(/(\/?assets\/(?:reviews|product-reviews)\.js)(?:\?v=[^"\s'>]+)?/g, '$1?v=20261225-public-reviews-v1');
+    body = body.replace(/(\/?assets\/(?:reviews|product-reviews)\.js)(?:\?v=[^"\s'>]+)?/g, '$1?v=20261225-google-reviews-v3');
     // Without JS, the consent UI cannot run. Only render the official noscript iframe
     // for visitors with a previously stored analytics opt-in, never on first visit or refusal.
     if (gtmPage && analyticsConsent(req)) {
@@ -9723,6 +9728,7 @@ const server = http.createServer({headersTimeout:15000,requestTimeout:150000,con
        !pathname.startsWith('/images/') && !pathname.startsWith('/admin') &&
        wantsHtmlDocument(req))
     )) await catalogManager.refresh();
+    if ((req.method === 'GET' || req.method === 'POST') && (pathname === '/api/reviews' || pathname === '/api/reviews/eligible-products' || pathname === '/api/reviews/mine')) await catalogManager.refresh();
     // Dynamic sitemap index and its child maps use the live PUBLIC PostgreSQL catalog.
     // This keeps the index short without losing product URLs from search engines.
     if ((req.method === 'GET' || req.method === 'HEAD') && (

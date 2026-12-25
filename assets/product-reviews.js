@@ -5,6 +5,22 @@
 
   function initializeReviews() {
 
+  function setReviewAuthor(element, name, googleReview) {
+    element.textContent = name;
+    if (!googleReview) return;
+    var badge = document.createElement('span');
+    badge.className = 'google-review-source';
+    badge.appendChild(document.createTextNode(' – ביקורת גוגל '));
+    var icon = document.createElement('img');
+    icon.src = '/assets/google-review-icon.svg';
+    icon.alt = '';
+    icon.width = 14;
+    icon.height = 14;
+    badge.appendChild(icon);
+    element.appendChild(badge);
+  }
+
+
   var root = document.getElementById('productReviewCarousel');
   if (!root || typeof PRODUCTS === 'undefined') return;
 
@@ -93,7 +109,7 @@
     reviewer.className = 'product-review-slide__reviewer';
 
     var name = document.createElement('span');
-    name.textContent = reviewName(review);
+    setReviewAuthor(name, reviewName(review), review.googleReview);
     reviewer.appendChild(name);
 
     var starEl = document.createElement('span');
@@ -108,6 +124,7 @@
     text.className = 'product-review-slide__text';
     text.dir = 'auto';
     text.textContent = review.text || '';
+    text.hidden = !text.textContent;
     if(review.officialReply){
       var official=document.createElement('div');official.className='review-official-reply';
       var h=document.createElement('strong');h.textContent='תגובה רשמית · VerSans';
@@ -370,10 +387,11 @@
     lastFocused = document.activeElement;
     activeModalReview = review;
     activeMediaIndex = 0;
-    if (modalName) modalName.textContent = reviewName(review);
+    if (modalName) setReviewAuthor(modalName, reviewName(review), review.googleReview);
     modalStars.textContent = stars(review.rating);
     modalScore.textContent = review.rating + ' / 5';
     modalText.textContent = review.text || '';
+    modalText.hidden = !modalText.textContent;
     var previous=modalText.parentNode.querySelector('.review-official-reply');if(previous)previous.remove();
     if(review.officialReply){var official=document.createElement('div');official.className='review-official-reply';
       var h=document.createElement('strong');h.textContent='תגובה רשמית · VerSans';
