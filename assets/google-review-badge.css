@@ -14,7 +14,10 @@
 .home-page .reviews__grid{--review-columns:4;--review-gap:14px;}
 @media(max-width:1260px){.home-page .reviews__grid{--review-columns:3;}}
 @media(max-width:900px){.home-page .reviews__grid{--review-columns:2;--review-gap:12px;}}
-@media(max-width:580px){.home-page .reviews__grid{--review-columns:1;}}
+@media(max-width:580px){
+  .home-page .reviews__grid{--review-columns:2;--review-gap:8px;column-count:2;column-gap:8px;}
+  .home-page .review-card{margin-bottom:8px;}
+}
 .home-page .reviews__grid[hidden]{display:none!important;}
 .home-page .reviews__grid.is-balanced{display:block;position:relative;column-count:auto;column-gap:0;overflow:visible;}
 .home-page .reviews__grid.is-balanced>.review-card{
@@ -28,4 +31,30 @@
 }
 .home-page .reviews__grid.is-balanced .review-card__footer{
   padding-bottom:calc(.82rem + var(--review-extra-bottom, 0px));
+}
+
+/* Compact, readable two-column review cards on narrow phones. */
+@media(max-width:580px){
+  .home-page .reviews__grid.is-balanced>.review-card>.review-card__body{
+    padding-inline:.65rem;
+    padding-top:calc(.7rem + var(--review-extra-top, 0px));
+  }
+  .home-page .reviews__grid .review-card__topline{margin-bottom:.55rem;}
+  .home-page .reviews__grid .review-card__rating{gap:.25rem;}
+  .home-page .reviews__grid .review-card__stars{font-size:.8rem;letter-spacing:0;}
+  .home-page .reviews__grid .review-card__score{font-size:.65rem;white-space:nowrap;}
+  .home-page .reviews__grid .review-card__text{font-size:.83rem;line-height:1.6;overflow-wrap:anywhere;}
+  .home-page .reviews__grid.is-balanced .review-card__footer{
+    margin-top:.65rem;padding-top:.55rem;
+    padding-bottom:calc(.6rem + var(--review-extra-bottom, 0px));
+  }
+  .home-page .reviews__grid .review-card__footer .review-card__name{font-size:.75rem;overflow-wrap:anywhere;}
+  .home-page .reviews__grid .google-review-source{gap:3px;white-space:normal;}
+  .home-page .reviews__grid .google-review-source img{width:12px;height:12px;}
+  .home-page .reviews__grid .review-card__product{
+    margin-inline:-.65rem;padding:.55rem .5rem;
+    grid-template-columns:30px minmax(0,1fr) auto;gap:.35rem;
+  }
+  .home-page .reviews__grid .review-card__product-image{width:30px;height:30px;}
+  .home-page .reviews__grid .review-card__product-title{font-size:.66rem;overflow-wrap:anywhere;}
 }

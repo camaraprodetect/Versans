@@ -9042,7 +9042,7 @@ async function reviewsApi(req, res, pathname) {
     const requestedProductId = String(parsed.searchParams.get('productId') || '').trim();
     const productFilter = requestedProductId && productById(requestedProductId) ? requestedProductId : '';
     const invalidProductFilter = !!requestedProductId && !productFilter;
-    const limit = Number.isInteger(requestedLimit) ? Math.max(1, Math.min(24, requestedLimit)) : 12;
+    const limit = Number.isInteger(requestedLimit) ? Math.max(1, Math.min(40, requestedLimit)) : 12;
     const offset = Number.isInteger(requestedOffset) ? Math.max(0, requestedOffset) : 0;
     const rating = Number.isInteger(requestedRating) && requestedRating >= 1 && requestedRating <= 5 ? requestedRating : 0;
 
@@ -9537,7 +9537,7 @@ function serveStorefrontHtml(req, res, filePath, bootRoute, previewProduct) {
       ? '<link rel="stylesheet" href="/assets/address-autocomplete.css?v=20261224-v1"><script defer src="/assets/address-autocomplete.js?v=20261224-v1"></script>' : '';
     body = body.replace(/<head(?:\s[^>]*)?>/i, match => match + consentAssets + gtmHead + tagAssets + addressAssets + '<link rel="stylesheet" href="/assets/mobile-overlay-scroll.css?v=20261224-v2"><script defer src="/assets/mobile-overlay-scroll.js?v=20261224-v2"></script>');
     body = body.replace(/(\/?assets\/(?:reviews|product-reviews)\.js)(?:\?v=[^"\s'>]+)?/g, '$1?v=20261225-google-reviews-v4');
-    body = body.replace(/(\/?assets\/reviews\.js)(?:\?v=[^"\s'>]+)?/g, '$1?v=20261225-google-reviews-v6');
+    body = body.replace(/(\/?assets\/reviews\.js)(?:\?v=[^"\s'>]+)?/g, '$1?v=20261225-google-reviews-v7');
     // Without JS, the consent UI cannot run. Only render the official noscript iframe
     // for visitors with a previously stored analytics opt-in, never on first visit or refusal.
     if (gtmPage && analyticsConsent(req)) {

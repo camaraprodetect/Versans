@@ -26,7 +26,12 @@
   }
 
 
-  var PAGE_SIZE = 12;
+  // Match the two-column mobile/tablet layout. Each new batch uses the
+  // current viewport; offsets always come from the server.
+  function reviewPageSize(reset) {
+    var mobile = window.matchMedia('(max-width: 900px)').matches;
+    return mobile ? 20 : (reset ? 40 : 30);
+  }
   var MAX_MEDIA = 5;
   var MAX_VIDEO_BYTES = 20 * 1024 * 1024;
 
@@ -494,7 +499,7 @@
       if (showLessBtn) showLessBtn.disabled = true;
     }
 
-    var query = '/api/reviews?limit=' + PAGE_SIZE + '&offset=' + offset + '&shuffle=' + reviewShuffleSeed;
+    var query = '/api/reviews?limit=' + reviewPageSize(reset) + '&offset=' + offset + '&shuffle=' + reviewShuffleSeed;
 
     return fetch(query, {
       credentials: 'same-origin',
