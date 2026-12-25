@@ -8,9 +8,14 @@
   function setReviewAuthor(element, name, googleReview) {
     element.textContent = name;
     if (!googleReview) return;
+    element.textContent = '';
+    var author = document.createElement('bdi');
+    author.textContent = name;
+    element.appendChild(author);
     var badge = document.createElement('span');
     badge.className = 'google-review-source';
-    badge.appendChild(document.createTextNode(' – ביקורת גוגל '));
+    badge.dir = 'rtl';
+    badge.appendChild(document.createTextNode('– ביקורת גוגל'));
     var icon = document.createElement('img');
     icon.src = '/assets/google-review-icon.svg';
     icon.alt = '';
@@ -309,8 +314,8 @@
     });
   }
 
-  function fetchPage(offset, productId) {
-    var url = '/api/reviews?productId=' + encodeURIComponent(productId) + '&limit=24&offset=' + offset;
+  function fetchPage(offset, productId, shuffleSeed) {
+    var url = '/api/reviews?productId=' + encodeURIComponent(productId) + '&limit=24&offset=' + offset + '&shuffle=' + shuffleSeed;
     return fetch(url, { credentials: 'same-origin', headers: { Accept: 'application/json' } })
       .then(function (response) {
         if (!response.ok) throw new Error('reviews_load_failed');
@@ -322,8 +327,9 @@
     var collected = [];
     var generation = ++reviewLoadGeneration;
     var productId = product.id;
+    var shuffleSeed = Math.floor(Math.random() * 2147483647);
     function next(offset) {
-      return fetchPage(offset, productId).then(function (payload) {
+      return fetchPage(offset, productId, shuffleSeed).then(function (payload) {
         if (generation !== reviewLoadGeneration) return [];
         var pageReviews = payload && Array.isArray(payload.reviews) ? payload.reviews : [];
         collected = collected.concat(pageReviews);

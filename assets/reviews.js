@@ -8,9 +8,14 @@
   function setReviewAuthor(element, name, googleReview) {
     element.textContent = name;
     if (!googleReview) return;
+    element.textContent = '';
+    var author = document.createElement('bdi');
+    author.textContent = name;
+    element.appendChild(author);
     var badge = document.createElement('span');
     badge.className = 'google-review-source';
-    badge.appendChild(document.createTextNode(' – ביקורת גוגל '));
+    badge.dir = 'rtl';
+    badge.appendChild(document.createTextNode('– ביקורת גוגל'));
     var icon = document.createElement('img');
     icon.src = '/assets/google-review-icon.svg';
     icon.alt = '';
@@ -34,6 +39,7 @@
   var summaryStars = document.getElementById('reviewsSummaryStars');
   var loadMoreWrap = document.getElementById('reviewsLoadMoreWrap');
   var loadMoreBtn = document.getElementById('reviewsLoadMore');
+  var showLessBtn = document.getElementById('reviewsShowLess');
   var emptyText = empty ? empty.querySelector('p') : null;
 
   var openBtn = document.getElementById('openReviewModal');
@@ -101,6 +107,9 @@
   var lastFocused = null;
 
   var nextOffset = 0;
+  var initialReviewCount = 0;
+  var initialReviewOffset = 0;
+  var reviewShuffleSeed = Math.floor(Math.random() * 2147483647);
   var totalReviews = 0;
   var currentResultTotal = 0;
   var loadingPage = false;
@@ -250,10 +259,30 @@
       ? Number(pagination.total)
       : currentResultTotal;
     var hasMore = pagination ? !!pagination.hasMore : nextOffset < resultTotal;
-    loadMoreWrap.hidden = !hasMore;
-    if (!hasMore) return;
+    var expanded = grid.children.length > initialReviewCount;
+    loadMoreWrap.hidden = !hasMore && !expanded;
+    loadMoreBtn.hidden = !hasMore;
     loadMoreBtn.textContent = 'הצג עוד ביקורות';
     loadMoreBtn.disabled = false;
+    if (showLessBtn) {
+      showLessBtn.hidden = !expanded;
+      showLessBtn.disabled = false;
+    }
+  }
+
+  function showFewerReviews() {
+    if (loadingPage || grid.children.length <= initialReviewCount) return;
+    while (grid.children.length > initialReviewCount) {
+      var card = grid.lastElementChild;
+      delete reviewsById[card.dataset.reviewId];
+      card.remove();
+    }
+    nextOffset = initialReviewOffset;
+    updateLoadMore();
+    if (loadMoreBtn && !loadMoreBtn.hidden) {
+      loadMoreBtn.focus({ preventScroll: true });
+      loadMoreBtn.scrollIntoView({ block: 'nearest', behavior: 'auto' });
+    }
   }
 
   function createReviewCard(review) {
@@ -319,6 +348,10 @@
       currentResultTotal = reset ? reviews.length : currentResultTotal + reviews.length;
     }
 
+    if (reset) {
+      initialReviewCount = grid.children.length;
+      initialReviewOffset = nextOffset;
+    }
     updateSummary(payload && payload.summary);
     updateLoadMore(pagination);
 
@@ -342,9 +375,10 @@
     } else if (loadMoreBtn) {
       loadMoreBtn.disabled = true;
       loadMoreBtn.textContent = 'טוען…';
+      if (showLessBtn) showLessBtn.disabled = true;
     }
 
-    var query = '/api/reviews?limit=' + PAGE_SIZE + '&offset=' + offset;
+    var query = '/api/reviews?limit=' + PAGE_SIZE + '&offset=' + offset + '&shuffle=' + reviewShuffleSeed;
 
     return fetch(query, {
       credentials: 'same-origin',
@@ -362,6 +396,7 @@
       } else if (loadMoreBtn) {
         loadMoreBtn.disabled = false;
         loadMoreBtn.textContent = 'נסו שוב';
+        if (showLessBtn) showLessBtn.disabled = false;
       }
     }).then(function () {
       loadingPage = false;
@@ -1135,7 +1170,7 @@
         if (code === 'media_too_large' || code === 'video_too_large' || code === 'image_too_large') throw new Error('אחד הקבצים גדול מדי. נסו קובץ קטן יותר.');
         if (code === 'invalid_media') throw new Error('קובץ המדיה אינו נתמך או אינו תקין.');
         if (code === 'media_rights_required') throw new Error('כדי לצרף מדיה צריך לאשר שיש לכם את הזכויות וההרשאות הדרושות.');
-        if (code === 'too_many_attempts') throw new Error('נשלחו יותר מדי ביקורות בזמן קצר. נסו שוב מאוחר יותר.');
+        if (code === 'too_many_attempts') throw new Error('ניתן לפרסם עד 3 ביקורות ב־24 שעות. נסו שוב מאוחר יותר.');
         throw new Error('לא הצלחנו לפרסם את הביקורת. נסו שוב.');
       }
       return loadReviews(true).then(function () {
@@ -1169,6 +1204,7 @@
     });
   }
   if (loadMoreBtn) loadMoreBtn.addEventListener('click', function () { loadReviews(false); });
+  if (showLessBtn) showLessBtn.addEventListener('click', showFewerReviews);
 
   Array.prototype.forEach.call(document.querySelectorAll('[data-review-close]'), function (button) {
     button.addEventListener('click', closeModal);

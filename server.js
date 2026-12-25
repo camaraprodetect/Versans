@@ -9036,6 +9036,9 @@ async function reviewsApi(req, res, pathname) {
     const requestedLimit = Number(parsed.searchParams.get('limit') || 12);
     const requestedOffset = Number(parsed.searchParams.get('offset') || 0);
     const requestedRating = Number(parsed.searchParams.get('rating') || 0);
+    const requestedShuffle = Number(parsed.searchParams.get('shuffle') || Math.floor(Date.now() / 86400000));
+    const shuffleSeed = Number.isSafeInteger(requestedShuffle) && requestedShuffle >= 0 && requestedShuffle <= 2147483646
+      ? requestedShuffle : 0;
     const requestedProductId = String(parsed.searchParams.get('productId') || '').trim();
     const productFilter = requestedProductId && productById(requestedProductId) ? requestedProductId : '';
     const invalidProductFilter = !!requestedProductId && !productFilter;
@@ -9046,10 +9049,10 @@ async function reviewsApi(req, res, pathname) {
     let rows = [];
     let summaryRow = { count: 0, average: 0, rating_5: 0, rating_4: 0, rating_3: 0, rating_2: 0, rating_1: 0 };
     if (!invalidProductFilter) {
-      if (productFilter && rating) rows = await database.listReviewsByProductAndRating(productFilter, rating, limit, offset);
-      else if (productFilter) rows = await database.listReviewsByProduct(productFilter, limit, offset);
-      else if (rating) rows = await database.listReviewsByRating(rating, limit, offset);
-      else rows = await database.listReviews(limit, offset);
+      if (productFilter && rating) rows = await database.listReviewsByProductAndRating(productFilter, rating, limit, offset, shuffleSeed);
+      else if (productFilter) rows = await database.listReviewsByProduct(productFilter, limit, offset, shuffleSeed);
+      else if (rating) rows = await database.listReviewsByRating(rating, limit, offset, shuffleSeed);
+      else rows = await database.listReviews(limit, offset, shuffleSeed);
       summaryRow = productFilter ? ((await database.reviewSummaryByProduct(productFilter)) || summaryRow) : ((await database.reviewSummary()) || summaryRow);
     }
 
@@ -9164,11 +9167,6 @@ async function reviewsApi(req, res, pathname) {
       json(res, 403, { ok: false, error: 'verified_customer_required' });
       return true;
     }
-    if (await rateLimited(req, 'review-create', 8, 60 * 60 * 1000)) {
-      json(res, 429, { ok: false, error: 'too_many_attempts' });
-      return true;
-    }
-
     const body = await readJsonBody(req);
     const reviewName = cleanName(body.name);
     const phone = isGoogleReview ? null : normalizePhone(body.phone);
@@ -9226,6 +9224,23 @@ async function reviewsApi(req, res, pathname) {
     if (selectedProducts.length !== requestedProductIds.length) {
       json(res, 403, { ok: false, error: 'product_not_purchased' });
       return true;
+    }
+
+    // Each account has three independently expiring slots: at most three
+    // submissions in any rolling 24-hour period, even across devices.
+    // Admin status is checked on the server, never from a request header.
+    if (!isAdminAccount(user)) {
+      let allowed = false;
+      for (let slot = 0; slot < 3; slot++) {
+        if (!(await requestRateLimit.limited('review-create-account-v2', String(user.id) + ':' + slot, 1, 24 * 60 * 60 * 1000))) {
+          allowed = true;
+          break;
+        }
+      }
+      if (!allowed) {
+        json(res, 429, { ok: false, error: 'too_many_attempts' });
+        return true;
+      }
     }
 
     const primaryProduct = selectedProducts[0];
@@ -9521,7 +9536,8 @@ function serveStorefrontHtml(req, res, filePath, bootRoute, previewProduct) {
     const addressAssets = /<form\b[^>]*\bid=["']coForm["']/i.test(body)
       ? '<link rel="stylesheet" href="/assets/address-autocomplete.css?v=20261224-v1"><script defer src="/assets/address-autocomplete.js?v=20261224-v1"></script>' : '';
     body = body.replace(/<head(?:\s[^>]*)?>/i, match => match + consentAssets + gtmHead + tagAssets + addressAssets + '<link rel="stylesheet" href="/assets/mobile-overlay-scroll.css?v=20261224-v2"><script defer src="/assets/mobile-overlay-scroll.js?v=20261224-v2"></script>');
-    body = body.replace(/(\/?assets\/(?:reviews|product-reviews)\.js)(?:\?v=[^"\s'>]+)?/g, '$1?v=20261225-google-reviews-v3');
+    body = body.replace(/(\/?assets\/(?:reviews|product-reviews)\.js)(?:\?v=[^"\s'>]+)?/g, '$1?v=20261225-google-reviews-v4');
+    body = body.replace(/(\/?assets\/reviews\.js)(?:\?v=[^"\s'>]+)?/g, '$1?v=20261225-google-reviews-v5');
     // Without JS, the consent UI cannot run. Only render the official noscript iframe
     // for visitors with a previously stored analytics opt-in, never on first visit or refusal.
     if (gtmPage && analyticsConsent(req)) {

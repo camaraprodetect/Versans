@@ -1,6 +1,11 @@
-.google-review-source {display:inline-flex;align-items:center;gap:4px;font-size:.78em;font-weight:500;white-space:nowrap;vertical-align:middle;}
+.google-review-source {display:inline-flex;align-items:center;gap:4px;font-size:.78em;font-weight:500;white-space:nowrap;vertical-align:middle;margin-inline-start:.4em;unicode-bidi:isolate;}
 .google-review-source img {width:14px;height:14px;object-fit:contain;flex:none;}
 .review-form__field[hidden],.review-form__user[hidden],.review-card__text[hidden],.my-review-card__text[hidden],.product-review-slide__text[hidden],#reviewDetailText[hidden],#productReviewDetailText[hidden]{display:none!important;}
 
 .review-card__product-image[hidden],.review-product-option__image[hidden],#reviewDetailProductImage[hidden],.my-review-card__product img[hidden]{display:none!important;}
 .review-card__product:has(.review-card__product-image[hidden]),.review-product-option:has(.review-product-option__image[hidden]),.review-detail-modal__product:has(#reviewDetailProductImage[hidden]){grid-template-columns:minmax(0,1fr) auto!important;}
+
+/* Review pagination controls: keep both available without overflowing mobile. */
+.home-page .reviews__load-more-wrap{flex-wrap:wrap;gap:12px;}
+.home-page .reviews__load-more-wrap .reviews__load-more[hidden]{display:none!important;}
+@media(max-width:580px){.home-page .reviews__load-more-wrap .reviews__load-more{min-width:0;width:min(100%,320px);}}
