@@ -5,7 +5,11 @@
   var consent = window.VERSANS_COOKIE_CONSENT;
   if (!consent || typeof consent.allows !== 'function') return;
   var loaded = false, previous = 'false|false', lastView = '', purchased = Object.create(null);
-  var confirmationOnly = !!(document.currentScript && document.currentScript.hasAttribute('data-confirmation-only'));
+  // Capture the nonce from the server-authored bootstrap while it is executing.
+  // It is hidden from getAttribute() in some browsers after insertion.
+  var bootstrapScript = document.currentScript;
+  var gtmNonce = bootstrapScript && (bootstrapScript.nonce || bootstrapScript.getAttribute('nonce'));
+  var confirmationOnly = !!(bootstrapScript && bootstrapScript.hasAttribute('data-confirmation-only'));
   var confirmed = false;
   // Capture the real landing address before the storefront hides its route.
   var initialUrl = new URL(window.location.href);
@@ -56,6 +60,32 @@
     return {analytics_storage: analytics ? 'granted' : 'denied', ad_storage: ads ? 'granted' : 'denied', ad_user_data: ads ? 'granted' : 'denied', ad_personalization: ads ? 'granted' : 'denied'};
   }
   gtag('consent', 'default', state(false,false));
+  // Explicit TikTok-only signal for GTM tag consent checks. Never substitute
+  // analytics consent for advertising consent, or change Google's consent state.
+  var tiktokAllowed = false, tiktokGrantAnnounced = false;
+  window.dataLayer.push({versans_tiktok_ads_consent:false});
+  window.VERSANS_TIKTOK_CONSENT = {
+    allows: function () { return (!confirmationOnly || confirmed) && consent.allows('marketing'); }
+  };
+  function syncTikTokConsent() {
+    var granted = window.VERSANS_TIKTOK_CONSENT.allows();
+    if (granted !== tiktokAllowed) {
+      tiktokAllowed = granted;
+      window.dataLayer.push({versans_tiktok_ads_consent:granted});
+      if (!granted) {
+        tiktokGrantAnnounced = false;
+        // If TikTok's consent-mode SDK is already initialized, stop collection
+        // on withdrawal. No calls are made to Google's or Meta's pixels.
+        try { if (window.ttq && typeof window.ttq.revokeConsent === 'function') window.ttq.revokeConsent(); } catch (_) {}
+        if (loaded) window.dataLayer.push({event:'versans_tiktok_consent_revoked',versans_tiktok_ads_consent:false});
+      }
+    }
+    if (granted && loaded && !tiktokGrantAnnounced) {
+      tiktokGrantAnnounced = true;
+      try { if (window.ttq && typeof window.ttq.grantConsent === 'function') window.ttq.grantConsent(); } catch (_) {}
+      window.dataLayer.push({event:'versans_tiktok_consent_granted',versans_tiktok_ads_consent:true});
+    }
+  }
   function sync() {
     if (confirmationOnly && !confirmed) return;
     var analytics = consent.allows('analytics'), ads = analytics && consent.allows('googleAds');
@@ -63,6 +93,7 @@
     // Respect withdrawal immediately, without destroying the current page.
     window['ga-disable-G-NBGRY6XRWH'] = !analytics;
     if (next !== previous) { gtag('consent', 'update', state(analytics,ads)); previous=next; }
+    syncTikTokConsent();
     if (!analytics || loaded) return;
     reportPageLocation();
     loaded = true;
@@ -70,7 +101,12 @@
     var script = document.createElement('script');
     script.async = true;
     script.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-WXGXV32G';
+    // Google's nonce-aware GTM container: the same per-response nonce lets
+    // GTM propagate it to its dynamically inserted scripts. Do not add
+    // unsafe-inline or unsafe-eval to script-src.
+    if (gtmNonce) script.setAttribute('nonce', gtmNonce);
     document.head.appendChild(script);
+    syncTikTokConsent();
   }
   function money(value) { return typeof value==='number' && Number.isFinite(value) && value>=0 && Number.isSafeInteger(Math.round(value*100)) ? Math.round(value*100) : null; }
   // Use public catalog titles only, not engraving names, greetings or customer inputs.
