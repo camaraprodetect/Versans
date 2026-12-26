@@ -87,10 +87,20 @@
     return currentRoute;
   }
 
+  // The public warranty page must retain a real, shareable address.
+  // All other storefront routes keep the existing masking behavior.
+  function displayRoute(route) {
+    var url = routeUrl(route);
+    if (/^\/warranty(?:\.html|\/)?$/.test(url.pathname)) {
+      return '/warranty' + url.search + url.hash;
+    }
+    return '/';
+  }
+
   function mask() {
     if (isBot || location.pathname.startsWith('/admin')) return;
     productMaskReady = true;
-    nativeReplaceState(decorateState(history.state, currentRoute), '', '/');
+    nativeReplaceState(decorateState(history.state, currentRoute), '', displayRoute(currentRoute));
   }
 
   function navigate(route, replace) {
@@ -110,7 +120,7 @@
       return nativePushState(state, title, url);
     }
     save(next);
-    return nativePushState(decorateState(state, next), title, (isBot || (productDocument && !productMaskReady)) ? next : '/');
+    return nativePushState(decorateState(state, next), title, (isBot || (productDocument && !productMaskReady)) ? next : displayRoute(next));
   };
 
   history.replaceState = function (state, title, url) {
@@ -124,7 +134,7 @@
       return nativeReplaceState(state, title, url);
     }
     save(next);
-    return nativeReplaceState(decorateState(state, next), title, (isBot || (productDocument && !productMaskReady)) ? next : '/');
+    return nativeReplaceState(decorateState(state, next), title, (isBot || (productDocument && !productMaskReady)) ? next : displayRoute(next));
   };
 
   window.addEventListener('popstate', function (event) {

@@ -9451,7 +9451,7 @@ function injectStorefrontRouting(html, bootRoute, previewProduct, cspNonce, prod
   if (catalogManager.isCategoryHidden('rings')) hideSelectors.push('#ringsCollectionBanner',
     'a[href^="/ring-size-guide"]', '#ringSizeGuideLink');
   const categoryCss = hideSelectors.length ? '<style data-versans-category-visibility>' + hideSelectors.join(',') + '{display:none!important}</style>' : '';
-  const early = categoryCss + `${scriptOpen}window.__VERSANS_HIDDEN_CATEGORIES__=${JSON.stringify(catalogManager.hiddenCategories()).replace(/</g,'\\u003c')};window.__VERSANS_BOOT_ROUTE__=${safeInlineJson(bootRoute)};window.__VERSANS_PRODUCT_DOCUMENT__=${Boolean(productDocument)};</script><script src="/assets/route-state.js?v=20261224-return-scroll-v1"></script>`;
+  const early = categoryCss + `${scriptOpen}window.__VERSANS_HIDDEN_CATEGORIES__=${JSON.stringify(catalogManager.hiddenCategories()).replace(/</g,'\\u003c')};window.__VERSANS_BOOT_ROUTE__=${safeInlineJson(bootRoute)};window.__VERSANS_PRODUCT_DOCUMENT__=${Boolean(productDocument)};</script><script src="/assets/route-state.js?v=20261226-warranty-share-v1"></script>`;
   const late = '<script src="/assets/url-mask.js?v=20261224-return-scroll-v1"></script>' +
     '<script src="/assets/cart-drawer.js?v=20261224-no-auto-refresh-v1"></script>';
   let out = String(html || '');
@@ -9546,7 +9546,7 @@ function serveStorefrontHtml(req, res, filePath, bootRoute, previewProduct) {
     body = body.replace(/(\/?assets\/(?:presence|product|store|promo-popups|marketing-storefront)\.js)(?:\?v=[^"\s'>]+)?/g, '$1?v=20261206-cookie-consent-v1');
     body = body.replace(/(\/?assets\/store\.js)(?:\?v=[^"\s'>]+)?/g, '$1?v=20261209-coupon-retry-v1');
     body = body.replace(/(\/?assets\/(?:store|product|cart-state)\.js)(?:\?v=[^"\s'>]+)?/g, '$1?v=20261214-ga-events-v1');
-    body = body.replace(/(\/?assets\/(?:promo-popups|marketing-storefront)\.js)(?:\?v=[^"\s'>]+)?/g, '$1?v=20261212-inline-video-v1');
+    body = body.replace(/(\/?assets\/(?:promo-popups|marketing-storefront)\.js)(?:\?v=[^"\s'>]+)?/g, '$1?v=20261225-popup-spacing-v1');
     body = body.replace(/(\/?assets\/accessibility\.js)(?:\?v=[^"\s'>]+)?/g, '$1?v=20261224-a11y-cart-align-v1');
   }
   const query = new URL(bootRoute || htmlBootRoute(req, '/'), 'https://versans.com').searchParams;

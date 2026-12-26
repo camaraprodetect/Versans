@@ -63,31 +63,91 @@
   // Explicit TikTok-only signal for GTM tag consent checks. Never substitute
   // analytics consent for advertising consent, or change Google's consent state.
   var tiktokAllowed = false, tiktokGrantAnnounced = false;
+  var tiktokConfirmed = false, tiktokInitialized = false, tiktokConsentApplied = false;
+  var tiktokPixelId = 'DCM1L0RC77U8PGS34K40';
+  var tiktokSdk = 'https://analytics.tiktok.com/i18n/pixel/events.js';
   window.dataLayer.push({versans_tiktok_ads_consent:false});
   window.VERSANS_TIKTOK_CONSENT = {
-    allows: function () { return (!confirmationOnly || confirmed) && consent.allows('marketing'); }
+    allows: function () { return (!confirmationOnly || confirmed || tiktokConfirmed) && consent.allows('marketing'); }
   };
+  // Install the TikTok base directly, using the same server-issued nonce as
+  // GTM. Do not send PageView or conversion events here: GTM owns those events.
+  function initializeTikTok() {
+    if (!window.VERSANS_TIKTOK_CONSENT.allows()) return false;
+    if (tiktokInitialized) return true;
+    try {
+      window.TiktokAnalyticsObject = 'ttq';
+      var ttq = window.ttq = window.ttq || [];
+      if (typeof ttq.load !== 'function') {
+        ttq.methods = ['page','track','identify','instances','debug','on','off','once','ready','alias','group','enableCookie','disableCookie','holdConsent','revokeConsent','grantConsent'];
+        ttq.setAndDefer = function (target, method) {
+          target[method] = function () { target.push([method].concat(Array.prototype.slice.call(arguments, 0))); };
+        };
+        ttq.methods.forEach(function (method) {
+          if (typeof ttq[method] !== 'function') ttq.setAndDefer(ttq, method);
+        });
+        ttq.instance = function (id) {
+          var instance = (ttq._i && ttq._i[id]) || [];
+          ttq.methods.forEach(function (method) {
+            if (typeof instance[method] !== 'function') ttq.setAndDefer(instance, method);
+          });
+          return instance;
+        };
+        ttq.load = function (id, options) {
+          if (!window.VERSANS_TIKTOK_CONSENT.allows()) return;
+          ttq._i = ttq._i || {};
+          if (Object.prototype.hasOwnProperty.call(ttq._i, id)) return;
+          ttq._i[id] = [];
+          ttq._i[id]._u = tiktokSdk;
+          ttq._t = ttq._t || {};
+          ttq._t[id] = Date.now();
+          ttq._o = ttq._o || {};
+          ttq._o[id] = options || {};
+          var sdk = document.createElement('script');
+          sdk.type = 'text/javascript';
+          sdk.async = true;
+          sdk.src = tiktokSdk + '?sdkid=' + encodeURIComponent(id) + '&lib=ttq';
+          if (gtmNonce) sdk.setAttribute('nonce', gtmNonce);
+          document.head.appendChild(sdk);
+        };
+      }
+      // If a compatible SDK already registered this pixel, reuse it.
+      if (!((ttq._i && Object.prototype.hasOwnProperty.call(ttq._i, tiktokPixelId)) ||
+            (ttq._t && Object.prototype.hasOwnProperty.call(ttq._t, tiktokPixelId)))) {
+        ttq.load(tiktokPixelId);
+      }
+      tiktokInitialized = true;
+      return true;
+    } catch (_) { return false; }
+  }
   function syncTikTokConsent() {
     var granted = window.VERSANS_TIKTOK_CONSENT.allows();
+    if (granted && initializeTikTok() && !tiktokConsentApplied) {
+      try {
+        if (typeof window.ttq.grantConsent === 'function') window.ttq.grantConsent();
+        tiktokConsentApplied = true;
+      } catch (_) {}
+    }
     if (granted !== tiktokAllowed) {
       tiktokAllowed = granted;
       window.dataLayer.push({versans_tiktok_ads_consent:granted});
       if (!granted) {
         tiktokGrantAnnounced = false;
-        // If TikTok's consent-mode SDK is already initialized, stop collection
-        // on withdrawal. No calls are made to Google's or Meta's pixels.
+        tiktokConsentApplied = false;
         try { if (window.ttq && typeof window.ttq.revokeConsent === 'function') window.ttq.revokeConsent(); } catch (_) {}
         if (loaded) window.dataLayer.push({event:'versans_tiktok_consent_revoked',versans_tiktok_ads_consent:false});
       }
     }
-    if (granted && loaded && !tiktokGrantAnnounced) {
+    if (granted && initializeTikTok() && loaded && !tiktokGrantAnnounced) {
       tiktokGrantAnnounced = true;
-      try { if (window.ttq && typeof window.ttq.grantConsent === 'function') window.ttq.grantConsent(); } catch (_) {}
       window.dataLayer.push({event:'versans_tiktok_consent_granted',versans_tiktok_ads_consent:true});
     }
   }
   function sync() {
-    if (confirmationOnly && !confirmed) return;
+    if (confirmationOnly && !confirmed) { if (tiktokConfirmed) syncTikTokConsent(); return; }
+    // Make ttq available before a Google consent update can wake existing GTM
+    // triggers. The GTM loader and Google consent state remain unchanged.
+    if (window.VERSANS_TIKTOK_CONSENT.allows()) initializeTikTok();
     var analytics = consent.allows('analytics'), ads = analytics && consent.allows('googleAds');
     var next = String(analytics)+'|'+String(ads);
     // Respect withdrawal immediately, without destroying the current page.
@@ -144,6 +204,14 @@
     add:function(lines){var rows=linesFromCart(lines);send('add_to_cart',ecommerce(rows,rows.reduce(function(n,l){return n+l.price*l.quantity;},0),0));},
     checkout:function(lines,total,shipping){send('begin_checkout',ecommerce(linesFromCart(lines),total,shipping));},
     purchase:function(p){
+      // Only activate TikTok on a verified, sanitized confirmation document.
+      // This does not dispatch a purchase event or alter Google's deduplication.
+      if (confirmationOnly && p && !window.location.search && !window.location.hash &&
+          /^vs_purchase_[a-f0-9]{64}$/.test(String(p.eventID||'')) &&
+          p.value > 0 && ecommerce(p.lines,p.value,p.shipping)) {
+        tiktokConfirmed = true;
+        syncTikTokConsent();
+      }
       if(!confirmationOnly||!p||!consent.allows('analytics')||window.location.search||window.location.hash)return false;
       var id=String(p.eventID||'');if(!/^vs_purchase_[a-f0-9]{64}$/.test(id)||purchased[id])return false;
       var data=ecommerce(p.lines,p.value,p.shipping);if(!data||p.value<=0)return false;
