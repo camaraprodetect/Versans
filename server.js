@@ -48,6 +48,7 @@ const { absoluteUrl, isEmailConfigured, orderConfirmationEmail, passwordResetEma
 const { buildPaidOrderPayload } = require('./lib/google-orders.js');
 const emailReceipt = require('./lib/email-receipt');
 const siteOrderDetails=require('./lib/site-order-details.js');
+const tiktokEvents=require('./lib/tiktok-events.js');
 const { orderItemRef, parseOrderItemRef } = require('./lib/order-item-refs.js');
 const {
   normalizeTrackingNumber,
@@ -9518,7 +9519,7 @@ function serveStorefrontHtml(req, res, filePath, bootRoute, previewProduct) {
   }
   let cspScope = 'private';
   if (path.basename(filePath) !== 'admin.html') {
-    const consentAssets = '<link rel="stylesheet" href="/assets/inline-video-guard.css?v=20261212-2"><script src="/assets/inline-video-guard.js?v=20261212-2"></script><link rel="stylesheet" href="/assets/cookie-consent.css?v=2"><script src="/assets/cookie-consent.js?v=20261214-google-consent-v2"></script>';
+    const consentAssets = '<link rel="stylesheet" href="/assets/inline-video-guard.css?v=20261212-2"><script src="/assets/inline-video-guard.js?v=20261212-2"></script><link rel="stylesheet" href="/assets/cookie-consent.css?v=2"><script src="/assets/cookie-consent.js?v=20261227-tiktok-matching-v1"></script>';
     const tagQuery = new URL(bootRoute || htmlBootRoute(req, '/'), 'https://versans.com').searchParams;
     const tagPage = !isAuthDocument && !previewProduct && !tagQuery.has('edit') && !tagQuery.has('admin_preview') &&
       ['index.html','product.html','necklaces.html','hats-index.html','hot.html','policies.html','warranty.html','bracelet-size-guide.html','necklace-size-guide.html','ring-size-guide.html'].includes(path.basename(filePath));
@@ -10456,6 +10457,12 @@ const server = http.createServer({headersTimeout:15000,requestTimeout:150000,con
       const metaOwner=paymentAccepted && order && (order.user_id ? currentUser && Number(currentUser.id)===Number(order.user_id) : !!verifiedGuest);
       const marketingAllowed=/(?:^|;\s*)versans_marketing_consent_v1=1(?:;|$)/.test(String(req.headers.cookie||'')) && /(?:^|;\s*)versans_cookie_consent_v1=v1-[01][01](?:;|$)/.test(String(req.headers.cookie||''));
       const metaPurchase=metaOwner && marketingAllowed ? metaPurchaseForOrder(order) : null;
+      const tiktokEvent=metaPurchase ? tiktokEvents.prepare(metaPurchase,order,parseCookies(req.headers.cookie),{email:normalizeEmail,validEmail,phone:normalizePhone},siteOrderDetails.orderEmailPricing(order)) : null;
+      if(tiktokEvent) {
+        try { await tiktokEvents.sendPurchase(database,tiktokEvent,order.paid_at||Date.now()); }
+        catch (_) { console.warn('TikTok Events API purchase claim unavailable.'); }
+      }
+      const tiktokPurchase=tiktokEvents.browserPayload(tiktokEvent);
       const gaBase=metaOwner && analyticsConsent(req) ? metaPurchaseForOrder(order) : null;
       const gaTotals=gaBase ? siteOrderDetails.orderEmailPricing(order) : null;
       const gaPurchase=gaBase && gaTotals ? {...gaBase,shipping:gaTotals.shipping,lines:gaBase.lines.map(line=>{
@@ -10463,7 +10470,7 @@ const server = http.createServer({headersTimeout:15000,requestTimeout:150000,con
         const product=productById(line.id);
         return product ? {...line,name:productTitle(product)} : line;
       })} : null;
-      json(res, 200, { ...publicResult, ok: paymentAccepted, verifiedCustomer, guest: verifiedGuest, receiptAvailable, ...(metaPurchase?{metaPurchase}: {}), ...(gaPurchase?{gaPurchase}: {}) }, {'Cache-Control':'no-store'});
+      json(res, 200, { ...publicResult, ok: paymentAccepted, verifiedCustomer, guest: verifiedGuest, receiptAvailable, ...(metaPurchase?{metaPurchase}: {}), ...(gaPurchase?{gaPurchase}: {}), ...(tiktokPurchase?{tiktokPurchase}: {}) }, {'Cache-Control':'no-store'});
       return;
     }
 

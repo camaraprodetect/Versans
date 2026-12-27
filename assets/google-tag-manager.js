@@ -120,7 +120,34 @@
       return true;
     } catch (_) { return false; }
   }
+  var pendingTikTokPurchase = null;
+  var landingClick = !confirmationOnly ? initialUrl.searchParams.get('ttclid') : null;
+  var clickStored = false;
+  function syncTikTokClick() {
+    if (!consent.allows('tiktokMatching')) return;
+    if (landingClick && /^[A-Za-z0-9._~-]{1,512}$/.test(landingClick) && !clickStored) {
+      try {
+        document.cookie='versans_ttclid_v1='+encodeURIComponent(landingClick)+'; Path=/; Max-Age=2592000; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');
+        clickStored=true;
+      } catch (_) {}
+    }
+  }
+  window.VERSANS_TIKTOK_PURCHASE = function (p) {
+    if (!confirmationOnly || !p || location.search || location.hash ||
+        !consent.allows('tiktokMatching') || !/^vs_purchase_[a-f0-9]{64}$/.test(p.event_id) ||
+        !p.properties || p.properties.currency!=='ILS' || !(p.properties.value>0)) return;
+    tiktokConfirmed=true;
+    syncTikTokConsent();
+    // Hashed identity only; never put customer identifiers in the shared dataLayer.
+    try {
+      var matching={}, source=p.matching||{};
+      ['email','phone_number'].forEach(function(key){if(/^[a-f0-9]{64}$/.test(source[key]||''))matching[key]=source[key];});
+      if(Object.keys(matching).length && window.ttq && typeof window.ttq.identify==='function')window.ttq.identify(matching);
+    } catch (_) {}
+    pendingTikTokPurchase={event_id:p.event_id,properties:p.properties};
+  };
   function syncTikTokConsent() {
+    syncTikTokClick();
     var granted = window.VERSANS_TIKTOK_CONSENT.allows();
     if (granted && initializeTikTok() && !tiktokConsentApplied) {
       try {
@@ -197,7 +224,23 @@
   }
   function send(name,data) {
     if(!loaded||!consent.allows('analytics')||!data)return false;
-    try{var url=reportPageLocation();window.dataLayer.push({ecommerce:null});window.dataLayer.push({event:name,ecommerce:data,versans_page_location:url});return true;}catch(_){return false;}
+    try{
+      var url=reportPageLocation(), message={event:name,ecommerce:data,versans_page_location:url};
+      // New TikTok-only dataLayer fields; retain Google's ecommerce object exactly.
+      window.dataLayer.push({ecommerce:null,versans_tiktok:null});
+      if(window.VERSANS_TIKTOK_CONSENT.allows()) {
+        var properties={currency:'ILS',value:name==='purchase'?Math.round((data.value+data.shipping)*100)/100:data.value,
+          content_type:'product',contents:data.items.map(function(i){return {content_id:i.item_id,content_type:'product',price:i.price,quantity:i.quantity};})};
+        message.versans_tiktok={properties:properties};
+        if(name==='purchase') {
+          message.versans_tiktok.event_id=data.transaction_id;
+          if(consent.allows('tiktokMatching') && pendingTikTokPurchase && pendingTikTokPurchase.event_id===data.transaction_id)
+            message.versans_tiktok=pendingTikTokPurchase;
+          pendingTikTokPurchase=null;
+        }
+      }
+      window.dataLayer.push(message);return true;
+    }catch(_){return false;}
   }
   window.VERSANS_GA_EVENTS={
     view:function(p){if(!p)return;rememberProductLocation(p);if(String(p.id||'')===lastView)return;var price=Number(p.price);if(send('view_item',ecommerce([{id:p.id,name:itemName(p.title),price:price,quantity:1}],price,0)))lastView=String(p.id);},
