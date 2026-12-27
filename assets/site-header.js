@@ -114,6 +114,19 @@
     var index = ids.indexOf(canonical);
     if (index === -1) ids.push(canonical); else ids.splice(index, 1);
     writeFavorites(ids);
+    // Report only an actual newly saved product, never removal or UI refresh.
+    if (index === -1 && isFavorite(canonical)) {
+      try {
+        var allowed = window.VERSANS_TIKTOK_CONSENT;
+        var product = favoriteProduct(canonical);
+        if (allowed && allowed.allows() && window.ttq && typeof window.ttq.track === 'function' && product) {
+          var properties = {content_type:'product', contents:[{content_id:canonical, content_type:'product', quantity:1}], currency:'ILS'};
+          var price = Number(product.price);
+          if (Number.isFinite(price) && price >= 0) { properties.value=price; properties.contents[0].price=price; }
+          window.ttq.track('AddToWishlist', properties);
+        }
+      } catch (_) { /* Tracking must never affect saving a favorite. */ }
+    }
   }
 
   function currentProductId(){
