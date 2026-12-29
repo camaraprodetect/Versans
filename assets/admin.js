@@ -203,7 +203,7 @@
 
   var state = {
     page: currentPage(),
-    ranges: { dashboard: '30d', sales: '30d', orders: '30d', orderWork: '30d', products: '30d', reviews: '30d', visitors: 'online' },
+    ranges: { dashboard: '30d', sales: '30d', orders: '30d', orderWork: '30d', products: '30d', reviews: '30d', visitors: 'today' },
     ordersStatus: 'paid',
     orderWorkStatus: 'all',
     advancedOrderFilters: { customer:'',from:'',to:'',minAmount:'',maxAmount:'',tracking:'all' },
@@ -2165,6 +2165,57 @@
     return fold;
   }
 
+  function orderProfitCard(profit,range) {
+    var body=make('div','admin-dashboard-chart-list');
+    var missing=profit.orders-profit.covered;
+    var summaries=[
+      {label:'רווח מהזמנות',value:profit.covered?moneyAgorot(profit.profitAgorot):'—',hint:'לפני הוצאות נוספות',tone:profit.profitAgorot<0?'red':'green'},
+      {label:'הכנסות מהזמנות עם עלות',value:moneyAgorot(profit.revenueAgorot),hint:profit.covered+' הזמנות'},
+      {label:'עלות הרכש שלנו',value:moneyAgorot(profit.costAgorot),hint:'לפי העלויות שהוזנו'}
+    ];
+    body.appendChild(renderKpis(summaries));
+    body.appendChild(make('p','admin-dashboard-note',profit.covered+' מתוך '+profit.orders+' הזמנות ששולמו כוללות עלות. '+(missing?'לא נכללו '+missing+' הזמנות ללא עלות. ':'')+'הרווח הוא הסכום ששולם פחות עלות הרכש שהוזנה, לפני פרסום, החזרים והוצאות נוספות שלא נכללו בעלות.'));
+    if(!profit.covered){
+      body.appendChild(make('div','admin-chart-empty','כדי להציג את גרף הרווח, הזינו עלות רכש באזור טיפול הזמנות.'));
+      return card('רווח מהזמנות','הכנסות פחות עלות הרכש',body);
+    }
+    var rows=fillDailySales(profit.daily,range);
+    var chart=make('div','admin-sales-chart');
+    var readout=make('p','admin-dashboard-note','בחרו יום בגרף להצגת הרווח וההזמנות שנכללו.');
+    readout.setAttribute('aria-live','polite');
+    chart.appendChild(readout);
+    var scroller=make('div');
+    scroller.style.cssText='overflow-x:auto;direction:ltr;padding-bottom:8px;max-width:100%';
+    var plot=make('div');
+    plot.style.cssText='display:flex;align-items:stretch;gap:4px;min-width:'+Math.max(280,rows.length*30)+'px;width:100%;height:220px;padding:4px 0';
+    var values=rows.filter(function(row){return row.covered>0;}).map(function(row){return row.profitAgorot;});
+    var positive=values.reduce(function(max,n){return Math.max(max,n);},0),negative=values.reduce(function(min,n){return Math.min(min,n);},0);
+    var max=positive||(!negative?1:0),span=max-negative||1;
+    var baseline=max/span*100;
+    rows.forEach(function(row){
+      var known=row.covered>0;
+      var value=known?row.profitAgorot:0;
+      var caption=formatSalesDate(row.date)+' · '+(known?moneyAgorot(value)+' · '+row.covered+' מתוך '+row.orders+' הזמנות':(row.orders?'אין עלות רכש':'אין הזמנות'));
+      var button=make('button');
+      button.type='button';button.title=caption;button.setAttribute('aria-label',caption);
+      button.style.cssText='display:flex;flex:1 1 0;min-width:26px;flex-direction:column;gap:5px;padding:0;border:0;background:transparent;cursor:pointer;color:inherit';
+      var column=make('span');column.style.cssText='position:relative;display:block;width:100%;flex:1;background:#f5f7f8;border-radius:4px';
+      var zero=make('span');zero.style.cssText='position:absolute;left:0;right:0;height:1px;background:#9aa9b1;top:'+Math.min(99.5,baseline)+'%';column.appendChild(zero);
+      if(known){
+        var bar=make('span');var height=Math.abs(value)/span*100;
+        bar.style.cssText='position:absolute;left:18%;right:18%;min-height:2px;border-radius:3px;background:'+(value<0?'#c63b42':'#21865a')+';height:'+height+'%;top:'+Math.min(99,Math.max(0,value>=0?baseline-height:baseline))+'%';
+        column.appendChild(bar);
+      }
+      var label=make('small','',row.date.slice(8)+'/'+row.date.slice(5,7));
+      label.style.cssText='font-size:9px;white-space:nowrap;text-align:center;width:100%';
+      button.append(column,label);
+      button.addEventListener('click',function(){readout.textContent=caption;});
+      plot.appendChild(button);
+    });
+    scroller.appendChild(plot);chart.appendChild(scroller);body.appendChild(chart);
+    return card('רווח מהזמנות','רווח יומי בשקלים · ירוק: רווח, אדום: הפסד',body);
+  }
+
   function renderDashboardCharts(dailySales,range) {
     var selected=displayPrefs.charts||['revenue'];
     var wrapper=make('div','admin-dashboard-chart-list');
@@ -2329,7 +2380,7 @@
       { id:'aov',label:'ממוצע להזמנה',value:moneyAgorot(data.averageOrderAgorot),hint:'AOV' },
       { id:'units',label:'יחידות שנמכרו',value:numberFmt(data.unitsSold),hint:'מכל המוצרים' },
       { id:'online',label:'Online עכשיו',value:numberFmt(data.visitors&&data.visitors.online),hint:'מבקרים פעילים',tone:'green' },
-      { id:'todayVisitors',label:'מבקרים היום',value:numberFmt(data.visitors&&data.visitors.today),hint:'Visitor IDs ייחודיים' },
+      { id:'todayVisitors',label:'מבקרים היום',value:numberFmt(data.visitors&&data.visitors.today),hint:'פרופילים מזוהים (אישור אנליטיקה)' },
       { id:'lifetimeVisitors',label:'מבקרים Lifetime',value:numberFmt(data.visitors&&data.visitors.lifetime),hint:'מהרגע שהשמירה הופעלה' },
       { id:'users',label:'משתמשים רשומים',value:numberFmt(data.users&&data.users.registeredUsers),hint:numberFmt(data.users&&data.users.payingCustomers)+' לקוחות שילמו' }
     ];
@@ -2353,7 +2404,12 @@
       var id=displayPrefs.sections[i],node=sections[id];
       if(node)frag.appendChild(node);
     }
-    if(!displayPrefs.sections.length)frag.appendChild(make('div','admin-empty','כל כרטיסי הדאשבורד הוסתרו. לחץ על „התאמה אישית” כדי להציג אותם מחדש.'));
+    if(data.orderProfit){
+      var profitNode=orderProfitCard(data.orderProfit,range);
+      if(sections.sales&&sections.sales.parentNode===frag)sections.sales.after(profitNode);
+      else frag.appendChild(profitNode);
+    }
+    if(!displayPrefs.sections.length&&!data.orderProfit)frag.appendChild(make('div','admin-empty','כל כרטיסי הדאשבורד הוסתרו. לחץ על „התאמה אישית” כדי להציג אותם מחדש.'));
     content.replaceChildren(frag);
   }
 
@@ -2532,7 +2588,7 @@
     portion.style.width = Math.max(0, Math.min(100, Number(audience.returningPercent) || 0)) + '%';
     bar.appendChild(portion);
     returnCard.appendChild(bar);
-    returnCard.appendChild(make('p', 'admin-visitor-insight__note', 'מבקר חוזר = אותו דפדפן חזר אחרי 30 דקות ללא פעילות. רענון עמוד או מעבר בין עמודים לא נחשבים לביקור חוזר.'));
+    returnCard.appendChild(make('p', 'admin-visitor-insight__note', 'ביקור חדש נספר לאחר 30 דקות ללא פעילות בדפדפן. ביקורים בחשבון מחובר מאוחדים בין הדפדפנים המזוהים שלו.'));
 
     var sourcesCard = make('section', 'admin-card admin-visitor-insight');
     var sourcesHead = make('div', 'admin-visitor-insight__head');
@@ -2558,15 +2614,43 @@
       });
     }
     sourcesCard.appendChild(sources);
-    sourcesCard.appendChild(make('p', 'admin-visitor-insight__note', 'מבקר נספר פעם אחת, לפי מקור ההגעה הראשון שלו (UTM קודם ל-Referrer). קישורים ללא נתוני הפניה מזוהים כישירים; אפליקציות עשויות להסתיר את המקור.'));
+    sourcesCard.appendChild(make('p', 'admin-visitor-insight__note', 'מקור ההגעה הראשון של כל פרופיל מזוהה. אפליקציות עשויות להסתיר את מקור ההפניה.'));
     summary.append(returnCard, sourcesCard);
     return summary;
+  }
+
+  function visitorPageLabel(path,title) {
+    var raw=String(path||'/').replace(/^\/+|\/+$/g,'');
+    var names={'':'עמוד הבית',shop:'החנות',bracelets:'צמידים',necklaces:'שרשראות',rings:'טבעות',watches:'שעונים',ice:'אייסים',curbs:'גורמטים',clovers:'תלתנים',tennis:'TENNIS',cart:'סל קניות',checkout:'תשלום',login:'התחברות',register:'הרשמה',account:'החשבון שלי','my-orders':'ההזמנות שלי',warranty:'אחריות',policies:'מדיניות האתר','thank-you':'השלמת הזמנה',hot:'הכי נמכרים','greeting-editor':'עיצוב ברכה'};
+    if(Object.prototype.hasOwnProperty.call(names,raw))return names[raw];
+    var clean=String(title||'').replace(/\s*[|–-]\s*(?:VerSans|ורסנס|וארסאנס).*$/i,'').trim();
+    if(clean&&!/^(?:VerSans|ורסנס|וארסאנס)$/i.test(clean))return clean;
+    try{raw=decodeURIComponent(raw);}catch(_){}
+    return (raw.split('/').filter(Boolean).pop()||'').replace(/[-_]/g,' ')||'עמוד הבית';
+  }
+  function visitorTrafficCard(traffic,range) {
+    var body=make('div','admin-visitor-sources');
+    if(!traffic||!traffic.availableSince){
+      body.appendChild(make('p','admin-dashboard-note','ספירת טעינות האתר מתחילה מרגע התקנת העדכון.'));
+    }else{
+      var sources=traffic.sources||[];
+      if(!sources.length)body.appendChild(make('p','admin-dashboard-note','אין כניסות מתועדות בטווח.'));
+      sources.forEach(function(source){
+        var row=make('div','admin-visitor-source');
+        var labels=make('div','admin-visitor-source__labels');
+        labels.append(make('strong','',source.name),make('span','',numberFmt(source.count)+' כניסות'));
+        var track=make('div','admin-visitor-source__track'),fill=make('span','admin-visitor-source__fill');
+        fill.style.width=Math.min(100,Math.max(0,source.count/Math.max(1,traffic.entries)*100))+'%';
+        track.appendChild(fill);row.append(labels,track);body.appendChild(row);
+      });
+    }
+    return card('מקורות התנועה לכלל טעינות האתר',range==='online'?'מהיום · ספירה אנונימית':'כניסות ישירות ומאתרים חיצוניים · ספירה אנונימית',body);
   }
 
   function visitorsTable(data, onSelect) {
     var table = renderTable({
       title: 'רשימת מבקרים',
-      subtitle: numberFmt(data.count) + ' מבקרים בטווח שנבחר',
+      subtitle: numberFmt(data.count) + ' פרופילים מזוהים בטווח · כל חשבון מופיע פעם אחת',
       rows: data.visitors || [],
       emptyText: 'אין מבקרים בטווח הזה עדיין.',
       rowClass: function (row) { return 'admin-visitor-row' + (state.selectedVisitorId === row.visitorId ? ' is-selected' : ''); },
@@ -2574,12 +2658,18 @@
       columns: [
         { label: 'מבקר', render: function (row) {
           var box = cellPrimary(row.name, row.email || (row.isLoggedIn ? 'משתמש מחובר' : 'אורח'));
-          if (row.online) box.appendChild(badge('Online', 'online'));
+          if (row.online) box.appendChild(badge('פעיל כעת', 'online'));
           return box;
         } },
         { label: 'טלפון', render: function (row) { return text(row.phone); } },
-        { label: 'מקור / ביקורים', render: function (row) { return cellPrimary(row.trafficSource || 'קישור ישיר', row.visitorType === 'returning' ? 'חוזר · ' + numberFmt(row.visitCount) + ' ביקורים' : 'חדש'); } },
-        { label: 'עמוד נוכחי', render: function (row) { return cellPrimary(row.currentPath || '/', row.lastTitle || ''); } },
+        { label: 'מקור / ביקורים', render: function (row) { return cellPrimary(row.trafficSource || 'קישור ישיר',numberFmt(row.visitCount)+' ביקורים'+(row.browserCount>1?' · '+row.browserCount+' דפדפנים':'')); } },
+        { label: 'פעילות בסל', render: function(row){
+          if(!row.cartAddCount)return cellPrimary('—','');
+          var box=cellPrimary('הוסיף לסל',relative(row.cartLastAddedAt));
+          box.appendChild(badge(numberFmt(row.cartAddedUnits)+' פריטים נוספו','paid'));
+          return box;
+        } },
+        { label: 'עמוד אחרון', render: function (row) { return cellPrimary(visitorPageLabel(row.currentPath,row.lastTitle),row.currentPath||'/'); } },
         { label: 'מכשיר', render: function (row) { return cellPrimary([row.browser, row.os].filter(Boolean).join(' · ') || 'לא ידוע', row.deviceType || ''); } },
         { label: 'נראה לאחרונה', render: function (row) { return cellPrimary(relative(row.lastSeen), numberFmt(row.pageViewCount) + ' צפיות'); } }
       ]
@@ -2609,24 +2699,77 @@
 
   function emptyVisitorDetails() {
     var panel = make('aside', 'admin-card visitor-details');
+    panel.hidden=true;
     var body = make('div', 'admin-empty', 'לחץ על מבקר בטבלה כדי לראות את כל הפרטים שנשמרו עליו.');
     panel.appendChild(body);
     return panel;
+  }
+
+  function visitorJourney(data) {
+    var section=make('section','detail-section');
+    section.appendChild(make('h3','','מסלול ביקורים ופעולות'));
+    var events=(data.pageViews||[]).map(function(view){return {at:view.viewedAt,path:view.path,title:view.title,kind:'page',count:1};});
+    (data.cartEvents||[]).forEach(function(event){events.push({at:event.at,path:event.path,kind:'cart',items:event.items||[],units:event.units});});
+    events.sort(function(a,b){return a.at-b.at;});
+    var sessions=[];
+    events.forEach(function(event){
+      var current=sessions[sessions.length-1];
+      if(!current||event.at-current.end>=30*60000){current={start:event.at,end:event.at,items:[]};sessions.push(current);}
+      current.end=event.at;
+      var previous=current.items[current.items.length-1];
+      if(previous&&event.kind==='page'&&previous.kind==='page'&&previous.path===event.path){
+        previous.count+=1;previous.end=event.at;
+      }else current.items.push(event);
+    });
+    if(!sessions.length){section.appendChild(make('p','detail-note','אין עדיין פעילות שמורה.'));return section;}
+    section.appendChild(make('p','detail-note','הפעילות השמורה האחרונה (עד 250 צפיות ו־250 הוספות לסל). ביקורים מקובצים לפי פער של 30 דקות בין הפעולות.'));
+    sessions.reverse();
+    var wrap=make('div','history'),shown=0;
+    function addSessions(){
+      var end=Math.min(sessions.length,shown+5);
+      for(var i=shown;i<end;i++){
+        var visit=sessions[i],details=make('details');
+        details.style.cssText='border:1px solid #e0e6eb;border-radius:10px;padding:10px 12px;margin-bottom:9px;background:#fff';
+        if(i===0)details.open=true;
+        var summary=make('summary','',dateTime(visit.start)+' · '+visit.items.length+' פעולות');
+        summary.style.cssText='cursor:pointer;font-weight:700;color:var(--admin-navy);font-size:12px';
+        details.appendChild(summary);
+        var timeline=make('div');
+        timeline.style.cssText='border-inline-start:2px solid #dce3e8;margin:12px 7px 2px;padding-inline-start:10px;display:grid;gap:8px;';
+        visit.items.forEach(function(event){
+          var item=make('div','history-item');
+          item.style.cssText='padding:8px;border-radius:6px;background:'+(event.kind==='cart'?'#e9f7ee':'#f5f7fa')+';overflow-wrap:anywhere';
+          var label=event.kind==='cart'?'הוסיף לסל · '+numberFmt(event.units)+' פריטים':visitorPageLabel(event.path,event.title)+(event.count>1?' · '+event.count+' צפיות':'');
+          item.appendChild(make('strong','',label));
+          if(event.kind==='cart')event.items.forEach(function(product){item.appendChild(make('span','','• '+(product.name||product.id)+' × '+numberFmt(product.qty)));});
+          item.appendChild(make('span','',dateTime(event.at)+(event.end&&event.end!==event.at?' — '+dateTime(event.end):'')));
+          timeline.appendChild(item);
+        });
+        details.appendChild(timeline);wrap.appendChild(details);
+      }
+      shown=end;more.hidden=shown>=sessions.length;
+    }
+    var more=make('button','admin-more-link','הצג ביקורים קודמים');more.type='button';
+    more.addEventListener('click',addSessions);
+    section.append(wrap,more);addSessions();return section;
   }
 
   async function loadVisitorDetail(panel, visitorId) {
     panel.replaceChildren(make('div', 'admin-page-loading', 'טוען פרטי מבקר…'));
     try {
       var data = await api('/api/admin/visitors/' + encodeURIComponent(visitorId));
+      if(state.selectedVisitorId!==visitorId||!panel.isConnected)return;
       var v = data.visitor;
       var head = make('div', 'visitor-details__head');
       var heading = make('div');
-      heading.appendChild(make('span', 'visitor-details__kicker', 'VISITOR DETAILS'));
+      heading.appendChild(make('span', 'visitor-details__kicker', 'פרטי מבקר'));
       heading.appendChild(make('h2', '', v.name));
       var close = make('button', '', '×');
       close.type = 'button';
       close.addEventListener('click', function () {
         state.selectedVisitorId = null;
+        panel.hidden=true;
+        if(panel.parentElement)panel.parentElement.style.gridTemplateColumns='minmax(0,1fr)';
         panel.replaceChildren(make('div', 'admin-empty', 'לחץ על מבקר בטבלה כדי לראות פרטים.'));
         Array.prototype.forEach.call(document.querySelectorAll('.admin-visitor-row'), function (row) { row.classList.remove('is-selected'); });
       });
@@ -2636,8 +2779,13 @@
         ['שם', v.name], ['אימייל', v.email], ['טלפון', v.phone], ['סטטוס', v.isLoggedIn ? 'משתמש מחובר' : 'אורח']
       ]));
       panel.appendChild(detailSection('פעילות באתר', [
-        ['Online', v.online ? 'כן' : 'לא'], ['נראה לאחרונה', dateTime(v.lastSeen)], ['עמוד נוכחי', v.currentPath], ['עמוד כניסה', v.entryPath], ['כניסה ראשונה', dateTime(v.firstSeen)], ['סה״כ צפיות', numberFmt(v.pageViewCount)], ['סוג מבקר', v.visitorType === 'returning' ? 'חוזר' : 'חדש'], ['מספר ביקורים', numberFmt(v.visitCount)]
+        ['מצב',v.online?'פעיל כעת':'לא פעיל'],['נראה לאחרונה',dateTime(v.lastSeen)],['עמוד אחרון',visitorPageLabel(v.currentPath,v.lastTitle)],['עמוד כניסה',visitorPageLabel(v.entryPath)],
+        ['כניסה ראשונה',dateTime(v.firstSeen)],['סה״כ צפיות',numberFmt(v.pageViewCount)],['מספר ביקורים',numberFmt(v.visitCount)],['דפדפנים מזוהים',numberFmt(v.browserCount)]
       ]));
+      panel.appendChild(detailSection('פעילות בסל ב־90 הימים האחרונים',[
+        ['הוספות לסל',numberFmt(v.cartAddCount)],['יחידות שנוספו',numberFmt(v.cartAddedUnits)],['הוספה אחרונה',v.cartLastAddedAt?dateTime(v.cartLastAddedAt):'טרם נרשמה']
+      ]));
+      panel.appendChild(visitorJourney(data));
       panel.appendChild(detailSection('מכשיר', [
         ['סוג מכשיר', v.deviceType], ['דפדפן', v.browser], ['מערכת הפעלה', v.os]
       ]));
@@ -2651,37 +2799,18 @@
           ['הזמנות', numberFmt(v.account.orderCount)], ['הזמנות ששולמו', numberFmt(v.account.paidOrderCount)], ['הזמנה אחרונה', dateTime(v.account.lastOrderAt)], ['לקוח מאומת', v.account.verifiedCustomer ? 'כן' : 'לא']
         ]));
       }
-      var historySection = make('section', 'detail-section');
-      historySection.appendChild(make('h3', '', 'עמודים אחרונים'));
-      var history = make('div', 'history');
-      var pageViews = (data.pageViews || []).slice(0, 20);
-      if (!pageViews.length) history.appendChild(make('p', 'detail-note', 'אין צפיות שמורות.'));
-      pageViews.forEach(function (view) {
-        var item = make('div', 'history-item');
-        item.appendChild(make('strong', '', view.path));
-        item.appendChild(make('span', '', (view.title ? view.title + ' · ' : '') + dateTime(view.viewedAt)));
-        history.appendChild(item);
-      });
-      if ((data.pageViews || []).length > pageViews.length) {
-        history.appendChild(make('p', 'detail-note', 'מוצגות 20 הצפיות האחרונות מתוך ' + numberFmt((data.pageViews || []).length) + '.'));
-      }
-      historySection.appendChild(history);
-      panel.appendChild(historySection);
     } catch (error) {
-      panel.replaceChildren(make('div', 'admin-error', 'לא ניתן לטעון את פרטי המבקר.'));
+      if(state.selectedVisitorId===visitorId&&panel.isConnected)panel.replaceChildren(make('div', 'admin-error', 'לא ניתן לטעון את פרטי המבקר.'));
     }
   }
 
   async function renderVisitorsPage() {
     var range = state.ranges.visitors;
     var offset = state.offsets.visitors;
-    var mainPromise = api('/api/admin/visitors?range=' + encodeURIComponent(range) + '&limit=50&offset=' + offset);
-    var onlinePromise = range === 'online' && offset === 0 ? mainPromise : api('/api/admin/visitors?range=online&limit=1&offset=0');
-    var todayPromise = range === 'today' && offset === 0 ? mainPromise : api('/api/admin/visitors?range=today&limit=1&offset=0');
-    var result = await Promise.all([mainPromise, onlinePromise, todayPromise]);
-    var data = result[0];
-    var online = result[1];
-    var today = result[2];
+    var data = await api('/api/admin/visitors?range=' + encodeURIComponent(range) + '&limit=50&offset=' + offset);
+    if(currentPage()!=='visitors'||state.ranges.visitors!==range||state.offsets.visitors!==offset)return;
+    var traffic=data.traffic||{};
+    var available=!!traffic.availableSince;
 
     var frag = document.createDocumentFragment();
     var toolbar = make('div', 'admin-toolbar');
@@ -2702,27 +2831,38 @@
     toolbar.appendChild(more);
     frag.appendChild(toolbar);
     frag.appendChild(renderKpis([
-      { label: 'Online עכשיו', value: numberFmt(online.count), hint: 'מבקרים פעילים', primary: true, tone: 'green' },
-      { label: 'מבקרים היום', value: numberFmt(today.count), hint: 'Visitor IDs ייחודיים' },
-      { label: 'בטווח שנבחר', value: numberFmt(data.count), hint: visitorRangeOptions.filter(function (item) { return item.value === range; })[0].label },
-      { label: 'כל הזמנים', value: numberFmt(data.lifetimeCount), hint: 'Lifetime מרגע הפעלת השמירה' }
+      {label:'כניסות משוערות '+(range==='online'?'היום':'בטווח'),value:available?numberFmt(traffic.entries):'—',hint:'טעינות ממקור חיצוני או ישירות',primary:true,tone:'green'},
+      {label:'טעינות דפי האתר '+(range==='online'?'היום':''),value:available?numberFmt(traffic.loads):'—',hint:'כולל תנועה אנונימית ורענונים'},
+      {label:'פעילים עכשיו',value:numberFmt(data.onlineCount),hint:'מבקרים מזוהים בלבד',tone:'green'},
+      {label:'מבקרים מזוהים בטווח',value:numberFmt(data.count),hint:'חשבונות או דפדפנים באישור אנליטיקה'},
+      {label:'מבקרים מזוהים היום',value:numberFmt(data.todayCount),hint:'ללא כפילות חשבון'},
+      {label:'מזוהים בכל הזמנים',value:numberFmt(data.lifetimeCount),hint:'פרופילים שנצפו מאז תחילת השמירה'}
     ]));
+    frag.appendChild(visitorTrafficCard(traffic,range));
     frag.appendChild(visitorInsights(data));
-    frag.appendChild(make('div', 'admin-privacy-note', 'פרטיות: מערכת המבקרים אינה שומרת כתובות IP. נשמרים רק Visitor ID ונתוני שימוש בסיסיים הדרושים לניתוח האתר.'));
+    frag.appendChild(make('div','admin-privacy-note','טעינות וכניסות נספרות באופן מצטבר ללא מזהה אישי'+(available?' (החל מ־'+dateTime(traffic.availableSince)+')':'')+'. טעינות וקליקים במודעות אינם מספר אנשים ייחודיים. הפרטים האישיים והמסלול מוצגים רק למי שאישר אנליטיקה.'));
 
     var grid = make('div', 'admin-visitor-grid');
     var detailPanel = emptyVisitorDetails();
+    grid.style.gridTemplateColumns='minmax(0,1fr)';
+    function showVisitorSide(){detailPanel.hidden=false;grid.style.gridTemplateColumns=window.innerWidth>1200?'minmax(0,1fr) minmax(340px,420px)':'minmax(0,1fr)';}
     var table = visitorsTable(data, function (visitor, row) {
       state.selectedVisitorId = visitor.visitorId;
       Array.prototype.forEach.call(document.querySelectorAll('.admin-visitor-row'), function (item) { item.classList.remove('is-selected'); });
       row.classList.add('is-selected');
+      showVisitorSide();
       loadVisitorDetail(detailPanel, visitor.visitorId);
+      if(window.innerWidth<=1200)detailPanel.scrollIntoView({behavior:'smooth',block:'start'});
     });
     grid.append(table, detailPanel);
     frag.appendChild(grid);
     content.replaceChildren(frag);
-    if (state.selectedVisitorId) loadVisitorDetail(detailPanel, state.selectedVisitorId);
+    if (state.selectedVisitorId){showVisitorSide();loadVisitorDetail(detailPanel,state.selectedVisitorId);}
   }
+
+  window.setInterval(function(){
+    if(currentPage()==='visitors'&&!document.hidden&&!state.selectedVisitorId&&!refreshButton.disabled&&state.offsets.visitors===0)renderCurrentPage({keepContent:true});
+  },30000);
 
   async function renderSalesPage() {
     var range = state.ranges.sales;
@@ -3506,6 +3646,43 @@
     return shippingProcessingPanel();
   }
 
+  function orderCostEditor(order) {
+    var wrap=make('section','admin-order-work-section');
+    wrap.appendChild(make('h3','admin-order-work-section__title','עלות הרכש שלנו'));
+    var toolbar=make('div','admin-toolbar');
+    toolbar.style.marginBottom='0';
+    var label=make('label','');
+    label.appendChild(make('span','','עלות כוללת להזמנה (₪)'));
+    var input=make('input');
+    input.type='text';input.inputMode='decimal';input.placeholder='0.00';input.dir='ltr';input.autocomplete='off';
+    input.style.cssText='display:block;width:140px;max-width:100%;padding:8px 12px;border:1px solid var(--admin-line,#dbe1e5);border-radius:8px;margin-top:4px;font-size:14px';
+    input.value=order.internalCostAgorot===null?'':(order.internalCostAgorot/100).toFixed(2);
+    label.appendChild(input);toolbar.appendChild(label);
+    var status=make('span','admin-toolbar-note',order.internalCostAgorot===null?'טרם הוזנה עלות':'נשמר: '+moneyAgorot(order.internalCostAgorot));
+    status.setAttribute('aria-live','polite');
+    if(hasCapability('orders.edit')){
+      var save=make('button','admin-btn','שמור עלות');save.type='button';
+      toolbar.appendChild(save);
+      save.addEventListener('click',async function(){
+        var raw=input.value.trim().replace(',','.');
+        if(raw&&!/^\d{1,6}(?:\.\d{1,2})?$/.test(raw)){
+          status.textContent='יש להזין סכום תקין בשקלים, עד שתי ספרות אחרי הנקודה.';return;
+        }
+        var cost=raw?Math.round(Number(raw)*100):null;
+        save.disabled=true;input.disabled=true;
+        try {
+          var result=await apiAction('/api/admin/order-work/cost','POST',{orderRef:order.orderRef,costAgorot:cost});
+          order.internalCostAgorot=result.costAgorot;
+          input.value=cost===null?'':(cost/100).toFixed(2);
+          status.textContent=cost===null?'העלות הוסרה':'נשמר: '+moneyAgorot(cost);
+          showToast('עלות הרכש עודכנה');
+        } catch(e){status.textContent='העלות לא נשמרה';showToast(message(e));}
+        finally{save.disabled=false;input.disabled=false;}
+      });
+    }else input.readOnly=true;
+    toolbar.appendChild(status);wrap.appendChild(toolbar);return wrap;
+  }
+
   function renderOrderWorkCard(order) {
     var cardEl = make('article', 'admin-order-work-card admin-order-work-card--organized admin-order-work-card--full-connected');
     cardEl.dataset.workState = order.workState || (order.completed ? 'green' : 'red');
@@ -3560,6 +3737,7 @@
 
     head.append(orderCheckWrap, title, statusChip, trackStatus, progress, detailsToggle);
     cardEl.appendChild(head);
+    if(order.internalCostAgorot!==undefined&&String(order.currency||'ILS')==='ILS')cardEl.appendChild(orderCostEditor(order));
 
     /* Everything inside the order stays exactly the same, but is collapsed by default. */
     var detailsBody = make('div', 'admin-order-work-card__details-body');
@@ -3900,25 +4078,27 @@
 
   function testOrderArchivePanel() {
     var panel = make('section','admin-toolbar');
-    var btn = make('button','admin-btn','ניקוי חד־פעמי של הזמנות טסט');
+    var btn = make('button','admin-btn','מחיקת הזמנות מתחת ל־10 ₪ (חד־פעמי)');
     btn.type='button';
     panel.appendChild(btn);
-    panel.appendChild(make('span','admin-toolbar-note','הסתרה מהטיפול בהזמנות בלבד, ללא מחיקת הכנסות.'));
+    panel.appendChild(make('span','admin-toolbar-note','הסרה מרשימות ההזמנות באדמין בלבד, ללא מחיקת הכנסות או עסקאות.'));
     btn.addEventListener('click',async function(){
       btn.disabled=true;
       try {
         var preview=await api('/api/admin/order-work/archive-tests');
         if(preview.done){showToast('הניקוי כבר בוצע');panel.remove();return;}
-        if(!preview.orders.length){showToast('אין הזמנות טסט לניקוי');return;}
+        if(!preview.orders.length){showToast('אין הזמנות מתחת ל־10 ₪ לניקוי');return;}
         var list=preview.orders.map(function(o){return o.ref+' · '+o.status+' · '+(o.amountAgorot/100).toFixed(2)+' ₪';}).join('\n');
-        // The owner sees the exact refs before submitting; newly created orders are excluded.
-        if(!window.confirm('להסתיר '+preview.orders.length+' הזמנות מהטיפול? ההכנסות יישארו ללא שינוי.\nההזמנה שתישאר: '+preview.keep+'\n\nהזמנות להסתרה:\n'+list))return;
+        // The exact confirmed snapshot is checked again on the server.
+        if(!window.confirm('להסיר '+preview.orders.length+' הזמנות בסכום נמוך מ־10 ₪?\nגם הזמנות אמיתיות בסכום זה יוסרו. הפעולה חד־פעמית וההכנסות נשמרות.\n\nהזמנות להסרה:\n'+list))return;
         var result=await apiAction('/api/admin/order-work/archive-tests','POST',{confirm:true,digest:preview.digest});
         state.offsets.orderWork=0;state.offsets.orders=0;
-        showToast('הוסתרו '+result.count+' הזמנות. ההכנסות נשמרו.');
+        panel.remove();
+        showToast('הוסרו '+result.count+' הזמנות. ההכנסות נשמרו.');
         renderCurrentPage();
       } catch(e) {
         var messages={protected_order_not_found:'ההזמנה שאמורה להישאר לא נמצאה. לא בוצע שינוי.',archive_preview_changed:'הרשימה השתנתה. יש לבדוק אותה מחדש.',archive_already_done:'הניקוי כבר בוצע.',archive_batch_too_large:'יותר מדי הזמנות. לא בוצע שינוי.'};
+        if(e.code==='archive_already_done')panel.remove();
         showToast(messages[e.code]||'לא בוצע ניקוי: '+e.message);
       } finally {btn.disabled=false;}
     });

@@ -43,7 +43,7 @@ const browserSecurity = require('./lib/browser-security');
 const csrfProtection = require('./lib/csrf-protection');
 const INDEXNOW = require('./lib/indexnow.js');
 const { normalizeAdminRange, normalizeStoredOrderItems, aggregatePaidOrders } = require('./lib/admin-analytics.js');
-const { classifyTrafficSource, visitorSource, buildAudienceSummary } = require('./lib/visitor-analytics.js');
+const { visitorSource } = require('./lib/visitor-analytics.js');
 const { absoluteUrl, isEmailConfigured, orderConfirmationEmail, passwordResetEmail, productAnnouncementEmail, sendEmail, termsUpdateEmail, welcomeEmail } = require('./lib/email.js');
 const { buildPaidOrderPayload } = require('./lib/google-orders.js');
 const emailReceipt = require('./lib/email-receipt');
@@ -2421,7 +2421,7 @@ function presencePayload(body, visitorId, userId, now) {
     title: compactText(body && body.title, 180),
     referrer,
     utmSource,
-    trafficSource: classifyTrafficSource({ utmSource, referrer }),
+    trafficSource: presenceSourceFor({utmSource,referrer,tiktokClick:body&&body.tiktokLanding===true,tiktokBrowser:body&&body.tiktokBrowser===true}),
     utmMedium: compactText(body && body.utmMedium, 120),
     utmCampaign: compactText(body && body.utmCampaign, 160),
     utmTerm: compactText(body && body.utmTerm, 160),
@@ -2473,7 +2473,11 @@ function visitorSummary(row, now) {
     deviceType: row.device_type || null,
     screen: { width: row.screen_width == null ? null : Number(row.screen_width), height: row.screen_height == null ? null : Number(row.screen_height) },
     viewport: { width: row.viewport_width == null ? null : Number(row.viewport_width), height: row.viewport_height == null ? null : Number(row.viewport_height) },
-    pageViewCount: Number(row.page_view_count || 0)
+    pageViewCount: Number(row.page_view_count || 0),
+    browserCount: Number(row.browser_count || 1),
+    cartAddCount: Number(row.cart_add_count || 0),
+    cartAddedUnits: Number(row.cart_added_units || 0),
+    cartLastAddedAt: row.cart_last_added_at == null ? null : Number(row.cart_last_added_at)
   };
 }
 
@@ -2915,13 +2919,23 @@ async function presenceApi(req, res, pathname) {
     return true;
   }
   if (!analyticsConsent(req)) { json(res, 200, { ok: true, skipped: 'consent_required' }); return true; }
-  const body = await readJsonBody(req);
+  const body = await readJsonBody(req,16384);
+  if(!body||!['pageview','heartbeat','cart'].includes(body.kind)){json(res,400,{ok:false,error:'invalid_presence_event'});return true;}
   const existingVisitorId = getVisitorId(req);
-  const visitorId = existingVisitorId || crypto.randomUUID();
   const currentUser = await getCurrentUser(req, res);
+  const userId=currentUser?Number(currentUser.id):null;
+  let visitorId=existingVisitorId||crypto.randomUUID();
+  // Do not continue assigning visits on a shared browser to another account.
+  if(existingVisitorId){
+    const prior=await visitorOverview.visitorOwner(existingVisitorId);
+    if(prior&&prior.user_id!=null&&Number(prior.user_id)!==userId)visitorId=crypto.randomUUID();
+  }
   const now = Date.now();
-  await database.recordPresence(presencePayload(body, visitorId, currentUser ? currentUser.id : null, now));
-  const headers = existingVisitorId ? {} : { 'Set-Cookie': visitorCookie(visitorId, req) };
+  const payload=presencePayload(body,visitorId,userId,now);
+  if(/^\/admin(?:\/|$)/i.test(payload.path)){json(res,200,{ok:true,skipped:'admin_page'});return true;}
+  await database.recordPresence(payload);
+  if(body.kind==='cart')await visitorOverview.recordCart(payload,body);
+  const headers = visitorId===existingVisitorId ? {} : { 'Set-Cookie': visitorCookie(visitorId, req) };
   json(res, 200, { ok: true, onlineWindowMs: ONLINE_WINDOW_MS }, headers);
   return true;
 }
@@ -5239,6 +5253,9 @@ adminTools.setTaskObserver(async (action,id,actor,before,after)=>{
 });
 const adminReporting = createAdminReporting(database, adminTools, ADMIN_EMAIL);
 const adminOrderArchive = require('./lib/admin-order-archive').createOrderArchive(database);
+const adminOrderCosts = require('./lib/admin-order-costs').createOrderCosts(database);
+const {createVisitorOverview,documentTraffic,sourceFor:presenceSourceFor} = require('./lib/visitor-overview');
+const visitorOverview = createVisitorOverview(database);
 async function adminApi(req, res, pathname, parsed) {
   if (!pathname.startsWith('/api/admin/')) return false;
   const shippingBotEndpoint = pathname === '/api/admin/bot/shipping/ready-pickups'
@@ -5315,7 +5332,7 @@ async function adminApi(req, res, pathname, parsed) {
   const moneyChange=/^\/api\/admin\/finance\/(expenses|recurring|refunds)(?:\/\d+)?$/.test(pathname);
   const employeeChange=/^\/api\/admin\/employees(?:\/\d+)?$/.test(pathname);
   const sensitiveChange=(['POST','PUT','PATCH','DELETE'].includes(req.method)) && (
-    moneyChange || employeeChange || pathname==='/api/admin/dashboard/creator-payment' || /^\/api\/admin\/creators\/profiles\/\d+\/payments\/\d+$/.test(pathname) ||
+    moneyChange || employeeChange || pathname==='/api/admin/order-work/cost' || pathname==='/api/admin/dashboard/creator-payment' || /^\/api\/admin\/creators\/profiles\/\d+\/payments\/\d+$/.test(pathname) ||
     pathname==='/api/admin/access/role' || /^\/api\/admin\/customers\/\d+\/access$/.test(pathname));
   if(admin && sensitiveChange && !await employeeAccess.hasReauth(tokenHash(getSessionToken(req)),Number(admin.id))){
     json(res,428,{ok:false,error:'reauth_required'});return true;
@@ -5342,6 +5359,21 @@ async function adminApi(req, res, pathname, parsed) {
       if (body.confirm !== true) { json(res,400,{ok:false,error:'confirmation_required'}); return true; }
       json(res,200,{ok:true,...await adminOrderArchive.archive(body.digest,admin.id)});
     } catch(e) { json(res,e.status||500,{ok:false,error:e.status?e.message:'archive_failed'}); }
+    return true;
+  }
+
+  // Internal acquisition costs: never exposed through public order endpoints.
+  if (pathname === '/api/admin/order-work/cost') {
+    if (!admin || !hasAdminPermission(admin,'orders.edit') || !hasAdminPermission(admin,'income.view')) {
+      json(res,403,{ok:false,error:'permission_denied'});return true;
+    }
+    if(req.method!=='POST'){json(res,405,{ok:false,error:'method_not_allowed'});return true;}
+    if(!sameOriginAllowed(req)){json(res,403,{ok:false,error:'origin_not_allowed'});return true;}
+    try {
+      const body=await readJsonBody(req,4096);
+      const costAgorot=await adminOrderCosts.save(body.orderRef,body.costAgorot);
+      json(res,200,{ok:true,costAgorot},{'Cache-Control':'no-store'});
+    } catch(e){json(res,e.status||500,{ok:false,error:e.status?e.message:'order_cost_failed'});}
     return true;
   }
 
@@ -7932,9 +7964,9 @@ async function adminApi(req, res, pathname, parsed) {
     if (!sales) { json(res, 400, { ok: false, error: 'invalid_range' }); return true; }
     const todayStart = israelStartOfDayMs(now);
     const [onlineVisitors, todayVisitors, lifetimeVisitors, userCounts, recentRows, todayPaidOrders, todayAllOrders, lifetimeOrders] = await Promise.all([
-      database.countPresenceVisitors(now - ONLINE_WINDOW_MS),
-      database.countPresenceVisitors(todayStart),
-      database.countPresenceVisitors(null),
+      visitorOverview.countProfiles(now - ONLINE_WINDOW_MS),
+      visitorOverview.countProfiles(todayStart),
+      visitorOverview.countProfiles(null),
       database.adminUserCounts(),
       database.listAdminOrders({ status: 'paid', since: null, limit: 8, offset: 0 }),
       database.countAdminOrders({ status: 'paid', since: todayStart }),
@@ -7947,6 +7979,7 @@ async function adminApi(req, res, pathname, parsed) {
     json(res, 200, {
       ok: true,
       ...sales,
+      orderProfit: hasAdminPermission(admin,'income.view') ? await adminOrderCosts.report(normalizeAdminRange(range,now).since) : undefined,
       visitors: { online: onlineVisitors, today: todayVisitors, lifetime: lifetimeVisitors },
       users: userCounts,
       system: {
@@ -8250,6 +8283,7 @@ async function adminApi(req, res, pathname, parsed) {
     const orders = await Promise.all(pageEntries.map(async (entry) => {
       const row = entry.row;
       const payload = await adminOrderWorkPayload(row, statesByOrder.get(Number(row.id)) || []);
+      if(hasAdminPermission(admin,'income.view')) payload.internalCostAgorot=await adminOrderCosts.get(row.order_ref);
       payload.workState = entry.summary.workState;
       payload.completedCount = entry.summary.completedCount;
       payload.itemCount = entry.summary.itemCount;
@@ -8362,23 +8396,23 @@ async function adminApi(req, res, pathname, parsed) {
     const normalized = visitorRange(range, now);
     if (!normalized) { json(res, 400, { ok: false, error: 'invalid_range' }); return true; }
     const { limit, offset } = adminPagination(parsed, 50);
-    const [count, rows, lifetimeCount, audienceRows] = await Promise.all([
-      database.countPresenceVisitors(normalized.since),
-      database.listPresenceVisitors(normalized.since, limit, offset),
-      database.countPresenceVisitors(null),
-      // Collect across all matching visitors, not only the currently visible page.
-      database.listPresenceAudience(normalized.since)
+    const [grouped,traffic,onlineCount,todayCount] = await Promise.all([
+      visitorOverview.list(normalized.since,limit,offset),
+      visitorOverview.trafficSummary(range==='online'?israelStartOfDayMs(now):normalized.since),
+      visitorOverview.countProfiles(now-ONLINE_WINDOW_MS),
+      visitorOverview.countProfiles(israelStartOfDayMs(now))
     ]);
+    const {count,rows,lifetimeCount,audience}=grouped;
     json(res, 200, {
       ok: true, range, count, lifetimeCount, limit, offset, hasMore: offset + rows.length < count,
-      onlineWindowMs: ONLINE_WINDOW_MS, audience: buildAudienceSummary(audienceRows), visitors: rows.map((row) => visitorSummary(row, now))
+      onlineWindowMs: ONLINE_WINDOW_MS, audience, traffic, onlineCount,todayCount, visitors: rows.map((row) => visitorSummary(row, now))
     });
     return true;
   }
 
   const detailMatch = /^\/api\/admin\/visitors\/([0-9a-f-]{8,64})$/i.exec(pathname);
   if (detailMatch) {
-    const result = await database.getPresenceVisitor(detailMatch[1], 250);
+    const result = await visitorOverview.detail(detailMatch[1], 250);
     if (!result) { json(res, 404, { ok: false, error: 'visitor_not_found' }); return true; }
     const visitor = visitorSummary(result.visitor, Date.now());
     visitor.account = result.visitor.user_id == null ? null : {
@@ -8397,7 +8431,14 @@ async function adminApi(req, res, pathname, parsed) {
       utm: { source: view.utm_source || null, medium: view.utm_medium || null, campaign: view.utm_campaign || null, term: view.utm_term || null, content: view.utm_content || null },
       viewedAt: Number(view.viewed_at)
     }));
-    json(res, 200, { ok: true, visitor, pageViews });
+    const cartEvents=(result.cartEvents||[]).map(event=>{
+      let items=[];try{items=JSON.parse(event.items_json)||[];}catch(_){}
+      return {id:event.event_id,path:event.path,at:Number(event.happened_at),units:Number(event.units),items:items.map(item=>{
+        const product=productById(item.id);
+        return {id:item.id,qty:Number(item.qty),name:product?(typeof product.title==='string'?product.title:product.title?.he||product.title?.en||product.name||item.id):item.id};
+      })};
+    });
+    json(res, 200, { ok: true, visitor, pageViews,cartEvents });
     return true;
   }
 
@@ -9547,6 +9588,9 @@ function serveStorefrontHtml(req, res, filePath, bootRoute, previewProduct) {
     body = body.replace(/(\/?assets\/(?:presence|product|store|promo-popups|marketing-storefront)\.js)(?:\?v=[^"\s'>]+)?/g, '$1?v=20261206-cookie-consent-v1');
     body = body.replace(/(\/?assets\/store\.js)(?:\?v=[^"\s'>]+)?/g, '$1?v=20261209-coupon-retry-v1');
     body = body.replace(/(\/?assets\/(?:store|product|cart-state)\.js)(?:\?v=[^"\s'>]+)?/g, '$1?v=20261214-ga-events-v1');
+    body = body.replace(/(\/?assets\/presence\.js)(?:\?v=[^"\s'>]+)?/g, '$1?v=20261229-visitor-overview-v1');
+    // A few public pages (warranty, size guides) had no presence script.
+    if(gtmPage&&!/assets\/presence\.js/.test(body))body=body.replace(/<\/body>/i,'<script src="/assets/presence.js?v=20261229-visitor-overview-v1"></script></body>');
     body = body.replace(/(\/?assets\/(?:promo-popups|marketing-storefront)\.js)(?:\?v=[^"\s'>]+)?/g, '$1?v=20261225-popup-spacing-v1');
     body = body.replace(/(\/?assets\/accessibility\.js)(?:\?v=[^"\s'>]+)?/g, '$1?v=20261224-a11y-cart-align-v1');
   }
@@ -9558,6 +9602,11 @@ function serveStorefrontHtml(req, res, filePath, bootRoute, previewProduct) {
   res.setHeader('Pragma', 'no-cache');
   browserSecurity.documentHeaders(res,cspNonce,cspScope);
   res.setHeader('Content-Length', Buffer.byteLength(body));
+  if(!previewProduct&&!query.has('edit')&&!query.has('admin_preview')&&
+    ['index.html','product.html','necklaces.html','hats-index.html','hot.html','policies.html','warranty.html','bracelet-size-guide.html','necklace-size-guide.html','ring-size-guide.html','prizes.html','content.html','greeting-editor.html'].includes(path.basename(filePath))){
+    let traffic=null;try{traffic=documentTraffic(req,req.url||bootRoute);}catch(_){}
+    if(traffic)res.once('finish',()=>{if(res.statusCode===200)visitorOverview.trafficRecord(traffic).catch(e=>console.error('Aggregate storefront traffic:',e.message));});
+  }
   if (req.method === 'HEAD') res.end();
   else res.end(body);
   return true;
@@ -9622,6 +9671,7 @@ function serveStatic(req, res, pathname) {
     pathname === '/admin-manifest.webmanifest' ||
     pathname === '/assets/admin.js' ||
     pathname === '/assets/admin.css' ||
+    pathname === '/assets/presence.js' ||
     pathname === '/assets/versans-bot.js' ||
     pathname === '/assets/store.js'
   ) {
@@ -10595,7 +10645,7 @@ setInterval(async () => {
 }, 60 * 60 * 1000).unref();
 
 setInterval(async () => {
-  try { await database.cleanupPresencePageViews(Date.now() - PRESENCE_RETENTION_MS); } catch (err) { console.error('Presence cleanup failed:', err); }
+  try { await database.cleanupPresencePageViews(Date.now() - PRESENCE_RETENTION_MS); await visitorOverview.cleanup(); } catch (err) { console.error('Presence cleanup failed:', err); }
 }, 6 * 60 * 60 * 1000).unref();
 
 setInterval(async () => {
@@ -10682,6 +10732,7 @@ async function start() {
   seoCatalogInitialized = true;
   // Never purge real orders, reviews or customers during a deployment.
   await database.cleanupPresencePageViews(Date.now() - PRESENCE_RETENTION_MS);
+  try { await visitorOverview.init(); await visitorOverview.cleanup(); } catch(err) { console.error('Visitor overview initialization:',err.message); }
   server.listen(PORT, HOST, () => {
     console.log(`VerSans running on http://${HOST}:${PORT}`);
     console.log(`Checkout mode: ${checkoutMode()}`);
