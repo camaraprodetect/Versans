@@ -153,7 +153,8 @@ const supportCenter = createSupportCenter(database,{sendEmail,isEmailConfigured,
 const orderOps=createAdminOrderOperations(database,{products:PRODUCTS,shipmentsForOrder:listOrderShipmentsPayload,sendEmail,isEmailConfigured,ownerEmail:ADMIN_EMAIL});
 const reviewWorkflow=createReviewWorkflow(database,PRODUCTS);
 const { createAdminDashboard } = require('./lib/admin-dashboard.js');
-const adminDashboard = createAdminDashboard(database, creatorProgram);
+const dashboardOrders = require('./lib/admin-dashboard-orders').createDashboardOrders(database);
+const adminDashboard = createAdminDashboard(database, creatorProgram, dashboardOrders.listOrdersForAnalytics);
 const { createAdminCreatorCrm } = require('./lib/admin-creator-crm.js');
 const adminCreatorCrm = createAdminCreatorCrm(database);
 async function recordDashboardActivity(admin, area, action, subject) {
@@ -3044,7 +3045,7 @@ function visitorRange(range, now) {
 async function adminSalesData(range, now = Date.now()) {
   const normalized = normalizeAdminRange(range, now);
   if (!normalized) return null;
-  const rows = await database.listOrdersForAnalytics('paid', normalized.since);
+  const rows = await dashboardOrders.listOrdersForAnalytics('paid', normalized.since);
   return aggregatePaidOrders(rows, PRODUCTS, now, normalized.range);
 }
 
@@ -7967,11 +7968,11 @@ async function adminApi(req, res, pathname, parsed) {
       visitorOverview.countProfiles(now - ONLINE_WINDOW_MS),
       visitorOverview.countProfiles(todayStart),
       visitorOverview.countProfiles(null),
-      database.adminUserCounts(),
-      database.listAdminOrders({ status: 'paid', since: null, limit: 8, offset: 0 }),
-      database.countAdminOrders({ status: 'paid', since: todayStart }),
-      database.countAdminOrders({ status: 'all', since: todayStart }),
-      database.countAdminOrders({ status: 'all', since: null })
+      dashboardOrders.adminUserCounts(),
+      dashboardOrders.listAdminOrders({ status: 'paid', since: null, limit: 8, offset: 0 }),
+      dashboardOrders.countAdminOrders({ status: 'paid', since: todayStart }),
+      dashboardOrders.countAdminOrders({ status: 'all', since: todayStart }),
+      dashboardOrders.countAdminOrders({ status: 'all', since: null })
     ]);
     const explicitSqlitePath = String(process.env.VERSANS_DB_PATH || '').trim();
     const sqliteOutsideDeploy = Boolean(explicitSqlitePath) && !path.resolve(explicitSqlitePath).startsWith(ROOT + path.sep);
@@ -8007,7 +8008,7 @@ async function adminApi(req, res, pathname, parsed) {
   if (pathname === '/api/admin/command-center' && req.method === 'GET') {
     const now = Date.now();
     const since = now - 90 * 24 * 60 * 60 * 1000;
-    const rows = await database.listAdminOrders({ status: 'paid', since, limit: 5000, offset: 0 });
+    const rows = await dashboardOrders.listAdminOrders({ status: 'paid', since, limit: 5000, offset: 0 });
     const ids = rows.map(row => Number(row.id)).filter(id => Number.isInteger(id) && id > 0);
     const receivedRows = typeof database.listAdminPackagingUnitsForOrders === 'function'
       ? await database.listAdminPackagingUnitsForOrders(ids) : [];
@@ -8161,7 +8162,7 @@ async function adminApi(req, res, pathname, parsed) {
     const sales = await adminSalesData(range);
     if (!sales) { json(res, 400, { ok: false, error: 'invalid_range' }); return true; }
     const normalized = normalizeAdminRange(range);
-    const recentRows = await database.listAdminOrders({ status: 'paid', since: normalized.since, limit: 12, offset: 0 });
+    const recentRows = await dashboardOrders.listAdminOrders({ status: 'paid', since: normalized.since, limit: 12, offset: 0 });
     json(res, 200, { ok: true, ...sales, topProducts: sales.products.slice(0, 50), recentOrders: recentRows.map(adminOrderPayload) });
     return true;
   }
