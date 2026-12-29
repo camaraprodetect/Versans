@@ -1504,6 +1504,75 @@
     return window.VERSANS_CATALOG_ORDER.orderColorOptions(list, product, PRODUCTS, window.__VERSANS_CATEGORY_ORDERS__, category);
   }
 
+  // Map the existing compound color IDs to two visual axes. Do not introduce
+  // a second cart option: selectColor still receives the exact original ID.
+  function tennisCloverColorParts(id) {
+    var original = String(id || '');
+    var metal = original.indexOf('gold-') === 0 ? 'gold' : 'silver';
+    var color = original.replace(/^(?:gold-|silver-)/, '');
+    if (color === 'burgundy') color = 'red';
+    if (color === 'sky-blue') color = 'blue';
+    if (['black','white','green','red','pink','blue'].indexOf(color) === -1) return null;
+    return {color:color,metal:metal};
+  }
+  function isTennisCloverAxes(p) {
+    return !!p && (isSwitchableTennisClover(p) ||
+      /^flora-tennis-bracelet-|^clover-tennis-necklace-/.test(String(p.id || ''))) &&
+      params.get('edit') !== '1';
+  }
+  function renderTennisCloverAxes(wrap,status) {
+    if (!isTennisCloverAxes(product)) return false;
+    var options = linkedOptions('colors').filter(function(o){return !!o && o.hidden !== true;});
+    var entries = options.map(function(o){var parts=tennisCloverColorParts(o.id);return parts&&{option:o,color:parts.color,metal:parts.metal};}).filter(Boolean);
+    // Unknown custom color IDs must remain accessible in the normal selector.
+    if (!entries.length || entries.length !== options.length) return false;
+    var colorMeta = {
+      black:['שחור','#111111'], white:['לבן','#f7f7f7'], green:['ירוק','#137758'],
+      red:[product.category==='necklaces'?'בורדו':'אדום','#6e1428'], pink:['ורוד','#eda7ce'], blue:['תכלת','#1597d8']
+    };
+    var metals = {silver:['כסף','linear-gradient(135deg,#f1f2f4,#9fa8b2)'], gold:['זהב','linear-gradient(135deg,#fce5a0,#c99c35)']};
+    var selected = entries.find(function(e){return e.option.id===selectedColorId;});
+    var context = selected || entries.find(function(e){return e.option.id===product.defaultColorId;}) || entries[0];
+    function available(e){
+      if(!e||e.option.inStock===false)return false;
+      if(isSwitchableTennisClover(product)&&e.option.targetProductSlug&&e.option.targetProductSlug!==product.slug){
+        return canSwitchClover(findProduct(e.option.targetProductSlug),e.option.id);
+      }
+      return true;
+    }
+    function renderButton(entry,label,tone,pressed,sale){
+      var enabled=available(entry);
+      return '<button type="button" class="tennis-clover-axis__button'+(pressed?' is-selected':'')+'"'+
+        (enabled?' data-color="'+esc(entry.option.id)+'"':' disabled aria-disabled="true" title="השילוב אינו זמין"')+
+        ' aria-pressed="'+!!pressed+'"><span class="tennis-clover-axis__swatch" style="--clover-tone:'+esc(tone)+'" aria-hidden="true"></span>'+
+        '<span>'+esc(label)+'</span>'+(sale?'<span class="tennis-clover-axis__sale">מבצע</span>':'')+'</button>';
+    }
+    function group(heading,html,metal){
+      return '<fieldset class="tennis-clover-axis'+(metal?' tennis-clover-axis--metal':'')+'"><legend>'+esc(heading)+'</legend><div class="tennis-clover-axis__choices">'+html+'</div></fieldset>';
+    }
+    var colors = ['black','white','green','red','pink','blue'].filter(function(color){return entries.some(function(e){return e.color===color;});});
+    var colorButtons = colors.map(function(color){
+      var choices=entries.filter(function(e){return e.color===color;});
+      var same=choices.find(function(e){return e.metal===context.metal;});
+      // If this color doesn't exist in the current metal, move to the available
+      // counterpart. Both selected states update together, never invent a SKU.
+      var chosen=(available(same)&&same)||choices.find(available)||same||choices[0];
+      var meta=colorMeta[color];
+      return renderButton(chosen,meta[0],meta[1],!!selected&&selected.color===color,!!chosen.option.cloverSale);
+    }).join('');
+    var metalButtons=['silver','gold'].map(function(metal){
+      var chosen=entries.find(function(e){return e.color===context.color&&e.metal===metal;});
+      return renderButton(chosen,metals[metal][0],metals[metal][1],!!selected&&selected.metal===metal,false);
+    }).join('');
+    wrap.classList.remove('product-swatch-grid','product-color-row-grid','product-option-grid','product-option-grid--colors','clover-compact-color-grid');
+    wrap.classList.add('tennis-clover-color-axes');
+    var block=$('#colorBlock');if(block)block.classList.remove('clover-compact-color-block');
+    var heading=$('#colorHeading');if(heading)heading.textContent='בחירת צבעים';
+    wrap.innerHTML=group('צבע התלתן',colorButtons,false)+group(product.category==='necklaces'?'צבע השרשרת':'צבע הצמיד',metalButtons,true);
+    if(status){status.textContent=selected?'נבחר ✓':'נא לבחור';status.classList.toggle('is-done',!!selected);}
+    return true;
+  }
+
   function renderColorOptions() {
     var block = $('#colorBlock');
     var wrap = $('#colorOptions');
@@ -1519,6 +1588,8 @@
 
     block.hidden = false;
     block.style.display = '';
+    if (renderTennisCloverAxes(wrap,status)) return;
+    wrap.classList.remove('tennis-clover-color-axes');
     var list = categoryOrderedColors(linkedOptions('colors'));
     var colorSwatches = product.colorDisplay === 'swatch';
     var colorRows = product.colorDisplay === 'color-row';
@@ -1656,6 +1727,7 @@ function arrangeProduct18CompactOptions() {
     }
   }
   function arrangeCloverBraceletCompactColors() {
+    if (isTennisCloverAxes(product) && $('#colorOptions') && $('#colorOptions').classList.contains('tennis-clover-color-axes')) return;
     if (!product || !/^product-(?:9[4-9]|31[89]|32[0-3])$/.test(String(product.slug || ''))) return;
 
     var colorBlock = $('#colorBlock');

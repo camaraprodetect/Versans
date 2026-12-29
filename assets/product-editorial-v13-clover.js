@@ -50,6 +50,11 @@
    block.classList.remove('vs-ed-option-group','vs-ed-color-group','vs-ed-single-color','vs-ed-width-group');grid.classList.remove('vs-ed-measure-grid','vs-ed-circle-grid','vs-ed-color-v5','vs-ed-has-sale');
    var oldGuide=block.querySelector(':scope > .product-option-head > .vs-ed-size-guide');if(oldGuide)oldGuide.remove();
    if(block.hidden||!grid.children.length)return;
+   // The two-axis TENNIS clover UI supplies its own swatches and labels.
+   if(kind==='color'&&grid.classList.contains('tennis-clover-color-axes')){
+    block.classList.add('vs-ed-option-group','vs-ed-color-group');
+    return;
+   }
    var buttons=Array.from(grid.querySelectorAll('button[data-'+kind+']'));
    if(!buttons.length)return;
    var raw=product[kind+'Heading'],name=typeof raw==='string'?raw:raw&& (raw.he||raw.en)|| (kind==='size'?'אורך':kind==='color'?'צבע':'');
