@@ -1,87 +1,46 @@
-/* Two compact selectors for TENNIS clover jewelry only. */
+/* TENNIS clover: the original editorial color circles, split into two axes.
+   Only layout of these two selector groups is new. */
 html body.product-page-body #productMain #colorOptions.tennis-clover-color-axes {
-  display: flex !important;
-  flex-direction: column;
-  gap: 12px !important;
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;
+  gap:14px!important;width:100%!important;min-width:0!important;
 }
-.tennis-clover-axis {
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
+#colorOptions.tennis-clover-color-axes .tennis-clover-axis {
+  min-width:0;width:100%;margin:0;padding:0;border:0;
 }
-.tennis-clover-axis + .tennis-clover-axis {
-  padding-top: 12px;
-  border-top: 1px solid rgba(80,80,80,.13);
+html:not(.vs-a11y-high-contrast) body.product-page-body #productMain #colorOptions.tennis-clover-color-axes .tennis-clover-axis--metal>.product-option-head {
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+  gap:5px!important;margin:0 0 9px!important;
 }
-.tennis-clover-axis legend {
-  display: block;
-  float: right;
-  width: 100%;
-  margin: 0 0 8px;
-  padding: 0;
-  font-size: .87rem;
-  font-weight: 650;
-  color: inherit;
+/* V5: all actual color options, including large families and image-backed options. */
+html:not(.vs-a11y-high-contrast) body.product-page-body #productMain #colorOptions.tennis-clover-color-axes .tennis-clover-axis__choices.vs-ed-color-v5 { display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;justify-content:center!important;align-items:flex-start!important;gap:4px 5px!important;width:100%!important;overflow:visible!important; }
+html:not(.vs-a11y-high-contrast) body.product-page-body #productMain #colorOptions.tennis-clover-color-axes .tennis-clover-axis__choices.vs-ed-color-v5 > button.vs-ed-color-button { position:relative!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:2px!important;
+ flex:0 0 44px!important;width:44px!important;min-width:44px!important;max-width:44px!important;height:auto!important;min-height:44px!important;max-height:none!important;
+ box-sizing:border-box!important;padding:4px!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important;transform:none!important; }
+html:not(.vs-a11y-high-contrast) body.product-page-body #productMain #colorOptions.tennis-clover-color-axes .tennis-clover-axis__choices.vs-ed-color-v5 > button.vs-ed-color-button > :not(.vs-ed-color-disc):not(.vs-ed-color-sale) { display:none!important; }
+html:not(.vs-a11y-high-contrast) body.product-page-body #productMain #colorOptions.tennis-clover-color-axes .tennis-clover-axis__choices.vs-ed-color-v5 > button.vs-ed-color-button > .vs-ed-color-disc { display:block!important;position:relative!important;width:30px!important;height:30px!important;min-width:30px!important;flex:0 0 30px!important;border-radius:50%!important;border:0!important;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)!important;box-sizing:border-box!important; }
+html[data-versans-theme="dark"]:not(.vs-a11y-high-contrast) body.product-page-body #productMain #colorOptions.tennis-clover-color-axes .tennis-clover-axis__choices.vs-ed-color-v5 > button.vs-ed-color-button > .vs-ed-color-disc { box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)!important; }
+/* V9: a single polished finish for both legacy metal choices and catalog swatches. */
+html:not(.vs-a11y-high-contrast) body.product-page-body #productMain #colorOptions.tennis-clover-color-axes .tennis-clover-axis__choices.vs-ed-color-v5 > button.vs-ed-color-button > .vs-ed-color-disc { border:1px solid rgba(0,0,0,.10)!important;
+ box-shadow:inset 0 1px 2px rgba(255,255,255,.15),inset 0 -1px 2px rgba(0,0,0,.06)!important; }
+html[data-versans-theme="dark"]:not(.vs-a11y-high-contrast) body.product-page-body #productMain #colorOptions.tennis-clover-color-axes .tennis-clover-axis__choices.vs-ed-color-v5 > button.vs-ed-color-button > .vs-ed-color-disc { border-color:rgba(255,255,255,.19)!important;
+ box-shadow:inset 0 1px 2px rgba(255,255,255,.12),inset 0 -1px 2px rgba(0,0,0,.08)!important; }
+
+#colorOptions.tennis-clover-color-axes .tennis-clover-axis__button:disabled {
+  opacity:.42!important;cursor:not-allowed!important;
 }
-.tennis-clover-axis__choices {
-  clear: both;
-  display: grid;
-  grid-template-columns: repeat(3,minmax(0,1fr));
-  gap: 6px;
+#colorOptions.tennis-clover-color-axes .tennis-clover-axis__button:disabled > .vs-ed-color-disc::after {
+  border-color:transparent!important;
 }
-.tennis-clover-axis--metal .tennis-clover-axis__choices {
-  grid-template-columns: repeat(2,minmax(0,1fr));
+/* A labelled fallback for the site's high-contrast accessibility mode. */
+html.vs-a11y-high-contrast #colorOptions.tennis-clover-color-axes .tennis-clover-axis__choices {
+  display:flex;justify-content:center;flex-wrap:wrap;gap:5px;
 }
-.tennis-clover-axis__button {
-  min-width: 0;
-  min-height: 42px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding: 7px 5px;
-  border: 1px solid #d4d4d4;
-  border-radius: 8px;
-  color: #202124;
-  background: #fff;
-  font: inherit;
-  font-size: .79rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: border-color .15s, box-shadow .15s;
+html.vs-a11y-high-contrast #colorOptions.tennis-clover-color-axes .tennis-clover-axis__button {
+  display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:5px;border:1px solid currentColor;
 }
-.tennis-clover-axis__button.is-selected {
-  border-color: #161616;
-  box-shadow: inset 0 0 0 1px #161616;
-  font-weight: 700;
+html.vs-a11y-high-contrast #colorOptions.tennis-clover-color-axes .tennis-clover-axis__button.is-selected {
+  outline:2px solid currentColor;outline-offset:1px;
 }
-.tennis-clover-axis__button:focus-visible {
-  outline: 2px solid #9a8046;
-  outline-offset: 2px;
-}
-.tennis-clover-axis__button:disabled {
-  opacity: .43;
-  cursor: not-allowed;
-  text-decoration: line-through;
-}
-.tennis-clover-axis__swatch {
-  display: inline-block;
-  width: 19px;
-  height: 19px;
-  flex: 0 0 19px;
-  border: 1px solid rgba(0,0,0,.19);
-  border-radius: 50%;
-  background: var(--clover-tone);
-}
-.tennis-clover-axis__sale {
-  font-size: .62rem;
-  line-height: 1;
-  color: #b1112d;
-  font-weight: 700;
-}
-@media(max-width: 380px){
-  .tennis-clover-axis__button {gap: 4px; padding-inline: 3px;font-size: .75rem;}
-  .tennis-clover-axis__swatch {width:16px;height:16px;flex-basis:16px;}
+html.vs-a11y-high-contrast #colorOptions.tennis-clover-color-axes .vs-ed-color-disc {
+  display:inline-block;width:24px;height:24px;border-radius:50%;border:1px solid currentColor;
 }

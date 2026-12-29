@@ -1530,7 +1530,7 @@
       black:['שחור','#111111'], white:['לבן','#f7f7f7'], green:['ירוק','#137758'],
       red:[product.category==='necklaces'?'בורדו':'אדום','#6e1428'], pink:['ורוד','#eda7ce'], blue:['תכלת','#1597d8']
     };
-    var metals = {silver:['כסף','linear-gradient(135deg,#f1f2f4,#9fa8b2)'], gold:['זהב','linear-gradient(135deg,#fce5a0,#c99c35)']};
+    var metals = {silver:['כסף','linear-gradient(135deg,#f4f5f6,#bfc3c7 55%,#e4e6e8)'], gold:['זהב','linear-gradient(135deg,#bd902e,#f7df86 48%,#c79a36)']};
     var selected = entries.find(function(e){return e.option.id===selectedColorId;});
     var context = selected || entries.find(function(e){return e.option.id===product.defaultColorId;}) || entries[0];
     function available(e){
@@ -1542,13 +1542,20 @@
     }
     function renderButton(entry,label,tone,pressed,sale){
       var enabled=available(entry);
-      return '<button type="button" class="tennis-clover-axis__button'+(pressed?' is-selected':'')+'"'+
-        (enabled?' data-color="'+esc(entry.option.id)+'"':' disabled aria-disabled="true" title="השילוב אינו זמין"')+
-        ' aria-pressed="'+!!pressed+'"><span class="tennis-clover-axis__swatch" style="--clover-tone:'+esc(tone)+'" aria-hidden="true"></span>'+
-        '<span>'+esc(label)+'</span>'+(sale?'<span class="tennis-clover-axis__sale">מבצע</span>':'')+'</button>';
+      var finish=typeof window.VERSANS_POLISHED_SWATCH==='function'?window.VERSANS_POLISHED_SWATCH(tone):tone;
+      var title=label+(enabled?'':' - השילוב אינו זמין');
+      return '<button type="button" class="tennis-clover-axis__button vs-ed-color-button'+(pressed?' is-selected':'')+'"'+
+        (enabled?' data-color="'+esc(entry.option.id)+'"':' disabled aria-disabled="true"')+
+        ' aria-label="'+esc(title)+'" title="'+esc(title)+'" aria-pressed="'+!!pressed+'">'+
+        '<span class="vs-ed-color-disc" style="background:'+esc(finish)+'" aria-hidden="true"></span>'+
+        '<span>'+esc(label)+'</span>'+(sale?'<span class="vs-ed-color-sale" aria-hidden="true">מבצע</span>':'')+'</button>';
     }
-    function group(heading,html,metal){
-      return '<fieldset class="tennis-clover-axis'+(metal?' tennis-clover-axis--metal':'')+'"><legend>'+esc(heading)+'</legend><div class="tennis-clover-axis__choices">'+html+'</div></fieldset>';
+    function group(heading,html,metal,selectedLabel){
+      var head=metal?'<div class="product-option-head"><div><h2 id="tennisCloverMetalHeading">'+esc(heading)+'</h2></div>'+
+        '<span class="product-option-status" id="tennisCloverMetalStatus">'+esc(selectedLabel||'נא לבחור')+'</span></div>':'';
+      return '<fieldset class="tennis-clover-axis vs-ed-color-group'+(metal?' tennis-clover-axis--metal':'')+'" aria-labelledby="'+
+        (metal?'tennisCloverMetalHeading':'colorHeading')+'">'+head+'<div class="tennis-clover-axis__choices vs-ed-color-v5'+
+        (html.indexOf('vs-ed-color-sale')!==-1?' vs-ed-has-sale':'')+'">'+html+'</div></fieldset>';
     }
     var colors = ['black','white','green','red','pink','blue'].filter(function(color){return entries.some(function(e){return e.color===color;});});
     var colorButtons = colors.map(function(color){
@@ -1567,9 +1574,9 @@
     wrap.classList.remove('product-swatch-grid','product-color-row-grid','product-option-grid','product-option-grid--colors','clover-compact-color-grid');
     wrap.classList.add('tennis-clover-color-axes');
     var block=$('#colorBlock');if(block)block.classList.remove('clover-compact-color-block');
-    var heading=$('#colorHeading');if(heading)heading.textContent='בחירת צבעים';
-    wrap.innerHTML=group('צבע התלתן',colorButtons,false)+group(product.category==='necklaces'?'צבע השרשרת':'צבע הצמיד',metalButtons,true);
-    if(status){status.textContent=selected?'נבחר ✓':'נא לבחור';status.classList.toggle('is-done',!!selected);}
+    var heading=$('#colorHeading');if(heading)heading.textContent='CLOVER COLOR';
+    wrap.innerHTML=group('CLOVER COLOR',colorButtons,false)+group(product.category==='necklaces'?'NECKLACE COLOR':'BRACELET COLOR',metalButtons,true,selected?metals[selected.metal][0]:'');
+    if(status){status.textContent=selected?colorMeta[selected.color][0]:'נא לבחור';status.classList.toggle('is-done',!!selected);}
     return true;
   }
 
