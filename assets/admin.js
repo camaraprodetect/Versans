@@ -3647,40 +3647,53 @@
   }
 
   function orderCostEditor(order) {
-    var wrap=make('section','admin-order-work-section');
-    wrap.appendChild(make('h3','admin-order-work-section__title','עלות הרכש שלנו'));
-    var toolbar=make('div','admin-toolbar');
-    toolbar.style.marginBottom='0';
+    var wrap=make('form','admin-order-cost-compact');
+    // One small, right-aligned row; no full-width toolbar or extra heading.
+    wrap.style.cssText='display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:6px;padding:4px 10px;margin:0;direction:rtl;font-size:11px;line-height:1.2;background:#fff;border-top:1px solid #e8edf0;box-sizing:border-box';
     var label=make('label','');
-    label.appendChild(make('span','','עלות כוללת להזמנה (₪)'));
+    label.style.cssText='display:inline-flex;flex-wrap:nowrap;align-items:center;gap:6px;margin:0;font-size:11px;font-weight:700;color:var(--admin-navy,#172b3a);white-space:nowrap';
+    label.appendChild(make('span','','עלות לנו (₪)'));
     var input=make('input');
     input.type='text';input.inputMode='decimal';input.placeholder='0.00';input.dir='ltr';input.autocomplete='off';
-    input.style.cssText='display:block;width:140px;max-width:100%;padding:8px 12px;border:1px solid var(--admin-line,#dbe1e5);border-radius:8px;margin-top:4px;font-size:14px';
+    input.style.cssText='box-sizing:border-box;width:78px;min-width:0;max-width:100%;height:26px;padding:2px 6px;margin:0;border:1px solid #dbe3e8;border-radius:5px;background:#fff;color:var(--admin-navy,#172b3a);font-family:inherit;font-size:13px;line-height:normal;text-align:center';
+    if(window.matchMedia&&window.matchMedia('(pointer: coarse)').matches)input.style.fontSize='16px';
     input.value=order.internalCostAgorot===null?'':(order.internalCostAgorot/100).toFixed(2);
-    label.appendChild(input);toolbar.appendChild(label);
-    var status=make('span','admin-toolbar-note',order.internalCostAgorot===null?'טרם הוזנה עלות':'נשמר: '+moneyAgorot(order.internalCostAgorot));
+    label.appendChild(input);wrap.appendChild(label);
+    var status=make('span','',order.internalCostAgorot===null?'':'✓ נשמר');
+    status.style.cssText='font-size:10px;color:#648574;white-space:nowrap;line-height:1.2';
     status.setAttribute('aria-live','polite');
     if(hasCapability('orders.edit')){
-      var save=make('button','admin-btn','שמור עלות');save.type='button';
-      toolbar.appendChild(save);
-      save.addEventListener('click',async function(){
+      var save=make('button','admin-order-work-action','שמור');save.type='submit';
+      save.style.cssText='box-sizing:border-box;height:26px;min-height:26px;padding:2px 10px;margin:0;border:1px solid #dbe3e8;border-radius:5px;font-size:11px;font-weight:700;line-height:1.2;white-space:nowrap;cursor:pointer';
+      wrap.appendChild(save);
+      input.addEventListener('input',function(){
+        if(!save.disabled){status.textContent='';status.style.color='#648574';}
+      });
+      wrap.addEventListener('submit',async function(event){
+        event.preventDefault();
+        if(save.disabled)return;
         var raw=input.value.trim().replace(',','.');
         if(raw&&!/^\d{1,6}(?:\.\d{1,2})?$/.test(raw)){
-          status.textContent='יש להזין סכום תקין בשקלים, עד שתי ספרות אחרי הנקודה.';return;
+          status.style.color='#bd4343';status.textContent='סכום לא תקין';
+          showToast('יש להזין סכום תקין בשקלים, עד שתי ספרות אחרי הנקודה.');return;
         }
         var cost=raw?Math.round(Number(raw)*100):null;
         save.disabled=true;input.disabled=true;
+        status.style.color='#71808b';status.textContent='שומר…';
         try {
           var result=await apiAction('/api/admin/order-work/cost','POST',{orderRef:order.orderRef,costAgorot:cost});
           order.internalCostAgorot=result.costAgorot;
           input.value=cost===null?'':(cost/100).toFixed(2);
-          status.textContent=cost===null?'העלות הוסרה':'נשמר: '+moneyAgorot(cost);
+          status.style.color='#648574';status.textContent=cost===null?'הוסר':'✓ נשמר';
           showToast('עלות הרכש עודכנה');
-        } catch(e){status.textContent='העלות לא נשמרה';showToast(message(e));}
+        } catch(e){status.style.color='#bd4343';status.textContent='לא נשמר';showToast(message(e));}
         finally{save.disabled=false;input.disabled=false;}
       });
-    }else input.readOnly=true;
-    toolbar.appendChild(status);wrap.appendChild(toolbar);return wrap;
+    }else{
+      input.readOnly=true;
+      wrap.addEventListener('submit',function(event){event.preventDefault();});
+    }
+    wrap.appendChild(status);return wrap;
   }
 
   function renderOrderWorkCard(order) {
