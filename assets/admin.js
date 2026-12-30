@@ -3403,8 +3403,8 @@
     var lastOrder='';
     function feedback(message,isError){info.hidden=!message;info.className='vs-pack-feedback'+(isError?' is-error':'');info.textContent=message||'';}
     function message(error){
-      var code=(error && (error.code || (error.payload && error.payload.error))) || '';
-      return ({tracking_not_found:'מספר המעקב לא נמצא בהזמנות. בדוק שהוא חובר תחילה דרך ניהול Tracking.',paid_order_not_found:'לא נמצאה הזמנה ששולמה למספר הזה.',shipment_has_no_assigned_items:'המשלוח קיים, אבל לא שויכו אליו פריטים. קודם שייכו את המשלוח למוצרים בניהול Tracking.',invalid_tracking_number:'מספר המעקב אינו תקין.',admin_required:'יש להתחבר לחשבון אדמין.',permission_denied:'אין הרשאה לפעולה זו.',invalid_packaging_unit:'מספר היחידה אינו תקין.'})[code] || (error && error.message ? error.message : 'לא הצלחנו להשלים את הפעולה. נסו שוב.');
+      var code=(error && (error.code || (error.payload && error.payload.error) || error.message)) || '';
+      return ({tracking_not_found:'לא נמצאה התאמה מאומתת למספר המעקב במערכת או ב־17TRACK. אפשר לבדוק לפי המספר המקורי או לנסות שוב לאחר עדכון המעקב.',tracking_auto_match_failed:'לא ניתן לבדוק כרגע את מספרי המעקב החלופיים מול 17TRACK. נסו שוב בעוד מעט או הזינו את המספר המקורי.',tracking_auto_match_ambiguous:'מספר המעקב מתאים ליותר ממשלוח אחד. מטעמי בטיחות לא בוצעה קליטה אוטומטית. בדקו את המספר המקורי.',paid_order_not_found:'לא נמצאה הזמנה ששולמה למספר הזה.',shipment_has_no_assigned_items:'המשלוח קיים, אבל לא שויכו אליו פריטים. קודם שייכו את המשלוח למוצרים בניהול Tracking.',invalid_tracking_number:'מספר המעקב אינו תקין.',admin_required:'יש להתחבר לחשבון אדמין.',permission_denied:'אין הרשאה לפעולה זו.',invalid_packaging_unit:'מספר היחידה אינו תקין.'})[code] || (error && error.message ? error.message : 'לא הצלחנו להשלים את הפעולה. נסו שוב.');
     }
     function customerLine(customer){
       var raw=[customer.street,customer.houseNumber,customer.apartment?'דירה '+customer.apartment:'',customer.city,customer.zip].filter(Boolean);
@@ -3479,7 +3479,7 @@
       if(!input){feedback('יש להזין מספר מעקב.',true);return;}
       trackingInput.value=input;find.disabled=true;result.hidden=true;
       candidates.replaceChildren();
-      feedback(receiveOnScan?'משלוח זוהה. קולט את הפריטים המשויכים…':'בודק לאיזו הזמנה שייך המשלוח…');
+      feedback(receiveOnScan?'בודק את מספר המעקב וקולט את הפריטים המשויכים…':'בודק מספר מעקב מקורי וחלופי ב־17TRACK…');
       try{
         var found=receiveOnScan
           ? await apiAction('/api/admin/packaging/scan','POST',{trackingNumber:input})
@@ -3487,12 +3487,12 @@
         showOrder(found);
         if(receiveOnScan){
           if(found.newlyReceived>0){
-            feedback('✓ החבילה נקלטה אוטומטית! '+found.newlyReceived+' יחידות סומנו כהגיעו.');
+            feedback((found.matchedViaAlias?'✓ מספר מעקב חלופי זוהה! ':'✓ ' )+'החבילה נקלטה אוטומטית. '+found.newlyReceived+' יחידות סומנו כהגיעו.');
           } else {
             feedback('המשלוח זוהה, אבל לא סומנו יחידות חדשות. ייתכן שכבר נקלט או שסומנו פריטים ידנית כלא הגיעו. אפשר לתקן את הסימונים ברשימה.');
           }
         } else {
-          feedback('נמצאה הזמנה. לבדיקה ידנית, בדקו את הפריטים ולחצו על קליטת משלוח.');
+          feedback((found.matchedViaAlias?'מספר המעקב החלופי זוהה ושויך למשלוח המקורי. ':'נמצאה הזמנה. ')+'בדקו את הפריטים ולחצו על קליטת משלוח.');
         }
       }catch(error){feedback(message(error),true);}
       finally{find.disabled=false;}
@@ -3530,27 +3530,35 @@
       if(!matches.length){feedback('לא זוהה מספר מעקב ברור. צלמו את המדבקה מקרוב או הקלידו את המספר.',true);return;}
       var valid=[];
       var seenShipments=Object.create(null);
-      for(var index=0;index<matches.length;index++){
-        try{
-          var r=await api('/api/admin/packaging/lookup?trackingNumber='+encodeURIComponent(matches[index]));
-          if(r.orderRef){
-            // A label may contain the original tracking number and its alias.
-            // Both point to the same physical parcel and must count as one match.
-            var shipmentKey=String(r.focusShipmentId||matches[index]);
-            if(!seenShipments[shipmentKey]){
-              seenShipments[shipmentKey]=true;
-              valid.push(matches[index]);
-            }
+      var ambiguous=false, providerUnavailable=false, lookupProblem=null;
+      result.hidden=true;find.disabled=true;
+      feedback('בודק את המספרים שהופיעו במדבקה ואת מספרי המעקב החלופיים…');
+      try {
+        var query=new URLSearchParams();
+        query.set('batch','1');
+        matches.forEach(function(number){query.append('trackingNumber',number);});
+        var batch=await api('/api/admin/packaging/lookup?'+query.toString());
+        (batch.matches||[]).forEach(function(r){
+          // Original and replacement identifiers of the same parcel count once.
+          var shipmentKey=String(r.focusShipmentId);
+          if(r.orderRef&&r.trackingNumber&&!seenShipments[shipmentKey]){
+            seenShipments[shipmentKey]=true;
+            valid.push(r.trackingNumber);
           }
-        }catch(_){/* a barcode can be a packaging-only barcode */}
-      }
-      if(valid.length===1){lookup(valid[0],true);return;}
-      if(!valid.length){
-        feedback('זוהו מספרים בתמונה, אבל אף אחד מהם לא משויך למשלוח במערכת. בחרו מספר לבדיקה ידנית.',true);
-      } else feedback('נמצאו כמה משלוחים. בחרו את המספר שמתאים לחבילה.');
+        });
+        ambiguous=Boolean(batch.ambiguous&&batch.ambiguous.length);
+        providerUnavailable=Boolean(batch.providerUnavailable);
+      } catch(error) {lookupProblem=error;}
+      finally {find.disabled=false;}
+      if(valid.length===1&&!ambiguous&&!providerUnavailable&&!lookupProblem){await lookup(valid[0],true);return;}
+      if(lookupProblem){feedback(message(lookupProblem),true);}
+      else if(ambiguous){feedback('זוהה מספר מעקב עם יותר מהתאמה אחת. לא בוצעה קליטה אוטומטית. בדקו את המספר המקורי.',true);}
+      else if(providerUnavailable){feedback('17TRACK לא זמין כרגע לבדיקה מלאה. לא בוצעה קליטה אוטומטית. נסו שוב או הקלידו את המספר המקורי.',true);}
+      else if(!valid.length){feedback('לא נמצאה התאמה מאומתת למספרים במדבקה. בחרו מספר לבדיקה ידנית או בדקו לפי מספר המעקב המקורי.',true);}
+      else feedback('נמצאו כמה משלוחים. בחרו את המספר שמתאים לחבילה.');
       (valid.length?valid:matches).forEach(function(candidate){
         var button=make('button','vs-pack-candidate',candidate);button.type='button';
-        button.onclick=function(){lookup(candidate,valid.length>0);};candidates.appendChild(button);
+        button.onclick=function(){lookup(candidate,valid.length>0&&!ambiguous&&!providerUnavailable&&!lookupProblem);};candidates.appendChild(button);
       });
     }
     camera.addEventListener('change',function(){analyzeImage(camera.files&&camera.files[0]);camera.value='';});

@@ -3581,6 +3581,102 @@ async function resolveIncomingPickupNumberAutomatically(incomingNumber) {
 }
 
 
+// Warehouse scans resolve confirmed carrier handoff aliases without changing
+// shipment status or sending notifications. A label can contain many OCR
+// tokens; resolve all at once, querying the provider at most once per batch.
+async function resolveWarehouseTrackingNumbers(numbers) {
+  const requested = [...new Set(numbers.map(value => normalizeTrackingNumber(value).toUpperCase())
+    .filter(value => /^[A-Z0-9._-]{5,80}$/.test(value)))].slice(0, 12);
+  const matches = new Map();
+  const ambiguous = new Set();
+  let providerUnavailable = false;
+  for (const number of requested) {
+    const shipment = await database.getShipmentByTracking(number);
+    if (shipment) matches.set(number, shipment);
+  }
+  const unknown = requested.filter(number => !matches.has(number));
+  if (!unknown.length) return {matches, ambiguous, providerUnavailable};
+
+  const since = Date.now() - 180 * 86400000;
+  // Include parcels already marked delivered by the carrier: those may be
+  // physically on the warehouse desk right now, awaiting their first scan.
+  const [active, delivered] = await Promise.all([
+    database.listActiveShipments(1000, Date.now() + 2000, since),
+    database.listShipmentsByStatus('delivered', since, 1000)
+  ]);
+  const recent = [...new Map([...active, ...delivered]
+    .filter(row => row.provider === '17track')
+    .map(row => [String(row.id), row])).values()];
+  const found = new Map(unknown.map(number => [number, new Map()]));
+  function accept(entry, shipment) {
+    for (const alias of verifiedTrackingAliases(entry)) {
+      if (found.has(alias)) found.get(alias).set(String(shipment.id), shipment);
+    }
+  }
+  for (const shipment of recent) {
+    if (!shipment.raw_json) continue;
+    try { accept(JSON.parse(shipment.raw_json), shipment); } catch (_) {}
+  }
+
+  async function rememberConfirmed() {
+    for (const [number, shipments] of found) {
+      if (matches.has(number) || ambiguous.has(number)) continue;
+      if (shipments.size > 1) { ambiguous.add(number); continue; }
+      if (shipments.size !== 1) continue;
+      const shipment = shipments.values().next().value;
+      try {
+        await database.addShipmentTrackingAlias(shipment.id, number, '17track_warehouse_verified_local_number');
+        const confirmed = await database.getShipmentByTracking(number);
+        if (!confirmed || String(confirmed.id) !== String(shipment.id)) {
+          ambiguous.add(number); continue;
+        }
+        matches.set(number, confirmed);
+      } catch (error) {
+        if (error && error.code === 'tracking_alias_conflict') ambiguous.add(number);
+        else throw error;
+      }
+    }
+  }
+  await rememberConfirmed();
+  // A confirmed number already identifies a physical parcel. Don't send
+  // unrelated OCR tokens (addresses, invoice barcodes) through more lookups.
+  if (matches.size || ambiguous.size || !recent.length) return {matches, ambiguous, providerUnavailable};
+  if (!is17TrackConfigured()) return {matches, ambiguous, providerUnavailable:true};
+
+  // Query original numbers only, never arbitrary barcodes from the label.
+  // Standard gettrackinfo is bounded to 160 recent originals / 40 per batch.
+  const candidates = recent.filter(row => /^[A-Z0-9-]{5,50}$/.test(normalizeTrackingNumber(row.tracking_number).toUpperCase()))
+    .sort((a,b)=>Number(b.created_at||0)-Number(a.created_at||0)).slice(0,160);
+  const batches = [];
+  for (let i=0; i<candidates.length; i+=40) batches.push(candidates.slice(i,i+40));
+  // Up to two concurrent calls. Avoid a long serial wait when the provider is down.
+  for (let i=0; i<batches.length; i+=2) {
+    await Promise.all(batches.slice(i,i+2).map(async batch => {
+      try {
+        const updates = await get17TrackInfoBatch(batch);
+        const originals = new Map(batch.map(row=>[normalizeTrackingNumber(row.tracking_number).toUpperCase(),row]));
+        for (const entry of updates) {
+          const shipment = originals.get(normalizeTrackingNumber(entry.number).toUpperCase());
+          if (shipment) accept(entry, shipment);
+        }
+      } catch (error) {
+        providerUnavailable = true;
+        console.error('Warehouse carrier handoff lookup failed:', error && error.message);
+      }
+    }));
+  }
+  // If a batch failed, don't auto-link based on an incomplete cross-check.
+  if (!providerUnavailable) await rememberConfirmed();
+  else for (const [number, shipments] of found) if (shipments.size > 1) ambiguous.add(number);
+  return {matches, ambiguous, providerUnavailable};
+}
+
+function warehouseTrackingError(result, tracking) {
+  if (result.ambiguous.has(tracking)) return {status:409,error:'tracking_auto_match_ambiguous'};
+  if (result.providerUnavailable) return {status:503,error:'tracking_auto_match_failed'};
+  return {status:404,error:'tracking_not_found'};
+}
+
 // The fallback shortlist uses approximate locality-center proximity and never
 // sends a pickup notice until an administrator confirms the specific shipment.
 const pickupMatching = require('./lib/pickup-matching');
@@ -6278,22 +6374,43 @@ async function adminApi(req, res, pathname, parsed) {
   }
   // Admin-only parcel reception workflow; doesn't change tracking or send WhatsApp.
   if (pathname === '/api/admin/packaging/lookup' && req.method === 'GET') {
-    const tracking = normalizeTrackingNumber(parsed.searchParams.get('trackingNumber'));
-    if (!/^[A-Za-z0-9._-]{5,80}$/.test(tracking)) { json(res,400,{ok:false,error:'invalid_tracking_number'}); return true; }
-    const shipment = await database.getShipmentByTracking(tracking);
-    if (!shipment) { json(res,404,{ok:false,error:'tracking_not_found'}); return true; }
+    const requested = parsed.searchParams.getAll('trackingNumber');
+    const numbers = [...new Set(requested.map(value=>normalizeTrackingNumber(value).toUpperCase()))];
+    const batchMode = parsed.searchParams.get('batch')==='1';
+    if (!numbers.length || requested.length>12 || (!batchMode && numbers.length!==1) || numbers.some(number=>!/^[A-Z0-9._-]{5,80}$/.test(number))) {
+      json(res,400,{ok:false,error:'invalid_tracking_number'}); return true;
+    }
+    res.setHeader('Cache-Control','private, no-store');
+    const resolved = await resolveWarehouseTrackingNumbers(numbers);
+    // OCR asks for all candidate numbers together. Only return references
+    // needed for choosing; the existing single lookup returns the full order.
+    if (batchMode) {
+      const matches = [];
+      const orders = new Map();
+      for (const [number,shipment] of resolved.matches) {
+        if (!orders.has(shipment.order_id)) orders.set(shipment.order_id,await database.getOrderById(shipment.order_id));
+        const order = orders.get(shipment.order_id);
+        if (order && order.status==='paid') matches.push({trackingNumber:number,focusShipmentId:Number(shipment.id),orderRef:order.order_ref});
+      }
+      json(res,200,{ok:true,matches,ambiguous:[...resolved.ambiguous],providerUnavailable:resolved.providerUnavailable});
+      return true;
+    }
+    const tracking = numbers[0];
+    const shipment = resolved.matches.get(tracking);
+    if (!shipment) { const failure=warehouseTrackingError(resolved,tracking); json(res,failure.status,{ok:false,error:failure.error}); return true; }
     const order = await database.getOrderById(shipment.order_id);
     if (!order || order.status !== 'paid') { json(res,404,{ok:false,error:'paid_order_not_found'}); return true; }
-    json(res,200,await packingOrderSummary(order, shipment.id));
+    json(res,200,{...(await packingOrderSummary(order, shipment.id)),matchedTrackingNumber:tracking,matchedViaAlias:tracking!==normalizeTrackingNumber(shipment.tracking_number).toUpperCase()});
     return true;
   }
   if (pathname === '/api/admin/packaging/scan' && req.method === 'POST') {
     if (!sameOriginAllowed(req)) { json(res,403,{ok:false,error:'origin_not_allowed'}); return true; }
     const body=await readJsonBody(req,4096);
-    const tracking=normalizeTrackingNumber(body && body.trackingNumber);
-    if (!/^[A-Za-z0-9._-]{5,80}$/.test(tracking)) { json(res,400,{ok:false,error:'invalid_tracking_number'}); return true; }
-    const shipment=await database.getShipmentByTracking(tracking);
-    if (!shipment) { json(res,404,{ok:false,error:'tracking_not_found'}); return true; }
+    const tracking=normalizeTrackingNumber(body && body.trackingNumber).toUpperCase();
+    if (!/^[A-Z0-9._-]{5,80}$/.test(tracking)) { json(res,400,{ok:false,error:'invalid_tracking_number'}); return true; }
+    const resolved=await resolveWarehouseTrackingNumbers([tracking]);
+    const shipment=resolved.matches.get(tracking);
+    if (!shipment) { const failure=warehouseTrackingError(resolved,tracking); json(res,failure.status,{ok:false,error:failure.error}); return true; }
     const order=await database.getOrderById(shipment.order_id);
     if (!order || order.status!=='paid') { json(res,404,{ok:false,error:'paid_order_not_found'}); return true; }
     const payload=await packingOrderSummary(order,shipment.id);
@@ -6304,7 +6421,7 @@ async function adminApi(req, res, pathname, parsed) {
     if (!units.length) { json(res,409,{ok:false,error:'shipment_has_no_assigned_items',orderRef:order.order_ref}); return true; }
     const added=await database.receivePackagingShipmentUnits(order.id,shipment.id,units,Date.now());
     if(added)await orderOps.activity(order,admin,'warehouse_scan','סריקת קליטה · '+shipment.tracking_number+' · '+added+' יחידות');
-    json(res,200,{...(await packingOrderSummary(order,shipment.id)), scanned:true, newlyReceived:added, shipmentUnitCount:units.length});
+    json(res,200,{...(await packingOrderSummary(order,shipment.id)), scanned:true, newlyReceived:added, shipmentUnitCount:units.length,matchedTrackingNumber:tracking,matchedViaAlias:tracking!==normalizeTrackingNumber(shipment.tracking_number).toUpperCase()});
     return true;
   }
   if (pathname === '/api/admin/packaging/order' && req.method === 'GET') {
