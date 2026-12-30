@@ -7990,9 +7990,9 @@ async function adminApi(req, res, pathname, parsed) {
   }
   if (pathname === '/api/admin/catalog/images' && req.method === 'POST') {
     if (!sameOriginAllowed(req)) { json(res, 403, {ok:false,error:'origin_not_allowed'}); return true; }
-    // Base64 expands a 6 MiB image to about 8 MiB inside JSON.
-    // Bound only this upload endpoint without changing other request limits.
-    const raw = await readRawBody(req, 9 * 1024 * 1024);
+    // Base64 expands a 30 MiB image to about 40 MiB inside JSON.
+    // Bound only this upload endpoint; the catalog manager enforces 30 MiB decoded.
+    const raw = await readRawBody(req, 42 * 1024 * 1024);
     let body;
     try { body = parseBoundedJson(raw); }
     catch { throw Object.assign(new Error('Invalid JSON'), {status: 400}); }
