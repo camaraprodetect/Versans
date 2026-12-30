@@ -7,6 +7,15 @@
   'black':['שחור','Black','#151515'], 'white':['לבן','White','#f4f4f4'], 'green':['ירוק','Green','#15704c'], 'blue':['כחול','Blue','#2268c8'], 'sky-blue':['תכלת','Sky blue','#38a9e3'], 'pink':['ורוד','Pink','#ed9cbd'], 'red':['אדום','Red','#b42532'], 'burgundy':['בורדו','Burgundy','#771a29'], 'brown':['חום','Brown','#795032'], 'orange':['כתום','Orange','#e77e36'], 'yellow':['צהוב','Yellow','#f2d240'], 'gray':['אפור','Gray','#a3a5a8'], 'purple':['סגול','Purple','#8957ac'], 'turquoise':['טורקיז','Turquoise','#38bcb8'], 'silver-gold':['כסף וזהב','Silver / Gold','linear-gradient(135deg,#c4c8ce 50%,#d9b64d 50%)'],
   'gold-black':['שחור זהב','Gold / Black','linear-gradient(135deg,#d9b64d 50%,#151515 50%)'], 'mint':['ירוק מנטה','Mint','#90d5b1'], 'royal-blue':['כחול רויאל','Royal blue','#223ca7'], 'pastel-pink':['ורוד פסטל','Pastel pink','#efd0d8'], 'dusty-pink':['ורוד מעושן','Dusty pink','#bd8491'], 'hot-pink':['פוקסיה','Hot pink','#df328d'], 'neon-pink':['ורוד ניאון','Neon pink','#ff409d'], 'coral':['קורל','Coral','#ec7967'], 'light-gray':['אפור בהיר','Light gray','#d1d1d1']
  };
+ // Torino has two blue-dial SKUs that differ by bezel colour. Keep these
+ // compound swatches private to this exact family instead of changing generic aliases.
+ var torinoTones={
+  'blue-silver':['כחול וכסף','Blue / Silver','linear-gradient(135deg,#124da2 50%,#bfc5cc 50%)'],
+  'blue-black':['כחול ושחור','Blue / Black','linear-gradient(135deg,#124da2 50%,#151515 50%)']
+ };
+ var valenciaTones={'green-black':['ירוק ושחור','Green / Black','linear-gradient(135deg,#15704c 50%,#151515 50%)']};
+ var salernoTones={'black-white':['שחור ולבן','Black / White','linear-gradient(135deg,#151515 50%,#f4f4f4 50%)'],'black-red':['שחור ואדום','Black / Red','linear-gradient(135deg,#151515 50%,#b42532 50%)']};
+ var romaTones={'rose-gold-brown':['רוז גולד וחום','Rose Gold / Brown','linear-gradient(135deg,#d9a18b 50%,#795032 50%)'],'rose-gold-blue':['רוז גולד וכחול','Rose Gold / Blue','linear-gradient(135deg,#d9a18b 50%,#183a68 50%)'],'rose-gold-black':['רוז גולד ושחור','Rose Gold / Black','linear-gradient(135deg,#d9a18b 50%,#151515 50%)']};
  var aliases={'זהב לבן':'silver','white gold':'silver','white-gold':'silver','שחורה':'black','לבנה':'white','ירוקה':'green','כחולה':'blue','ורודה':'pink','אדומה':'red','זהובה':'gold','כסופה':'silver','rose gold':'rose-gold','רוז-גולד':'rose-gold','כסף זהב':'silver-gold','זהב וכסף':'silver-gold','זהב כסף':'silver-gold','זהב שחור':'gold-black','כסף/זהב':'silver-gold'};
  Object.keys(tones).forEach(function(k){aliases[k]=k;aliases[tones[k][0]]=k;aliases[tones[k][1].toLowerCase()]=k;});
  function txt(v){return typeof v==='string'?v:String(v&&(v.he||v.en)||'');}
@@ -39,6 +48,25 @@
   // Rose-gold classic TENNIS is a standalone SKU, not a finish option of the other two.
   if(p&&(p.slug==='product-359'||p.id==='classic-tennis-bracelet-rose-gold-359'))return null;
   if(!p||!category(p)||p.cloverFamily||p.cloverBraceletFamily||p.tennisCloverBraceletFamily)return null;
+  // Dynamic numeric slugs are allocated during installation, so identify the
+  // actual Torino SKU by both its model+colour ID and matching stable slug.
+  var torino=category(p)==='watches'&&/^torino-watch-(black|gray|blue-silver|blue-black)-(\d+)$/.exec(String(p.id||''));
+  if(torino&&p.slug==='product-'+torino[2])return {key:'watches|known:torino-watch',tone:torino[1]};
+  // Torino Plus is a separate model, even when its dial colours match Torino.
+  var torinoPlus=category(p)==='watches'&&/^torino-plus-watch-(rose-gold|black|blue-black|gray|blue-silver)-(\d+)$/.exec(String(p.id||''));
+  if(torinoPlus&&p.slug==='product-'+torinoPlus[2])return {key:'watches|known:torino-plus-watch',tone:torinoPlus[1]};
+  // Keep Valencia separate and recognize its compound green bezel variant.
+  var valencia=category(p)==='watches'&&/^valencia-watch-(black|green|green-black|blue)-(\d+)$/.exec(String(p.id||''));
+  if(valencia&&p.slug==='product-'+valencia[2])return {key:'watches|known:valencia-watch',tone:valencia[1]};
+  // Keep the seven Salerno dial/strap variants in their own family.
+  var salerno=category(p)==='watches'&&/^salerno-watch-(brown|green|black|black-white|blue|black-red|rose-gold)-(\d+)$/.exec(String(p.id||''));
+  if(salerno&&p.slug==='product-'+salerno[2])return {key:'watches|known:salerno-watch',tone:salerno[1]};
+  // Roma's eight colours have separate checkout SKUs and their own family.
+  var roma=category(p)==='watches'&&/^roma-watch-(silver|green|sky-blue|blue|black|rose-gold-brown|rose-gold-blue|rose-gold-black)-(\d+)$/.exec(String(p.id||''));
+  if(roma&&p.slug==='product-'+roma[2])return {key:'watches|known:roma-watch',tone:roma[1]};
+  // Capri is a separate model with four independent colour variants.
+  var capri=category(p)==='watches'&&/^capri-watch-(green|black|blue|rose-gold-brown)-(\d+)$/.exec(String(p.id||''));
+  if(capri&&p.slug==='product-'+capri[2])return {key:'watches|known:capri-watch',tone:capri[1]};
   var title=txt(p.title), fixed=known[p.slug];
   // Exclude families with their own specialized, already-linked logic.
   if(/^product-(?:9[4-9]|27[89]|28[0-2]|289|290|291|292|293|29[7-9]|30[0-9]|31[0-9]|32[0-3])$/.test(String(p.slug))&&p.slug!=='product-296')return null;
@@ -70,7 +98,7 @@
   // Never add a second selector for ambiguous existing genuine colour options,
   // e.g. watch dial/strap combinations, or alter a custom greeting/box.
   if(!kind && ['colors','necklaces'].some(function(k){var opts=p[k]||[];var head=txt(p[k==='colors'?'colorHeading':'necklaceHeading']);if(/רוחב|עובי|קוטר|width|thickness|diameter/i.test(head)|| (opts.length&&opts.every(function(o){return /^\d+(?:[.,]\d+)?(?:mm|cm|in|ct)$/i.test(String(o.id||''));})))return false;return opts.some(function(o){return optionTone(o)||o.swatch||o.image||o.targetProductSlug;});}))return null;
-  var entries=members.map(function(q){var t=identify(q).tone,o=kind&&matchingOption(p,kind,t), own=kind&&matchingOption(q,kind,t);var meta=tones[t];return {slug:q.slug,targetProductSlug:q.slug,tone:t,label:meta[0],swatch:(o&&o.swatch)||meta[2],image:primary(q),optionId:o&&o.id,ownOptionId:own&&own.id,inStock:q.inStock!==false&&(!own||own.inStock!==false)&&(!o||o.inStock!==false)};});
+  var entries=members.map(function(q){var t=identify(q).tone,o=kind&&matchingOption(p,kind,t), own=kind&&matchingOption(q,kind,t);var meta=tones[t]||torinoTones[t]||valenciaTones[t]||salernoTones[t]||romaTones[t];return {slug:q.slug,targetProductSlug:q.slug,tone:t,label:meta[0],swatch:(o&&o.swatch)||meta[2],image:primary(q),optionId:o&&o.id,ownOptionId:own&&own.id,inStock:q.inStock!==false&&(!own||own.inStock!==false)&&(!o||o.inStock!==false)};});
   return {key:me.key,kind:kind,entries:entries,current:entries.find(function(e){return e.slug===p.slug;})};
  }
  function options(p,products,kind){var list=p[kind]||[],f=family(p,products);if(!f||f.kind!==kind)return list;return list.map(function(o){var e=f.entries.find(function(x){return x.optionId===o.id;});return e?Object.assign({},o,{targetProductSlug:e.slug,image:e.image||o.image,inStock:e.inStock,swatch:e.swatch}):o;});}

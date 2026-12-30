@@ -821,6 +821,19 @@
   function isPublicPackagingGallery() {
     return params.get('edit') !== '1';
   }
+  // Watches have their own packaging; never add the shared jewelry photo.
+  // Include both current and future watch subcategories (men/women/etc.).
+  function excludesSharedPackaging() {
+    if (!product || !isPublicPackagingGallery()) return false;
+    var categories = [product.category].concat(Array.isArray(product.categories) ? product.categories : []);
+    return categories.some(function (category) { return /^watches(?:-|$)/.test(String(category || '')); });
+  }
+  function isExcludedWatchPackagingImage(src) {
+    if (!excludesSharedPackaging()) return false;
+    if (isSharedPackagingPath(src)) return true;
+    var check = packagingGalleryChecks.get(packagingGalleryKey(baseGalleryImages()));
+    return !!(check && check.done && check.matches.has(galleryImageKey(src)));
+  }
   function galleryImages() {
     var images = baseGalleryImages();
     if (!images.length || !isPublicPackagingGallery()) return images;
@@ -834,6 +847,9 @@
     // Use the already uploaded copy when available. Keep other photos in
     // exactly their previous order. Only once the visual check completes may
     // we append the shared image, preventing a duplicate flash on page load.
+    // For watches, remove both the shared path and visually identical legacy
+    // uploads. Retain every genuine product image and its saved order.
+    if (excludesSharedPackaging()) return ordinary;
     var existing = packaging[packaging.length - 1];
     if (existing) ordinary.push(existing);
     else if (check && check.done && !failedGalleryImageUrls[galleryImageKey(PACKAGING_GALLERY_IMAGE)]) {
@@ -842,7 +858,7 @@
     return ordinary;
   }
   function packagingLastImageIndex(imgs) {
-    if (!isPublicPackagingGallery() || !imgs.length) return -1;
+    if (!isPublicPackagingGallery() || excludesSharedPackaging() || !imgs.length) return -1;
     var last = imgs[imgs.length - 1];
     if (isSharedPackagingPath(last)) return imgs.length - 1;
     var check = packagingGalleryChecks.get(packagingGalleryKey(baseGalleryImages()));
@@ -875,12 +891,21 @@
       var next = galleryImages();
       // A finished comparison may not actually have changed the gallery.
       if (previousPackagingIndex === packagingLastImageIndex(next) && previous.length === next.length && previous.every(function (src, i) { return src === next[i]; })) return;
+      var main = excludesSharedPackaging() && videoIndex === null ? $('#productMainImage') : null;
+      var mainWasPackaging = main && typeof main.getAttribute === 'function' &&
+        isExcludedWatchPackagingImage(main.getAttribute('src'));
       var selectedIndex = next.indexOf(selected);
       if (selectedIndex < 0 && selected && entry.matches.has(galleryImageKey(selected))) {
         selectedIndex = packagingLastImageIndex(next);
       }
       activeImageIndex = selectedIndex >= 0 ? selectedIndex : Math.max(0, Math.min(activeImageIndex, next.length - 1));
       renderStaticGallery();
+      // If a legacy packaging copy was selected before its visual check
+      // completed, clear it from the main stage as well as from thumbnails.
+      if (mainWasPackaging) {
+        if (next.length) showGalleryImage(activeImageIndex);
+        else { main.hidden = true; main.removeAttribute('src'); }
+      }
       // Keep an active video playing; changing the thumbnail rail must not
       // restart the video or interrupt the visitor's current image selection.
       if (videoIndex !== null) {
@@ -1047,7 +1072,7 @@
     var video = $('#productMainVideo');
     if (!main || !src) return;
     // Do not reselect an image that has already failed to load during this visit.
-    if (failedGalleryImageUrls[galleryImageKey(src)]) {
+    if (failedGalleryImageUrls[galleryImageKey(src)] || isExcludedWatchPackagingImage(src)) {
       var available = galleryImages();
       if (!available.length) { main.hidden = true; main.removeAttribute('src'); return; }
       src = available[0];
