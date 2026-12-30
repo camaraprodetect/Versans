@@ -5350,7 +5350,8 @@ adminTools.setTaskObserver(async (action,id,actor,before,after)=>{
 });
 const adminReporting = createAdminReporting(database, adminTools, ADMIN_EMAIL);
 const adminOrderArchive = require('./lib/admin-order-archive').createOrderArchive(database);
-const adminOrderCosts = require('./lib/admin-order-costs').createOrderCosts(database);
+const {createOrderCosts,costBreakdown:adminOrderCostBreakdown} = require('./lib/admin-order-costs');
+const adminOrderCosts = createOrderCosts(database);
 const {createVisitorOverview,documentTraffic,sourceFor:presenceSourceFor} = require('./lib/visitor-overview');
 const visitorOverview = createVisitorOverview(database);
 async function adminApi(req, res, pathname, parsed) {
@@ -5469,7 +5470,8 @@ async function adminApi(req, res, pathname, parsed) {
     try {
       const body=await readJsonBody(req,4096);
       const costAgorot=await adminOrderCosts.save(body.orderRef,body.costAgorot);
-      json(res,200,{ok:true,costAgorot},{'Cache-Control':'no-store'});
+      const row=await database.getOrderByRef(body.orderRef);
+      json(res,200,{ok:true,costAgorot,...(row?adminOrderCostBreakdown(row,costAgorot):{})},{'Cache-Control':'no-store'});
     } catch(e){json(res,e.status||500,{ok:false,error:e.status?e.message:'order_cost_failed'});}
     return true;
   }
@@ -8401,7 +8403,7 @@ async function adminApi(req, res, pathname, parsed) {
     const orders = await Promise.all(pageEntries.map(async (entry) => {
       const row = entry.row;
       const payload = await adminOrderWorkPayload(row, statesByOrder.get(Number(row.id)) || []);
-      if(hasAdminPermission(admin,'income.view')) payload.internalCostAgorot=await adminOrderCosts.get(row.order_ref);
+      if(hasAdminPermission(admin,'income.view')) Object.assign(payload,await adminOrderCosts.getBreakdown(row));
       payload.workState = entry.summary.workState;
       payload.completedCount = entry.summary.completedCount;
       payload.itemCount = entry.summary.itemCount;

@@ -2169,15 +2169,24 @@
     var body=make('div','admin-dashboard-chart-list');
     var missing=profit.orders-profit.covered;
     var summaries=[
-      {label:'רווח מהזמנות',value:profit.covered?moneyAgorot(profit.profitAgorot):'—',hint:'לפני הוצאות נוספות',tone:profit.profitAgorot<0?'red':'green'},
-      {label:'הכנסות מהזמנות עם עלות',value:moneyAgorot(profit.revenueAgorot),hint:profit.covered+' הזמנות'},
-      {label:'עלות הרכש שלנו',value:moneyAgorot(profit.costAgorot),hint:'לפי העלויות שהוזנו'}
+      {label:'רווח מהזמנות לאחר משלוח',value:profit.covered?moneyAgorot(profit.profitAgorot):'—',hint:'לפני הוצאות נוספות',tone:profit.profitAgorot<0?'red':'green'},
+      {label:'הכנסות מהזמנות שנכללו',value:moneyAgorot(profit.revenueAgorot),hint:profit.covered+' הזמנות'},
+      {label:'עלות הרכש שלנו',value:moneyAgorot(profit.costAgorot),hint:'בהזמנות שנכללו ברווח'},
+      {label:'עלות המשלוחים שלנו',value:profit.shippingKnown||!profit.orders?moneyAgorot(profit.totalShippingCostAgorot):'—',hint:profit.shippingKnown+' מתוך '+profit.orders+' הזמנות · נוכו מהרווח '+moneyAgorot(profit.shippingCostAgorot)}
     ];
     body.appendChild(renderKpis(summaries));
-    body.appendChild(make('p','admin-dashboard-note',profit.covered+' מתוך '+profit.orders+' הזמנות ששולמו כוללות עלות. '+(missing?'לא נכללו '+missing+' הזמנות ללא עלות. ':'')+'הרווח הוא הסכום ששולם פחות עלות הרכש שהוזנה, לפני פרסום, החזרים והוצאות נוספות שלא נכללו בעלות.'));
+    var note=profit.covered+' מתוך '+profit.orders+' הזמנות ששולמו נכללו בחישוב הרווח. ';
+    if(missing){
+      note+='חסרים נתונים ב־'+missing+' הזמנות: ';
+      var reasons=[];
+      if(profit.missingPurchaseCosts)reasons.push('עלות רכש ב־'+profit.missingPurchaseCosts);
+      if(profit.missingShippingMethods)reasons.push('שיטת משלוח ב־'+profit.missingShippingMethods);
+      note+=reasons.join(', ')+'. ';
+    }
+    body.appendChild(make('p','admin-dashboard-note',note+'הרווח הוא הסכום ששולם פחות עלות הרכש ומשלוח אחד להזמנה (עד הבית: ₪41.30, נקודת איסוף: ₪23.60), לפני פרסום, עמלות, החזרים והוצאות נוספות.'));
     if(!profit.covered){
-      body.appendChild(make('div','admin-chart-empty','כדי להציג את גרף הרווח, הזינו עלות רכש באזור טיפול הזמנות.'));
-      return card('רווח מהזמנות','הכנסות פחות עלות הרכש',body);
+      body.appendChild(make('div','admin-chart-empty','הרווח יוצג כשיש עלות רכש ושיטת משלוח ידועה. את עלות הרכש אפשר להזין באזור טיפול הזמנות.'));
+      return card('רווח מהזמנות','הכנסות פחות עלות הרכש והמשלוח',body);
     }
     var rows=fillDailySales(profit.daily,range);
     var chart=make('div','admin-sales-chart');
@@ -2195,7 +2204,7 @@
     rows.forEach(function(row){
       var known=row.covered>0;
       var value=known?row.profitAgorot:0;
-      var caption=formatSalesDate(row.date)+' · '+(known?moneyAgorot(value)+' · '+row.covered+' מתוך '+row.orders+' הזמנות':(row.orders?'אין עלות רכש':'אין הזמנות'));
+      var caption=formatSalesDate(row.date)+' · '+(known?moneyAgorot(value)+' · '+row.covered+' מתוך '+row.orders+' הזמנות · משלוחים: '+moneyAgorot(row.shippingCostAgorot):(row.orders?'חסרה עלות רכש או שיטת משלוח':'אין הזמנות'));
       var button=make('button');
       button.type='button';button.title=caption;button.setAttribute('aria-label',caption);
       button.style.cssText='display:flex;flex:1 1 0;min-width:26px;flex-direction:column;gap:5px;padding:0;border:0;background:transparent;cursor:pointer;color:inherit';
@@ -2213,7 +2222,7 @@
       plot.appendChild(button);
     });
     scroller.appendChild(plot);chart.appendChild(scroller);body.appendChild(chart);
-    return card('רווח מהזמנות','רווח יומי בשקלים · ירוק: רווח, אדום: הפסד',body);
+    return card('רווח מהזמנות','רווח יומי לאחר עלות הרכש והמשלוח · ירוק: רווח, אדום: הפסד',body);
   }
 
   function renderDashboardCharts(dailySales,range) {
@@ -3660,7 +3669,7 @@
     wrap.style.cssText='display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:6px;padding:4px 10px;margin:0;direction:rtl;font-size:11px;line-height:1.2;background:#fff;border-top:1px solid #e8edf0;box-sizing:border-box';
     var label=make('label','');
     label.style.cssText='display:inline-flex;flex-wrap:nowrap;align-items:center;gap:6px;margin:0;font-size:11px;font-weight:700;color:var(--admin-navy,#172b3a);white-space:nowrap';
-    label.appendChild(make('span','','עלות לנו (₪)'));
+    label.appendChild(make('span','','עלות רכש בלבד (₪)'));
     var input=make('input');
     input.type='text';input.inputMode='decimal';input.placeholder='0.00';input.dir='ltr';input.autocomplete='off';
     input.style.cssText='box-sizing:border-box;width:78px;min-width:0;max-width:100%;height:26px;padding:2px 6px;margin:0;border:1px solid #dbe3e8;border-radius:5px;background:#fff;color:var(--admin-navy,#172b3a);font-family:inherit;font-size:13px;line-height:normal;text-align:center';
@@ -3670,6 +3679,18 @@
     var status=make('span','',order.internalCostAgorot===null?'':'✓ נשמר');
     status.style.cssText='font-size:10px;color:#648574;white-space:nowrap;line-height:1.2';
     status.setAttribute('aria-live','polite');
+    var shipping=make('span','');
+    shipping.style.cssText='font-size:11px;color:#526574;white-space:nowrap;padding-inline-start:5px;border-inline-start:1px solid #dbe3e8';
+    var profit=make('strong','');
+    profit.style.cssText='font-size:11px;white-space:nowrap;padding-inline-start:5px';
+    profit.setAttribute('aria-live','polite');
+    function renderBreakdown(){
+      shipping.textContent='משלוח: '+(Number.isSafeInteger(order.internalShippingCostAgorot)?moneyAgorot(order.internalShippingCostAgorot):'לא ידוע');
+      var known=Number.isSafeInteger(order.internalProfitAgorot);
+      profit.textContent='רווח: '+(known?moneyAgorot(order.internalProfitAgorot):'—');
+      profit.style.color=known?(order.internalProfitAgorot<0?'#bd4343':'#21865a'):'#71808b';
+    }
+    renderBreakdown();
     if(hasCapability('orders.edit')){
       var save=make('button','admin-order-work-action','שמור');save.type='submit';
       save.style.cssText='box-sizing:border-box;height:26px;min-height:26px;padding:2px 10px;margin:0;border:1px solid #dbe3e8;border-radius:5px;font-size:11px;font-weight:700;line-height:1.2;white-space:nowrap;cursor:pointer';
@@ -3691,6 +3712,9 @@
         try {
           var result=await apiAction('/api/admin/order-work/cost','POST',{orderRef:order.orderRef,costAgorot:cost});
           order.internalCostAgorot=result.costAgorot;
+          order.internalShippingCostAgorot=result.internalShippingCostAgorot;
+          order.internalProfitAgorot=result.internalProfitAgorot;
+          renderBreakdown();
           input.value=cost===null?'':(cost/100).toFixed(2);
           status.style.color='#648574';status.textContent=cost===null?'הוסר':'✓ נשמר';
           showToast('עלות הרכש עודכנה');
@@ -3701,7 +3725,7 @@
       input.readOnly=true;
       wrap.addEventListener('submit',function(event){event.preventDefault();});
     }
-    wrap.appendChild(status);return wrap;
+    wrap.append(status,shipping,profit);return wrap;
   }
 
   function renderOrderWorkCard(order) {
