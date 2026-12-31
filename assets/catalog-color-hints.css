@@ -1,7 +1,9 @@
 /* Same existing product-card color hint for every card surface. */
 .prod__variant-hint{display:flex;align-items:center;gap:.6rem;min-height:1.35rem;flex-wrap:wrap;container-type:inline-size}
 .prod__variant-swatches{display:flex;align-items:center;gap:.35rem;min-width:0}
-.prod__variant-swatch{display:inline-block;width:14px;height:14px;flex:0 0 14px;border-radius:50%;border:1px solid #b5bec7;box-shadow:inset 0 0 0 1px rgba(255,255,255,.72)}
+.prod__variant-swatch{display:inline-block;position:relative;width:14px;height:14px;flex:0 0 14px;border-radius:50%;border:1px solid rgba(0,0,0,.17);box-shadow:inset 0 1px 2px rgba(255,255,255,.18),inset 0 -1px 2px rgba(0,0,0,.12),0 1px 1px rgba(0,0,0,.08)}
+/* Small-scale highlight, scaled to the catalog dots rather than the larger PDP controls. */
+.prod__variant-swatch::before{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;background:radial-gradient(ellipse at 34% 25%,rgba(255,255,255,.26),rgba(255,255,255,.07) 37%,transparent 62%),linear-gradient(155deg,rgba(255,255,255,.08),transparent 47%,rgba(0,0,0,.10) 100%)}
 .prod__variant-more{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 .28rem;border-radius:999px;background:#eef2f5;color:#51606c;font-size:.68rem;font-weight:700;line-height:1}
 .prod__variant-text{font-size:.8rem;color:#66727d;font-weight:500;white-space:nowrap;flex-shrink:0}
 .hot-card__details .prod__variant-hint{margin-bottom:.55rem}

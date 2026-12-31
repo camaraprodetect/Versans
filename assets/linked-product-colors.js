@@ -155,13 +155,30 @@
   if(primary && (f && f.kind ? true : primary.length>=linked.length))return primary;
   return linked.length>1?linked:primary||[];
  }
+ // Match the product page polish for catalog thumbnails, without changing their underlying colors.
+ function polishedSwatch(value){
+  value=String(value||'').trim();
+  function tint(hex,amount){
+   var h=hex.slice(1);if(h.length===3)h=h.split('').map(function(c){return c+c;}).join('');
+   if(h.length!==6)return hex;
+   return '#'+[0,2,4].map(function(i){var n=parseInt(h.slice(i,i+2),16);return Math.round(amount>=0?n+(255-n)*amount:n*(1+amount)).toString(16).padStart(2,'0');}).join('');
+  }
+  function tones(hex){
+   if(/^#(?:d6af37|d4af37)$/i.test(hex))return ['#c3a03a','#f0d17d','#d6af37'];
+   return [tint(hex,-.10),tint(hex,.13),hex];
+  }
+  var split=value.match(/^linear-gradient\(\s*([\d.]+deg)\s*,\s*(#[0-9a-f]{3,6})\s+(?:0(?:%)?\s+)?50%\s*,\s*(#[0-9a-f]{3,6})\s+50%(?:\s+100%)?\s*\)$/i);
+  if(split){var a=tones(split[2]),b=tones(split[3]);return 'linear-gradient('+split[1]+','+a[0]+' 0%,'+a[1]+' 26%,'+a[2]+' 50%,'+b[0]+' 50%,'+b[1]+' 72%,'+b[2]+' 100%)';}
+  if(/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(value)){var t=tones(value);return 'linear-gradient(135deg,'+t[0]+' 0%,'+t[1]+' 36%,'+t[2]+' 60%,'+t[0]+' 100%)';}
+  return value;
+ }
  function escapeAttr(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
  function catalogHintHTML(p,products,lang){
   var opts=catalogColorOptions(p,products);
   if(opts.length<2)return '';
   var max=6;
   var items=opts.slice(0,max).map(function(o){
-   return '<span class="prod__variant-swatch"'+(o.swatch?' style="background:'+escapeAttr(o.swatch)+'"':'')+' aria-hidden="true"></span>';
+   return '<span class="prod__variant-swatch"'+(o.swatch?' style="background:'+escapeAttr(polishedSwatch(o.swatch))+'"':'')+' aria-hidden="true"></span>';
   }).join('');
   var extra=opts.length>max?'<span class="prod__variant-more">+'+(opts.length-max)+'</span>':'';
   var label=opts.length+(lang==='he'?' צבעים לבחירה':' colors available');
