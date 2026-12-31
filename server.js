@@ -54,6 +54,8 @@ const {
   normalizeTrackingNumber,
   normalizeCarrierCode,
   is17TrackConfigured,
+  is17TrackRateLimited,
+  get17TrackCooldownUntil,
   register17Track,
   stop17Track,
   get17TrackInfo,
@@ -61,6 +63,7 @@ const {
   lookup17TrackNumber,
   trackingDiagnosticsFromRaw,
   get17TrackInfoBatch,
+  select17TrackBatchEntry,
   verifiedTrackingAliases,
   verify17TrackSignature,
   shipmentStatusLabel,
@@ -3531,6 +3534,7 @@ function shipmentManualPickupMeta(shipment) {
 async function resolveIncomingPickupNumberAutomatically(incomingNumber) {
   const incoming = normalizeTrackingNumber(incomingNumber).toUpperCase();
   if (!/^[A-Z0-9][A-Z0-9._-]{5,79}$/.test(incoming)) return null;
+  if (await hasTrackingHandoffConflict(incoming)) throw Object.assign(new Error('tracking_auto_match_ambiguous'), {code:'tracking_auto_match_ambiguous'});
   const already = await database.getShipmentByTracking(incoming);
   if (already) return already;
 
@@ -3565,7 +3569,9 @@ async function resolveIncomingPickupNumberAutomatically(incomingNumber) {
           if (origin) matched.set(Number(origin.id), origin);
         }
       } catch (error) {
+        if (is17TrackRateLimited(error)) throw error;
         console.error('Carrier handoff matching lookup failed:', error && error.message);
+        throw error;
       }
     }
   }
@@ -3576,6 +3582,7 @@ async function resolveIncomingPickupNumberAutomatically(incomingNumber) {
   }
   if (matched.size !== 1) return null;
   const shipment = matched.values().next().value;
+  if (await hasTrackingHandoffConflict(incoming, shipment)) throw Object.assign(new Error('tracking_auto_match_ambiguous'), {code:'tracking_auto_match_ambiguous'});
   await database.addShipmentTrackingAlias(shipment.id, incoming, '17track_verified_local_number');
   return database.getShipmentByTracking(incoming);
 }
@@ -3591,10 +3598,11 @@ async function resolveWarehouseTrackingNumbers(numbers) {
   const ambiguous = new Set();
   let providerUnavailable = false;
   for (const number of requested) {
+    if (await hasTrackingHandoffConflict(number)) { ambiguous.add(number); continue; }
     const shipment = await database.getShipmentByTracking(number);
     if (shipment) matches.set(number, shipment);
   }
-  const unknown = requested.filter(number => !matches.has(number));
+  const unknown = requested.filter(number => !matches.has(number) && !ambiguous.has(number));
   if (!unknown.length) return {matches, ambiguous, providerUnavailable};
 
   const since = Date.now() - 180 * 86400000;
@@ -3625,6 +3633,7 @@ async function resolveWarehouseTrackingNumbers(numbers) {
       if (shipments.size !== 1) continue;
       const shipment = shipments.values().next().value;
       try {
+        if (await hasTrackingHandoffConflict(number, shipment)) { ambiguous.add(number); continue; }
         await database.addShipmentTrackingAlias(shipment.id, number, '17track_warehouse_verified_local_number');
         const confirmed = await database.getShipmentByTracking(number);
         if (!confirmed || String(confirmed.id) !== String(shipment.id)) {
@@ -3649,8 +3658,9 @@ async function resolveWarehouseTrackingNumbers(numbers) {
     .sort((a,b)=>Number(b.created_at||0)-Number(a.created_at||0)).slice(0,160);
   const batches = [];
   for (let i=0; i<candidates.length; i+=40) batches.push(candidates.slice(i,i+40));
-  // Up to two concurrent calls. Avoid a long serial wait when the provider is down.
+  // The provider queue serializes calls and honors the shared cooldown.
   for (let i=0; i<batches.length; i+=2) {
+    if (Date.now() < get17TrackCooldownUntil()) { providerUnavailable = true; break; }
     await Promise.all(batches.slice(i,i+2).map(async batch => {
       try {
         const updates = await get17TrackInfoBatch(batch);
@@ -3661,7 +3671,7 @@ async function resolveWarehouseTrackingNumbers(numbers) {
         }
       } catch (error) {
         providerUnavailable = true;
-        console.error('Warehouse carrier handoff lookup failed:', error && error.message);
+        if (!is17TrackRateLimited(error)) console.error('Warehouse carrier handoff lookup failed:', error && error.message);
       }
     }));
   }
@@ -3749,6 +3759,7 @@ async function saveAdminPickupMessage(messageText) {
     throw error;
   }
 
+  if (await hasTrackingHandoffConflict(parsedPickup.trackingNumber)) throw Object.assign(new Error('tracking_alias_conflict'), {code:'tracking_alias_conflict',trackingId:parsedPickup.trackingNumber});
   const shipment = await database.getShipmentByTracking(parsedPickup.trackingNumber);
   if (!shipment) {
     const error = new Error('tracking_not_found');
@@ -3757,6 +3768,7 @@ async function saveAdminPickupMessage(messageText) {
     throw error;
   }
 
+  if (await shipmentHasDisputedHandoff(shipment)) throw Object.assign(new Error('tracking_alias_conflict'), {code:'tracking_alias_conflict',trackingId:parsedPickup.trackingNumber});
   const now = Date.now();
   const customerDetails = providerPickupCustomerDetails(parsedPickup);
   let rawJson = {};
@@ -3994,6 +4006,7 @@ async function shippingBotReadyPickups(limit = 200) {
   const rows = await database.listShipmentsByStatus('ready_for_pickup', createdAfter, limit);
   const out = [];
   for (const shipment of rows) {
+    if (await shipmentHasDisputedHandoff(shipment)) continue;
     // Admin-pasted pickup messages are dispatched through the existing Order Notifications
     // webhook, never through the legacy Pickup Notifications queue. This prevents duplicates
     // while the old pickup agents are being retired.
@@ -4442,6 +4455,7 @@ function customerItemTrackingState(items) {
 
 async function notifyShipmentStatus(shipment, order) {
   if (!shipment || !order || !shouldNotifyStatus(shipment.status)) return;
+  if (await shipmentHasDisputedHandoff(shipment)) return;
   const items = await database.listShipmentItems(shipment.id);
   const adminStatusLabel = shipmentStatusLabel(shipment.status);
   const now = Date.now();
@@ -4493,27 +4507,84 @@ async function notifyShipmentStatus(shipment, order) {
   }
 }
 
-async function applyTrackingUpdate(update) {
+// Limit duplicate conflict warnings, while retaining the affected shipment IDs
+// for manual reconciliation. Never silently move an alias between shipments.
+const trackingConflictWarnings = new Map();
+
+function trackingHandoffConflictKey(number) {
+  return 'tracking_handoff_conflict_v1:' + normalizeTrackingNumber(number).toUpperCase();
+}
+
+async function hasTrackingHandoffConflict(number, claimant = null) {
+  const normalized = normalizeTrackingNumber(number).toUpperCase();
+  if (!normalized) return false;
+  const key = trackingHandoffConflictKey(normalized);
+  // A disputed number remains quarantined until an administrator reconciles
+  // the underlying parcel records and explicitly clears the conflict marker.
+  if (await database.getSchemaMeta(key)) return true;
+  const owner = await database.getShipmentByTracking(normalized);
+  const claims = new Map();
+  if (owner) claims.set(String(owner.id), owner);
+  if (claimant) claims.set(String(claimant.id), claimant);
+  for (const row of await database.findShipmentHandoffCandidates(normalized)) {
+    try {
+      if (verifiedTrackingAliases(JSON.parse(row.raw_json)).includes(normalized)) claims.set(String(row.id), row);
+    } catch (_) {}
+  }
+  if (claims.size < 2) return false;
+  await database.setSchemaMeta(key, JSON.stringify({shipmentIds:[...claims.keys()], detectedAt:Date.now()}));
+  console.warn('17TRACK disputed handoff quarantined for manual verification', JSON.stringify({localNumber:normalized,shipmentIds:[...claims.keys()]}));
+  return true;
+}
+async function shipmentHasDisputedHandoff(shipment) {
+  if (await hasTrackingHandoffConflict(shipment.tracking_number)) return true;
+  let raw;
+  try { raw = JSON.parse(shipment.raw_json || '{}'); } catch (_) { return false; }
+  for (const alias of verifiedTrackingAliases(raw)) {
+    if (await hasTrackingHandoffConflict(alias, shipment)) return true;
+  }
+  return false;
+}
+
+async function reportTrackingAliasConflict(shipment, localNumber) {
+  const owner = await database.getShipmentByTracking(localNumber);
+  if (owner && String(owner.id) !== String(shipment.id)) await hasTrackingHandoffConflict(localNumber, shipment);
+  const key = JSON.stringify([shipment.id, localNumber, owner?.id || null]);
+  const now = Date.now();
+  if (trackingConflictWarnings.has(key) && now - trackingConflictWarnings.get(key) < 24 * 60 * 60 * 1000) return;
+  if (trackingConflictWarnings.size >= 1000) trackingConflictWarnings.delete(trackingConflictWarnings.keys().next().value);
+  trackingConflictWarnings.set(key, now);
+  console.warn('17TRACK handoff conflict: manual verification required', JSON.stringify({
+    localNumber, shipmentId: shipment.id, existingShipmentId: owner?.id || null,
+    sameOrder: owner ? String(owner.order_id) === String(shipment.order_id) : null
+  }));
+}
+
+async function applyTrackingUpdate(update, expectedShipmentId = null) {
   const shipment = await database.getShipmentByTracking(update.trackingNumber);
   if (!shipment) return { ok: false, ignored: true, trackingNumber: update.trackingNumber };
+  if (await hasTrackingHandoffConflict(update.trackingNumber) || await shipmentHasDisputedHandoff(shipment) ||
+      (expectedShipmentId != null && String(expectedShipmentId) !== String(shipment.id))) {
+    return { ok: false, ignored: true, reason: 'tracking_alias_conflict', trackingNumber: update.trackingNumber };
+  }
 
-  // Save confirmed carrier handoff numbers even if this status update is
-  // older than the status stored in VerSans. 17TRACK explicitly identifies
-  // the new number in track_info.misc_info.local_number.
+  // Resolve explicit provider handoffs before updating status or notifying.
+  // An ambiguous local number may refer to another parcel, even in one order.
   if (update.rawJson) {
-    try {
-      const providerRaw = JSON.parse(update.rawJson);
-      for (const localNumber of verifiedTrackingAliases(providerRaw)) {
-        try {
-          await database.addShipmentTrackingAlias(shipment.id, localNumber, '17track_misc_info_local_number');
-        } catch (error) {
-          if (error && error.code === 'tracking_alias_conflict') {
-            console.error('17TRACK handoff number conflicts with another order:', localNumber);
-          } else { throw error; }
-        }
+    let providerRaw;
+    try { providerRaw = JSON.parse(update.rawJson); }
+    catch (_) { return { ok: false, ignored: true, reason: 'invalid_tracking_payload', trackingNumber: update.trackingNumber }; }
+    for (const localNumber of verifiedTrackingAliases(providerRaw)) {
+      if (await hasTrackingHandoffConflict(localNumber, shipment)) {
+        return { ok: false, ignored: true, reason: 'tracking_alias_conflict', trackingNumber: update.trackingNumber };
       }
-    } catch (error) {
-      console.error('Cannot process carrier tracking alias:', error && error.message);
+      try {
+        await database.addShipmentTrackingAlias(shipment.id, localNumber, '17track_misc_info_local_number');
+      } catch (error) {
+        if (error?.code !== 'tracking_alias_conflict') throw error;
+        await reportTrackingAliasConflict(shipment, localNumber);
+        return { ok: false, ignored: true, reason: 'tracking_alias_conflict', trackingNumber: update.trackingNumber };
+      }
     }
   }
 
@@ -4592,19 +4663,19 @@ function trackingLookupOptions(order) {
   };
 }
 
-async function refreshShipmentFrom17Track(shipment, { realTime = false, instant = false } = {}) {
+async function refreshShipmentFrom17Track(shipment, { realTime = false, instant = false, prefetchedInfo = null } = {}) {
   if (!shipment || !is17TrackConfigured()) return null;
   const order = await database.getOrderById(shipment.order_id);
   const options = {
     ...trackingLookupOptions(order),
     originCountry: String(shipment.tracking_number || '').toUpperCase().startsWith('DSVPH') ? 'CN' : null
   };
-  let info = null;
+  let info = prefetchedInfo;
   if (realTime) {
     try {
       info = await get17TrackRealTimeInfo(shipment.tracking_number, shipment.carrier_code, { ...options, instant });
     } catch (error) {
-      console.error('17TRACK real-time refresh failed:', { shipmentId: shipment.id, code: error?.code || null, httpStatus: error?.status || null, providerCode: error?.payload?.data?.rejected?.[0]?.error?.code || error?.payload?.code || null, message: error?.message || null });
+      if (!is17TrackRateLimited(error)) console.error('17TRACK real-time refresh failed:', { shipmentId: shipment.id, code: error?.code || null, httpStatus: error?.status || null, providerCode: error?.payload?.data?.rejected?.[0]?.error?.code || error?.payload?.code || null, message: error?.message || null });
       throw error;
     }
   }
@@ -4616,7 +4687,11 @@ async function refreshShipmentFrom17Track(shipment, { realTime = false, instant 
     // (common with AliExpress/Cainiao -> DSV handoffs), but that should not
     // silently replace the subscribed last-mile carrier in our database.
     if (shipment.carrier_code) update.carrierCode = Number(shipment.carrier_code);
-    const applied = await applyTrackingUpdate(update);
+    const applied = await applyTrackingUpdate(update, shipment.id);
+    if (applied?.reason === 'tracking_alias_conflict') {
+      throw Object.assign(new Error('tracking_alias_conflict'), {code: 'tracking_alias_conflict'});
+    }
+    if (applied?.reason === 'invalid_tracking_payload') return null;
     if (realTime) {
       const diag = trackingDiagnosticsFromRaw(update.rawJson, shipment.carrier_code);
       console.info('17TRACK refresh result', JSON.stringify({ shipmentId: shipment.id, mode: instant ? 'Instant' : 'Standard', carrierCode: diag.carrierCode, providerStatus: diag.providerMainStatus, providerEventCount: diag.providerEventCount, syncStatus: diag.syncStatus, applied: Boolean(applied?.ok), reason: applied?.reason || null }));
@@ -4627,34 +4702,69 @@ async function refreshShipmentFrom17Track(shipment, { realTime = false, instant 
   return update;
 }
 
-async function syncPendingTrackingRegistrations() {
-  if (!is17TrackConfigured()) return { processed: 0, failed: 0 };
-  const rows = await database.listUnregisteredShipments(100);
-  let processed = 0;
-  let failed = 0;
-  for (const shipment of rows) {
-    try { if (await ensureShipmentRegisteredWith17Track(shipment)) processed += 1; }
-    catch (error) { failed += 1; console.error(`17TRACK registration retry failed for ${shipment.tracking_number}:`, error && error.message); }
-  }
-  return { processed, failed };
+// Coalesce scheduled and manual sync calls. A cooldown stops the current pass
+// without attempting the remaining shipments against a throttled provider.
+const trackingSyncInFlight = new Map();
+function runTrackingSync(kind, work) {
+  if (!is17TrackConfigured()) return Promise.resolve({processed: 0, failed: 0});
+  if (trackingSyncInFlight.has(kind)) return trackingSyncInFlight.get(kind);
+  if (Date.now() < get17TrackCooldownUntil()) return Promise.resolve({processed: 0, failed: 0, rateLimited: true});
+  const promise = Promise.resolve().then(work).finally(() => trackingSyncInFlight.delete(kind));
+  trackingSyncInFlight.set(kind, promise);
+  return promise;
 }
 
-async function syncActiveShipmentTracking() {
-  if (!is17TrackConfigured()) return { processed: 0, failed: 0 };
-  const now = Date.now();
-  const rows = await database.listActiveShipments(100, now - 25 * 60 * 1000, now - 120 * 24 * 60 * 60 * 1000);
-  let processed = 0;
-  let failed = 0;
-  for (const shipment of rows) {
-    try {
-      await refreshShipmentFrom17Track(shipment, { realTime: false });
-      processed += 1;
-    } catch (error) {
-      failed += 1;
-      console.error(`Tracking background refresh failed for ${shipment.tracking_number}:`, error && error.message);
+function syncPendingTrackingRegistrations() {
+  return runTrackingSync('register', async () => {
+    const rows = await database.listUnregisteredShipments(100);
+    let processed = 0, failed = 0;
+    for (const shipment of rows) {
+      try { if (await ensureShipmentRegisteredWith17Track(shipment)) processed += 1; }
+      catch (error) {
+        if (is17TrackRateLimited(error)) return {processed, failed, rateLimited: true};
+        failed += 1;
+        console.error(`17TRACK registration retry failed for ${shipment.tracking_number}:`, error && error.message);
+      }
     }
-  }
-  return { processed, failed };
+    return {processed, failed};
+  });
+}
+
+function syncActiveShipmentTracking() {
+  return runTrackingSync('refresh', async () => {
+    const now = Date.now();
+    const rows = await database.listActiveShipments(100, now - 25 * 60 * 1000, now - 120 * 24 * 60 * 60 * 1000);
+    let processed = 0, failed = 0, conflicts = 0;
+    // Use the existing 40-number provider batch API for normal polling. Only
+    // missing/empty results use the individual carrier/Cainiao fallbacks.
+    for (let offset = 0; offset < rows.length; offset += 40) {
+      const batch = rows.slice(offset, offset + 40);
+      let entries = [];
+      try {
+        const options = new Map();
+        for (const shipment of batch) {
+          const order = await database.getOrderById(shipment.order_id);
+          options.set(String(shipment.id), {...trackingLookupOptions(order),originCountry:String(shipment.tracking_number || '').toUpperCase().startsWith('DSVPH') ? 'CN' : null});
+        }
+        entries = await get17TrackInfoBatch(batch, options);
+      } catch (error) {
+        if (is17TrackRateLimited(error)) return {processed, failed, conflicts, rateLimited: true};
+        console.warn('17TRACK batch refresh unavailable; using individual lookups:', error?.message);
+      }
+      for (const shipment of batch) {
+        try {
+          await refreshShipmentFrom17Track(shipment, {realTime:false,prefetchedInfo:select17TrackBatchEntry(entries,shipment.tracking_number)});
+          processed += 1;
+        } catch (error) {
+          if (is17TrackRateLimited(error)) return {processed, failed, conflicts, rateLimited: true};
+          if (error?.code === 'tracking_alias_conflict') { conflicts += 1; continue; }
+          failed += 1;
+          console.error(`Tracking background refresh failed for ${shipment.tracking_number}:`, error && error.message);
+        }
+      }
+    }
+    return {processed, failed, conflicts};
+  });
 }
 
 function notificationOptionLabel(product, type, value = '') {
@@ -5156,12 +5266,18 @@ async function providerMessageWebhookApi(req, res, pathname) {
     return true;
   }
 
+  if (await hasTrackingHandoffConflict(parsedPickup.trackingNumber)) {
+    json(res,409,{ok:false,error:'tracking_alias_conflict',trackingId:parsedPickup.trackingNumber}); return true;
+  }
   const shipment = await database.getShipmentByTracking(parsedPickup.trackingNumber);
   if (!shipment) {
     json(res, 404, { ok: false, error: 'tracking_not_found', trackingId: parsedPickup.trackingNumber, parsed: parsedPickup });
     return true;
   }
 
+  if (await shipmentHasDisputedHandoff(shipment)) {
+    json(res,409,{ok:false,error:'tracking_alias_conflict'}); return true;
+  }
   const now = Date.now();
   const receivedAtRaw = Number(body && body.receivedAt);
   const receivedAt = Number.isFinite(receivedAtRaw) && receivedAtRaw > 0 ? receivedAtRaw : now;
@@ -6582,6 +6698,9 @@ async function adminApi(req, res, pathname, parsed) {
     const previousTracking = normalizeTrackingNumber(body && body.previousTrackingNumber);
     const previewOnly = body && body.previewOnly === true;
     const confirmLink = body && body.confirmLink === true;
+    if (await hasTrackingHandoffConflict(incomingTracking) || (previousTracking && await hasTrackingHandoffConflict(previousTracking))) {
+      json(res,409,{ok:false,error:'tracking_alias_conflict',trackingId:incomingTracking}); return true;
+    }
     let linkedShipment = await database.getShipmentByTracking(incomingTracking);
     if (!linkedShipment && !previousTracking) {
       try {
@@ -6828,7 +6947,9 @@ async function adminApi(req, res, pathname, parsed) {
         providerTips: meta.providerTips, history: meta.history
       } }, headers);
     } catch (error) {
-      json(res, 502, { ok: false, error: 'tracking_lookup_failed' }, headers);
+      if (is17TrackRateLimited(error)) {
+        json(res, 429, {ok:false,error:'tracking_lookup_rate_limited'}, {...headers,'Retry-After':String(Math.max(1,Math.ceil((get17TrackCooldownUntil()-Date.now())/1000)))});
+      } else json(res, 502, { ok: false, error: 'tracking_lookup_failed' }, headers);
     }
     return true;
   }
@@ -6855,7 +6976,8 @@ async function adminApi(req, res, pathname, parsed) {
             const storedShipment = await database.getShipmentById(shipment.id);
             if (storedShipment) await refreshShipmentFrom17Track(storedShipment, { realTime: false });
           } catch (error) {
-            console.error(`17TRACK admin snapshot refresh failed for ${shipment.trackingNumber}:`, error && error.message);
+            if (is17TrackRateLimited(error)) break;
+            if (error?.code !== 'tracking_alias_conflict') console.error(`17TRACK admin snapshot refresh failed for ${shipment.trackingNumber}:`, error && error.message);
           }
         }
         shipments = await listOrderShipmentsPayload(order.id);
@@ -7200,7 +7322,11 @@ async function adminApi(req, res, pathname, parsed) {
     if (!shipment) { json(res, 404, { ok: false, error: 'shipment_not_found' }); return true; }
     if (!shipment.registered_at) {
       try { await ensureShipmentRegisteredWith17Track(shipment); shipment = await database.getShipmentById(shipment.id); }
-      catch (error) { json(res, 400, { ok: false, error: 'tracking_registration_failed', message: String(error && error.message || '').slice(0, 500) }); return true; }
+      catch (error) {
+        if (is17TrackRateLimited(error)) json(res, 429, {ok:false,error:'tracking_lookup_rate_limited'}, {'Retry-After':String(Math.max(1,Math.ceil((get17TrackCooldownUntil()-Date.now())/1000)))});
+        else json(res, 400, { ok: false, error: 'tracking_registration_failed', message: String(error && error.message || '').slice(0, 500) });
+        return true;
+      }
     }
     const instant = parsed.searchParams.get('instant') === '1';
     if (instant && (await requestRateLimit.limited('admin:tracking-instant', String(shipment.id), 1, 600000) ||
@@ -7209,7 +7335,12 @@ async function adminApi(req, res, pathname, parsed) {
     }
     let update;
     try { update = await refreshShipmentFrom17Track(shipment, { realTime: true, instant }); }
-    catch (error) { json(res, 502, { ok: false, error: 'tracking_lookup_failed' }); return true; }
+    catch (error) {
+      if (is17TrackRateLimited(error)) json(res, 429, {ok:false,error:'tracking_lookup_rate_limited'}, {'Retry-After':String(Math.max(1,Math.ceil((get17TrackCooldownUntil()-Date.now())/1000)))});
+      else if (error?.code === 'tracking_alias_conflict') json(res, 409, {ok:false,error:'tracking_alias_conflict'});
+      else json(res, 502, {ok:false,error:'tracking_lookup_failed'});
+      return true;
+    }
     const fresh = await shipmentWithItems(await database.getShipmentById(shipment.id));
     const hasEvents = Boolean(update && (update.latestEvent || update.latestEventAt || trackingDiagnosticsFromRaw(update.rawJson).providerEventCount > 0));
     json(res, 200, { ok: true, shipment: fresh, hasEvents });
@@ -7340,6 +7471,7 @@ async function adminApi(req, res, pathname, parsed) {
     const jobs = [];
     for (const shipment of rows) {
       if (jobs.length >= limit) break;
+      if (await shipmentHasDisputedHandoff(shipment)) continue;
       if (!shipmentRequiresProviderPickupDetails(shipment)) continue;
       const pickup = shipmentPickupDetails(shipment);
       if (shipmentHasActionablePickupDetails(shipment, pickup)) continue;
@@ -7389,6 +7521,7 @@ async function adminApi(req, res, pathname, parsed) {
     if (!messageText) { json(res, 400, { ok: false, error: 'missing_message_text' }); return true; }
     const shipment = await database.getShipmentById(shipmentId);
     if (!shipment) { json(res, 404, { ok: false, error: 'shipment_not_found' }); return true; }
+    if (await shipmentHasDisputedHandoff(shipment)) { json(res,409,{ok:false,error:'tracking_alias_conflict'}); return true; }
     const storedTracking = normalizeTrackingNumber(shipment.tracking_number);
     if (trackingId && trackingId !== storedTracking) { json(res, 409, { ok: false, error: 'tracking_mismatch' }); return true; }
 
@@ -7464,6 +7597,9 @@ async function adminApi(req, res, pathname, parsed) {
     // notification was already marked sent. This never marks anything as sent and
     // exists only so the pickup-detail extraction can be verified end-to-end.
     if (inspectTracking) {
+      if (await hasTrackingHandoffConflict(inspectTracking)) {
+        json(res,409,{ok:false,error:'tracking_alias_conflict'}); return true;
+      }
       let shipment = await database.getShipmentByTracking(inspectTracking);
       if (!shipment) {
         json(res, 404, { ok: false, error: 'tracking_not_found', trackingId: inspectTracking });
@@ -7485,6 +7621,9 @@ async function adminApi(req, res, pathname, parsed) {
         }
       }
 
+      if (await shipmentHasDisputedHandoff(shipment)) {
+        json(res,409,{ok:false,error:'tracking_alias_conflict'}); return true;
+      }
       const pickup = shipmentPickupDetails(shipment);
       const existingNotification = await database.getShipmentNotification(shipment.id, 'customer', 'ready_for_pickup');
       const order = await database.getOrderById(shipment.order_id);
@@ -10689,6 +10828,10 @@ const server = http.createServer({headersTimeout:15000,requestTimeout:150000,con
         return;
       }
       const { shipment, order } = resolved;
+      if (await shipmentHasDisputedHandoff(shipment)) {
+        res.writeHead(409, {'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'});
+        res.end('מספר המעקב דורש אימות ידני לפני שליחת הודעת איסוף'); return;
+      }
       const customer = parseStoredCustomer(order);
       const digits = whatsappDigits(order.customer_phone || customer.phone);
       if (!digits) {

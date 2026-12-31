@@ -1392,13 +1392,20 @@
     return (first.getBoundingClientRect().width || first.offsetWidth || 0) + gap;
   }
 
+  // All homepage product carousels read right-to-left. In modern browsers
+  // RTL scrollLeft starts at 0 (right edge) and becomes negative to the left.
+  // Keep the loop calculations in positive logical coordinates.
+  function homeCarouselScrollOffset(track) {
+    return Math.max(0, -(track.scrollLeft || 0));
+  }
+
   function homeCarouselSetScrollLeft(track, value) {
     if (!track) return;
     var previousBehavior = track.style.scrollBehavior;
     var previousSnap = track.style.scrollSnapType;
     track.style.scrollBehavior = 'auto';
     track.style.scrollSnapType = 'none';
-    track.scrollLeft = value;
+    track.scrollLeft = -value;
     /* Restore snapping only after the browser has accepted the invisible
        re-position. This avoids Safari/Chrome trying to animate the reset. */
     window.requestAnimationFrame(function () {
@@ -1414,7 +1421,7 @@
     var stride = homeCarouselCardStride(track);
     if (!stride || count <= 1) return 0;
     var cycle = count * stride;
-    return ((track.scrollLeft - (buffer * stride)) % cycle + cycle) % cycle;
+    return ((homeCarouselScrollOffset(track) - (buffer * stride)) % cycle + cycle) % cycle;
   }
 
   function updateHomeCarouselIndicator(root, track) {
@@ -1439,10 +1446,10 @@
       var ratio = Math.max(.18, Math.min(1, track.clientWidth / track.scrollWidth));
       var thumbWidth = Math.max(42, Math.round(rail.clientWidth * ratio));
       thumbWidth = Math.min(rail.clientWidth, thumbWidth);
-      var progress = Math.max(0, Math.min(1, track.scrollLeft / maxScroll));
+      var progress = Math.max(0, Math.min(1, homeCarouselScrollOffset(track) / maxScroll));
       var travel = Math.max(0, rail.clientWidth - thumbWidth);
       thumb.style.width = thumbWidth + 'px';
-      thumb.style.transform = 'translateX(' + Math.round(progress * travel) + 'px)';
+      thumb.style.transform = 'translateX(' + Math.round((1 - progress) * travel) + 'px)';
       return;
     }
 
@@ -1461,7 +1468,7 @@
     var maxLogical = Math.max(stride, (count - 1) * stride);
     var loopProgress = Math.max(0, Math.min(1, logical / maxLogical));
     var loopTravel = Math.max(0, rail.clientWidth - loopThumbWidth);
-    thumb.style.transform = 'translateX(' + Math.round(loopProgress * loopTravel) + 'px)';
+    thumb.style.transform = 'translateX(' + Math.round((1 - loopProgress) * loopTravel) + 'px)';
   }
 
   function normalizeHomeCarouselLoop(root, track) {
@@ -1475,7 +1482,7 @@
     var originalWidth = count * stride;
     var originalStart = buffer * stride;
     var originalEnd = originalStart + originalWidth;
-    var x = track.scrollLeft;
+    var x = homeCarouselScrollOffset(track);
     var target = null;
 
     /* Only reset after the shopper has actually entered one of the duplicate
@@ -1519,6 +1526,8 @@
     carousels.forEach(function (root) {
       var track = root.querySelector('[data-home-carousel-track]');
       if (!track) return;
+      // Override the old direction:ltr stylesheet rule on this track only.
+      track.style.direction = 'rtl';
       var count = Math.max(1, Number(root.getAttribute('data-original-count')) || 1);
       var buffer = Math.max(0, Number(root.getAttribute('data-loop-buffer')) || 0);
       var mobile = isMobileHomeScroller();
@@ -1601,7 +1610,7 @@
           var originalWidth = originalCount * stride;
           var originalStart = loopBuffer * stride;
           var originalEnd = originalStart + originalWidth;
-          var x = track.scrollLeft;
+          var x = homeCarouselScrollOffset(track);
           var target = null;
 
           if (direction > 0 && x >= originalEnd - (stride * .5)) {
@@ -1620,7 +1629,7 @@
         var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         function moveOneCard() {
           root._homeCarouselNormalizing = false;
-          track.scrollBy({ left: direction * stride, behavior: reduced ? 'auto' : 'smooth' });
+          track.scrollBy({ left: -direction * stride, behavior: reduced ? 'auto' : 'smooth' });
           queueNormalize(reduced ? 80 : 520);
         }
 
@@ -1632,8 +1641,8 @@
           moveOneCard();
         }
       }
-      if (leftArrow) leftArrow.addEventListener('click', function () { step(-1); });
-      if (rightArrow) rightArrow.addEventListener('click', function () { step(1); });
+      if (leftArrow) leftArrow.addEventListener('click', function () { step(1); });
+      if (rightArrow) rightArrow.addEventListener('click', function () { step(-1); });
 
       function syncLayout() {
         syncHomeCarouselArrowCenter(root);
@@ -1917,6 +1926,32 @@
     });
   }
 
+  // The first four cards on the home page are explicitly curated by SKU.
+  // Match only products already present in the filtered collection; leave
+  // every other visible product available in its existing carousel order.
+  var HOME_COLLECTION_FEATURED = {
+    necklaces: ['product-10', 'product-296', 'product-294', 'product-298'],
+    bracelets: ['product-237', 'product-292', 'product-1008', 'product-97'],
+    watches: ['product-1015', 'product-1036', 'product-1040', 'product-1020'],
+    ice: ['product-294', 'product-352', 'product-362', 'product-363'],
+    curbs: ['product-296', 'product-292', 'product-348', 'product-1007'],
+    clovers: ['product-97', 'product-98', 'product-279', 'product-304'],
+    tennis: ['product-10', 'product-237', 'product-20', 'product-97']
+  };
+
+  function orderFeaturedHomeProducts(products, key) {
+    var ids = HOME_COLLECTION_FEATURED[key];
+    if (!ids) return products;
+    var featured = [];
+    ids.forEach(function (slug) {
+      var product = products.find(function (p) { return p.slug === slug; });
+      if (product) featured.push(product);
+    });
+    return featured.concat(products.filter(function (p) {
+      return ids.indexOf(p.slug) === -1;
+    }));
+  }
+
   function renderAllCollectionGroups(grid, filteredList) {
     var sections = [];
     var showcaseInserted = false;
@@ -1951,6 +1986,7 @@
       }
 
       groupProducts = ROUTES && ROUTES.isStyleCollection(group.key) ? catalogOrder.orderStyleCollection(groupProducts,group.key,window.__VERSANS_CATEGORY_ORDERS__,ROUTES.productType,PRODUCTS) : applyAdminCategoryOrder(groupProducts, group.key);
+      groupProducts = orderFeaturedHomeProducts(groupProducts, group.key);
       var loop = isMobileHomeScroller() ? { items: groupProducts.slice(), buffer: 0 } : homeCarouselLoopProducts(groupProducts, 4);
       sections.push('' +
         '<section class="all-collection-group" data-all-collection-group="' + esc(group.key) + '">' +
@@ -1960,7 +1996,7 @@
           '<div class="all-collection-carousel" data-home-carousel data-original-count="' + groupProducts.length + '" data-loop-buffer="' + loop.buffer + '">' +
             '<button type="button" class="all-collection-carousel__arrow all-collection-carousel__arrow--left" data-home-carousel-forward aria-label="למוצרים הבאים">›</button>' +
             '<div class="all-collection-carousel__viewport">' +
-              '<div class="all-collection-group__products" data-home-carousel-track>' + loop.items.map(renderHomeProductCardHTML).join('') + '</div>' +
+              '<div class="all-collection-group__products" dir="rtl" data-home-carousel-track>' + loop.items.map(renderHomeProductCardHTML).join('') + '</div>' +
             '</div>' +
             '<button type="button" class="all-collection-carousel__arrow all-collection-carousel__arrow--right" data-home-carousel-back aria-label="למוצרים הקודמים">‹</button>' +
             '<div class="all-collection-carousel__scrollbar" aria-hidden="true">' +
