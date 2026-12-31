@@ -1072,6 +1072,8 @@
 
   function productColorMetaHTML(p) {
     if (!p) return '';
+    var colorMeta = window.VERSANS_LINKED_PRODUCT_COLORS;
+    if (colorMeta && colorMeta.catalogHintHTML) return colorMeta.catalogHintHTML(p, PRODUCTS, state.lang);
 
     // Some products store a real color selector in `sizes` (with sizeDisplay=color-row),
     // while `colors` is used for a secondary color selector. Prefer the visible outer/color-row

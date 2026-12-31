@@ -155,6 +155,7 @@
         '<div class="prod__body">' +
           '<h3 class="prod__name"><a class="prod__titlelink" href="' + esc(href) + '">' + esc(L(p.title)) + '</a></h3>' +
           '<p class="prod__sub">' + esc(L(p.subtitle)) + '</p>' +
+          (window.VERSANS_LINKED_PRODUCT_COLORS?.catalogHintHTML?.(p, PRODUCTS, lang) || '') +
           '<p class="prod__price">+' + (p.startingPrice ? (lang === 'he' ? 'החל מ־' : 'From ') : '') + esc(money(Number(p.price || 0))) + '</p>' +
           '<div class="prod__actions">' +
             (direct

@@ -46,10 +46,12 @@
  // The unqualified classic curb chain is explicitly silver in its seed.
  function identify(p){
   // Rose-gold classic TENNIS is a standalone SKU, not a finish option of the other two.
-  if(p&&(p.slug==='product-359'||p.id==='classic-tennis-bracelet-rose-gold-359'))return null;
+  if(p&&p.id==='classic-tennis-bracelet-rose-gold-359')return null;
   if(!p||!category(p)||p.cloverFamily||p.cloverBraceletFamily||p.tennisCloverBraceletFamily)return null;
   // Dynamic numeric slugs are allocated during installation, so identify the
   // actual Torino SKU by both its model+colour ID and matching stable slug.
+  var castro=category(p)==='watches'&&/^castro-watch-(brown|black|white|green|blue)-(\d+)$/.exec(String(p.id||''));
+  if(castro&&p.slug==='product-'+castro[2])return {key:'watches|known:castro-watch',tone:castro[1]};
   var torino=category(p)==='watches'&&/^torino-watch-(black|gray|blue-silver|blue-black)-(\d+)$/.exec(String(p.id||''));
   if(torino&&p.slug==='product-'+torino[2])return {key:'watches|known:torino-watch',tone:torino[1]};
   // Torino Plus is a separate model, even when its dial colours match Torino.
@@ -102,5 +104,68 @@
   return {key:me.key,kind:kind,entries:entries,current:entries.find(function(e){return e.slug===p.slug;})};
  }
  function options(p,products,kind){var list=p[kind]||[],f=family(p,products);if(!f||f.kind!==kind)return list;return list.map(function(o){var e=f.entries.find(function(x){return x.optionId===o.id;});return e?Object.assign({},o,{targetProductSlug:e.slug,image:e.image||o.image,inStock:e.inStock,swatch:e.swatch}):o;});}
- return {identify:identify,family:family,options:options,primary:primary};
+ // Collection cards use real color selectors or the same linked SKU family as
+ // the product page. Read only: never synthesize order options or change stock.
+ function catalogColorOptions(p,products){
+  if(!p||p.hidden===true)return [];
+  var list=Array.isArray(products)?products:[];
+  var f=family(p,list);
+  function optionSwatch(o){
+   var t=optionTone(o);
+   return o.swatch|| (t&&tones[t]&&tones[t][2]) || '';
+  }
+  function available(o){
+   if(!o||o.hidden===true||o.inStock===false)return false;
+   if(o.targetProductSlug){
+    var target=list.find(function(q){return q.slug===o.targetProductSlug;});
+    return !!target&&target.hidden!==true&&target.inStock!==false;
+   }
+   return p.inStock!==false;
+  }
+  function isDimension(o){
+   return /^\d+(?:[.,]\d+)?\s*(?:mm|cm|in|ct)$/i.test(String(o.id||'')) ||
+    /\d\s*(?:מ[״"]?מ|ס[״"]?מ|mm\b|cm\b|inch\b|קראט)/i.test(txt(o.label));
+  }
+  function direct(kind,heading){
+   var a=Array.isArray(p[kind])?p[kind]:[];
+   var head=txt(p[heading])+' '+String(p[heading]&&p[heading].en||'');
+   if(!a.length||/רוחב|עובי|קוטר|אורך|מידה|width|thickness|diameter|length|size/i.test(head))return [];
+   if(kind==='sizes'&&p.sizeDisplay!=='color-row')return [];
+   // Necklace choices may be shapes or designs rather than colors.
+   var explicit=/צבע|גוון|colou?r/i.test(head)||kind==='sizes'&&p.sizeDisplay==='color-row';
+   var selected=a.filter(function(o){return o&&!isDimension(o)&&(explicit||o.swatch||optionTone(o));});
+   if(!selected.length)return [];
+   if(f&&f.kind===kind)selected=selected.map(function(o){
+    var e=f.entries.find(function(entry){return entry.optionId===o.id;});
+    return e?Object.assign({},o,{targetProductSlug:e.slug,inStock:e.inStock,swatch:e.swatch}):o;
+   });
+   var seen=new Set();
+   return selected.filter(available).filter(function(o){
+    var id=optionTone(o)||norm(o.id||txt(o.label)||o.swatch);
+    if(!id||seen.has(id))return false;
+    seen.add(id);return true;
+   }).map(function(o){return {swatch:optionSwatch(o)};});
+  }
+  // Respect the existing outer bead/color-row selector when it is present.
+  var candidates=[direct('sizes','sizeHeading'),direct('colors','colorHeading'),direct('necklaces','necklaceHeading')];
+  var linked=f?f.entries.filter(function(e){return e.inStock!==false;}).map(function(e){return {swatch:e.swatch};}):[];
+  // A product with an own color selector can offer more genuine options than
+  // its linked SKUs. Use the visible primary selector, not a product of counts.
+  var primary=candidates.find(function(a){return a.length>1;});
+  if(primary && (f && f.kind ? true : primary.length>=linked.length))return primary;
+  return linked.length>1?linked:primary||[];
+ }
+ function escapeAttr(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+ function catalogHintHTML(p,products,lang){
+  var opts=catalogColorOptions(p,products);
+  if(opts.length<2)return '';
+  var max=6;
+  var items=opts.slice(0,max).map(function(o){
+   return '<span class="prod__variant-swatch"'+(o.swatch?' style="background:'+escapeAttr(o.swatch)+'"':'')+' aria-hidden="true"></span>';
+  }).join('');
+  var extra=opts.length>max?'<span class="prod__variant-more">+'+(opts.length-max)+'</span>':'';
+  var label=opts.length+(lang==='he'?' צבעים לבחירה':' colors available');
+  return '<div class="prod__variant-hint"><div class="prod__variant-swatches" aria-hidden="true">'+items+extra+'</div><span class="prod__variant-text">'+escapeAttr(label)+'</span></div>';
+ }
+ return {identify:identify,family:family,options:options,primary:primary,catalogColorOptions:catalogColorOptions,catalogHintHTML:catalogHintHTML};
 });

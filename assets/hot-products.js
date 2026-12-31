@@ -128,6 +128,12 @@
     h.className = 'hot-card__title';
     h.textContent = item.label;
     details.appendChild(h);
+    var colorMeta = window.VERSANS_LINKED_PRODUCT_COLORS;
+    if(colorMeta && colorMeta.catalogHintHTML) {
+      var holder = document.createElement('div');
+      holder.innerHTML = colorMeta.catalogHintHTML(product, catalog, 'he');
+      if(holder.firstElementChild)details.appendChild(holder.firstElementChild);
+    }
     var current = Number(product.cardMinimumPrice ?? product.catalogPrice ?? product.price);
     var before = Number(product.cardCompareAt !== undefined ? product.cardCompareAt : product.compareAt);
     if (Number.isFinite(current) && current >= 0) {
